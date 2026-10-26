@@ -31,3 +31,7 @@ pnpm --filter @civitas/backend start
 ```
 
 La estructura inicial separa rutas, controladores, servicios, repositorios, modelos, middlewares, tipos y utilidades dentro de `src`.
+
+## Arquitectura y Guía de Desarrollo
+
+Para consultar la especificación completa del patrón arquitectónico, el flujo de datos, la separación de responsabilidades (SRP) y los ejemplos paso a paso para cada integrante del equipo, consultar la [Guía de Arquitectura del Backend](./arquitectura-backend.md).
