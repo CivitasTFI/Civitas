@@ -1,0 +1,183 @@
+# Planificación y Gestión del Proyecto — Civitas (MVP al 30/11)
+
+---
+
+## 1. Alcance y Definición del MVP
+
+El objetivo para el **30 de Noviembre** es entregar un **prototipo navegable no funcional**, enfocado en validar la experiencia de usuario, las vistas y los contratos de datos definitivos de la API sin generar persistencia real en base de datos.
+
+### Entidades y Responsables
+Cada integrante tiene asignada una entidad vertical completa (Frontend + Backend + QA):
+
+1. **Consorcios** → Federico Heinrich
+2. **Unidades Funcionales** → Homero Colombo
+3. **Residentes** → Martín Alcaraz
+4. **Profesionales** → Matías Oviedo
+5. **Reclamos** → Nicolás Espulef
+
+---
+
+### Componentes Incluidos en el MVP
+
+#### A. Funcionalidad Global y Shell (Frontend)
+* **Estructura base:** Header, Footer, Menú lateral, Perfil y Layout reutilizable de tablas/formularios.
+* **Autenticación simulada:** Pantallas navegables de Login, Registro y Recuperación de contraseña (sin sesión criptográfica).
+* **Vistas centrales:** Home, Accesos rápidos y Dashboard con tarjetas de estadísticas mock.
+* **Identidad visual:** Logo oficial de Civitas aplicado en toda la interfaz.
+* **Navegación:** Fluidez de punta a punta entre pantallas sin enlaces rotos.
+
+#### B. Vertical Slices por Entidad (Frontend + Backend)
+Cada integrante implementa para su entidad:
+* **Frontend:**
+  * Tabla/listado con consumo real de la API mock.
+  * Controles de búsqueda, filtrado y paginación sincronizados con los parámetros del endpoint.
+  * Vista de detalle del registro (`GET /:id`).
+  * Formularios de alta y edición (`POST`, `PUT/PATCH`) con feedback visual de respuesta.
+* **Backend:**
+  * Implementación bajo **Clean Layered Architecture** ([guía completa en docs/arquitectura-backend.md](docs/arquitectura-backend.md)).
+  * Capas: Modelo de Dominio (`models/`), Repositorio Mock (`repositories/`), Servicio (`services/`), Controlador (`controllers/`), Rutas (`routes/`) y Validadores Zod (`validators/`).
+  * Endpoints de lectura (S1): `GET` listado paginado/filtrado y `GET /:id` individual.
+  * Endpoints de escritura (S3): `POST` (201 Created), `PUT/PATCH` (200 OK) y `DELETE` (200 OK) gestionados en memoria por el repositorio mock.
+
+#### C. Infraestructura y Entregables Formales
+* **Control de versiones:** Ramas `main` (producción), `develop` (desarrollo) y ramas individuales con commits trazables.
+* **Configuración:** `.env` ignorado en Git, `sample.env` documentado y CORS habilitado.
+* **Despliegue:** Frontend y Backend desplegados en la nube y comunicados entre sí.
+* **Modelado:** Diagrama Entidad-Relación (acotado a las 5 entidades y Usuarios) que fija los atributos exactos de los JSON mock.
+* **Calidad y Entrega:** Linter configurado, Colección de Postman exportada en JSON, README técnico completo y Tablero de tickets actualizado.
+
+---
+
+### Backlog de Fase 2 (Post-30/11)
+
+Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo:
+* **Persistencia y ORM:** Conexión activa a PostgreSQL / Supabase y ejecución de migraciones Prisma en producción.
+* **Módulos Financieros y Complejos:** Liquidación de expensas, conciliación bancaria, pasarelas de pago, morosidad automatizada y presupuestos.
+* **Gestión Operativa:** Notificaciones push/email reales, reserva de espacios comunes, actas/encuestas y órdenes de trabajo.
+* **Seguridad y Archivos:** Autenticación criptográfica (JWT / bcrypt), repositorio documental de archivos y exportación a PDF/Excel.
+
+---
+
+## 2. Backlog Detallado por Sprint
+
+### Reglas Operativas y Metodología
+1. **Co-autoría técnica en S1:** Martín y Matías desarrollan en dupla el `Diagrama ER` (3 SP) y la infraestructura de `Mock API` (2 SP), bajo la revisión de Homero.
+2. **Desarrollo en paralelo de Frontend:** Al finalizar las bases del backend, los integrantes libres avanzan de inmediato con el `Shell Frontend`, `Autenticación mock` y `Deploy Frontend`.
+3. **Fechas tope unificadas:** Cada bloque de entidades comparte una misma fecha límite para todos los alumnos, ya que el trabajo en ramas de Git es independiente.
+4. **Ciclo cerrado de revisión (Code Review):** Se mantiene la cadena circular de revisión de código:  
+   `Federico → Homero → Martín → Matías → Nicolás → Federico`. El revisor no computa Story Points adicionales.
+
+**Escala de Story Points:** 1 SP (muy acotada), 2 SP (sencilla), 3 SP (media), 5 SP (compleja/central).
+
+---
+
+### Sprint 1 — Fundamentos, Diseño ER y Contratos GET Mock
+**08/10 → 29/10**
+
+| Sprint | Feature | Descripción | Capa | Puntos | Implementador | Revisor | Prerrequisito | Plazo (Estado) |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| S1 | Git/Tracking inicial | Crear `main`, `develop`, commits convencionales y trazabilidad | QA/Docs | 2 | Homero | Martín | — | 08/10 (✅ Listo) |
+| S1 | Servidor Express | Configuración inicial del backend, dependencias y estructura | Backend | 3 | Federico | Homero | — | 09/10 (✅ Listo) |
+| S1 | Respuestas HTTP | Estandarizar respuestas 2xx/4xx/5xx y estructura de rutas | Backend | 3 | Homero | Martín | Servidor Express | 10/10 (✅ Listo) |
+| S1 | Configuración backend | Variables de entorno, CORS, configuración por ambiente y sample.env | Backend | 3 | Matías | Nicolás | Servidor Express | 12/10 (✅ Listo) |
+| S1 | Deploy backend | Deploy del servidor y configuración del linter backend | Backend | 3 | Nicolás | Federico | Servidor Express | 14/10 (✅ Listo) |
+| S1 | Diagrama ER | Diseño de las 5 entidades, relaciones y atributos JSON | Backend | 3 | Martín / Matías | Homero | Entidades propuestas | 26/10 (🔄 En curso) |
+| S1 | Mock API | Fixtures JSON y helper de paginación/búsqueda en memoria (`utils/mockPagination.ts`) | Backend | 2 | Matías / Martín | Homero | Diagrama ER | 26/10 (⏳ Por hacer) |
+| S1 | API Consorcios | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Federico | Homero | Mock API + ER | 29/10 (⏳ Tope común) |
+| S1 | API Unidades | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Homero | Martín | Mock API + ER | 29/10 (⏳ Tope común) |
+| S1 | API Residentes | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Martín | Matías | Mock API + ER | 29/10 (⏳ Tope común) |
+| S1 | API Profesionales | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Matías | Nicolás | Mock API + ER | 29/10 (⏳ Tope común) |
+| S1 | API Reclamos | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Nicolás | Federico | Mock API + ER | 29/10 (⏳ Tope común) |
+
+*Resultado de S1:* Diagrama ER definido, backend desplegado y las 5 entidades respondiendo consultas `GET` paginadas y filtradas en memoria.
+
+---
+
+### Sprint 2 — Frontend Navegable e Integración de Vistas
+**21/10 → 12/11**
+
+| Sprint | Feature | Descripción | Capa | Puntos | Implementador | Revisor | Prerrequisito | Plazo (Modalidad) |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| S2 | Shell Frontend | Header, footer, menú, perfil, ruteo y layout base reutilizable | Frontend | 3 | Federico | Homero | — (Paralelo a ER) | 25/10 (Adelanto) |
+| S2 | Autenticación mock | Pantallas navegables de Login, registro, recuperación y perfil | Frontend | 3 | Homero | Martín | Shell Frontend | 28/10 (Adelanto) |
+| S2 | Home/Dashboard | Home, accesos rápidos y dashboard de estadísticas mock | Frontend | 3 | Martín | Matías | Shell Frontend | 30/10 |
+| S2 | Integración Front/Back | Cliente HTTP base y configuración de `API_URL` por entorno | Frontend | 3 | Matías | Nicolás | Shell + API S1 | 30/10 |
+| S2 | Deploy Frontend | Deploy del frontend, linter y verificación CORS con backend | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 |
+| S2 | UI Consorcios | Listado, búsqueda, paginado, detalle y formulario navegable | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (Tope común) |
+| S2 | UI Unidades | Listado, búsqueda, paginado, detalle y formulario navegable | Frontend | 5 | Homero | Martín | API Unidades + Shell | 12/11 (Tope común) |
+| S2 | UI Residentes | Listado, búsqueda, paginado, detalle y formulario navegable | Frontend | 5 | Martín | Matías | API Residentes + Shell | 12/11 (Tope común) |
+| S2 | UI Profesionales | Listado, búsqueda, paginado, detalle y formulario navegable | Frontend | 5 | Matías | Nicolás | API Profesionales + Shell | 12/11 (Tope común) |
+| S2 | UI Reclamos | Listado, búsqueda, paginado, detalle y formulario navegable | Frontend | 5 | Nicolás | Federico | API Reclamos + Shell | 12/11 (Tope común) |
+
+*Resultado de S2:* Frontend completamente navegable de punta a punta, con las 5 entidades renderizando información desde la API mock.
+
+---
+
+### Sprint 3 — Cierre de Endpoints CRUD Simulados
+**13/11 → 23/11** *(Incluye margen para exámenes parciales del 18/11 al 23/11)*
+
+| Sprint | Feature | Descripción | Capa | Puntos | Implementador | Revisor | Prerrequisito | Plazo |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| S3 | CRUD Consorcios | POST, PUT/PATCH y DELETE con validadores Zod, lógica en Service y MockRepository | Backend | 2 | Federico | Homero | API + UI Consorcios | 18/11 (Tope común) |
+| S3 | CRUD Unidades | POST, PUT/PATCH y DELETE con validadores Zod, lógica en Service y MockRepository | Backend | 2 | Homero | Martín | API + UI Unidades | 18/11 (Tope común) |
+| S3 | CRUD Residentes | POST, PUT/PATCH y DELETE con validadores Zod, lógica en Service y MockRepository | Backend | 2 | Martín | Matías | API + UI Residentes | 18/11 (Tope común) |
+| S3 | CRUD Profesionales | POST, PUT/PATCH y DELETE con validadores Zod, lógica en Service y MockRepository | Backend | 2 | Matías | Nicolás | API + UI Profesionales | 18/11 (Tope común) |
+| S3 | CRUD Reclamos | POST, PUT/PATCH y DELETE con validadores Zod, lógica en Service y MockRepository | Backend | 2 | Nicolás | Federico | API + UI Reclamos | 18/11 (Tope común) |
+
+*Resultado de S3:* Formularios de alta y edición completamente funcionales contra endpoints de escritura simulados en memoria, completando el desarrollo antes del período de parciales.
+
+---
+
+### Sprint 4 — QA, Documentación y Entrega (Feature Freeze)
+**24/11 → 30/11**
+
+| Sprint | Feature | Descripción | Capa | Puntos | Implementador | Revisor | Prerrequisito | Plazo |
+| :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| S4 | QA Consorcios | Pruebas de integración, navegación, paginado y formularios de la vertical | QA | 2 | Federico | Homero | Slice completa | 27/11 (Tope común) |
+| S4 | QA Unidades | Pruebas de integración, navegación, paginado y formularios de la vertical | QA | 2 | Homero | Martín | Slice completa | 27/11 (Tope común) |
+| S4 | QA Residentes | Pruebas de integración, navegación, paginado y formularios de la vertical | QA | 2 | Martín | Matías | Slice completa | 27/11 (Tope común) |
+| S4 | QA Profesionales | Pruebas de integración, navegación, paginado y formularios de la vertical | QA | 2 | Matías | Nicolás | Slice completa | 27/11 (Tope común) |
+| S4 | QA Reclamos | Pruebas de integración, navegación, paginado y formularios de la vertical | QA | 2 | Nicolás | Federico | Slice completa | 27/11 (Tope común) |
+| S4 | README | Documentación de instalación, ejecución y arquitectura limpia del backend | Docs | 2 | Federico | Homero | Deploy estable | 29/11 |
+| S4 | Auditoría Git | Verificación de ramas, commits convencionales y trazabilidad individual | QA | 1 | Homero | Martín | Trabajo individual | 29/11 |
+| S4 | Postman | Colección exportada en JSON cubriendo todos los endpoints mock de la API | QA/Docs | 2 | Martín | Matías | APIs terminadas | 29/11 |
+| S4 | Entrega final | Verificación integral de despliegue, `.env`, Diagrama ER y checklist final | QA/Docs | 2 | Nicolás | Federico | Todo lo anterior | 30/11 |
+
+---
+
+## 3. Auditoría de Balance y Equidad de Carga
+
+### Distribución de Puntos por Integrante (100 SP Totales)
+*Nota sobre co-autoría:* En S1, el modelado y fixtures (`Diagrama ER` de 3 SP + `Mock API` de 2 SP) es desarrollado en conjunto por Martín (3 SP) y Matías (2 SP), conservando la simetría exacta de **20 SP por integrante**.
+
+| Integrante | Backend | Frontend | QA/Docs | Total | Estado al 20/10 |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| **Federico Heinrich** | 8 | 8 | 4 | **20 SP** | 3 SP (`Servidor Express` ✅) |
+| **Homero Colombo** | 8 | 8 | 4 | **20 SP** | 5 SP (`Git` + `Respuestas HTTP` ✅) |
+| **Martín Alcaraz** | 8 | 8 | 4 | **20 SP** | 0 SP (En curso: `Diagrama ER` + `Logo`) |
+| **Matías Oviedo** | 10 | 8 | 2 | **20 SP** | 3 SP (`Configuración Backend` ✅; en curso `Diagrama ER`) |
+| **Nicolás Espulef** | 8 | 8 | 4 | **20 SP** | 3 SP (`Deploy Backend` ✅) |
+| **TOTAL** | **42** | **40** | **18** | **100 SP** | **14 SP listos / En curso bloque ER** |
+
+### Métricas de Control
+* **Diferencia de carga entre integrantes:** 0 SP (0% de desvío, límite permitido: 10% → **✅ Cumple**).
+* **Distribución promedio:** 40% Backend / 40% Frontend / 20% QA y Documentación.
+* **Trazabilidad:** Cada alumno es responsable y evaluable por su propia vertical slice más una tarea transversal de infraestructura o documentación.
+
+---
+
+## 4. Criterios de Cierre y Definición de Terminado (DoD)
+
+### Política de Feature Freeze (24/11 al 30/11)
+A partir del **24 de Noviembre queda bloqueado el ingreso de nuevas funcionalidades**. El equipo se enfoca exclusivamente en:
+1. Validar que la navegación entre vistas sea fluida y sin errores de consola.
+2. Confirmar que el frontend consuma efectivamente los endpoints de la API desplegada (y no datos hardcodeados en los componentes).
+3. Verificar que la comunicación Front-Back desplegada funcione sin bloqueos de CORS.
+4. Auditar la trazabilidad individual de commits y ramas en Git.
+5. Exportar la colección de Postman y verificar el instructivo del README.
+
+### Definición de "Done" para una Vertical Slice
+Una entidad se considera **finalizada** únicamente cuando cumple:
+* **Backend:** Endpoints `GET` (paginado y por ID) y `POST`/`PUT`/`DELETE` operativos, implementados con la arquitectura en capas y validados con Zod, respondiendo según los contratos definidos en el Diagrama ER.
+* **Frontend:** Vista de listado conectada a la API con paginación/filtros funcionales, navegación fluida a la vista de detalle y formularios de alta/edición que envían datos y muestran feedback visual.
+* **QA:** Peticiones HTTP verificables en la pestaña *Network* del navegador, sin enlaces rotos ni inconsistencias de interfaz.
