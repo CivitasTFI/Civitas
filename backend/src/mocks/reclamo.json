@@ -1,0 +1,20 @@
+[
+  {
+    "id": 1,
+    "titulo": "Filtración en baño",
+    "descripcion": "Humedad en techo del baño principal, posible rotura de cañería del piso superior.",
+    "estado": "En Licitacion",
+    "fecha_creacion": "2026-10-15T10:30:00.000Z",
+    "unidad_funcional_id": 1,
+    "presupuesto_id": 1
+  },
+  {
+    "id": 2,
+    "titulo": "Ascensor fuera de servicio",
+    "descripcion": "El ascensor principal no responde desde el sábado por la mañana.",
+    "estado": "Abierto",
+    "fecha_creacion": "2026-10-20T14:00:00.000Z",
+    "unidad_funcional_id": 2,
+    "presupuesto_id": null
+  }
+]
