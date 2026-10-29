@@ -6,7 +6,8 @@
     "estado": "En Licitacion",
     "fecha_creacion": "2026-10-15T10:30:00.000Z",
     "unidad_funcional_id": 1,
-    "presupuesto_id": 1
+    "presupuesto_id": 1,
+    "tipo_reclamo": "Mantenimiento"
   },
   {
     "id": 2,
@@ -15,6 +16,7 @@
     "estado": "Abierto",
     "fecha_creacion": "2026-10-20T14:00:00.000Z",
     "unidad_funcional_id": 2,
-    "presupuesto_id": null
+    "presupuesto_id": null,
+    "tipo_reclamo": "Mantenimiento"
   }
 ]
