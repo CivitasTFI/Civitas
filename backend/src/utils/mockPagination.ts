@@ -17,10 +17,10 @@ export function paginateMock<T extends WithNumericId>(data: T[], page: number, l
   };
 }
 
-// Adapatar para los diferentes ids de las entidades
-export function findMockById<T extends WithNumericId>(
+export function findMockByKey<T, K extends keyof T>(
   data: T[],
-  id: number
+  key: K,
+  value: T[K],
 ): T | undefined {
-  return data.find((item) => item.id === id);
+  return data.find((item) => item[key] === value);
 }
