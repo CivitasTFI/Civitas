@@ -1,9 +1,12 @@
 import { PaginatedResponse } from "../types/pagination.types";
 
-type WithNumericId = { id: number };
-
-export function paginateMock<T extends WithNumericId>(data: T[], page: number, limit: number): PaginatedResponse<T> {
-  const sortedData = [...data].sort((a, b) => a.id - b.id);
+export function paginateMock<T, K extends keyof T>(
+  data: T[],
+  key: K,
+  page: number,
+  limit: number,
+): PaginatedResponse<T> {
+  const sortedData = [...data].sort((a, b) => (a[key] as number) - (b[key] as number));
   const startIndex = (page - 1) * limit;
   const paginatedData = sortedData.slice(startIndex, startIndex + limit);
   return {
