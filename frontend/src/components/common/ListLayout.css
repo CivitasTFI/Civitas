@@ -1,0 +1,76 @@
+.list-layout {
+  min-width: 0;
+}
+
+.list-layout__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.list-layout__header h1 {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.list-layout__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.list-layout__card {
+  overflow: hidden;
+  border: 1px solid #dce3ea;
+  border-radius: 0.75rem;
+  background-color: #fff;
+}
+
+.list-layout__table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.list-layout__table-container:focus-visible {
+  outline: 2px solid #256e62;
+  outline-offset: -3px;
+}
+
+.list-layout__table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.list-layout__table th,
+.list-layout__table td {
+  min-width: 8rem;
+  border-bottom: 1px solid #dce3ea;
+  padding: 0.875rem 1rem;
+  vertical-align: top;
+}
+
+.list-layout__table th {
+  color: #213e50;
+  background-color: #eaf0f4;
+  font-size: 0.875rem;
+}
+
+.list-layout__table td {
+  overflow-wrap: anywhere;
+}
+
+.list-layout__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.list-layout__empty {
+  margin: 0;
+  padding: 2rem 1rem;
+  overflow-wrap: anywhere;
+  color: #4c6070;
+  text-align: center;
+}
