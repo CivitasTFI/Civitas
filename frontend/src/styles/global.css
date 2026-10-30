@@ -1,3 +1,9 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Preflight se incorporará al finalizar la migración de los estilos actuales. */
+
 :root {
   font-family: system-ui, sans-serif;
   line-height: 1.5;
