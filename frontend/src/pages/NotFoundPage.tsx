@@ -1,8 +1,8 @@
 export default function NotFoundPage() {
   return (
     <>
-      <h1>Página no encontrada</h1>
-      <p>La página que buscás no existe.</p>
+      <h1 className="mb-[0.67em]">Página no encontrada</h1>
+      <p className="my-[1em]">La página que buscás no existe.</p>
     </>
   );
 }

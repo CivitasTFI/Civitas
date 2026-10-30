@@ -32,6 +32,9 @@ export default function FormLayout({
         <div
           className="grid gap-5 [&>*]:min-w-0
             [&_label]:grid [&_label]:gap-2 [&_label]:font-medium
+            [&_input:is([type=checkbox],[type=radio],[type=hidden])]:[font:revert]
+            [&_input:is([type=checkbox],[type=radio],[type=hidden])]:[color:revert]
+            [&_input:is([type=checkbox],[type=radio],[type=hidden])]:[margin:revert]
             [&_:is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea)]:box-border
             [&_:is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea)]:w-full
             [&_:is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea)]:min-w-0

@@ -8,7 +8,7 @@ const demoProfile = {
 export default function ProfilePage() {
   return (
     <>
-      <h1>Perfil</h1>
+      <h1 className="mb-[0.67em]">Perfil</h1>
       <p className="m-0 mb-6 text-[#4c6070]">
         Consultá tus datos de contacto y tu rol en Civitas.
       </p>
