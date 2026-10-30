@@ -119,4 +119,79 @@ describe("Menú de navegación principal", () => {
       0
     );
   });
+
+  describe("URLs con barra final", () => {
+    it.each(enlaces.filter(({ ruta }) => ruta !== "/"))(
+      "mantiene activo $nombre al abrir $ruta con barra final",
+      async ({ nombre, ruta, titulo }) => {
+        window.history.replaceState(null, "", `${ruta}/`);
+
+        render(<App />);
+
+        expect(
+          await screen.findByRole("heading", { name: titulo, level: 1 })
+        ).toBeVisible();
+
+        const menu = screen.getByRole("navigation", {
+          name: "Navegación principal",
+        });
+
+        expect(within(menu).getByRole("link", { name: nombre })).toHaveAttribute(
+          "aria-current",
+          "page"
+        );
+        expect(
+          within(menu).getAllByRole("link", { current: "page" })
+        ).toHaveLength(1);
+      }
+    );
+
+    it("conserva los parámetros y el fragmento al activar la sección", async () => {
+      window.history.replaceState(null, "", "/perfil/?origen=menu#datos");
+
+      render(<App />);
+
+      expect(
+        await screen.findByRole("heading", { name: "Perfil", level: 1 })
+      ).toBeVisible();
+      expect(window.location.search).toBe("?origen=menu");
+      expect(window.location.hash).toBe("#datos");
+
+      const menu = screen.getByRole("navigation", {
+        name: "Navegación principal",
+      });
+
+      expect(within(menu).getByRole("link", { name: "Perfil" })).toHaveAttribute(
+        "aria-current",
+        "page"
+      );
+      expect(within(menu).getAllByRole("link", { current: "page" })).toHaveLength(
+        1
+      );
+    });
+
+    it.each(["/perfil/no-existe/", "/consorcios/no-existe/"])(
+      "mantiene el error y ningún enlace activo al abrir %s",
+      async (ruta) => {
+        window.history.replaceState(null, "", ruta);
+
+        render(<App />);
+
+        expect(
+          await screen.findByRole("heading", {
+            name: "Página no encontrada",
+            level: 1,
+          })
+        ).toBeVisible();
+
+        const menu = screen.getByRole("navigation", {
+          name: "Navegación principal",
+        });
+
+        expect(
+          within(menu).queryAllByRole("link", { current: "page" })
+        ).toHaveLength(0);
+      }
+    );
+  });
 });
