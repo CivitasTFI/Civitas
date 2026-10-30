@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router";
 import HomePage from "../pages/HomePage";
 import NotFoundPage from "../pages/NotFoundPage";
 import PlaceholderPage from "../pages/PlaceholderPage";
+import ProfilePage from "../pages/ProfilePage";
 
 export default function AppRoutes() {
   return (
@@ -18,7 +19,7 @@ export default function AppRoutes() {
         element={<PlaceholderPage title="Profesionales" />}
       />
       <Route path="/reclamos" element={<PlaceholderPage title="Reclamos" />} />
-      <Route path="/perfil" element={<PlaceholderPage title="Perfil" />} />
+      <Route path="/perfil" element={<ProfilePage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
