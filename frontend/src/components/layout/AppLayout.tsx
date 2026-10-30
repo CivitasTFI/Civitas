@@ -9,11 +9,13 @@ interface AppLayoutProps {
 
 export default function AppLayout({ children }: AppLayoutProps) {
   return (
-    <div className="app-layout">
+    <div className="flex min-h-dvh flex-col">
       <Header />
-      <div className="app-content">
+      <div className="mx-auto grid w-full max-w-[1200px] flex-1 grid-cols-[240px_minmax(0,1fr)] [@media(width<=760px)]:grid-cols-[minmax(0,1fr)] [@media(width<=760px)]:grid-rows-[auto_1fr]">
         <Navigation />
-        <main className="app-main">{children}</main>
+        <main className="min-w-0 px-6 py-8 [&_h1]:mt-0 [&_h1]:leading-[1.2] [@media(width<=600px)]:px-4 [@media(width<=600px)]:py-6">
+          {children}
+        </main>
       </div>
       <Footer />
     </div>
