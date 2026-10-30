@@ -34,9 +34,9 @@ export default function ListLayout<T>({
         )}
       </div>
 
-      <div className="overflow-hidden rounded-xl border border-solid border-[#dce3ea] bg-white">
+      <div className="overflow-hidden rounded-xl border border-solid border-civitas-border bg-white">
         <div
-          className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-3px] focus-visible:outline-[#256e62]"
+          className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-3px] focus-visible:outline-civitas-accent"
           role="region"
           aria-label={`Tabla de ${title}`}
           tabIndex={0}
@@ -48,7 +48,7 @@ export default function ListLayout<T>({
                   <th
                     key={column.key}
                     scope="col"
-                    className="min-w-32 border-0 border-b border-solid border-[#dce3ea] bg-[#eaf0f4] px-4 py-3.5 align-top text-sm/normal font-bold text-[#213e50]"
+                    className="min-w-32 border-0 border-b border-solid border-civitas-border bg-civitas-table-header px-4 py-3.5 align-top text-sm/normal font-bold text-civitas-text-secondary"
                   >
                     {column.header}
                   </th>
@@ -61,7 +61,7 @@ export default function ListLayout<T>({
                   {columns.map((column) => (
                     <td
                       key={column.key}
-                      className="min-w-32 wrap-anywhere border-0 border-b border-solid border-[#dce3ea] px-4 py-3.5 align-top"
+                      className="min-w-32 wrap-anywhere border-0 border-b border-solid border-civitas-border px-4 py-3.5 align-top"
                     >
                       {column.render(item)}
                     </td>
@@ -72,7 +72,7 @@ export default function ListLayout<T>({
           </table>
         </div>
         {items.length === 0 && (
-          <p className="m-0 wrap-anywhere px-4 py-8 text-center text-[#4c6070]">{emptyMessage}</p>
+          <p className="m-0 wrap-anywhere px-4 py-8 text-center text-civitas-text-muted">{emptyMessage}</p>
         )}
       </div>
     </div>

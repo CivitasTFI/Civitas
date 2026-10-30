@@ -1,1 +1,24 @@
 @import "tailwindcss";
+
+@theme {
+  /* Tipografía */
+  --font-sans: system-ui, sans-serif;
+
+  /* Identidad y navegación */
+  --color-civitas-primary: #14364a;
+  --color-civitas-accent: #256e62;
+  --color-civitas-header-muted: #d3e2ec;
+  --color-civitas-brand-background: #d7eee8;
+  --color-civitas-hover: #edf2f5;
+  --color-civitas-active-background: #e1f0eb;
+  --color-civitas-active-text: #123f40;
+
+  /* Superficies, textos y controles */
+  --color-civitas-background: #f5f7fa;
+  --color-civitas-text: #172b3a;
+  --color-civitas-text-secondary: #213e50;
+  --color-civitas-text-muted: #4c6070;
+  --color-civitas-border: #dce3ea;
+  --color-civitas-control-border: #b7c6d2;
+  --color-civitas-table-header: #eaf0f4;
+}

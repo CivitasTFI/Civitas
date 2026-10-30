@@ -9,7 +9,7 @@ interface AppLayoutProps {
 
 export default function AppLayout({ children }: AppLayoutProps) {
   return (
-    <div className="flex min-h-dvh flex-col bg-[#f5f7fa] leading-normal text-[#172b3a] [font-family:system-ui,sans-serif]">
+    <div className="flex min-h-dvh flex-col bg-civitas-background font-sans leading-normal text-civitas-text">
       <Header />
       <div className="mx-auto grid w-full max-w-[1200px] flex-1 grid-cols-[240px_minmax(0,1fr)] [@media(width<=760px)]:grid-cols-[minmax(0,1fr)] [@media(width<=760px)]:grid-rows-[auto_1fr]">
         <Navigation />
