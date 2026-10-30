@@ -1,12 +1,14 @@
 import { BrowserRouter } from "react-router";
+import AppLayout from "./components/layout/AppLayout";
 import AppRoutes from "./routes/AppRoutes";
+import "./styles/global.css";
 
 export default function App() {
   return (
     <BrowserRouter>
-      <main style={{ fontFamily: "system-ui, sans-serif", padding: "2rem" }}>
+      <AppLayout>
         <AppRoutes />
-      </main>
+      </AppLayout>
     </BrowserRouter>
   );
 }
