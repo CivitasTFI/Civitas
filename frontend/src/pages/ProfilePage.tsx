@@ -1,5 +1,3 @@
-import "./ProfilePage.css";
-
 const demoProfile = {
   fullName: "Alex Martínez",
   email: "alex.martinez@example.com",
@@ -11,29 +9,37 @@ export default function ProfilePage() {
   return (
     <>
       <h1>Perfil</h1>
-      <p className="profile-page__intro">
+      <p className="m-0 mb-6 text-[#4c6070]">
         Consultá tus datos de contacto y tu rol en Civitas.
       </p>
 
-      <section className="profile-card" aria-labelledby="profile-information-title">
-        <h2 id="profile-information-title">Información del perfil</h2>
+      <section
+        className="max-w-[760px] rounded-xl border border-solid border-[#dce3ea] bg-white p-6 [@media(width<=600px)]:p-4"
+        aria-labelledby="profile-information-title"
+      >
+        <h2
+          id="profile-information-title"
+          className="m-0 mb-6 text-lg/[1.3] font-bold"
+        >
+          Información del perfil
+        </h2>
 
-        <dl className="profile-details">
+        <dl className="m-0 grid grid-cols-2 gap-6 [@media(width<=600px)]:grid-cols-1 [@media(width<=600px)]:gap-4">
           <div>
-            <dt>Nombre y apellido</dt>
-            <dd>{demoProfile.fullName}</dd>
+            <dt className="text-sm/normal text-[#4c6070]">Nombre y apellido</dt>
+            <dd className="m-0 mt-1.5 wrap-anywhere font-medium">{demoProfile.fullName}</dd>
           </div>
           <div>
-            <dt>Correo electrónico</dt>
-            <dd>{demoProfile.email}</dd>
+            <dt className="text-sm/normal text-[#4c6070]">Correo electrónico</dt>
+            <dd className="m-0 mt-1.5 wrap-anywhere font-medium">{demoProfile.email}</dd>
           </div>
           <div>
-            <dt>Teléfono</dt>
-            <dd>{demoProfile.phone}</dd>
+            <dt className="text-sm/normal text-[#4c6070]">Teléfono</dt>
+            <dd className="m-0 mt-1.5 wrap-anywhere font-medium">{demoProfile.phone}</dd>
           </div>
           <div>
-            <dt>Rol</dt>
-            <dd>{demoProfile.role}</dd>
+            <dt className="text-sm/normal text-[#4c6070]">Rol</dt>
+            <dd className="m-0 mt-1.5 wrap-anywhere font-medium">{demoProfile.role}</dd>
           </div>
         </dl>
       </section>
