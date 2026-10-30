@@ -3,7 +3,7 @@
 	"private": true,
 	"scripts": {
 		"dev": "tsx watch src/server.ts",
-		"build": "tsc",
+		"build": "tsc && node -e \"require('fs').cpSync('src/mocks','dist/mocks',{recursive:true})\"",
 		"start": "node dist/server.js",
 		"test": "vitest run",
 		"test:watch": "vitest"
