@@ -1,10 +1,23 @@
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes, useLocation } from "react-router";
 import HomePage from "../pages/HomePage";
 import NotFoundPage from "../pages/NotFoundPage";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import ProfilePage from "../pages/ProfilePage";
 
 export default function AppRoutes() {
+  const location = useLocation();
+  const pathname = location.pathname.replace(/\/+$/, "") || "/";
+
+  if (pathname !== location.pathname) {
+    return (
+      <Navigate
+        to={{ pathname, search: location.search, hash: location.hash }}
+        state={location.state}
+        replace
+      />
+    );
+  }
+
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
