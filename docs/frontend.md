@@ -1,6 +1,6 @@
 # Frontend de Civitas
 
-El frontend usa React, TypeScript, Vite y React Router. Los comandos de esta guía se ejecutan desde la raíz del repositorio, salvo indicación contraria. Los requisitos de Node y pnpm y la instalación inicial están en el [README](../README.md).
+El frontend usa React, TypeScript, Vite, React Router y Tailwind CSS 4, integrado mediante `@tailwindcss/vite`. Los comandos de esta guía se ejecutan desde la raíz del repositorio, salvo indicación contraria. Los requisitos de Node y pnpm y la instalación inicial están en el [README](../README.md).
 
 ## Alcance actual
 
@@ -10,7 +10,7 @@ La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios, unida
 
 `ListLayout` y `FormLayout` están disponibles para reutilizarse, pero todavía no se montan en esas pantallas temporales. La autenticación, la edición del perfil y la persistencia quedan pendientes de sus respectivas tareas.
 
-El header utiliza una marca provisional con la letra **C** y el nombre **Civitas**. Cuando esté disponible el logo oficial, se podrá integrar en `Brand.tsx` y ajustar sus estilos en `global.css`.
+El header utiliza una marca provisional con la letra **C** y el nombre **Civitas**. Cuando esté disponible el logo oficial, se podrá integrar en `Brand.tsx` y ajustar sus clases de Tailwind. Los colores compartidos se configuran en el tema de `global.css`.
 
 ## Desarrollo y compilación
 
@@ -40,11 +40,43 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/components/common/ListLayout.tsx` | Presenta tablas con columnas, registros y acciones configurables. |
 | `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
 | `src/pages/` | Contiene inicio, perfil, pantallas temporales y página de ruta inexistente. |
-| `src/styles/global.css` | Define estilos globales, estructura compartida y navegación adaptable. |
+| `src/styles/global.css` | Importa Tailwind con Preflight y define la paleta y la tipografía de Civitas mediante `@theme`. |
 | `src/test/setup.ts` | Configura los matchers de Testing Library y la limpieza entre pruebas. |
+| `vite.config.ts` | Configura React, el plugin de Tailwind y el servidor de desarrollo. |
 | `vitest.config.ts` | Integra la configuración de Vite con Vitest y el entorno jsdom. |
 
-Los layouts reutilizables y el perfil tienen sus propios archivos CSS junto al componente. Las pruebas se ubican junto al archivo que verifican, con extensión `.test.tsx`.
+Los componentes definen sus estilos mediante clases de Tailwind en `className`. Se eliminaron `ProfilePage.css`, `ListLayout.css` y `FormLayout.css`; el único archivo CSS propio es `src/styles/global.css`. Las pruebas se ubican junto al archivo que verifican, con extensión `.test.tsx`.
+
+## Estilos con Tailwind CSS
+
+La entrada [global.css](../frontend/src/styles/global.css) contiene `@import "tailwindcss";` y un bloque `@theme` con la identidad visual actual de Civitas. El import activa Preflight, que normaliza los estilos del navegador. Los componentes establecen explícitamente los tamaños de títulos, márgenes, bordes y controles que necesitan.
+
+La tipografía usa `system-ui, sans-serif`, disponible mediante `font-sans`. El layout compartido establece la fuente, el fondo y el color principal del texto. La estructura, los espacios y los estados de interacción se escriben en los componentes con utilidades como `flex`, `gap-4`, `hover:` y `focus-visible:`.
+
+Para mantener la misma paleta entre pantallas, usar las clases del tema:
+
+| Uso | Ejemplos de clases |
+| --- | --- |
+| Color principal de la identidad | `bg-civitas-primary`, `text-civitas-primary` |
+| Acento y foco | `bg-civitas-accent`, `border-civitas-accent`, `focus-visible:outline-civitas-accent` |
+| Texto secundario del header | `text-civitas-header-muted` |
+| Fondo de la marca provisional | `bg-civitas-brand-background` |
+| Fondo al pasar el puntero | `hover:bg-civitas-hover` |
+| Fondo de la sección activa | `aria-[current=page]:bg-civitas-active-background` |
+| Texto de la sección activa | `aria-[current=page]:text-civitas-active-text` |
+| Fondo general | `bg-civitas-background` |
+| Texto principal | `text-civitas-text` |
+| Texto secundario | `text-civitas-text-secondary` |
+| Texto auxiliar | `text-civitas-text-muted` |
+| Bordes de tarjetas y separadores | `border-civitas-border` |
+| Bordes de controles | `border-civitas-control-border` |
+| Fondo de encabezados de tabla | `bg-civitas-table-header` |
+
+Los colores se definen una sola vez en `@theme`; las pantallas reutilizan sus nombres en lugar de repetir valores hexadecimales. Las utilidades predeterminadas de Tailwind, como `bg-white`, siguen disponibles. Si se acuerda un nuevo color compartido, agregarlo al tema con un nombre que describa su uso.
+
+La navegación conserva los cambios de distribución a 760 píxeles y los ajustes de espaciado a 600 píxeles. Los componentes usan variantes como `[@media(width<=600px)]:p-4` para respetar esos límites.
+
+Las pruebas con jsdom comprueban el comportamiento de los componentes. Para verificar colores, medidas, foco y adaptación a pantallas pequeñas, complementar las pruebas con una revisión en el navegador.
 
 ## Rutas
 
@@ -101,7 +133,7 @@ export default function EjemploListado() {
 }
 ```
 
-La pantalla que lo utiliza gestiona la carga de datos, los filtros, la paginación y el comportamiento de las acciones según corresponda a su funcionalidad.
+La pantalla que lo utiliza gestiona la carga de datos, los filtros, la paginación y el comportamiento de las acciones según corresponda a su funcionalidad. `ListLayout` organiza las acciones recibidas; la pantalla define su apariencia con clases de Tailwind, tanto en `actions` como en botones o enlaces renderizados en las celdas.
 
 ## Layout reutilizable de formularios
 
@@ -113,6 +145,8 @@ La pantalla que lo utiliza gestiona la carga de datos, los filtros, la paginaci�
 | `onSubmit` | `SubmitEventHandler<HTMLFormElement>`, opcional | Manejador del envío. |
 
 `FormLayout` evita el envío nativo y la recarga, incluso si no recibe `onSubmit`. Mantiene la validación nativa del navegador, por ejemplo con `required`. La pantalla define las etiquetas, los nombres de los campos y el comportamiento de guardar y cancelar.
+
+El layout aplica estilos compartidos a las etiquetas, los campos de texto, los `select`, los `textarea` y los botones de acción recibidos. Los checkbox, radio y campos ocultos quedan excluidos del estilo de los campos de texto y conservan sus valores nativos de fuente, color y margen. Los botones `type="submit"` usan el acento de Civitas; los demás botones usan el estilo secundario. Los enlaces proporcionados por la pantalla deben incluir sus propias clases de color y decoración.
 
 Ejemplo de uso en `src/pages/`, con callbacks proporcionados por quien lo utilice:
 
@@ -222,7 +256,13 @@ docker compose logs --tail 100 frontend
 docker compose down
 ```
 
-`down` conserva el volumen de PostgreSQL. Después de modificar dependencias, hay que actualizar también las instaladas dentro del contenedor; reconstruir la imagen no reemplaza las que ya existan en sus volúmenes.
+`down` conserva el volumen de PostgreSQL. Después de modificar `package.json` o `pnpm-lock.yaml`, hay que actualizar también las dependencias de los contenedores: reconstruir la imagen no reemplaza las que ya existan en sus volúmenes. Para reconstruir y renovar los volúmenes anónimos de dependencias:
+
+```bash
+docker compose up --build --detach --wait --renew-anon-volumes
+```
+
+El volumen con nombre de PostgreSQL se conserva. Esta actualización es necesaria también al incorporar Tailwind y su plugin de Vite a un entorno de desarrollo que ya estaba creado.
 
 ### Imagen de producción
 
@@ -240,7 +280,7 @@ docker compose --project-name civitas-prod -f docker-compose.prod.yml ps
 
 Nginx resuelve las rutas de la aplicación con `index.html`, por lo que abrir o recargar `/perfil` funciona. Además, reenvía `/api/` al backend quitando ese prefijo; por ejemplo, `/api/health` llega a `/health` del backend. También ofrece `/health` directamente.
 
-La revisión local incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. La suite del frontend también se ejecutó dentro del contenedor de desarrollo.
+La revisión local incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
 
 Para finalizar la comprobación y volver al entorno de desarrollo:
 

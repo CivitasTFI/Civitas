@@ -51,6 +51,8 @@ pnpm --filter @civitas/frontend dev
 
 La aplicación queda disponible en `http://localhost:5173`.
 
+Los estilos usan Tailwind CSS y un tema compartido de Civitas. Consultar la [guía de estilos del frontend](docs/frontend.md#estilos-con-tailwind-css) para reutilizar la paleta y la tipografía.
+
 ## Pruebas del frontend
 
 Desde la raíz del proyecto:
