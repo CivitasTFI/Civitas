@@ -4,8 +4,16 @@ Monorepo de desarrollo para Civitas (Trabajo Final Integrador).
 
 ## Requisitos previos
 
-- [Node.js](https://nodejs.org/) (versión 20 o superior recomendada)
-- [pnpm](https://pnpm.io/) (`corepack enable pnpm`)
+- [Node.js](https://nodejs.org/): usar la rama 22, versión `22.22.0` o superior. Entorno verificado con `22.23.4`.
+- [pnpm](https://pnpm.io/) `12.10.1`, versión declarada en `package.json`.
+
+Después de seleccionar la versión de Node, habilitar pnpm y comprobar las versiones:
+
+```bash
+corepack enable pnpm
+node --version
+pnpm --version
+```
 
 ## Instalación de dependencias
 
@@ -18,29 +26,81 @@ pnpm install
 ## Ejecución en desarrollo
 
 ### Levantar todo el monorepo (Backend + Frontend)
+
 ```bash
 pnpm dev
 ```
 
 ### Levantar únicamente el Backend (Express)
+
 ```bash
 pnpm --filter @civitas/backend dev
 ```
+
 El servidor queda disponible en `http://localhost:3000`.
 
 - **Verificación de salud (Health check):**
   `GET http://localhost:3000/health`  
-  Devuelve `200 OK` con `{"status": "Funcionando correctamente"}`.
+  Devuelve `200 OK` con `{"success": true, "data": {"status": "Funcionando correctamente"}}`.
 
 ### Levantar únicamente el Frontend (Vite + React)
+
 ```bash
 pnpm --filter @civitas/frontend dev
 ```
+
 La aplicación queda disponible en `http://localhost:5173`.
+
+## Pruebas del frontend
+
+Desde la raíz del proyecto:
+
+```bash
+pnpm --filter @civitas/frontend test
+```
+
+Para ejecutar un archivo específico, agregar su ruta relativa a `frontend/`:
+
+```bash
+pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
+```
+
+Los comandos por funcionalidad están en la [guía del frontend](docs/frontend.md#pruebas).
 
 ## Compilación para producción
 
 ```bash
 pnpm build
 ```
+
 Compila los paquetes de TypeScript y empaqueta la aplicación de frontend y backend.
+
+Para compilar únicamente el frontend:
+
+```bash
+pnpm --filter @civitas/frontend build
+```
+
+## Desarrollo con Docker
+
+Con Docker Desktop iniciado y el motor Linux activo, ejecutar desde la raíz:
+
+```bash
+docker compose up --build --detach --wait
+```
+
+Con los valores predeterminados, el frontend queda en `http://localhost:5173`, el backend en `http://localhost:3000` y PostgreSQL en el puerto `5432`. El Compose de desarrollo incluye valores locales predeterminados y puede iniciarse sin crear un `.env`.
+
+Para detener y retirar los contenedores conservando el volumen de la base de datos:
+
+```bash
+docker compose down
+```
+
+Consultar la [guía de Docker del frontend](docs/frontend.md#docker) para pruebas dentro del contenedor y ejecución de la imagen de producción.
+
+## Documentación
+
+- [Frontend: estructura, rutas, componentes reutilizables y pruebas](docs/frontend.md).
+- [Backend: desarrollo y arquitectura](docs/backend.md).
+- [Guía de contribución](CONTRIBUTING.md).
