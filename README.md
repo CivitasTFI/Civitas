@@ -43,6 +43,8 @@ El servidor queda disponible en `http://localhost:3000`.
   `GET http://localhost:3000/health`  
   Devuelve `200 OK` con `{"success": true, "data": {"status": "Funcionando correctamente"}}`.
 
+La API también ofrece `GET /unidades` y `GET /unidades/:id` con fixtures en memoria, sin requerir PostgreSQL para su ejecución local. Consultar el [contrato de Unidades Funcionales](docs/backend.md#contrato-de-lectura-de-unidades-funcionales) para paginación, ordenamiento, filtros y ejemplos de respuestas.
+
 ### Levantar únicamente el Frontend (Vite + React)
 
 ```bash
@@ -52,6 +54,22 @@ pnpm --filter @civitas/frontend dev
 La aplicación queda disponible en `http://localhost:5173`.
 
 Los estilos usan Tailwind CSS y un tema compartido de Civitas. Consultar la [guía de estilos del frontend](docs/frontend.md#estilos-con-tailwind-css) para reutilizar la paleta y la tipografía.
+
+## Pruebas del backend
+
+Desde la raíz del proyecto:
+
+```bash
+pnpm --filter @civitas/backend test
+```
+
+Para comprobar únicamente los endpoints de Unidades Funcionales:
+
+```bash
+pnpm --filter @civitas/backend test tests/routes/unidad.routes.test.ts
+```
+
+Los comandos por capa y funcionalidad están en la [guía de pruebas del backend](docs/backend.md#pruebas).
 
 ## Pruebas del frontend
 
@@ -101,8 +119,10 @@ docker compose down
 
 Consultar la [guía de Docker del frontend](docs/frontend.md#docker) para pruebas dentro del contenedor y ejecución de la imagen de producción.
 
+La [guía de Docker del backend](docs/backend.md#docker) incluye los tests en el contenedor y la comprobación de la API directa y mediante Nginx.
+
 ## Documentación
 
 - [Frontend: estructura, rutas, componentes reutilizables y pruebas](docs/frontend.md).
-- [Backend: desarrollo y arquitectura](docs/backend.md).
+- [Backend: arquitectura, API de Unidades Funcionales, pruebas y Docker](docs/backend.md).
 - [Guía de contribución](CONTRIBUTING.md).

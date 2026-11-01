@@ -2,8 +2,7 @@
 
 ## Requisitos
 
-- Node.js
-- pnpm
+Las versiones de Node.js y pnpm y la instalación de dependencias están en el [README](../README.md). Los comandos de esta guía se ejecutan desde la raíz del repositorio.
 
 ## Desarrollo
 
@@ -30,7 +29,7 @@ pnpm --filter @civitas/backend build
 pnpm --filter @civitas/backend start
 ```
 
-La estructura inicial separa rutas, controladores, servicios, repositorios, modelos, middlewares, tipos y utilidades dentro de `src`.
+La compilación genera `backend/dist/` y copia los fixtures JSON a `dist/mocks/` para que la API compilada pueda consultarlos. El backend separa rutas, controladores, servicios, repositorios, modelos, middlewares, tipos y utilidades dentro de `src`.
 
 ## Arquitectura y Guía de Desarrollo
 
@@ -38,7 +37,7 @@ Para consultar la especificación completa del patrón arquitectónico, el flujo
 
 ## Contrato de lectura de Unidades Funcionales
 
-Esta sección define el contrato para la implementación de `feature/unidades-api`. Los endpoints descriptos todavía no están implementados en este paso de preparación.
+Están implementados `GET /unidades` y `GET /unidades/:id`, con datos mock en memoria. Pueden probarse iniciando solo el backend, sin levantar PostgreSQL ni el frontend.
 
 ### Entidad y arquitectura
 
@@ -52,9 +51,9 @@ La representación de una unidad funcional conserva los campos de los fixtures y
 }
 ```
 
-`id` y `consorcio_id` son números enteros positivos. `piso_dpto` es un texto obligatorio de hasta 20 caracteres que no puede contener solo espacios. El nombre `piso_dpto` se mantiene también en el [diccionario del ER](./diagram_docs.md), sin agregar un alias `piso_depto`. Las relaciones con residentes y consorcios no se expanden en estas respuestas.
+`id` y `consorcio_id` son números enteros seguros positivos. `piso_dpto` es un texto obligatorio de hasta 20 caracteres que no puede contener solo espacios. El nombre `piso_dpto` se mantiene también en el [diccionario del ER](./diagram_docs.md), sin agregar un alias `piso_depto`. Las relaciones con residentes y consorcios no se expanden en estas respuestas.
 
-Los archivos previstos dentro de `backend/src/` son:
+Los archivos de la entidad dentro de `backend/src/` son:
 
 | Archivo | Responsabilidad |
 | --- | --- |
@@ -65,7 +64,7 @@ Los archivos previstos dentro de `backend/src/` son:
 | `controllers/UnidadFuncionalController.ts` | Conversión y validación de parámetros HTTP, llamada al servicio y respuesta unificada. |
 | `routes/unidad.routes.ts` | Conexión de las dos rutas GET con el controlador y sus dependencias. |
 
-El router se registrará en `src/routes/index.ts` bajo `/unidades`. El repositorio filtrará antes de paginar, sin modificar los fixtures ni el helper compartido. La consulta individual convertirá el ID de la URL a número antes de buscarlo, porque `findMockByKey` compara con igualdad estricta.
+El router está registrado en `src/routes/index.ts` bajo `/unidades`. El repositorio filtra antes de paginar, sin modificar los fixtures ni el helper compartido. La consulta individual convierte el ID de la URL a número antes de buscarlo, porque `findMockByKey` compara con igualdad estricta. El servicio recibe la interfaz del repositorio por constructor y no depende de Express ni de Prisma.
 
 ### Listado: `GET /unidades`
 
@@ -84,7 +83,7 @@ El helper actual ordena por comparación numérica. Por eso `piso_dpto` se admit
 
 Los parámetros numéricos deben contener únicamente dígitos y representar enteros seguros mayores que cero. Un valor inválido, un campo de ordenamiento no admitido, una dirección distinta de `asc`/`desc` o un parámetro reconocido repetido o estructurado devuelve `400` con código `INVALID_QUERY`. Solo se aplican los parámetros documentados; los demás se ignoran.
 
-La respuesta mantiene el envoltorio actual de `successResponse`: el resultado paginado, con sus propiedades `data` y `meta`, queda dentro del `data` de la respuesta HTTP. No se agrega una segunda variante al helper compartido.
+La respuesta mantiene el envoltorio actual de `successResponse`: el resultado paginado, con sus propiedades `data` y `meta`, queda dentro del `data` de la respuesta HTTP. El cliente encuentra los registros en `data.data` y los metadatos en `data.meta`.
 
 Ejemplo de `GET /unidades?page=1&limit=2&sortBy=id&order=asc` con los fixtures actuales, estado `200`:
 
@@ -112,7 +111,7 @@ Un ID válido existente devuelve `200` con todos los campos de la entidad:
 }
 ```
 
-El ID usa las mismas reglas numéricas del listado. Un ID inválido devuelve `400` con código `INVALID_ID`. Un ID válido que no existe devuelve `404` con este cuerpo:
+El ID usa las mismas reglas numéricas del listado. Se aceptan ceros iniciales: `/unidades/001` consulta la unidad `1`. Un ID inválido devuelve `400` con código `INVALID_ID`. Un ID válido que no existe devuelve `404` con este cuerpo:
 
 ```json
 {
@@ -124,16 +123,66 @@ El ID usa las mismas reglas numéricas del listado. Un ID inválido devuelve `40
 }
 ```
 
-### Respuestas y pruebas
+### Respuestas HTTP
 
-La implementación usará las funciones existentes `successResponse(data)` y `errorResponse(code, message, details?)`, junto al middleware `errorHandler`. Los errores se construirán con la firma real `new AppError(statusCode, code, message, details?)`. Los ejemplos generales de arquitectura que usan `httpResponse.ok` u otra firma de `AppError` deben adaptarse a estas utilidades.
+La implementación usa las funciones existentes `successResponse(data)` y `errorResponse(code, message, details?)`, junto al middleware `errorHandler`. Los errores se construyen con la firma real `new AppError(statusCode, code, message, details?)`. Los ejemplos generales de arquitectura que usan `httpResponse.ok` u otra firma de `AppError` deben adaptarse a estas utilidades.
 
-Las pruebas se incorporarán paulatinamente en `backend/tests/`, fuera de `src/`, para no incluirlas en el build de producción. Vitest y Supertest ya están instalados; cada funcionalidad seguirá el ciclo RED, GREEN y refactor cuando corresponda.
+| Situación | Estado | Código de error |
+| --- | --- | --- |
+| Listado válido, incluso vacío o fuera del rango de páginas | `200` | — |
+| Unidad existente | `200` | — |
+| Parámetro de consulta inválido | `400` | `INVALID_QUERY` |
+| ID con formato inválido, cero o fuera del rango de enteros seguros | `400` | `INVALID_ID` |
+| ID válido sin unidad asociada | `404` | `NOT_FOUND` |
 
-Desde la raíz del repositorio, para ejecutar un archivo cuando se incorpore:
+### Comprobación manual
+
+Con el backend iniciado, estas consultas usan los tres registros de `src/mocks/unidad-funcional.json`:
+
+| Petición | Resultado esperado |
+| --- | --- |
+| `GET /unidades` | `200`, unidades `1`, `2` y `3`; página `1`, límite `10`, total `3`. |
+| `GET /unidades?page=2&limit=2` | `200`, unidad `3`; total `3`, dos páginas. |
+| `GET /unidades?sortBy=consorcio_id&order=desc` | `200`, unidades en orden `3`, `1`, `2`. |
+| `GET /unidades?consorcio_id=1&piso_dpto=%20b%20` | `200`, unidad `2`; total filtrado `1`. |
+| `GET /unidades?consorcio_id=1&sortBy=id&order=desc&page=2&limit=1` | `200`, unidad `1`; total filtrado `2`, dos páginas. |
+| `GET /unidades?consorcio_id=999` | `200`, listado vacío, `total: 0` y `totalPages: 0`. |
+| `GET /unidades/1` | `200`, unidad `1` con sus tres campos. |
+| `GET /unidades/999` | `404`, `NOT_FOUND` y mensaje de unidad no encontrada. |
+| `GET /unidades/1abc` | `400`, `INVALID_ID`. |
+| `GET /unidades?page=0` | `400`, `INVALID_QUERY`. |
+| `GET /unidades?page=1&page=1` | `400`, `INVALID_QUERY` por parámetro repetido. |
+| `GET /unidades?page%5Bvalor%5D=1` | `400`, `INVALID_QUERY` por parámetro estructurado. |
+
+Se pueden ejecutar desde Postman o, para consultas exitosas en PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri 'http://localhost:3000/unidades?consorcio_id=1&sortBy=id&order=desc&page=2&limit=1' | ConvertTo-Json -Depth 6
+Invoke-RestMethod -Uri 'http://localhost:3000/unidades/1' | ConvertTo-Json -Depth 6
+```
+
+En desarrollo local, la API se consulta directamente en el puerto `3000`, sin prefijo `/api`. La ruta `/unidades` del frontend corresponde a su pantalla y todavía no consume estos endpoints.
+
+## Pruebas
+
+Se utiliza Vitest para modelo, repositorio y servicio, y Supertest para comprobar los endpoints a través de la aplicación Express y sus middlewares reales. Las pruebas están en `backend/tests/`, fuera de `src/`, y no se incluyen en el build de producción. La implementación se desarrolló con ciclos RED y GREEN por funcionalidad.
+
+Para ejecutar un archivo específico:
 
 ```bash
 pnpm --filter @civitas/backend test tests/models/UnidadFuncional.test.ts
+pnpm --filter @civitas/backend test tests/repositories/MockUnidadFuncionalRepository.test.ts
+pnpm --filter @civitas/backend test tests/services/UnidadFuncionalService.test.ts
+pnpm --filter @civitas/backend test tests/routes/unidad.routes.test.ts
+```
+
+Para comprobar una parte del repositorio:
+
+```bash
+pnpm --filter @civitas/backend test tests/repositories/MockUnidadFuncionalRepository.test.ts -t "findById"
+pnpm --filter @civitas/backend test tests/repositories/MockUnidadFuncionalRepository.test.ts -t "findAll: paginación"
+pnpm --filter @civitas/backend test tests/repositories/MockUnidadFuncionalRepository.test.ts -t "findAll: ordenamiento"
+pnpm --filter @civitas/backend test tests/repositories/MockUnidadFuncionalRepository.test.ts -t "findAll: filtros"
 ```
 
 Para ejecutar la suite del backend y comprobar su compilación:
@@ -143,4 +192,77 @@ pnpm --filter @civitas/backend test
 pnpm --filter @civitas/backend build
 ```
 
-Este alcance comprende únicamente los dos endpoints GET con datos en memoria. Las escrituras, los validadores de alta y edición, la persistencia con Prisma y la integración de la interfaz se implementarán en sus respectivas tareas.
+Para mantener Vitest abierto al editar:
+
+```bash
+pnpm --filter @civitas/backend test:watch
+```
+
+## Docker
+
+### Desarrollo
+
+Con Docker Desktop iniciado y el motor Linux activo:
+
+```bash
+docker compose up --build --detach --wait
+docker compose ps
+docker compose exec -T backend pnpm test
+```
+
+Para ejecutar solo las pruebas HTTP dentro del contenedor:
+
+```bash
+docker compose exec -T backend pnpm test tests/routes/unidad.routes.test.ts
+```
+
+El Compose levanta PostgreSQL, backend y frontend. El backend sigue consultando fixtures en memoria; no usa PostgreSQL para estos endpoints. Los archivos locales de `backend/` se montan para el desarrollo y las dependencias se mantienen en volúmenes internos. Con los puertos predeterminados, la API está disponible en `http://localhost:3000/unidades`.
+
+Para consultar los logs y retirar los contenedores conservando el volumen de PostgreSQL:
+
+```bash
+docker compose logs --tail 100 backend
+docker compose down
+```
+
+### Comprobación local de producción
+
+La imagen de producción compila TypeScript, incluye los fixtures y ejecuta `node dist/server.js` con el usuario `node`, sin montar el código local. La suite se ejecuta en desarrollo; la imagen de producción se comprueba mediante peticiones HTTP.
+
+Para reproducir la comprobación con los valores locales de `.env.example`, detener primero el entorno de desarrollo y usar un proyecto separado:
+
+```bash
+docker compose down
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml up --build --detach --wait
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml ps
+```
+
+Esto no modifica el `.env` de la raíz. Los comandos suponen que no hay variables de entorno de la terminal que sobrescriban los valores del ejemplo. La API directa queda en `http://localhost:3000/unidades`; Nginx queda en el puerto `5173` y reenvía `http://localhost:5173/api/unidades` al backend quitando el prefijo `/api`. Lo mismo aplica a `/api/unidades/1` y a los parámetros del listado.
+
+Se pueden repetir las consultas de la tabla anterior contra ambas direcciones. Por ejemplo, en PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri 'http://localhost:5173/api/unidades?consorcio_id=1&order=desc' | ConvertTo-Json -Depth 6
+Invoke-RestMethod -Uri 'http://localhost:5173/api/unidades/1' | ConvertTo-Json -Depth 6
+```
+
+Para consultar los logs y finalizar la comprobación:
+
+```bash
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml logs --tail 100 backend
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml down
+```
+
+Los volúmenes de PostgreSQL de desarrollo y producción quedan separados y se conservan al ejecutar `down`.
+
+## Verificación y alcance
+
+La revisión de esta implementación incluyó:
+
+- **147 tests aprobados en cuatro archivos**, tanto en el entorno local como dentro del contenedor de desarrollo.
+- Compilación del backend y comprobación de tipos de los archivos de pruebas.
+- **30 comprobaciones HTTP** contra la API compilada localmente, incluyendo casos de borde.
+- **69 comprobaciones HTTP en Docker**: 23 en desarrollo, 23 contra producción y 23 mediante Nginx, con los mismos cuerpos JSON en los tres accesos.
+- Construcción y arranque de las imágenes de producción y revisión de logs. Para mantener los dos entornos activos durante esa revisión se usaron los puertos `3001` y `5180` en producción; el procedimiento anterior los ejecuta por separado con los valores del ejemplo.
+
+Este alcance comprende únicamente los dos endpoints GET con datos en memoria. Las escrituras, los validadores de alta y edición, la persistencia con Prisma y la integración de la interfaz se implementarán en sus respectivas tareas. La revisión de la implementación por Martín Alcaraz queda pendiente.
