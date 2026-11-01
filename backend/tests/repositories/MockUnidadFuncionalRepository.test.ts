@@ -4,6 +4,63 @@ import { UnidadFuncional } from "../../src/models/UnidadFuncional";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/MockUnidadFuncionalRepository";
 
 describe("MockUnidadFuncionalRepository", () => {
+  describe("findAll: paginación", () => {
+    it.each([
+      {
+        caso: "sin parámetros",
+        query: undefined,
+        esperados: unidades,
+        meta: { page: 1, limit: 10, total: 3, totalPages: 1 },
+      },
+      {
+        caso: "con una consulta vacía",
+        query: {},
+        esperados: unidades,
+        meta: { page: 1, limit: 10, total: 3, totalPages: 1 },
+      },
+      {
+        caso: "con solo limit",
+        query: { limit: 1 },
+        esperados: [unidades[0]],
+        meta: { page: 1, limit: 1, total: 3, totalPages: 3 },
+      },
+      {
+        caso: "con solo page",
+        query: { page: 2 },
+        esperados: [],
+        meta: { page: 2, limit: 10, total: 3, totalPages: 1 },
+      },
+      {
+        caso: "en la primera página de dos registros",
+        query: { page: 1, limit: 2 },
+        esperados: [unidades[0], unidades[1]],
+        meta: { page: 1, limit: 2, total: 3, totalPages: 2 },
+      },
+      {
+        caso: "en la última página incompleta",
+        query: { page: 2, limit: 2 },
+        esperados: [unidades[2]],
+        meta: { page: 2, limit: 2, total: 3, totalPages: 2 },
+      },
+      {
+        caso: "en una página posterior a la última",
+        query: { page: 3, limit: 2 },
+        esperados: [],
+        meta: { page: 3, limit: 2, total: 3, totalPages: 2 },
+      },
+    ])("devuelve datos y metadatos correctos $caso", async ({ query, esperados, meta }) => {
+      const repository = new MockUnidadFuncionalRepository();
+
+      const resultado = await repository.findAll(query);
+
+      expect(resultado.meta).toEqual(meta);
+      expect(JSON.parse(JSON.stringify(resultado.data))).toEqual(esperados);
+      for (const unidad of resultado.data) {
+        expect(unidad).toBeInstanceOf(UnidadFuncional);
+      }
+    });
+  });
+
   describe("findById", () => {
     it.each(unidades)(
       "devuelve la unidad $id del fixture como modelo con todos sus campos",
