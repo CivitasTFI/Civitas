@@ -17,8 +17,17 @@ export class MockUnidadFuncionalRepository implements IUnidadFuncionalRepository
     limit = 10,
     sortBy = "id",
     order = "asc",
+    consorcio_id,
+    piso_dpto = "",
   }: UnidadFuncionalQuery = {}): Promise<PaginatedResponse<UnidadFuncional>> {
-    return paginateMock(this.items, sortBy, page, limit, order);
+    const busqueda = piso_dpto.trim().toLowerCase();
+    const filtrados = this.items.filter(
+      (unidad) =>
+        (consorcio_id === undefined || unidad.consorcio_id === consorcio_id) &&
+        unidad.piso_dpto.toLowerCase().includes(busqueda)
+    );
+
+    return paginateMock(filtrados, sortBy, page, limit, order);
   }
 
   async findById(id: number): Promise<UnidadFuncional | null> {

@@ -6,6 +6,8 @@ export interface UnidadFuncionalQuery {
   limit?: number;
   sortBy?: "id" | "consorcio_id";
   order?: "asc" | "desc";
+  consorcio_id?: number;
+  piso_dpto?: string;
 }
 
 export interface IUnidadFuncionalRepository {
