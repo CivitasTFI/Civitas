@@ -53,6 +53,8 @@ La aplicación queda disponible en `http://localhost:5173`.
 
 Los estilos usan Tailwind CSS y un tema compartido de Civitas. Consultar la [guía de estilos del frontend](docs/frontend.md#estilos-con-tailwind-css) para reutilizar la paleta y la tipografía.
 
+Desde **Ingresar** se accede al login, registro y recuperación de contraseña simulados. Estos flujos funcionan sin backend, sin crear cuentas ni sesiones reales. Las rutas, validaciones y pasos para probarlos están en la [guía de autenticación simulada](docs/frontend.md#autenticación-simulada).
+
 ## Pruebas del frontend
 
 Desde la raíz del proyecto:
@@ -103,6 +105,6 @@ Consultar la [guía de Docker del frontend](docs/frontend.md#docker) para prueba
 
 ## Documentación
 
-- [Frontend: estructura, rutas, componentes reutilizables y pruebas](docs/frontend.md).
+- [Frontend: estructura, rutas, autenticación simulada, componentes reutilizables y pruebas](docs/frontend.md).
 - [Backend: desarrollo y arquitectura](docs/backend.md).
 - [Guía de contribución](CONTRIBUTING.md).
