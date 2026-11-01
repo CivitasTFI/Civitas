@@ -136,7 +136,7 @@ Abrir `http://localhost:5173` y recorrer estos casos con datos ficticios, por ej
 5. Abrir directamente y recargar `/login`, `/registro` y `/recuperar-contrasena`. Probar también `/login/?origen=prueba#formulario`: debe normalizarse a `/login?origen=prueba#formulario`.
 6. Repetir en un ancho de escritorio y uno móvil, comprobando que los campos, botones y enlaces sean utilizables y que no haya desplazamiento horizontal.
 
-La revisión local en Chrome cubrió ambos recorridos completos, validaciones, corrección de contraseñas, teclado, acceso directo, recarga y normalización de rutas. Se comprobaron anchos entre 320 y 1280 píxeles, sin desbordamientos, errores JavaScript ni solicitudes a la API. La verificación de estos flujos en Docker queda pendiente.
+La revisión en Chrome, tanto con Vite local como con Docker en desarrollo y producción, cubrió ambos recorridos completos, validaciones, corrección de contraseñas, teclado, acceso directo, recarga y normalización de rutas. Se comprobaron anchos entre 320 y 1280 píxeles, sin desbordamientos, errores JavaScript ni solicitudes a la API desde los flujos simulados.
 
 ## Layout reutilizable de listados
 
@@ -334,7 +334,7 @@ docker compose --project-name civitas-prod -f docker-compose.prod.yml ps
 
 Nginx resuelve las rutas de la aplicación con `index.html`, por lo que abrir o recargar `/perfil` funciona. Además, reenvía `/api/` al backend quitando ese prefijo; por ejemplo, `/api/health` llega a `/health` del backend. También ofrece `/health` directamente.
 
-La revisión previa del shell y sus estilos incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. Los nuevos flujos de autenticación simulada todavía deben verificarse en Docker. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
+La revisión del shell y sus estilos incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. La verificación de autenticación simulada también pasó en ambos entornos: los 95 tests del frontend aprobaron dentro del contenedor de desarrollo, y los recorridos de registro y recuperación hasta el login y el inicio funcionaron en Chrome. En producción se comprobaron además los recursos CSS/JS compilados y el proxy de Nginx mediante `/health` y `/api/health`. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
 
 Para finalizar la comprobación y volver al entorno de desarrollo:
 
