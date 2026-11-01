@@ -8,6 +8,7 @@ const service = new UnidadFuncionalService(repository);
 const controller = new UnidadFuncionalController(service);
 const router = Router();
 
+router.get("/", controller.listar);
 router.get("/:id", controller.obtenerPorId);
 
 export default router;
