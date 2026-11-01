@@ -4,6 +4,8 @@ import type { PaginatedResponse } from "../types/pagination.types";
 export interface UnidadFuncionalQuery {
   page?: number;
   limit?: number;
+  sortBy?: "id" | "consorcio_id";
+  order?: "asc" | "desc";
 }
 
 export interface IUnidadFuncionalRepository {

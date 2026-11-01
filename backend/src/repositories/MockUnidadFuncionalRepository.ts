@@ -15,8 +15,10 @@ export class MockUnidadFuncionalRepository implements IUnidadFuncionalRepository
   async findAll({
     page = 1,
     limit = 10,
+    sortBy = "id",
+    order = "asc",
   }: UnidadFuncionalQuery = {}): Promise<PaginatedResponse<UnidadFuncional>> {
-    return paginateMock(this.items, "id", page, limit);
+    return paginateMock(this.items, sortBy, page, limit, order);
   }
 
   async findById(id: number): Promise<UnidadFuncional | null> {
