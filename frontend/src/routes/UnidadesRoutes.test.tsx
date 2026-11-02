@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { mockListadoUnidadesVacio } from "../test/mockListadoUnidades";
 
 const pantallas = [
   { ruta: "/unidades", titulo: "Unidades funcionales" },
@@ -27,7 +28,10 @@ function comprobarShellYMenu() {
 describe("Rutas y navegación de Unidades Funcionales", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
+    mockListadoUnidadesVacio();
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it.each(pantallas)("abre $ruta con el shell y la sección activa", ({ ruta, titulo }) => {
     window.history.replaceState(null, "", ruta);

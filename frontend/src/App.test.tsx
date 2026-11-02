@@ -1,11 +1,15 @@
 import { render, screen } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
+import { mockListadoUnidadesVacio } from "./test/mockListadoUnidades";
 
 describe("App", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
+    mockListadoUnidadesVacio();
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it("muestra la presentación de Civitas en la ruta de inicio", () => {
     render(<App />);

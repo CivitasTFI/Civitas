@@ -1,7 +1,8 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App";
+import { mockListadoUnidadesVacio } from "../../test/mockListadoUnidades";
 
 const enlaces = [
   { nombre: "Inicio", ruta: "/", titulo: "Civitas" },
@@ -20,7 +21,10 @@ const enlaces = [
 describe("Menú de navegación principal", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
+    mockListadoUnidadesVacio();
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it.each([...enlaces.map(({ ruta }) => ruta), "/seccion-inexistente"])(
     "muestra los enlaces del menú en %s",

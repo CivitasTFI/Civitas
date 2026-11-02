@@ -1,11 +1,15 @@
 import { render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App";
+import { mockListadoUnidadesVacio } from "../../test/mockListadoUnidades";
 
 describe("Layout global de la aplicación", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
+    mockListadoUnidadesVacio();
   });
+
+  afterEach(() => vi.unstubAllGlobals());
 
   it.each([
     { ruta: "/", titulo: "Civitas" },
