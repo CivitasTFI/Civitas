@@ -50,7 +50,7 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
     const form = screen.getByRole("form", { name: "Buscar unidades funcionales" });
     expect(within(form).getByRole("textbox", { name: "Piso y departamento" })).toHaveValue("");
     expect(within(form).getByRole("spinbutton", { name: "ID de consorcio" })).toHaveDisplayValue("");
-    expect(within(form).getByRole("button", { name: "Buscar", exact: true })).toBeVisible();
+    expect(within(form).getByRole("button", { name: /^Buscar$/ })).toBeVisible();
     expect(within(form).getByRole("button", { name: "Limpiar filtros" })).toBeVisible();
   });
 
@@ -72,7 +72,7 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
 
     await user.type(screen.getByRole("textbox", { name: "Piso y departamento" }), " 4° b ");
     await user.type(screen.getByRole("spinbutton", { name: "ID de consorcio" }), "2");
-    await user.click(screen.getByRole("button", { name: "Buscar", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     const url = new URLSearchParams(window.location.search);
@@ -95,7 +95,7 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
     await abrirListado();
 
     await user.type(screen.getByRole(rol, { name: etiqueta }), valor);
-    await user.click(screen.getByRole("button", { name: "Buscar", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(ultimaConsulta().get(campo)).toBe(valor);
@@ -142,7 +142,7 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
     await user.type(piso, "C");
     await user.clear(consorcio);
     await user.type(consorcio, "3");
-    await user.click(screen.getByRole("button", { name: "Buscar", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
 
     act(() => window.history.back());
@@ -163,7 +163,7 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
       const consorcio = screen.getByRole("spinbutton", { name: "ID de consorcio" });
 
       await user.type(consorcio, valor);
-      await user.click(screen.getByRole("button", { name: "Buscar", exact: true }));
+      await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
 
       expect(consorcio).toBeInvalid();
       expect(fetchMock).toHaveBeenCalledTimes(1);
@@ -183,13 +183,13 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
 
     const piso = screen.getByRole("textbox", { name: "Piso y departamento" });
     await user.type(piso, "B");
-    await user.click(screen.getByRole("button", { name: "Buscar", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     const signalAnterior = fetchMock.mock.calls[1][1]?.signal;
 
     await user.clear(screen.getByRole("textbox", { name: "Piso y departamento" }));
     await user.type(screen.getByRole("textbox", { name: "Piso y departamento" }), "C");
-    await user.click(screen.getByRole("button", { name: "Buscar", exact: true }));
+    await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
     expect(signalAnterior?.aborted).toBe(true);
 

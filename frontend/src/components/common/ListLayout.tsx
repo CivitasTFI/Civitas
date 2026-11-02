@@ -12,6 +12,7 @@ export interface ListLayoutProps<T> {
   items: readonly T[];
   getRowKey: (item: T) => Key;
   actions?: ReactNode;
+  toolbar?: ReactNode;
   content?: ReactNode;
   emptyMessage?: string;
 }
@@ -22,6 +23,7 @@ export default function ListLayout<T>({
   items,
   getRowKey,
   actions,
+  toolbar,
   content,
   emptyMessage = "No hay registros para mostrar.",
 }: ListLayoutProps<T>) {
@@ -36,6 +38,7 @@ export default function ListLayout<T>({
         )}
       </div>
 
+      {toolbar}
       {content ?? (
         <div className="overflow-hidden rounded-xl border border-solid border-civitas-border bg-white">
           <div
