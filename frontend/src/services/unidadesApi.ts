@@ -1,7 +1,7 @@
-import type { UnidadesPaginadas, UnidadesQuery } from "../types/unidad";
+import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/unidad";
 
-type RespuestaListado =
-  | { success: true; data: UnidadesPaginadas }
+type RespuestaApi<T> =
+  | { success: true; data: T }
   | { success: false; error: { code: string; message: string } };
 
 export class UnidadesApiError extends Error {
@@ -19,10 +19,6 @@ export async function listarUnidades(
   query: UnidadesQuery = {},
   options: { signal?: AbortSignal } = {}
 ): Promise<UnidadesPaginadas> {
-  const base = (
-    import.meta.env.VITE_API_URL?.trim() ||
-    (import.meta.env.PROD ? "/api" : "http://localhost:3000")
-  ).replace(/\/+$/, "");
   const params = new URLSearchParams();
 
   for (const [nombre, valor] of Object.entries(query)) {
@@ -30,10 +26,37 @@ export async function listarUnidades(
   }
 
   const search = params.toString();
-  const url = `${base}/unidades${search ? `?${search}` : ""}`;
+  return consultarUnidades<UnidadesPaginadas>(
+    `/unidades${search ? `?${search}` : ""}`,
+    "el listado de unidades funcionales",
+    options
+  );
+}
+
+export async function obtenerUnidad(
+  id: number,
+  options: { signal?: AbortSignal } = {}
+): Promise<UnidadFuncional> {
+  return consultarUnidades<UnidadFuncional>(
+    `/unidades/${id}`,
+    "la unidad funcional",
+    options
+  );
+}
+
+async function consultarUnidades<T>(
+  ruta: string,
+  recurso: string,
+  options: { signal?: AbortSignal }
+): Promise<T> {
+  const base = (
+    import.meta.env.VITE_API_URL?.trim() ||
+    (import.meta.env.PROD ? "/api" : "http://localhost:3000")
+  ).replace(/\/+$/, "");
+  const url = `${base}${ruta}`;
   const response = await fetch(url, { method: "GET", signal: options.signal });
 
-  let payload: RespuestaListado | null;
+  let payload: RespuestaApi<T> | null;
   try {
     payload = await response.json();
   } catch (error) {
@@ -48,7 +71,7 @@ export async function listarUnidades(
     throw new UnidadesApiError(
       response.status,
       error?.code || "HTTP_ERROR",
-      error?.message || "No se pudo consultar el listado de unidades funcionales"
+      error?.message || `No se pudo consultar ${recurso}`
     );
   }
 
@@ -56,7 +79,7 @@ export async function listarUnidades(
     throw new UnidadesApiError(
       response.status,
       "INVALID_RESPONSE",
-      "La API devolvió una respuesta inválida para el listado de unidades funcionales"
+      `La API devolvió una respuesta inválida para ${recurso}`
     );
   }
 
