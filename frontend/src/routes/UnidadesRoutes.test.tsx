@@ -28,7 +28,10 @@ function comprobarShellYMenu() {
 describe("Rutas y navegación de Unidades Funcionales", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
-    mockListadoUnidadesVacio();
+    mockListadoUnidadesVacio([
+      { id: 1, piso_dpto: "3° A", consorcio_id: 1 },
+      { id: 2, piso_dpto: "5° B", consorcio_id: 1 },
+    ]);
   });
 
   afterEach(() => vi.unstubAllGlobals());
@@ -110,7 +113,7 @@ describe("Rutas y navegación de Unidades Funcionales", () => {
       render(<App />);
 
       const main = screen.getByRole("main");
-      const link = within(main).getByRole("link", { name: enlace });
+      const link = await within(main).findByRole("link", { name: enlace });
       expect(link).toHaveAttribute("href", `${destino}${consulta}`);
 
       await user.click(link);

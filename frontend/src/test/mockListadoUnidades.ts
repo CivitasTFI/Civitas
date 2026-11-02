@@ -1,11 +1,15 @@
 import { vi } from "vitest";
+import type { UnidadFuncional } from "../types/unidad";
 
-export function mockListadoUnidadesVacio() {
+export function mockListadoUnidadesVacio(detalles: UnidadFuncional[] = []) {
   const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, options) => {
     const url = new URL(String(input), "http://localhost:5173");
-    if (!url.pathname.endsWith("/unidades") || (options?.method ?? "GET") !== "GET") {
+    const unidad = detalles.find((detalle) => url.pathname.endsWith(`/unidades/${detalle.id}`));
+    if ((options?.method ?? "GET") !== "GET" || (!url.pathname.endsWith("/unidades") && !unidad)) {
       throw new Error(`Petición no prevista en esta prueba: ${url.href}`);
     }
+
+    if (unidad) return Response.json({ success: true, data: unidad });
 
     return Response.json({
       success: true,

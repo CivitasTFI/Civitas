@@ -192,11 +192,13 @@ describe("Paginación de Unidades Funcionales", () => {
     const table = await abrirListado(`/unidades${consulta}`);
     const link = within(table).getByRole("link", { name: "6° B" });
     expect(link).toHaveAttribute("href", `/unidades/21${consulta}`);
+    fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: unidades[2] }));
 
     await user.click(link);
 
     expect(window.location.pathname).toBe("/unidades/21");
     expect(window.location.search).toBe(consulta);
     expect(screen.getByRole("heading", { name: "Detalle de unidad funcional", level: 1 })).toBeVisible();
+    expect(await screen.findByText("6° B", { exact: true })).toBeVisible();
   });
 });
