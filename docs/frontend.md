@@ -41,7 +41,8 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
 | `src/pages/` | Contiene inicio, perfil, pantallas temporales y página de ruta inexistente. |
 | `src/styles/global.css` | Importa Tailwind con Preflight y define la paleta y la tipografía de Civitas mediante `@theme`. |
-| `src/test/setup.ts` | Configura los matchers de Testing Library y la limpieza entre pruebas. |
+| `src/test/setup.ts` | Registra los matchers de Testing Library sobre el `expect` de Vitest del frontend y configura la limpieza entre pruebas. |
+| `src/test/vitest.d.ts` | Extiende los tipos de `Matchers<R, T>` de Vitest con los matchers de jest-dom. |
 | `vite.config.ts` | Configura React, el plugin de Tailwind y el servidor de desarrollo. |
 | `vitest.config.ts` | Integra la configuración de Vite con Vitest y el entorno jsdom. |
 
@@ -136,7 +137,7 @@ La implementación seguirá ciclos RED y GREEN, con commits separados realizados
 
 Las pruebas usarán Vitest, React Testing Library y user-event, con respuestas HTTP controladas para no depender de un backend iniciado. Se mantendrán las pruebas del shell y de los layouts existentes. El cierre incluirá pruebas con la API real, revisión en navegador, Docker y documentación del alcance pendiente del guardado.
 
-En la comprobación inicial de esta base pasaron los 206 tests existentes (147 del backend y 59 del frontend) y la compilación del backend. La compilación local del frontend presentó errores `TS2339` al resolver los tipos de matchers de jest-dom, como `toBeVisible` y `toBeInTheDocument`, aunque sus pruebas se ejecutan correctamente. El problema persistió después de sincronizar dependencias con `pnpm install --frozen-lockfile`; queda pendiente resolverlo antes de incorporar la interfaz. Este paso no modifica el código ni la configuración de pruebas para corregirlo.
+La base cuenta con 206 tests aprobados (147 del backend y 59 del frontend) y compilaciones verificadas de ambas capas. La integración de matchers del frontend registra explícitamente jest-dom sobre su propio `expect` y declara los tipos de `Matchers<R, T>` en `src/test/vitest.d.ts`, compatible con Vitest 5. Esto permite comprobar los tests con TypeScript sin depender de la resolución interna de Vitest desde el paquete de jest-dom.
 
 Si se abre la PR antes de integrar la API, su base temporal será `feature/unidades-api` para revisar únicamente los cambios de frontend. Después del merge de la API se ajustará la base a `develop`, resolviendo las diferencias que correspondan. La revisión de la interfaz estará a cargo de Martín Alcaraz.
 
@@ -238,6 +239,8 @@ El botón de cancelar usa `type="button"` para evitar que envíe el formulario. 
 ## Pruebas
 
 Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil y ambos layouts reutilizables.
+
+`src/test/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `src/test/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. Este archivo está incluido mediante `src` en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
 
 Ejecutar toda la suite del frontend:
 
