@@ -95,6 +95,51 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 
 Las URLs con barra final se normalizan: `/perfil/` pasa a `/perfil`. Se conservan los parámetros de consulta, el fragmento y el estado de navegación; la redirección reemplaza la entrada del historial. Una ruta desconocida sigue mostrando la página de error aunque tenga barra final.
 
+## Preparación de la interfaz de Unidades Funcionales
+
+La rama `feature/unidades-ui` parte de `feature/unidades-api`, que contiene el shell, Tailwind, los layouts reutilizables y los endpoints de lectura de Unidades. La autenticación se revisa en una rama independiente y no es un prerrequisito de esta interfaz. Este apartado documenta el contrato y el alcance acordados: las nuevas pantallas y el adaptador HTTP todavía no están implementados en este paso de preparación.
+
+### Rutas previstas
+
+| Ruta | Pantalla |
+| --- | --- |
+| `/unidades` | Listado conectado a la API, búsqueda, filtro y paginación. |
+| `/unidades/nueva` | Formulario de alta navegable y validado. |
+| `/unidades/:id` | Detalle conectado a la API. |
+| `/unidades/:id/editar` | Formulario de edición precargado desde la API. |
+
+Las pantallas reutilizarán el shell y las clases del tema de Tailwind. El listado usará `ListLayout` y los formularios usarán `FormLayout`. El menú mantendrá activa la sección de Unidades en sus subrutas. Las pruebas comprobarán también el acceso directo y la normalización de barras finales.
+
+### Contrato de datos y consultas
+
+La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-lectura-de-unidades-funcionales). El frontend consultará la API mediante un adaptador acotado a Unidades, sin cargar los fixtures JSON del backend en las pantallas. El adaptador se podrá integrar posteriormente con el cliente HTTP compartido de la tarea de integración Front/Back.
+
+- `GET /unidades`: el cuerpo JSON contiene los registros en `data.data` y los metadatos en `data.meta` (`page`, `limit`, `total` y `totalPages`).
+- `GET /unidades/:id`: el cuerpo JSON contiene la unidad en `data`.
+- Los errores de la API tienen `success: false` y un objeto `error` con `code` y `message`; el detalle deberá distinguir una unidad inexistente de un fallo de conexión.
+
+El listado enviará `piso_dpto` para la búsqueda parcial y `consorcio_id` para el filtro exacto. La API resolverá los filtros y la paginación; el frontend mostrará los resultados y los metadatos recibidos. El orden inicial será por `id` ascendente. La página y el límite predeterminados serán `1` y `10`; el selector de cantidad incluirá `2` para poder recorrer los tres fixtures actuales.
+
+Los filtros aplicados, la página y el límite quedarán reflejados en la URL. Buscar, limpiar filtros o cambiar el límite reiniciará la página a `1`. La navegación al detalle y a edición conservará la consulta necesaria para regresar al listado. El indicador de registros y los controles de anterior/siguiente se calcularán con los metadatos, contemplando listados vacíos y páginas fuera de rango. Las pantallas incluirán estados de carga y error y permitirán reintentar las consultas.
+
+La configuración prevista del adaptador usará `VITE_API_URL` cuando esté definida para el frontend, con `http://localhost:3000` como valor local predeterminado y `/api` como valor predeterminado en producción con Nginx. El Compose de desarrollo ya proporciona esa variable al frontend. Un `.env` de la raíz no se carga automáticamente en Vite, cuya raíz es `frontend/`; la configuración local de la variable y sus pruebas se incorporarán con el adaptador. Este paso no cambia archivos de entorno ni la configuración de Vite o Docker.
+
+### Alcance de los formularios
+
+Alta y edición permitirán completar y validar `piso_dpto` y `consorcio_id`. El piso/departamento será obligatorio, tendrá hasta 20 caracteres y no aceptará solo espacios. El ID de consorcio será un entero seguro positivo; inicialmente se ingresará como número porque esta base todavía no ofrece un endpoint de Consorcios. El ID de la unidad no se ingresará manualmente en el alta. La edición cargará los datos mediante `GET /unidades/:id` y permitirá cancelar hacia el detalle.
+
+El guardado queda pendiente de la tarea posterior de CRUD: actualmente no existen `POST /unidades` ni `PUT/PATCH /unidades/:id`. Los formularios deberán comunicar esa limitación y no simular un guardado exitoso ni realizar peticiones de escritura a endpoints inexistentes. El criterio de aceptación que exige conectar el guardado no se considerará cumplido hasta incorporar esos endpoints.
+
+### Desarrollo por incrementos
+
+La implementación seguirá ciclos RED y GREEN, con commits separados realizados por el implementador, en este orden: consulta HTTP del listado; rutas y navegación; listado conectado y sus estados; búsqueda y filtro; paginación; consulta y pantalla de detalle; formulario de alta; formulario de edición. El refactor se hará cuando resulte necesario. Cada incremento incluirá el comando de pruebas del archivo o funcionalidad correspondiente.
+
+Las pruebas usarán Vitest, React Testing Library y user-event, con respuestas HTTP controladas para no depender de un backend iniciado. Se mantendrán las pruebas del shell y de los layouts existentes. El cierre incluirá pruebas con la API real, revisión en navegador, Docker y documentación del alcance pendiente del guardado.
+
+En la comprobación inicial de esta base pasaron los 206 tests existentes (147 del backend y 59 del frontend) y la compilación del backend. La compilación local del frontend presentó errores `TS2339` al resolver los tipos de matchers de jest-dom, como `toBeVisible` y `toBeInTheDocument`, aunque sus pruebas se ejecutan correctamente. El problema persistió después de sincronizar dependencias con `pnpm install --frozen-lockfile`; queda pendiente resolverlo antes de incorporar la interfaz. Este paso no modifica el código ni la configuración de pruebas para corregirlo.
+
+Si se abre la PR antes de integrar la API, su base temporal será `feature/unidades-api` para revisar únicamente los cambios de frontend. Después del merge de la API se ajustará la base a `develop`, resolviendo las diferencias que correspondan. La revisión de la interfaz estará a cargo de Martín Alcaraz.
+
 ## Layout reutilizable de listados
 
 `ListLayout<T>` recibe los registros y la definición de columnas desde la pantalla que lo utiliza.
