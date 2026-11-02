@@ -1,6 +1,7 @@
 import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
+import UnidadesPagination from "../components/unidades/UnidadesPagination";
 import { listarUnidades } from "../services/unidadesApi";
 import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/unidad";
 
@@ -98,6 +99,13 @@ export default function UnidadesPage() {
     aplicarFiltros(piso, consorcio);
   };
 
+  const cambiarPaginacion = (page: number, limit: number) => {
+    const params = new URLSearchParams(search);
+    params.set("page", String(page));
+    params.set("limit", String(limit));
+    setSearchParams(params);
+  };
+
   const filtros = (
     <form
       aria-label="Buscar unidades funcionales"
@@ -184,15 +192,20 @@ export default function UnidadesPage() {
   ) : undefined;
 
   return (
-    <ListLayout
-      title="Unidades funcionales"
-      columns={columns}
-      items={listado.estado === "listo" ? listado.resultado.data : []}
-      getRowKey={(unidad) => unidad.id}
-      actions={nuevaUnidad}
-      toolbar={filtros}
-      content={content}
-      emptyMessage="No hay unidades funcionales para mostrar."
-    />
+    <>
+      <ListLayout
+        title="Unidades funcionales"
+        columns={columns}
+        items={listado.estado === "listo" ? listado.resultado.data : []}
+        getRowKey={(unidad) => unidad.id}
+        actions={nuevaUnidad}
+        toolbar={filtros}
+        content={content}
+        emptyMessage="No hay unidades funcionales para mostrar."
+      />
+      {listado.estado === "listo" && (
+        <UnidadesPagination resultado={listado.resultado} onChange={cambiarPaginacion} />
+      )}
+    </>
   );
 }
