@@ -1,0 +1,14 @@
+import { Router } from "express";
+import { UnidadFuncionalController } from "../controllers/UnidadFuncionalController";
+import { MockUnidadFuncionalRepository } from "../repositories/MockUnidadFuncionalRepository";
+import { UnidadFuncionalService } from "../services/UnidadFuncionalService";
+
+const repository = new MockUnidadFuncionalRepository();
+const service = new UnidadFuncionalService(repository);
+const controller = new UnidadFuncionalController(service);
+const router = Router();
+
+router.get("/", controller.listar);
+router.get("/:id", controller.obtenerPorId);
+
+export default router;

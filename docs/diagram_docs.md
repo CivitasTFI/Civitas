@@ -80,7 +80,7 @@ El sistema se divide en tres capas principales:
 | Campo | Tipo de Dato | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
 | `id` | INT | PK, AUTO_INCREMENT | Identificador único de la UF. |
-| `piso_depto` | VARCHAR(20) | NOT NULL | Nivel y departamento (Ej: 4° B). |
+| `piso_dpto` | VARCHAR(20) | NOT NULL | Nivel y departamento (Ej: 4° B). |
 | `consorcio_id` | INT | FK (`CONSORCIOS.id`), NOT NULL | Consorcio al que pertenece. |
 
 ---
