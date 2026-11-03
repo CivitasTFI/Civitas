@@ -54,6 +54,10 @@ describe("Rutas y navegación de Unidades Funcionales", () => {
 
       render(<App />);
 
+      if (ruta.endsWith("/editar")) {
+        await screen.findByRole("form", { name: "Editar unidad funcional" });
+      }
+
       expect(
         await within(screen.getByRole("main")).findByRole("heading", {
           name: titulo,
@@ -112,6 +116,10 @@ describe("Rutas y navegación de Unidades Funcionales", () => {
 
       render(<App />);
 
+      if (origen.endsWith("/editar")) {
+        await screen.findByRole("form", { name: "Editar unidad funcional" });
+      }
+
       const main = screen.getByRole("main");
       const link = await within(main).findByRole("link", { name: enlace });
       expect(link).toHaveAttribute("href", `${destino}${consulta}`);
@@ -120,6 +128,9 @@ describe("Rutas y navegación de Unidades Funcionales", () => {
 
       expect(window.location.pathname).toBe(destino);
       expect(window.location.search).toBe(consulta);
+      if (destino.endsWith("/editar")) {
+        await screen.findByRole("form", { name: "Editar unidad funcional" });
+      }
       expect(
         await within(main).findByRole("heading", { name: titulo, level: 1 })
       ).toBeVisible();

@@ -1,12 +1,14 @@
-import { useState, type SubmitEventHandler } from "react";
+import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
+import { obtenerUnidad, UnidadesApiError } from "../services/unidadesApi";
+import type { UnidadFuncional } from "../types/unidad";
 
 const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
-function NuevaUnidadForm({ search }: { search: string }) {
-  const [piso, setPiso] = useState("");
-  const [consorcio, setConsorcio] = useState("");
+function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncional }) {
+  const [piso, setPiso] = useState(unidad?.piso_dpto ?? "");
+  const [consorcio, setConsorcio] = useState(String(unidad?.consorcio_id ?? ""));
   const [validado, setValidado] = useState(false);
 
   const validar: SubmitEventHandler<HTMLFormElement> = (event) => {
@@ -15,12 +17,15 @@ function NuevaUnidadForm({ search }: { search: string }) {
 
   return (
     <FormLayout
-      title="Nueva unidad funcional"
+      title={unidad ? "Editar unidad funcional" : "Nueva unidad funcional"}
       onSubmit={validar}
       actions={
         <>
-          <Link to={{ pathname: "/unidades", search }} className={linkClassName}>
-            Volver al listado
+          <Link
+            to={{ pathname: unidad ? `/unidades/${unidad.id}` : "/unidades", search }}
+            className={linkClassName}
+          >
+            {unidad ? "Cancelar" : "Volver al listado"}
           </Link>
           <button type="submit">Validar datos</button>
         </>
@@ -70,24 +75,88 @@ function NuevaUnidadForm({ search }: { search: string }) {
   );
 }
 
-export default function UnidadFormPage() {
-  const { id } = useParams();
-  const { search } = useLocation();
-  const isEditing = id !== undefined;
+type EstadoEdicion =
+  | { estado: "cargando" }
+  | { estado: "listo"; unidad: UnidadFuncional }
+  | { estado: "no-encontrada" }
+  | { estado: "error" };
 
-  if (!isEditing) return <NuevaUnidadForm search={search} />;
+function EditarUnidadForm({ id, search }: { id: string; search: string }) {
+  const numeroId = Number(id);
+  const idValido = /^\d+$/.test(id) && Number.isSafeInteger(numeroId) && numeroId > 0;
+  const [detalle, setDetalle] = useState<EstadoEdicion>({ estado: "cargando" });
+  const [intento, setIntento] = useState(0);
+
+  useEffect(() => {
+    if (!idValido) return;
+
+    const controller = new AbortController();
+    setDetalle({ estado: "cargando" });
+    obtenerUnidad(numeroId, { signal: controller.signal })
+      .then((unidad) => {
+        if (!controller.signal.aborted) setDetalle({ estado: "listo", unidad });
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        const estado = error instanceof UnidadesApiError && error.status === 404
+          ? "no-encontrada"
+          : "error";
+        setDetalle({ estado });
+      });
+
+    return () => controller.abort();
+  }, [id, numeroId, idValido, intento]);
+
+  if (idValido && detalle.estado === "listo") {
+    return <UnidadForm search={search} unidad={detalle.unidad} />;
+  }
+
+  const mensaje = !idValido
+    ? "ID de unidad funcional inválido."
+    : detalle.estado === "no-encontrada"
+      ? "Unidad funcional no encontrada."
+      : detalle.estado === "error"
+        ? "No se pudo cargar la unidad funcional."
+        : undefined;
+  const volverAlListado = !idValido || detalle.estado === "no-encontrada";
 
   return (
     <>
-      <h1 className="mb-6">
-        {isEditing ? "Editar unidad funcional" : "Nueva unidad funcional"}
-      </h1>
+      <h1 className="mb-6">Editar unidad funcional</h1>
+      {idValido && detalle.estado === "cargando" && (
+        <p role="status" className="m-0 mb-6 text-civitas-text-muted">
+          Cargando unidad…
+        </p>
+      )}
+      {mensaje && (
+        <div className="mb-6 rounded-xl border border-solid border-civitas-border bg-white p-6 [@media(width<=600px)]:p-4">
+          <p role="alert" className="m-0">{mensaje}</p>
+          {idValido && detalle.estado === "error" && (
+            <button
+              type="button"
+              onClick={() => setIntento((valor) => valor + 1)}
+              className="mt-4 cursor-pointer rounded-md border border-solid border-civitas-accent bg-civitas-accent px-3.5 py-2.5 text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent"
+            >
+              Reintentar
+            </button>
+          )}
+        </div>
+      )}
       <Link
-        to={{ pathname: isEditing ? `/unidades/${id}` : "/unidades", search }}
+        to={{ pathname: volverAlListado ? "/unidades" : `/unidades/${id}`, search }}
         className={linkClassName}
       >
-        {isEditing ? "Cancelar" : "Volver al listado"}
+        {volverAlListado ? "Volver al listado" : "Cancelar"}
       </Link>
     </>
   );
+}
+
+export default function UnidadFormPage() {
+  const { id } = useParams();
+  const { search } = useLocation();
+
+  if (id === undefined) return <UnidadForm search={search} />;
+
+  return <EditarUnidadForm key={id} id={id} search={search} />;
 }
