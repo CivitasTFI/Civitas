@@ -1,11 +1,14 @@
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import HomePage from "../pages/HomePage";
+import LoginPage from "../pages/LoginPage";
 import NotFoundPage from "../pages/NotFoundPage";
+import PasswordRecoveryPage from "../pages/PasswordRecoveryPage";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import ProfilePage from "../pages/ProfilePage";
 import UnidadDetailPage from "../pages/UnidadDetailPage";
 import UnidadFormPage from "../pages/UnidadFormPage";
 import UnidadesPage from "../pages/UnidadesPage";
+import RegisterPage from "../pages/RegisterPage";
 
 export default function AppRoutes() {
   const location = useLocation();
@@ -24,6 +27,9 @@ export default function AppRoutes() {
   return (
     <Routes>
       <Route path="/" element={<HomePage />} />
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/registro" element={<RegisterPage />} />
+      <Route path="/recuperar-contrasena" element={<PasswordRecoveryPage />} />
       <Route path="/consorcios" element={<PlaceholderPage title="Consorcios" />} />
       <Route path="/unidades" element={<UnidadesPage />} />
       <Route path="/unidades/nueva" element={<UnidadFormPage />} />

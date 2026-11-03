@@ -59,21 +59,7 @@ Los formularios permiten completar y validar los datos. El guardado está pendie
 
 Los estilos usan Tailwind CSS y un tema compartido de Civitas. Consultar la [guía de estilos del frontend](docs/frontend.md#estilos-con-tailwind-css) para reutilizar la paleta y la tipografía.
 
-## Pruebas del backend
-
-Desde la raíz del proyecto:
-
-```bash
-pnpm --filter @civitas/backend test
-```
-
-Para comprobar únicamente los endpoints de Unidades Funcionales:
-
-```bash
-pnpm --filter @civitas/backend test tests/routes/unidad.routes.test.ts
-```
-
-Los comandos por capa y funcionalidad están en la [guía de pruebas del backend](docs/backend.md#pruebas).
+Desde **Ingresar** se accede al login, registro y recuperación de contraseña simulados. Estos flujos funcionan sin backend, sin crear cuentas ni sesiones reales. Las rutas, validaciones y pasos para probarlos están en la [guía de autenticación simulada](docs/frontend.md#autenticación-simulada).
 
 ## Pruebas del frontend
 
@@ -135,4 +121,6 @@ La [guía de Docker del backend](docs/backend.md#docker) incluye los tests en el
 
 - [Frontend: Unidades Funcionales, rutas, componentes reutilizables, pruebas y Docker](docs/frontend.md).
 - [Backend: arquitectura, API de Unidades Funcionales, pruebas y Docker](docs/backend.md).
+- [Frontend: estructura, rutas, autenticación simulada, componentes reutilizables y pruebas](docs/frontend.md).
+- [Backend: desarrollo y arquitectura](docs/backend.md).
 - [Guía de contribución](CONTRIBUTING.md).
