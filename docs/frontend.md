@@ -8,7 +8,7 @@ La estructura global incluye header, footer, menú de navegación y contenido pr
 
 La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios, unidades funcionales, residentes, profesionales y reclamos tienen pantallas temporales; sus listados, formularios y conexión con la API se incorporarán en las tareas de cada funcionalidad.
 
-`ListLayout` y `FormLayout` están disponibles para reutilizarse, pero todavía no se montan en esas pantallas temporales. La autenticación, la edición del perfil y la persistencia quedan pendientes de sus respectivas tareas.
+`ListLayout` y `FormLayout` están disponibles para reutilizarse, pero todavía no se montan en esas pantallas temporales. Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La autenticación real, la edición del perfil y la persistencia quedan pendientes de sus respectivas tareas.
 
 El header utiliza una marca provisional con la letra **C** y el nombre **Civitas**. Cuando esté disponible el logo oficial, se podrá integrar en `Brand.tsx` y ajustar sus clases de Tailwind. Los colores compartidos se configuran en el tema de `global.css`.
 
@@ -39,7 +39,10 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/components/common/Brand.tsx` | Muestra la marca provisional del header. |
 | `src/components/common/ListLayout.tsx` | Presenta tablas con columnas, registros y acciones configurables. |
 | `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
-| `src/pages/` | Contiene inicio, perfil, pantallas temporales y página de ruta inexistente. |
+| `src/pages/` | Contiene inicio, perfil, autenticación simulada, pantallas temporales y página de ruta inexistente. |
+| `src/pages/LoginPage.tsx` | Simula el ingreso y redirige al inicio. |
+| `src/pages/RegisterPage.tsx` | Valida los campos del registro y muestra su confirmación simulada. |
+| `src/pages/PasswordRecoveryPage.tsx` | Muestra el formulario y la confirmación de recuperación simulada. |
 | `src/styles/global.css` | Importa Tailwind con Preflight y define la paleta y la tipografía de Civitas mediante `@theme`. |
 | `src/test/setup.ts` | Registra los matchers de Testing Library sobre el `expect` de Vitest del frontend y configura la limpieza entre pruebas. |
 | `src/test/vitest.d.ts` | Extiende los tipos de `Matchers<R, T>` de Vitest con los matchers de jest-dom. |
@@ -84,6 +87,9 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | Ruta | Pantalla actual |
 | --- | --- |
 | `/` | Inicio y presentación de Civitas. |
+| `/login` | Formulario de ingreso simulado. |
+| `/registro` | Formulario de creación de cuenta simulada. |
+| `/recuperar-contrasena` | Formulario de solicitud de recuperación simulada. |
 | `/consorcios` | Pantalla temporal de consorcios. |
 | `/unidades` | Pantalla temporal de unidades funcionales. |
 | `/residentes` | Pantalla temporal de residentes. |
@@ -95,6 +101,43 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 `Navigation` usa `NavLink` de `react-router` con coincidencia completa (`end`). Al agregar una sección al menú, se debe definir su ruta en `AppRoutes.tsx` y su enlace en `Navigation.tsx`. Las páginas reciben la estructura compartida a través de `AppLayout`; no necesitan agregar header, footer ni menú.
 
 Las URLs con barra final se normalizan: `/perfil/` pasa a `/perfil`. Se conservan los parámetros de consulta, el fragmento y el estado de navegación; la redirección reemplaza la entrada del historial. Una ruta desconocida sigue mostrando la página de error aunque tenga barra final.
+
+## Autenticación simulada
+
+El enlace **Ingresar** del header lleva a `/login`. Desde allí se puede acceder a **Crear cuenta** y **Olvidé mi contraseña**; ambas pantallas permiten volver al login. Las tres conservan el header, el footer y el menú compartidos, y sus estilos usan `FormLayout` y las clases del tema de Tailwind.
+
+| Pantalla | Campos obligatorios | Resultado de un envío válido |
+| --- | --- | --- |
+| Login | Correo electrónico y contraseña. | Redirige a `/`, reemplazando la entrada del login en el historial. |
+| Registro | Nombre, apellido, correo electrónico, contraseña y confirmación de contraseña. | Reemplaza el formulario por el mensaje «Cuenta creada de forma simulada» y conserva el enlace al login. |
+| Recuperación | Correo electrónico. | Reemplaza el formulario por el mensaje «Solicitud de recuperación simulada» y conserva el enlace al login. |
+
+Los campos usan `required` y los correos usan `type="email"`. El navegador impide enviar formularios con campos obligatorios vacíos o correos con formato inválido. El texto y el idioma de esos avisos dependen del navegador, incluido el navegador integrado de VS Code.
+
+En el registro, las contraseñas deben coincidir. Si son distintas, se muestra **Las contraseñas no coinciden.** mediante `role="alert"`; el campo de confirmación queda marcado con `aria-invalid` y asociado al mensaje con `aria-describedby`. Se pueden corregir las contraseñas y volver a enviar. Las confirmaciones de registro y recuperación usan `role="status"`.
+
+El login acepta cualquier correo con formato válido y una contraseña no vacía, sin exigir un registro previo. No se crean cuentas ni sesiones reales, no se almacenan credenciales en `localStorage` o `sessionStorage`, y no se realizan llamadas a la API ni envíos de correo. Las confirmaciones son estado local de la pantalla: al recargar o salir y volver a entrar se muestra nuevamente el formulario.
+
+Las rutas internas siguen siendo accesibles sin iniciar sesión y el perfil conserva sus datos ficticios; los datos ingresados en estos formularios no lo actualizan. El destino del login es el inicio existente; el desarrollo del Home/Dashboard corresponde a su propia tarea. La revisión de esta implementación por Martín Alcaraz queda pendiente.
+
+### Comprobación en el navegador
+
+Iniciar únicamente el frontend:
+
+```bash
+pnpm --filter @civitas/frontend dev
+```
+
+Abrir `http://localhost:5173` y recorrer estos casos con datos ficticios, por ejemplo `ana.garcia@example.com` y `clave-demo`:
+
+1. Entrar por **Ingresar**. Intentar enviar el login vacío y luego con `correo-invalido`: debe permanecer en `/login` y mostrar la validación nativa. Con un correo válido y contraseña, debe ir a `/`.
+2. Volver al login y elegir **Crear cuenta**. Verificar los campos obligatorios y el formato del correo. Completar el formulario con contraseñas distintas: debe mostrar el error sin confirmar el registro. Corregirlas y reenviar: debe aparecer la confirmación simulada. Usar **Volver a iniciar sesión** y comprobar el ingreso al inicio.
+3. Desde el login elegir **Olvidé mi contraseña**. Un correo vacío o inválido debe impedir el envío. Con un correo válido debe aparecer la confirmación simulada, sin recibirse ningún correo. Volver al login y completar el ingreso.
+4. Recorrer los controles con `Tab` y comprobar el foco visible. Enviar login y recuperación con `Enter` desde el último campo.
+5. Abrir directamente y recargar `/login`, `/registro` y `/recuperar-contrasena`. Probar también `/login/?origen=prueba#formulario`: debe normalizarse a `/login?origen=prueba#formulario`.
+6. Repetir en un ancho de escritorio y uno móvil, comprobando que los campos, botones y enlaces sean utilizables y que no haya desplazamiento horizontal.
+
+La revisión en Chrome, tanto con Vite local como con Docker en desarrollo y producción, cubrió ambos recorridos completos, validaciones, corrección de contraseñas, teclado, acceso directo, recarga y normalización de rutas. Se comprobaron anchos entre 320 y 1280 píxeles, sin desbordamientos, errores JavaScript ni solicitudes a la API desde los flujos simulados.
 
 ## Layout reutilizable de listados
 
@@ -193,7 +236,7 @@ El botón de cancelar usa `type="button"` para evitar que envíe el formulario. 
 
 ## Pruebas
 
-Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil y ambos layouts reutilizables.
+Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil, ambos layouts reutilizables y los formularios y flujos de autenticación simulada.
 
 `src/test/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `src/test/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. Este archivo está incluido mediante `src` en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
 
@@ -213,6 +256,17 @@ pnpm --filter @civitas/frontend test src/pages/ProfilePage.test.tsx
 pnpm --filter @civitas/frontend test src/components/common/ListLayout.test.tsx
 pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
 ```
+
+Para comprobar la autenticación simulada por separado:
+
+```bash
+pnpm --filter @civitas/frontend test src/routes/AuthRoutes.test.tsx
+pnpm --filter @civitas/frontend test src/pages/LoginPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/RegisterPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/PasswordRecoveryPage.test.tsx
+```
+
+Estos archivos verifican las rutas y enlaces, la conservación del shell, los campos obligatorios, el formato del correo, la coincidencia y corrección de contraseñas, las confirmaciones simuladas y la redirección al inicio. El envío con `Enter` está cubierto en login y recuperación. Los avisos nativos se comprueban por la validez de los campos, sin depender del idioma del navegador.
 
 Para comprobar únicamente los casos de URLs con barra final:
 
@@ -283,7 +337,7 @@ docker compose --project-name civitas-prod -f docker-compose.prod.yml ps
 
 Nginx resuelve las rutas de la aplicación con `index.html`, por lo que abrir o recargar `/perfil` funciona. Además, reenvía `/api/` al backend quitando ese prefijo; por ejemplo, `/api/health` llega a `/health` del backend. También ofrece `/health` directamente.
 
-La revisión local incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
+La revisión del shell y sus estilos incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. La verificación de autenticación simulada también pasó en ambos entornos: los 95 tests del frontend aprobaron dentro del contenedor de desarrollo, y los recorridos de registro y recuperación hasta el login y el inicio funcionaron en Chrome. En producción se comprobaron además los recursos CSS/JS compilados y el proxy de Nginx mediante `/health` y `/api/health`. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
 
 Para finalizar la comprobación y volver al entorno de desarrollo:
 
