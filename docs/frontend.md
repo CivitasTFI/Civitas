@@ -6,9 +6,9 @@ El frontend usa React, TypeScript, Vite, React Router y Tailwind CSS 4, integrad
 
 La estructura global incluye header, footer, menú de navegación y contenido principal compartidos por todas las pantallas, incluida la página de ruta inexistente. La navegación se adapta a pantallas pequeñas y señala la sección activa.
 
-La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios, unidades funcionales, residentes, profesionales y reclamos tienen pantallas temporales; sus listados, formularios y conexión con la API se incorporarán en las tareas de cada funcionalidad.
+Unidades Funcionales incluye listado conectado a la API mock, búsqueda, filtro por consorcio, paginación, detalle y formularios navegables de alta y edición. Los formularios validan los datos; el guardado queda pendiente del CRUD.
 
-`ListLayout` y `FormLayout` están disponibles para reutilizarse, pero todavía no se montan en esas pantallas temporales. La autenticación, la edición del perfil y la persistencia quedan pendientes de sus respectivas tareas.
+La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios, residentes, profesionales y reclamos mantienen pantallas temporales. Unidades reutiliza `ListLayout` y `FormLayout`. La autenticación se desarrolla en una rama independiente; esta interfaz no requiere sesión. La edición del perfil y la persistencia quedan fuera de este alcance.
 
 El header utiliza una marca provisional con la letra **C** y el nombre **Civitas**. Cuando esté disponible el logo oficial, se podrá integrar en `Brand.tsx` y ajustar sus clases de Tailwind. Los colores compartidos se configuran en el tema de `global.css`.
 
@@ -18,7 +18,13 @@ El header utiliza una marca provisional con la letra **C** y el nombre **Civitas
 pnpm --filter @civitas/frontend dev
 ```
 
-Abre el frontend en `http://localhost:5173`. La estructura actual puede recorrerse sin iniciar el backend.
+Abre el frontend en `http://localhost:5173`. Para consultar el listado, el detalle y la edición de Unidades, también debe estar iniciado el backend en `http://localhost:3000`. Se pueden levantar ambos desde la raíz con:
+
+```bash
+pnpm dev
+```
+
+Abrir `http://localhost:5173/unidades`. La API local consulta fixtures en memoria, por lo que no requiere PostgreSQL. El shell, el perfil y el formulario de alta pueden recorrerse sin la API; las pantallas que consultan datos mostrarán un error recuperable si no logran conectarse.
 
 ```bash
 pnpm --filter @civitas/frontend build
@@ -39,14 +45,20 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/components/common/Brand.tsx` | Muestra la marca provisional del header. |
 | `src/components/common/ListLayout.tsx` | Presenta tablas con columnas, registros y acciones configurables. |
 | `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
-| `src/pages/` | Contiene inicio, perfil, pantallas temporales y página de ruta inexistente. |
+| `src/pages/` | Contiene inicio, perfil, Unidades, pantallas temporales y página de ruta inexistente. |
+| `src/pages/UnidadesPage.tsx` | Gestiona la consulta del listado, los filtros, la URL y los estados de carga, vacío y error. |
+| `src/pages/UnidadDetailPage.tsx` | Consulta una unidad por ID y permite volver al listado o abrir edición. |
+| `src/pages/UnidadFormPage.tsx` | Comparte los campos y validaciones de alta y edición; precarga la edición desde la API. |
+| `src/components/unidades/UnidadesPagination.tsx` | Muestra el rango de registros, la página y los controles de paginación. |
+| `src/services/unidadesApi.ts` | Implementa `listarUnidades`, `obtenerUnidad` y `UnidadesApiError`. |
+| `src/types/unidad.ts` | Define la unidad, la consulta del listado y el resultado paginado. |
 | `src/styles/global.css` | Importa Tailwind con Preflight y define la paleta y la tipografía de Civitas mediante `@theme`. |
 | `src/test/setup.ts` | Registra los matchers de Testing Library sobre el `expect` de Vitest del frontend y configura la limpieza entre pruebas. |
 | `src/test/vitest.d.ts` | Extiende los tipos de `Matchers<R, T>` de Vitest con los matchers de jest-dom. |
 | `vite.config.ts` | Configura React, el plugin de Tailwind y el servidor de desarrollo. |
 | `vitest.config.ts` | Integra la configuración de Vite con Vitest y el entorno jsdom. |
 
-Los componentes definen sus estilos mediante clases de Tailwind en `className`. Se eliminaron `ProfilePage.css`, `ListLayout.css` y `FormLayout.css`; el único archivo CSS propio es `src/styles/global.css`. Las pruebas se ubican junto al archivo que verifican, con extensión `.test.tsx`.
+Los componentes definen sus estilos mediante clases de Tailwind en `className`. Se eliminaron `ProfilePage.css`, `ListLayout.css` y `FormLayout.css`; el único archivo CSS propio es `src/styles/global.css`. Las pruebas se ubican junto al archivo que verifican, con extensión `.test.ts` o `.test.tsx`.
 
 ## Estilos con Tailwind CSS
 
@@ -85,61 +97,110 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | --- | --- |
 | `/` | Inicio y presentación de Civitas. |
 | `/consorcios` | Pantalla temporal de consorcios. |
-| `/unidades` | Pantalla temporal de unidades funcionales. |
+| `/unidades` | Listado conectado a la API, búsqueda, filtro y paginación. |
+| `/unidades/nueva` | Formulario de alta navegable y validado, sin guardado. |
+| `/unidades/:id` | Detalle conectado a la API. |
+| `/unidades/:id/editar` | Formulario de edición precargado desde la API, sin guardado. |
 | `/residentes` | Pantalla temporal de residentes. |
 | `/profesionales` | Pantalla temporal de profesionales. |
 | `/reclamos` | Pantalla temporal de reclamos. |
 | `/perfil` | Perfil con datos ficticios de contacto y rol. |
 | Cualquier ruta no definida | Página no encontrada. |
 
-`Navigation` usa `NavLink` de `react-router` con coincidencia completa (`end`). Al agregar una sección al menú, se debe definir su ruta en `AppRoutes.tsx` y su enlace en `Navigation.tsx`. Las páginas reciben la estructura compartida a través de `AppLayout`; no necesitan agregar header, footer ni menú.
+`Navigation` usa `NavLink` de `react-router`. La sección de Unidades se mantiene activa en alta, detalle y edición; el resto de los enlaces usa coincidencia completa (`end`). Una ruta desconocida, como `/unidades/1/otra-seccion`, muestra la página de error sin activar Unidades. Al agregar una sección al menú, se debe definir su ruta en `AppRoutes.tsx` y su enlace en `Navigation.tsx`. Las páginas reciben la estructura compartida a través de `AppLayout`; no necesitan agregar header, footer ni menú.
 
 Las URLs con barra final se normalizan: `/perfil/` pasa a `/perfil`. Se conservan los parámetros de consulta, el fragmento y el estado de navegación; la redirección reemplaza la entrada del historial. Una ruta desconocida sigue mostrando la página de error aunque tenga barra final.
 
-## Preparación de la interfaz de Unidades Funcionales
+## Unidades Funcionales
 
-La rama `feature/unidades-ui` parte de `feature/unidades-api`, que contiene el shell, Tailwind, los layouts reutilizables y los endpoints de lectura de Unidades. La autenticación se revisa en una rama independiente y no es un prerrequisito de esta interfaz. Este apartado documenta el contrato y el alcance acordados: las nuevas pantallas y el adaptador HTTP todavía no están implementados en este paso de preparación.
+La interfaz consume los endpoints de lectura de Unidades mediante un adaptador propio de esta entidad. No importa fixtures del backend en el código de las pantallas y no requiere autenticación.
 
-### Rutas previstas
+### Listado, filtros y paginación
 
-| Ruta | Pantalla |
-| --- | --- |
-| `/unidades` | Listado conectado a la API, búsqueda, filtro y paginación. |
-| `/unidades/nueva` | Formulario de alta navegable y validado. |
-| `/unidades/:id` | Detalle conectado a la API. |
-| `/unidades/:id/editar` | Formulario de edición precargado desde la API. |
+El listado usa `ListLayout` para mostrar ID, piso/departamento y consorcio. El enlace del piso/departamento abre el detalle de esa unidad. Los controles de búsqueda se envían al pulsar **Buscar**; escribir un borrador no dispara consultas. El ID de consorcio es opcional como filtro, pero, si se ingresa, debe ser un entero seguro positivo.
 
-Las pantallas reutilizarán el shell y las clases del tema de Tailwind. El listado usará `ListLayout` y los formularios usarán `FormLayout`. El menú mantendrá activa la sección de Unidades en sus subrutas. Las pruebas comprobarán también el acceso directo y la normalización de barras finales.
+| Parámetro | Valor inicial | Uso |
+| --- | --- | --- |
+| `piso_dpto` | Sin filtro | Búsqueda parcial; se quitan espacios de los extremos y la API ignora mayúsculas/minúsculas. |
+| `consorcio_id` | Sin filtro | Coincidencia exacta con el ID del consorcio. |
+| `page` | `1` | Página solicitada. |
+| `limit` | `10` | Registros por página; el selector ofrece `2`, `5` y `10`, y conserva un límite distinto recibido en la URL. |
+| `sortBy` | `id` | Ordenamiento por `id` o `consorcio_id`. |
+| `order` | `asc` | Orden ascendente o descendente. |
+
+Los filtros aplicados, la página, el límite y el ordenamiento se leen de la URL. El ordenamiento no tiene un control visual en esta tarea, pero puede indicarse en la URL y se conserva al navegar. La API filtra, ordena y pagina; el frontend muestra los registros y metadatos recibidos.
+
+Buscar, limpiar filtros o cambiar el límite reinicia la página a `1`. Los controles **Anterior** y **Siguiente** respetan los límites de las páginas. El indicador muestra el rango de registros y el total filtrado. Si no hay coincidencias, informa el listado vacío y **Sin páginas**; una página posterior a la última conserva el total y permite regresar a una página válida.
+
+Las consultas presentan estados de carga y error con reintento. Al cambiar la consulta o abandonar la pantalla se cancela la petición pendiente y se ignoran sus respuestas atrasadas. Volver con el historial restaura los filtros aplicados.
+
+### Detalle y navegación
+
+El detalle consulta el ID de la ruta y muestra `id`, `piso_dpto` y `consorcio_id`. Mientras carga no ofrece edición. Distingue un ID inválido, una unidad inexistente (`404`) y un fallo recuperable de servidor o conexión. Un ID inválido se rechaza sin consultar la API.
+
+**Volver al listado**, **Editar unidad** y **Cancelar** conservan la consulta del listado para mantener filtros, página, límite y ordenamiento. Tanto el detalle como la edición cancelan peticiones al salir o cambiar de unidad e ignoran respuestas anteriores.
 
 ### Contrato de datos y consultas
 
-La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-lectura-de-unidades-funcionales). El frontend consultará la API mediante un adaptador acotado a Unidades, sin cargar los fixtures JSON del backend en las pantallas. El adaptador se podrá integrar posteriormente con el cliente HTTP compartido de la tarea de integración Front/Back.
+La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-lectura-de-unidades-funcionales). `src/services/unidadesApi.ts` concentra las dos consultas; se podrá integrar posteriormente con el cliente HTTP compartido de la tarea de integración Front/Back.
 
 - `GET /unidades`: el cuerpo JSON contiene los registros en `data.data` y los metadatos en `data.meta` (`page`, `limit`, `total` y `totalPages`).
 - `GET /unidades/:id`: el cuerpo JSON contiene la unidad en `data`.
-- Los errores de la API tienen `success: false` y un objeto `error` con `code` y `message`; el detalle deberá distinguir una unidad inexistente de un fallo de conexión.
+- Los errores de la API tienen `success: false` y un objeto `error` con `code` y `message`. `UnidadesApiError` conserva el estado HTTP, código y mensaje; los fallos de conexión y las cancelaciones se propagan.
 
-El listado enviará `piso_dpto` para la búsqueda parcial y `consorcio_id` para el filtro exacto. La API resolverá los filtros y la paginación; el frontend mostrará los resultados y los metadatos recibidos. El orden inicial será por `id` ascendente. La página y el límite predeterminados serán `1` y `10`; el selector de cantidad incluirá `2` para poder recorrer los tres fixtures actuales.
+`listarUnidades(query, { signal })` devuelve directamente `{ data, meta }` y `obtenerUnidad(id, { signal })` devuelve la unidad, retirando el envoltorio HTTP `success`/`data`. La señal es opcional y permite cancelar las peticiones con `AbortController`.
 
-Los filtros aplicados, la página y el límite quedarán reflejados en la URL. Buscar, limpiar filtros o cambiar el límite reiniciará la página a `1`. La navegación al detalle y a edición conservará la consulta necesaria para regresar al listado. El indicador de registros y los controles de anterior/siguiente se calcularán con los metadatos, contemplando listados vacíos y páginas fuera de rango. Las pantallas incluirán estados de carga y error y permitirán reintentar las consultas.
+### URL de la API
 
-La configuración prevista del adaptador usará `VITE_API_URL` cuando esté definida para el frontend, con `http://localhost:3000` como valor local predeterminado y `/api` como valor predeterminado en producción con Nginx. El Compose de desarrollo ya proporciona esa variable al frontend. Un `.env` de la raíz no se carga automáticamente en Vite, cuya raíz es `frontend/`; la configuración local de la variable y sus pruebas se incorporarán con el adaptador. Este paso no cambia archivos de entorno ni la configuración de Vite o Docker.
+El adaptador usa `VITE_API_URL` cuando tiene un valor no vacío. Si falta, usa `http://localhost:3000` en desarrollo y `/api` en producción. La base admite direcciones absolutas o relativas y quita barras finales para unir correctamente las rutas.
+
+En desarrollo local, se puede definir una dirección distinta en `frontend/.env`, ignorado por Git:
+
+```dotenv
+VITE_API_URL=http://localhost:4000
+```
+
+Reiniciar Vite después de cambiarla y comprobar que el backend escuche en ese puerto. El `.env` de la raíz no se carga automáticamente en Vite, cuya raíz es `frontend/`. Docker Compose sí lee la configuración de la raíz y proporciona al frontend de desarrollo `http://localhost:${BACKEND_PORT}`.
+
+En la imagen de producción incluida en el proyecto, el navegador consulta `/api/unidades` y Nginx reenvía la petición al backend interno quitando `/api`. Las variables `VITE_*` se incorporan al compilar el frontend; cambiar el entorno de un contenedor Nginx ya construido no modifica su JavaScript.
 
 ### Alcance de los formularios
 
-Alta y edición permitirán completar y validar `piso_dpto` y `consorcio_id`. El piso/departamento será obligatorio, tendrá hasta 20 caracteres y no aceptará solo espacios. El ID de consorcio será un entero seguro positivo; inicialmente se ingresará como número porque esta base todavía no ofrece un endpoint de Consorcios. El ID de la unidad no se ingresará manualmente en el alta. La edición cargará los datos mediante `GET /unidades/:id` y permitirá cancelar hacia el detalle.
+Alta y edición comparten un formulario basado en `FormLayout`. `piso_dpto` es obligatorio, admite hasta 20 caracteres y no acepta solo espacios. `consorcio_id` es obligatorio y debe ser un entero seguro positivo; se ingresa como número porque esta base todavía no ofrece un endpoint de Consorcios. El ID de la unidad no se ingresa manualmente.
 
-El guardado queda pendiente de la tarea posterior de CRUD: actualmente no existen `POST /unidades` ni `PUT/PATCH /unidades/:id`. Los formularios deberán comunicar esa limitación y no simular un guardado exitoso ni realizar peticiones de escritura a endpoints inexistentes. El criterio de aceptación que exige conectar el guardado no se considerará cumplido hasta incorporar esos endpoints.
+El alta comienza con campos vacíos. La edición los precarga mediante `GET /unidades/:id` y presenta los mismos estados de carga y error que el detalle. **Cancelar** descarta el borrador y regresa al detalle con los datos originales. Cambiar de unidad o regresar al alta no arrastra el borrador ni su confirmación de validación.
 
-### Desarrollo por incrementos
+La acción **Validar datos** funciona con el botón o con Enter y utiliza las restricciones nativas del formulario. Si los datos son válidos, informa **Datos válidos. No se guardaron cambios.** Al modificar un campo, retira esa confirmación. Los mensajes nativos de campos inválidos dependen del idioma del navegador.
 
-La implementación seguirá ciclos RED y GREEN, con commits separados realizados por el implementador, en este orden: consulta HTTP del listado; rutas y navegación; listado conectado y sus estados; búsqueda y filtro; paginación; consulta y pantalla de detalle; formulario de alta; formulario de edición. El refactor se hará cuando resulte necesario. Cada incremento incluirá el comando de pruebas del archivo o funcionalidad correspondiente.
+El guardado queda pendiente de la tarea posterior de CRUD: actualmente no existen `POST /unidades` ni `PUT/PATCH /unidades/:id`. Los formularios informan esa limitación desde el inicio y no realizan peticiones de escritura ni simulan una creación o modificación exitosa. El criterio de aceptación que exige conectar el guardado permanece pendiente hasta incorporar esos endpoints.
 
-Las pruebas usarán Vitest, React Testing Library y user-event, con respuestas HTTP controladas para no depender de un backend iniciado. Se mantendrán las pruebas del shell y de los layouts existentes. El cierre incluirá pruebas con la API real, revisión en navegador, Docker y documentación del alcance pendiente del guardado.
+### Comprobación visual
 
-La base cuenta con 206 tests aprobados (147 del backend y 59 del frontend) y compilaciones verificadas de ambas capas. La integración de matchers del frontend registra explícitamente jest-dom sobre su propio `expect` y declara los tipos de `Matchers<R, T>` en `src/test/vitest.d.ts`, compatible con Vitest 5. Esto permite comprobar los tests con TypeScript sin depender de la resolución interna de Vitest desde el paquete de jest-dom.
+Ejecutar `pnpm dev` y abrir `http://localhost:5173/unidades`. Con los fixtures actuales:
 
-Si se abre la PR antes de integrar la API, su base temporal será `feature/unidades-api` para revisar únicamente los cambios de frontend. Después del merge de la API se ajustará la base a `develop`, resolviendo las diferencias que correspondan. La revisión de la interfaz estará a cargo de Martín Alcaraz.
+| Acción | Resultado esperado |
+| --- | --- |
+| Abrir el listado | Unidades `1` (`3° A`), `2` (`5° B`) y `3` (`1° C`); indicador `Mostrando 1–3 de 3 unidades`. |
+| Elegir 2 por página y pulsar Siguiente | Unidad `3`, página 2 de 2 e indicador `Mostrando 3–3 de 3 unidades`; Siguiente queda deshabilitado. |
+| Buscar `B` y filtrar por consorcio `1` | Solo `5° B`; la página vuelve a 1 y los parámetros aparecen en la URL. |
+| Buscar texto sin coincidencias y luego limpiar filtros | Primero aparece el mensaje de listado vacío; al limpiar, vuelven los registros desde la página 1. |
+| Abrir un piso/departamento y entrar en edición | Se consultan los datos de esa unidad y se mantienen los parámetros del listado. |
+| Modificar datos, validar y cancelar la edición | Se informa que no se guardó; el detalle vuelve a mostrar los valores originales. |
+| Abrir Nueva unidad funcional | Campos vacíos; exige ambos datos y rechaza espacios, consorcios cero, negativos, decimales o fuera del rango seguro. |
+| Abrir `/unidades/999` o `/unidades/999/editar` | Mensaje de unidad inexistente, sin formulario de edición disponible. |
+| Abrir `/unidades/abc` o `/unidades/0/editar` | Mensaje de ID inválido, sin consultar la API. |
+| Detener solo el backend y abrir una pantalla de consulta | Error recuperable; al reiniciar la API y pulsar Reintentar, vuelven los datos. |
+| Reducir el ancho de la ventana o activar el modo móvil | Menú y formularios se adaptan; la tabla permite desplazamiento horizontal si hace falta. |
+
+La pestaña Network de las herramientas del navegador permite comprobar las consultas GET y sus parámetros. Validar un formulario no debe generar POST, PUT ni PATCH. Para detener los servidores locales, pulsar `Ctrl+C`.
+
+### Verificación y alcance pendiente
+
+La implementación se desarrolló en ciclos RED y GREEN separados para adaptador, rutas, listado, filtros, paginación, detalle, alta y edición. La revisión integral dejó **188 pruebas del frontend y 147 del backend aprobadas** (335 en total) y ambas compilaciones correctas.
+
+La revisión puntual con Chrome y la API real de fixtures incluyó **57 comprobaciones locales**, con las cuatro pantallas en siete anchos entre 320 y 1280 px, navegación, validaciones, errores y recuperación de conexión. La revisión Docker se detalla [más abajo](#revisión-realizada-con-docker). Estas comprobaciones de navegador complementan las pruebas versionadas de Vitest.
+
+La rama `feature/unidades-ui` se creó desde `feature/unidades-api`. Si la API todavía no está integrada, la base temporal de su PR debe ser `feature/unidades-api`; después se ajustará a `develop`. El guardado y la persistencia siguen pendientes del CRUD. La revisión de esta interfaz por **Martín Alcaraz queda pendiente**.
 
 ## Layout reutilizable de listados
 
@@ -152,6 +213,8 @@ Si se abre la PR antes de integrar la API, su base temporal será `feature/unida
 | `items` | `readonly T[]` | Registros que se renderizan. |
 | `getRowKey` | `(item: T) => Key` | Identificador estable y único de cada fila. |
 | `actions` | `ReactNode`, opcional | Acciones junto al título, como un enlace de creación. |
+| `toolbar` | `ReactNode`, opcional | Controles entre el título y el contenido, como el formulario de búsqueda. |
+| `content` | `ReactNode`, opcional | Reemplaza la tabla y su mensaje vacío por un estado de carga o error; conserva el título, las acciones y los filtros. |
 | `emptyMessage` | `string`, opcional | Mensaje cuando no hay registros. Por defecto: `No hay registros para mostrar.` |
 
 Cada `ListColumn<T>` tiene una `key` única, un `header` de tipo `string` y una función `render(item)` que devuelve un `ReactNode`. Permite mostrar texto, enlaces o botones en cada celda. La tabla dispone de desplazamiento horizontal para pantallas pequeñas.
@@ -238,7 +301,7 @@ El botón de cancelar usa `type="button"` para evitar que envíe el formulario. 
 
 ## Pruebas
 
-Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil y ambos layouts reutilizables.
+Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil, ambos layouts reutilizables y la interfaz completa de Unidades. Las respuestas HTTP se controlan con mocks de `fetch`, por lo que los tests no requieren un backend iniciado ni PostgreSQL.
 
 `src/test/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `src/test/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. Este archivo está incluido mediante `src` en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
 
@@ -257,6 +320,34 @@ pnpm --filter @civitas/frontend test src/components/layout/Navigation.test.tsx
 pnpm --filter @civitas/frontend test src/pages/ProfilePage.test.tsx
 pnpm --filter @civitas/frontend test src/components/common/ListLayout.test.tsx
 pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
+```
+
+Las pruebas específicas de Unidades se separan por incremento:
+
+| Archivo relativo a `frontend/` | Casos | Cobertura |
+| --- | --- | --- |
+| `src/services/unidadesApi.test.ts` | 15 | Consulta del listado, parámetros, base de API, errores y cancelación. |
+| `src/services/unidadesApi.detail.test.ts` | 12 | Consulta por ID, configuración, errores HTTP y cancelación. |
+| `src/routes/UnidadesRoutes.test.tsx` | 16 | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
+| `src/pages/UnidadesPage.test.tsx` | 8 | Listado conectado, carga, vacío, error, reintento y apertura del detalle. |
+| `src/pages/UnidadesPage.filters.test.tsx` | 13 | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
+| `src/pages/UnidadesPage.pagination.test.tsx` | 11 | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
+| `src/pages/UnidadDetailPage.test.tsx` | 16 | Datos, ID inválido, 404, errores recuperables, reintento y navegación. |
+| `src/pages/UnidadFormPage.create.test.tsx` | 16 | Campos, validaciones, aviso de guardado pendiente y regreso al listado sin escritura. |
+| `src/pages/UnidadFormPage.edit.test.tsx` | 22 | Precarga, estados de consulta, validaciones, borrador, cancelación y cambio de unidad. |
+
+Comandos para ejecutar cada fracción:
+
+```bash
+pnpm --filter @civitas/frontend test src/services/unidadesApi.test.ts
+pnpm --filter @civitas/frontend test src/services/unidadesApi.detail.test.ts
+pnpm --filter @civitas/frontend test src/routes/UnidadesRoutes.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadesPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadesPage.filters.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadesPage.pagination.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadDetailPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadFormPage.create.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadFormPage.edit.test.tsx
 ```
 
 Para comprobar únicamente los casos de URLs con barra final:
@@ -288,14 +379,23 @@ El Compose de desarrollo inicia PostgreSQL, backend y frontend. El frontend usa 
 
 Los puertos externos predeterminados son `5173` para el frontend, `3000` para el backend y `5432` para PostgreSQL. Se pueden configurar con `FRONTEND_PORT`, `BACKEND_PORT` y `POSTGRES_PORT` en el `.env` de la raíz, tomando como referencia `.env.example`.
 
-El Compose proporciona `VITE_API_URL` con la dirección pública del backend (`http://localhost:3000` por defecto). La estructura actual todavía no consume la API.
+El Compose proporciona `VITE_API_URL` con la dirección pública del backend (`http://localhost:3000` por defecto). Las pantallas de Unidades consultan esa dirección desde el navegador; no deben usar el nombre interno `backend` como host público.
 
 Para ejecutar las pruebas dentro del contenedor de desarrollo, con los servicios iniciados:
 
 ```bash
 docker compose exec -T frontend pnpm test
-docker compose exec -T frontend pnpm test src/components/common/FormLayout.test.tsx
+docker compose exec -T frontend pnpm test src/pages/UnidadFormPage.edit.test.tsx
+docker compose exec -T backend pnpm test
 ```
+
+Para comprobar el build optimizado dentro del contenedor de desarrollo:
+
+```bash
+docker compose exec -T -e NODE_ENV=production frontend pnpm build
+```
+
+El override afecta solo a ese comando; el servidor Vite continúa en desarrollo.
 
 Para consultar los logs o detener los servicios:
 
@@ -316,30 +416,43 @@ El volumen con nombre de PostgreSQL se conserva. Esta actualización es necesari
 
 El Dockerfile compila el frontend y copia `dist/` a una imagen de Nginx. Esta imagen sirve archivos estáticos y no incluye el entorno de Node ni las herramientas de pruebas del contenedor de desarrollo.
 
-Para una comprobación local de producción, preparar el `.env` de la raíz a partir de `.env.example` y configurar `POSTGRES_USER`, `POSTGRES_PASSWORD` y `POSTGRES_DB`. Si ya existe un `.env` de desarrollo, conservar sus valores para restaurarlos al finalizar. Establecer `FRONTEND_PORT=80` para acceder por `http://localhost`; si conserva el valor `5173` del ejemplo, el frontend de producción se publicará en `http://localhost:5173`. Nginx siempre escucha en el puerto interno `80`.
+Para una comprobación local de producción, usar los valores de `.env.example` y un proyecto separado. Estos valores son para la prueba local. El procedimiento no modifica el `.env` de la raíz y supone que no hay variables de entorno de la terminal que sobrescriban los puertos del ejemplo.
 
-Detener primero el entorno de desarrollo para liberar sus puertos. Usar un proyecto Compose separado permite conservar sus contenedores e imágenes durante esta comprobación:
-
-```bash
-docker compose stop
-docker compose --project-name civitas-prod -f docker-compose.prod.yml up --build --detach --wait
-docker compose --project-name civitas-prod -f docker-compose.prod.yml ps
-```
-
-Nginx resuelve las rutas de la aplicación con `index.html`, por lo que abrir o recargar `/perfil` funciona. Además, reenvía `/api/` al backend quitando ese prefijo; por ejemplo, `/api/health` llega a `/health` del backend. También ofrece `/health` directamente.
-
-La revisión local incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
-
-Para finalizar la comprobación y volver al entorno de desarrollo:
+Detener primero el entorno de desarrollo para liberar los puertos `5173` y `3000`:
 
 ```bash
-docker compose --project-name civitas-prod -f docker-compose.prod.yml down
+docker compose down
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml up --build --detach --wait
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml ps
 ```
 
-Restaurar en el `.env` la configuración usada en desarrollo, incluidos los datos de PostgreSQL y los puertos (por ejemplo, `FRONTEND_PORT=5173`), y luego ejecutar:
+Con esos valores, abrir `http://localhost:5173/unidades`. El puerto público de Nginx es `5173`, aunque escucha en el puerto interno `80`. La API directa queda en `http://localhost:3000`.
+
+Nginx resuelve las rutas de la aplicación con `index.html`, por lo que abrir directamente `/unidades/1/editar` carga la aplicación y su formulario. Reenvía `/api/` al backend quitando ese prefijo: `/api/unidades/1` llega a `/unidades/1`. También ofrece `/health` directamente. Las respuestas JSON de error de la API mantienen sus estados HTTP y no se reemplazan por el HTML de la SPA.
+
+Ejemplos de consultas al proxy en PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri 'http://localhost:5173/api/unidades?page=2&limit=2' | ConvertTo-Json -Depth 6
+Invoke-RestMethod -Uri 'http://localhost:5173/api/unidades/1' | ConvertTo-Json -Depth 6
+```
+
+Para consultar logs y finalizar la comprobación:
 
 ```bash
-docker compose up --detach --wait
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml logs --tail 100 frontend backend
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml down
 ```
 
-Los volúmenes de base de datos de desarrollo y producción se conservan por separado.
+Después se puede volver a desarrollo con `docker compose up --detach --wait`. Los volúmenes de PostgreSQL de ambos proyectos se conservan por separado al usar `down` sin `-v`.
+
+### Revisión realizada con Docker
+
+La verificación de Unidades incluyó:
+
+- **335 pruebas aprobadas dentro de desarrollo:** 188 del frontend y 147 del backend, con Node `22.23.4` y pnpm `12.10.1`.
+- Compilación optimizada del frontend y construcción de ambas imágenes de producción. El backend de producción ejecuta el código compilado con usuario `node`, incluye los fixtures y no monta el código local; el frontend sirve el build estático con Nginx.
+- **57 comprobaciones de navegador en desarrollo y 57 en producción:** listado, búsqueda, filtros, paginación, detalle, alta, edición, validaciones, navegación, errores y reintento. Las cuatro pantallas se verificaron en siete anchos de 320 a 1280 px. No hubo errores de JavaScript ni peticiones de escritura.
+- **48 comprobaciones HTTP:** 12 casos de API en desarrollo, 12 en producción directa y 12 mediante Nginx, más salud, rutas SPA, archivos estáticos y un error de API conservado como JSON.
+
+Para mantener ambos entornos activos durante esa revisión se usaron `BACKEND_PORT=3001` y `FRONTEND_PORT=5180` en producción; los comandos anteriores los ejecutan por separado con los valores del ejemplo. Las comprobaciones de navegador y HTTP fueron una revisión puntual; no agregan una suite E2E versionada. Ambos entornos quedaron cerrados y sus volúmenes conservados. La aprobación de Martín sigue pendiente y el guardado continúa reservado al CRUD.

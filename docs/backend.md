@@ -161,7 +161,7 @@ Invoke-RestMethod -Uri 'http://localhost:3000/unidades?consorcio_id=1&sortBy=id&
 Invoke-RestMethod -Uri 'http://localhost:3000/unidades/1' | ConvertTo-Json -Depth 6
 ```
 
-En desarrollo local, la API se consulta directamente en el puerto `3000`, sin prefijo `/api`. La ruta `/unidades` del frontend corresponde a su pantalla y todavía no consume estos endpoints.
+En desarrollo local, la API se consulta directamente en el puerto `3000`, sin prefijo `/api`. La pantalla `/unidades` del frontend consume estos endpoints; su adaptador, navegación y formularios se describen en la [guía de Unidades Funcionales del frontend](./frontend.md#unidades-funcionales).
 
 ## Pruebas
 
@@ -265,4 +265,4 @@ La revisión de esta implementación incluyó:
 - **69 comprobaciones HTTP en Docker**: 23 en desarrollo, 23 contra producción y 23 mediante Nginx, con los mismos cuerpos JSON en los tres accesos.
 - Construcción y arranque de las imágenes de producción y revisión de logs. Para mantener los dos entornos activos durante esa revisión se usaron los puertos `3001` y `5180` en producción; el procedimiento anterior los ejecuta por separado con los valores del ejemplo.
 
-Este alcance comprende únicamente los dos endpoints GET con datos en memoria. Las escrituras, los validadores de alta y edición, la persistencia con Prisma y la integración de la interfaz se implementarán en sus respectivas tareas. La revisión de la implementación por Martín Alcaraz queda pendiente.
+Este alcance comprende únicamente los dos endpoints GET con datos en memoria. La interfaz ya integra las consultas de listado, detalle y precarga de edición, y permite validar los formularios en el navegador sin guardar. Las escrituras, sus validadores del backend y la persistencia con Prisma siguen pendientes de sus respectivas tareas. La revisión de la implementación por Martín Alcaraz queda pendiente.
