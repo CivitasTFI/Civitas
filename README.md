@@ -43,6 +43,8 @@ El servidor queda disponible en `http://localhost:3000`.
   `GET http://localhost:3000/health`  
   Devuelve `200 OK` con `{"success": true, "data": {"status": "Funcionando correctamente"}}`.
 
+La API también ofrece `GET /unidades` y `GET /unidades/:id` con fixtures en memoria, sin requerir PostgreSQL para su ejecución local. Consultar el [contrato de Unidades Funcionales](docs/backend.md#contrato-de-lectura-de-unidades-funcionales) para paginación, ordenamiento, filtros y ejemplos de respuestas.
+
 ### Levantar únicamente el Frontend (Vite + React)
 
 ```bash
@@ -102,6 +104,8 @@ docker compose down
 ```
 
 Consultar la [guía de Docker del frontend](docs/frontend.md#docker) para pruebas dentro del contenedor y ejecución de la imagen de producción.
+
+La [guía de Docker del backend](docs/backend.md#docker) incluye los tests en el contenedor y la comprobación de la API directa y mediante Nginx.
 
 ## Documentación
 
