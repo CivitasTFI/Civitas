@@ -53,6 +53,10 @@ pnpm --filter @civitas/frontend dev
 
 La aplicación queda disponible en `http://localhost:5173`.
 
+La sección `/unidades` incluye listado, búsqueda por piso/departamento, filtro por consorcio, paginación, detalle y formularios de alta y edición. Para probarla con los fixtures de la API, iniciar ambos paquetes con `pnpm dev`; no se necesita PostgreSQL en la ejecución local.
+
+Los formularios permiten completar y validar los datos. El guardado está pendiente de los endpoints de escritura del CRUD y no se simula una creación o modificación exitosa. Consultar la [guía de Unidades Funcionales](docs/frontend.md#unidades-funcionales) y la [comprobación visual](docs/frontend.md#comprobación-visual).
+
 Los estilos usan Tailwind CSS y un tema compartido de Civitas. Consultar la [guía de estilos del frontend](docs/frontend.md#estilos-con-tailwind-css) para reutilizar la paleta y la tipografía.
 
 Desde **Ingresar** se accede al login, registro y recuperación de contraseña simulados. Estos flujos funcionan sin backend, sin crear cuentas ni sesiones reales. Las rutas, validaciones y pasos para probarlos están en la [guía de autenticación simulada](docs/frontend.md#autenticación-simulada).
@@ -72,6 +76,12 @@ pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
 ```
 
 Los comandos por funcionalidad están en la [guía del frontend](docs/frontend.md#pruebas).
+
+La revisión de Unidades dejó **188 pruebas del frontend y 147 del backend aprobadas** (335 en total), tanto localmente como dentro de Docker de desarrollo. Para ejecutar todas las pruebas del monorepo:
+
+```bash
+pnpm test
+```
 
 ## Compilación para producción
 
@@ -109,6 +119,8 @@ La [guía de Docker del backend](docs/backend.md#docker) incluye los tests en el
 
 ## Documentación
 
+- [Frontend: Unidades Funcionales, rutas, componentes reutilizables, pruebas y Docker](docs/frontend.md).
+- [Backend: arquitectura, API de Unidades Funcionales, pruebas y Docker](docs/backend.md).
 - [Frontend: estructura, rutas, autenticación simulada, componentes reutilizables y pruebas](docs/frontend.md).
 - [Backend: desarrollo y arquitectura](docs/backend.md).
 - [Guía de contribución](CONTRIBUTING.md).

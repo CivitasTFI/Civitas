@@ -5,6 +5,9 @@ import NotFoundPage from "../pages/NotFoundPage";
 import PasswordRecoveryPage from "../pages/PasswordRecoveryPage";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import ProfilePage from "../pages/ProfilePage";
+import UnidadDetailPage from "../pages/UnidadDetailPage";
+import UnidadFormPage from "../pages/UnidadFormPage";
+import UnidadesPage from "../pages/UnidadesPage";
 import RegisterPage from "../pages/RegisterPage";
 
 export default function AppRoutes() {
@@ -28,10 +31,10 @@ export default function AppRoutes() {
       <Route path="/registro" element={<RegisterPage />} />
       <Route path="/recuperar-contrasena" element={<PasswordRecoveryPage />} />
       <Route path="/consorcios" element={<PlaceholderPage title="Consorcios" />} />
-      <Route
-        path="/unidades"
-        element={<PlaceholderPage title="Unidades funcionales" />}
-      />
+      <Route path="/unidades" element={<UnidadesPage />} />
+      <Route path="/unidades/nueva" element={<UnidadFormPage />} />
+      <Route path="/unidades/:id" element={<UnidadDetailPage />} />
+      <Route path="/unidades/:id/editar" element={<UnidadFormPage />} />
       <Route path="/residentes" element={<PlaceholderPage title="Residentes" />} />
       <Route
         path="/profesionales"
