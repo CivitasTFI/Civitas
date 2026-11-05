@@ -18,6 +18,16 @@ export function errorHandler(
     );
   }
 
+  if (
+    err instanceof SyntaxError &&
+    "type" in err && err.type === "entity.parse.failed" &&
+    "status" in err && err.status === 400
+  ) {
+    return res.status(400).json(
+      errorResponse("INVALID_JSON", "El JSON enviado no es válido")
+    );
+  }
+
   console.error(err);
 
   return res.status(500).json(
