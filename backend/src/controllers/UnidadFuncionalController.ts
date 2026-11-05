@@ -26,18 +26,7 @@ export class UnidadFuncionalController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const rawId = req.params.id;
-      const id = Number(rawId);
-
-      if (
-        typeof rawId !== "string" ||
-        !/^\d+$/.test(rawId) ||
-        !Number.isSafeInteger(id) ||
-        id <= 0
-      ) {
-        throw new AppError(400, "INVALID_ID", "El ID debe ser un entero seguro positivo");
-      }
-
+      const id = this.leerId(req.params.id);
       const unidad = await this.service.reemplazar(id, req.body);
       res.status(200).json(successResponse(unidad));
     } catch (error) {
@@ -84,24 +73,28 @@ export class UnidadFuncionalController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const rawId = req.params.id;
-      const id = Number(rawId);
-
-      if (
-        typeof rawId !== "string" ||
-        !/^\d+$/.test(rawId) ||
-        !Number.isSafeInteger(id) ||
-        id <= 0
-      ) {
-        throw new AppError(400, "INVALID_ID", "El ID debe ser un entero seguro positivo");
-      }
-
+      const id = this.leerId(req.params.id);
       const unidad = await this.service.obtenerPorId(id);
       res.status(200).json(successResponse(unidad));
     } catch (error) {
       next(error);
     }
   };
+
+  private leerId(rawId: Request["params"]["id"]): number {
+    const id = Number(rawId);
+
+    if (
+      typeof rawId !== "string" ||
+      !/^\d+$/.test(rawId) ||
+      !Number.isSafeInteger(id) ||
+      id <= 0
+    ) {
+      throw new AppError(400, "INVALID_ID", "El ID debe ser un entero seguro positivo");
+    }
+
+    return id;
+  }
 
   private leerParametro(
     query: Request["query"],
