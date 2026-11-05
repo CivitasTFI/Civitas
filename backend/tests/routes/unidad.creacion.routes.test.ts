@@ -3,9 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/MockUnidadFuncionalRepository";
+import type { CrearUnidadInput } from "../../src/validators/unidad.schema";
 
 const datosValidos = { piso_dpto: "PB D", consorcio_id: 2 };
 const primerId = Math.max(...unidades.map((unidad) => unidad.id)) + 1;
+
+function crearUnidad(app: ReturnType<typeof crearApp>, datos: CrearUnidadInput = datosValidos) {
+  return request(app).post("/unidades").send(datos).expect(201);
+}
 
 async function comprobarListadoInicial(app: ReturnType<typeof crearApp>) {
   const response = await request(app).get("/unidades").expect(200);
@@ -22,7 +27,7 @@ async function comprobarListadoInicial(app: ReturnType<typeof crearApp>) {
 async function comprobarRechazoSinCambios(app: ReturnType<typeof crearApp>) {
   await comprobarListadoInicial(app);
 
-  const alta = await request(app).post("/unidades").send(datosValidos).expect(201);
+  const alta = await crearUnidad(app);
 
   expect(alta.body).toEqual({ success: true, data: { id: primerId, ...datosValidos } });
 }
@@ -44,7 +49,7 @@ describe("POST /unidades", () => {
   });
 
   it("permite consultar por GET la unidad recién creada", async () => {
-    const alta = await request(app).post("/unidades").send(datosValidos).expect(201);
+    const alta = await crearUnidad(app);
 
     const detalle = await request(app).get(`/unidades/${alta.body.data.id}`).expect(200);
 
@@ -52,8 +57,8 @@ describe("POST /unidades", () => {
   });
 
   it("incluye las altas en el listado filtrado, ordenado y paginado con los totales correctos", async () => {
-    const primera = await request(app).post("/unidades").send(datosValidos).expect(201);
-    await request(app).post("/unidades").send({ ...datosValidos, piso_dpto: "PB E" }).expect(201);
+    const primera = await crearUnidad(app);
+    await crearUnidad(app, { ...datosValidos, piso_dpto: "PB E" });
 
     const listado = await request(app)
       .get("/unidades")
@@ -71,7 +76,7 @@ describe("POST /unidades", () => {
 
   it("crea unidades con IDs distintos ante peticiones concurrentes", async () => {
     const altas = await Promise.all(["PB D", "PB E", "PB F"].map((piso_dpto) =>
-      request(app).post("/unidades").send({ ...datosValidos, piso_dpto }).expect(201),
+      crearUnidad(app, { ...datosValidos, piso_dpto }),
     ));
 
     expect(altas.map((alta) => alta.body.data.id).sort((a, b) => a - b))
@@ -160,11 +165,11 @@ describe("POST /unidades", () => {
 
   it("aísla los registros y la secuencia entre aplicaciones sin modificar los fixtures", async () => {
     const originales = structuredClone(unidades);
-    await request(app).post("/unidades").send(datosValidos).expect(201);
+    await crearUnidad(app);
     const otraApp = crearApp();
 
     await comprobarListadoInicial(otraApp);
-    const altaIndependiente = await request(otraApp).post("/unidades").send(datosValidos).expect(201);
+    const altaIndependiente = await crearUnidad(otraApp);
 
     expect(altaIndependiente.body).toEqual({ success: true, data: { id: primerId, ...datosValidos } });
     expect(unidades).toEqual(originales);
@@ -173,10 +178,10 @@ describe("POST /unidades", () => {
   it("admite un piso repetido con un ID nuevo y conserva la unidad existente", async () => {
     const existente = unidades[0];
 
-    const alta = await request(app)
-      .post("/unidades")
-      .send({ piso_dpto: existente.piso_dpto, consorcio_id: existente.consorcio_id })
-      .expect(201);
+    const alta = await crearUnidad(app, {
+      piso_dpto: existente.piso_dpto,
+      consorcio_id: existente.consorcio_id,
+    });
 
     expect(alta.body).toEqual({ success: true, data: { ...existente, id: primerId } });
     const detalleExistente = await request(app).get(`/unidades/${existente.id}`).expect(200);
