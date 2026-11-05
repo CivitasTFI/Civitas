@@ -12,4 +12,13 @@ export const crearUnidadSchema = z.strictObject({
   error: "El cuerpo debe ser un objeto que contenga únicamente piso_dpto y consorcio_id",
 });
 
+export const reemplazarUnidadSchema = crearUnidadSchema;
+
+export const actualizarUnidadSchema = crearUnidadSchema.partial()
+  .refine((datos) => datos.piso_dpto !== undefined || datos.consorcio_id !== undefined, {
+    error: "Se debe enviar al menos un campo para actualizar la unidad funcional",
+  });
+
 export type CrearUnidadInput = z.infer<typeof crearUnidadSchema>;
+export type ReemplazarUnidadInput = z.infer<typeof reemplazarUnidadSchema>;
+export type ActualizarUnidadInput = z.infer<typeof actualizarUnidadSchema>;
