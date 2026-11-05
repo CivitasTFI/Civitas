@@ -19,9 +19,7 @@ export class UnidadFuncionalService {
   ) {}
 
   async crear(datos: CrearUnidadInput): Promise<UnidadFuncional> {
-    if (!await this.referencias.existeConsorcio(datos.consorcio_id)) {
-      throw new AppError(404, "NOT_FOUND", "Consorcio no encontrado");
-    }
+    await this.validarConsorcio(datos.consorcio_id);
 
     const id = await this.repository.nextId();
     const unidad = new UnidadFuncional({
@@ -40,11 +38,8 @@ export class UnidadFuncionalService {
   async actualizar(id: number, datos: ActualizarUnidadInput): Promise<UnidadFuncional> {
     const existente = await this.obtenerPorId(id);
 
-    if (
-      datos.consorcio_id !== undefined &&
-      !await this.referencias.existeConsorcio(datos.consorcio_id)
-    ) {
-      throw new AppError(404, "NOT_FOUND", "Consorcio no encontrado");
+    if (datos.consorcio_id !== undefined) {
+      await this.validarConsorcio(datos.consorcio_id);
     }
 
     const unidad = new UnidadFuncional({
@@ -75,5 +70,11 @@ export class UnidadFuncionalService {
     }
 
     return unidad;
+  }
+
+  private async validarConsorcio(id: number): Promise<void> {
+    if (!await this.referencias.existeConsorcio(id)) {
+      throw new AppError(404, "NOT_FOUND", "Consorcio no encontrado");
+    }
   }
 }
