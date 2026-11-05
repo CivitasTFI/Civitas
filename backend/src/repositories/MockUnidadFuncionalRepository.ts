@@ -53,4 +53,12 @@ export class MockUnidadFuncionalRepository implements IUnidadFuncionalRepository
     this.ultimoId = Math.max(this.ultimoId, unidad.id);
     return unidad;
   }
+
+  async update(unidad: UnidadFuncional): Promise<UnidadFuncional | null> {
+    const indice = this.items.findIndex((item) => item.id === unidad.id);
+    if (indice === -1) return null;
+
+    this.items[indice] = unidad;
+    return unidad;
+  }
 }
