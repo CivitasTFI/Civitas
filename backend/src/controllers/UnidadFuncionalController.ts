@@ -34,6 +34,20 @@ export class UnidadFuncionalController {
     }
   };
 
+  actualizar = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const id = this.leerId(req.params.id);
+      const unidad = await this.service.actualizar(id, req.body);
+      res.status(200).json(successResponse(unidad));
+    } catch (error) {
+      next(error);
+    }
+  };
+
   listar = async (
     req: Request,
     res: Response,
