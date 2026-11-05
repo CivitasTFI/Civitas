@@ -4,7 +4,7 @@ import { validateBody } from "../middlewares/validateBody";
 import { MockUnidadFuncionalReferenciasRepository } from "../repositories/MockUnidadFuncionalReferenciasRepository";
 import { MockUnidadFuncionalRepository } from "../repositories/MockUnidadFuncionalRepository";
 import { UnidadFuncionalService } from "../services/UnidadFuncionalService";
-import { crearUnidadSchema } from "../validators/unidad.schema";
+import { crearUnidadSchema, reemplazarUnidadSchema } from "../validators/unidad.schema";
 
 export default function crearUnidadRouter() {
   const repository = new MockUnidadFuncionalRepository();
@@ -16,6 +16,7 @@ export default function crearUnidadRouter() {
   router.get("/", controller.listar);
   router.get("/:id", controller.obtenerPorId);
   router.post("/", validateBody(crearUnidadSchema), controller.crear);
+  router.put("/:id", validateBody(reemplazarUnidadSchema), controller.reemplazar);
 
   return router;
 }
