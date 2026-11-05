@@ -6,6 +6,10 @@ import { MockUnidadFuncionalRepository } from "../../src/repositories/MockUnidad
 const ultimoId = Math.max(...unidades.map((unidad) => unidad.id));
 const datosNuevos = { piso_dpto: "PB D", consorcio_id: 2 };
 
+function crearUnidad(id = ultimoId + 1): UnidadFuncional {
+  return new UnidadFuncional({ id, ...datosNuevos });
+}
+
 describe("MockUnidadFuncionalRepository: creación en memoria", () => {
   describe("nextId", () => {
     it("reserva un entero seguro positivo posterior al mayor ID del fixture", async () => {
@@ -52,7 +56,7 @@ describe("MockUnidadFuncionalRepository: creación en memoria", () => {
   describe("save", () => {
     it("guarda un modelo completo y permite recuperarlo por su ID", async () => {
       const repository = new MockUnidadFuncionalRepository();
-      const unidad = new UnidadFuncional({ id: await repository.nextId(), ...datosNuevos });
+      const unidad = crearUnidad();
 
       const guardada = await repository.save(unidad);
       const encontrada = await repository.findById(unidad.id);
@@ -65,7 +69,7 @@ describe("MockUnidadFuncionalRepository: creación en memoria", () => {
 
     it("incluye la nueva unidad en el listado ordenado y actualiza la paginación", async () => {
       const repository = new MockUnidadFuncionalRepository();
-      const unidad = new UnidadFuncional({ id: await repository.nextId(), ...datosNuevos });
+      const unidad = crearUnidad();
       await repository.save(unidad);
 
       const descendente = await repository.findAll({ sortBy: "id", order: "desc", limit: 1 });
@@ -83,7 +87,7 @@ describe("MockUnidadFuncionalRepository: creación en memoria", () => {
 
     it("aplica los filtros de piso y consorcio a las unidades recién guardadas", async () => {
       const repository = new MockUnidadFuncionalRepository();
-      const unidad = new UnidadFuncional({ id: await repository.nextId(), ...datosNuevos });
+      const unidad = crearUnidad();
       await repository.save(unidad);
 
       const coincidencia = await repository.findAll({ piso_dpto: " pb d ", consorcio_id: 2 });
@@ -114,7 +118,7 @@ describe("MockUnidadFuncionalRepository: creación en memoria", () => {
 
     it("conserva el ID recibido y reserva el siguiente por encima de los IDs guardados", async () => {
       const repository = new MockUnidadFuncionalRepository();
-      const unidad = new UnidadFuncional({ id: ultimoId + 10, ...datosNuevos });
+      const unidad = crearUnidad(ultimoId + 10);
 
       const guardada = await repository.save(unidad);
 
@@ -127,7 +131,7 @@ describe("MockUnidadFuncionalRepository: creación en memoria", () => {
       const repository = new MockUnidadFuncionalRepository();
       const primero = await repository.nextId();
       const segundo = await repository.nextId();
-      const primeraUnidad = new UnidadFuncional({ id: primero, ...datosNuevos });
+      const primeraUnidad = crearUnidad(primero);
       const segundaUnidad = new UnidadFuncional({ id: segundo, piso_dpto: "PB E", consorcio_id: 1 });
 
       await repository.save(segundaUnidad);
@@ -141,7 +145,7 @@ describe("MockUnidadFuncionalRepository: creación en memoria", () => {
     it("mantiene las altas y la secuencia aisladas sin modificar los fixtures compartidos", async () => {
       const originales = structuredClone(unidades);
       const repository = new MockUnidadFuncionalRepository();
-      const unidad = new UnidadFuncional({ id: await repository.nextId(), ...datosNuevos });
+      const unidad = crearUnidad(await repository.nextId());
       await repository.save(unidad);
       const otraInstancia = new MockUnidadFuncionalRepository();
 
