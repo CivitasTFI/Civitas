@@ -7,6 +7,19 @@ import { successResponse } from "../utils/httpResponse";
 export class UnidadFuncionalController {
   constructor(private service: UnidadFuncionalService) {}
 
+  crear = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const unidad = await this.service.crear(req.body);
+      res.status(201).json(successResponse(unidad));
+    } catch (error) {
+      next(error);
+    }
+  };
+
   listar = async (
     req: Request,
     res: Response,

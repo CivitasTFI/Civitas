@@ -1,10 +1,12 @@
 import { Router } from "express";
 import healthRouter from "./health.routes";
-import unidadRouter from "./unidad.routes";
+import crearUnidadRouter from "./unidad.routes";
 
-const router = Router();
+export default function crearRouter() {
+  const router = Router();
 
-router.use("/health", healthRouter);
-router.use("/unidades", unidadRouter);
+  router.use("/health", healthRouter);
+  router.use("/unidades", crearUnidadRouter());
 
-export default router;
+  return router;
+}
