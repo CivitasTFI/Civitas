@@ -11,6 +11,7 @@ export class MockUnidadFuncionalRepository implements IUnidadFuncionalRepository
   private readonly items: UnidadFuncional[] = unidades.map(
     (datos) => new UnidadFuncional(datos)
   );
+  private ultimoId = Math.max(0, ...this.items.map((unidad) => unidad.id));
 
   async findAll({
     page = 1,
@@ -32,5 +33,24 @@ export class MockUnidadFuncionalRepository implements IUnidadFuncionalRepository
 
   async findById(id: number): Promise<UnidadFuncional | null> {
     return findMockByKey(this.items, "id", id) ?? null;
+  }
+
+  async nextId(): Promise<number> {
+    if (this.ultimoId === Number.MAX_SAFE_INTEGER) {
+      throw new Error("No hay IDs seguros disponibles para nuevas unidades funcionales");
+    }
+
+    this.ultimoId += 1;
+    return this.ultimoId;
+  }
+
+  async save(unidad: UnidadFuncional): Promise<UnidadFuncional> {
+    if (findMockByKey(this.items, "id", unidad.id)) {
+      throw new Error("El ID de la unidad funcional ya existe");
+    }
+
+    this.items.push(unidad);
+    this.ultimoId = Math.max(this.ultimoId, unidad.id);
+    return unidad;
   }
 }
