@@ -9,6 +9,13 @@ import { AppError } from "../../src/utils/AppError";
 
 const datosNuevos = { piso_dpto: "PB D", consorcio_id: 1 };
 
+function crearReferencias() {
+  return {
+    existeConsorcio: vi.fn<IUnidadFuncionalReferenciasRepository["existeConsorcio"]>()
+      .mockResolvedValue(true),
+  } satisfies IUnidadFuncionalReferenciasRepository;
+}
+
 function crearContexto() {
   const repository = {
     findAll: vi.fn<IUnidadFuncionalRepository["findAll"]>(),
@@ -16,10 +23,7 @@ function crearContexto() {
     nextId: vi.fn<IUnidadFuncionalRepository["nextId"]>().mockResolvedValue(42),
     save: vi.fn<IUnidadFuncionalRepository["save"]>().mockImplementation(async (unidad) => unidad),
   } satisfies IUnidadFuncionalRepository;
-  const referencias = {
-    existeConsorcio: vi.fn<IUnidadFuncionalReferenciasRepository["existeConsorcio"]>()
-      .mockResolvedValue(true),
-  } satisfies IUnidadFuncionalReferenciasRepository;
+  const referencias = crearReferencias();
 
   return { repository, referencias, service: new UnidadFuncionalService(repository, referencias) };
 }
@@ -97,7 +101,7 @@ describe("UnidadFuncionalService: creación", () => {
 
   it("permite repetir piso_dpto en un consorcio porque el ER no define esa unicidad", async () => {
     const repository = new MockUnidadFuncionalRepository();
-    const { referencias } = crearContexto();
+    const referencias = crearReferencias();
     const service = new UnidadFuncionalService(repository, referencias);
     const existente = unidades[0];
 
