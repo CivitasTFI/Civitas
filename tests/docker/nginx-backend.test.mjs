@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { setTimeout } from "node:timers/promises";
+import { clearTimeout, setTimeout } from "node:timers";
+import { setTimeout as sleep } from "node:timers/promises";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
@@ -26,15 +27,27 @@ async function eventually(check, message) {
     } catch (error) {
       lastError = error;
     }
-    await setTimeout(250);
+    await sleep(250);
   } while (Date.now() < deadline);
   throw new Error(message, { cause: lastError });
 }
 
+async function getResponse(base, path) {
+  const controller = new AbortController();
+  // Este timer mantiene Node activo mientras llega la respuesta completa.
+  const timer = setTimeout(() => controller.abort(new Error(`Tiempo de espera agotado: ${path}`)), 4_000);
+  try {
+    const response = await fetch(`${base}${path}`, { signal: controller.signal });
+    return { status: response.status, headers: response.headers, body: await response.text() };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function getJson(base, path) {
-  const response = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(4_000) });
+  const response = await getResponse(base, path);
   assert.equal(response.status, 200, `${path} debe responder 200`);
-  return response.json();
+  return JSON.parse(response.body);
 }
 
 async function checkRoutes(base) {
@@ -62,17 +75,16 @@ async function checkRoutes(base) {
     data: { id: 2, piso_dpto: "5° B", consorcio_id: 1 },
   });
 
-  const spa = await fetch(`${base}/unidades/2/editar`, { signal: AbortSignal.timeout(4_000) });
+  const spa = await getResponse(base, "/unidades/2/editar");
   assert.equal(spa.status, 200);
   assert.match(spa.headers.get("content-type"), /text\/html/);
-  const html = await spa.text();
+  const html = spa.body;
   assert.match(html, /<div id="root">/);
   const script = html.match(/src="(\/assets\/[^\"]+\.js)"/);
   assert.ok(script, "El HTML debe enlazar el JavaScript compilado");
-  const asset = await fetch(`${base}${script[1]}`, { signal: AbortSignal.timeout(4_000) });
+  const asset = await getResponse(base, script[1]);
   assert.equal(asset.status, 200);
   assert.match(asset.headers.get("content-type"), /javascript/);
-  await asset.arrayBuffer();
 }
 
 test("Nginx recupera la API al cambiar la IP del backend sin recargarse", async (t) => {
