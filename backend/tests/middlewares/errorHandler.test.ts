@@ -1,9 +1,10 @@
 import express from "express";
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import app from "../../src/app";
+import app, { crearApp } from "../../src/app";
 import { errorHandler } from "../../src/middlewares/errorHandler";
 import { AppError } from "../../src/utils/AppError";
+import { comprobarRechazoSinCambios } from "../helpers/unidades.http";
 
 function appConError(error: Error) {
   const servidor = express();
@@ -66,6 +67,55 @@ describe("errorHandler: validación HTTP", () => {
     const response = await request(appConError(new SyntaxError("Fallo interno")))
       .get("/error")
       .expect(500);
+
+    expect(response.body).toEqual({
+      success: false,
+      error: { code: "INTERNAL_SERVER_ERROR", message: "Error interno del servidor" },
+    });
+  });
+});
+
+describe("errorHandler: límite del cuerpo JSON", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it.each(["post", "put", "patch"] as const)(
+    "responde 413 PAYLOAD_TOO_LARGE en %s sin alterar registros ni consumir IDs",
+    async (metodo) => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      const servidor = crearApp();
+      const ruta = metodo === "post" ? "/unidades" : "/unidades/1";
+
+      const response = await request(servidor)[metodo](ruta)
+        .send({ piso_dpto: "X".repeat(110000), consorcio_id: 1 })
+        .expect(413)
+        .expect("Content-Type", /json/);
+
+      expect(response.body).toEqual({
+        success: false,
+        error: {
+          code: "PAYLOAD_TOO_LARGE",
+          message: expect.stringMatching(/(cuerpo|json).*(tamaño|límite|demasiado)/i),
+        },
+      });
+      await comprobarRechazoSinCambios(servidor);
+    },
+  );
+
+  it.each([
+    {
+      caso: "sin el tipo del parser",
+      error: Object.assign(new Error("Fallo privado sin tipo"), { status: 413 }),
+    },
+    {
+      caso: "con otro estado",
+      error: Object.assign(new Error("Fallo privado con estado distinto"), {
+        type: "entity.too.large", status: 500,
+      }),
+    },
+  ])("conserva como 500 un error interno $caso", async ({ error }) => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const response = await request(appConError(error)).get("/error").expect(500);
 
     expect(response.body).toEqual({
       success: false,
