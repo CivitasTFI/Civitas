@@ -6,10 +6,11 @@ El frontend usa React, TypeScript, Vite, React Router y Tailwind CSS 4, integrad
 
 La estructura global incluye header, footer, menú de navegación y contenido principal compartidos por todas las pantallas, incluida la página de ruta inexistente. La navegación se adapta a pantallas pequeñas y señala la sección activa.
 
-Unidades Funcionales incluye listado conectado a la API mock, búsqueda, filtro por consorcio, paginación, detalle y formularios navegables de alta y edición. Los formularios validan los datos; el guardado queda pendiente del CRUD.
+Unidades Funcionales incluye listado conectado a la API mock, búsqueda, filtro por consorcio, paginación, detalle y formularios navegables de alta y edición. Los formularios validan los datos; su integración con los endpoints de escritura del CRUD ya disponibles en el backend sigue pendiente.
 
-La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios, residentes, profesionales y reclamos mantienen pantallas temporales. Unidades reutiliza `ListLayout` y `FormLayout`. La autenticación se desarrolla en una rama independiente; esta interfaz no requiere sesión. La edición del perfil y la persistencia quedan fuera de este alcance.
-`ListLayout` y `FormLayout` están disponibles para reutilizarse, pero todavía no se montan en esas pantallas temporales. Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La autenticación real, la edición del perfil y la persistencia quedan pendientes de sus respectivas tareas.
+La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios, residentes, profesionales y reclamos mantienen pantallas temporales. Unidades reutiliza `ListLayout` y `FormLayout`, disponibles para las demás secciones.
+
+Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La interfaz no requiere sesión. La autenticación real, la edición del perfil, la integración del guardado de Unidades y la persistencia real quedan pendientes de sus respectivas tareas.
 
 El header utiliza una marca provisional con la letra **C** y el nombre **Civitas**. Cuando esté disponible el logo oficial, se podrá integrar en `Brand.tsx` y ajustar sus clases de Tailwind. Los colores compartidos se configuran en el tema de `global.css`.
 
@@ -46,14 +47,13 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/components/common/Brand.tsx` | Muestra la marca provisional del header. |
 | `src/components/common/ListLayout.tsx` | Presenta tablas con columnas, registros y acciones configurables. |
 | `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
-| `src/pages/` | Contiene inicio, perfil, Unidades, pantallas temporales y página de ruta inexistente. |
+| `src/pages/` | Contiene inicio, perfil, autenticación simulada, Unidades, pantallas temporales y página de ruta inexistente. |
 | `src/pages/UnidadesPage.tsx` | Gestiona la consulta del listado, los filtros, la URL y los estados de carga, vacío y error. |
 | `src/pages/UnidadDetailPage.tsx` | Consulta una unidad por ID y permite volver al listado o abrir edición. |
 | `src/pages/UnidadFormPage.tsx` | Comparte los campos y validaciones de alta y edición; precarga la edición desde la API. |
 | `src/components/unidades/UnidadesPagination.tsx` | Muestra el rango de registros, la página y los controles de paginación. |
 | `src/services/unidadesApi.ts` | Implementa `listarUnidades`, `obtenerUnidad` y `UnidadesApiError`. |
 | `src/types/unidad.ts` | Define la unidad, la consulta del listado y el resultado paginado. |
-| `src/pages/` | Contiene inicio, perfil, autenticación simulada, pantallas temporales y página de ruta inexistente. |
 | `src/pages/LoginPage.tsx` | Simula el ingreso y redirige al inicio. |
 | `src/pages/RegisterPage.tsx` | Valida los campos del registro y muestra su confirmación simulada. |
 | `src/pages/PasswordRecoveryPage.tsx` | Muestra el formulario y la confirmación de recuperación simulada. |
@@ -150,7 +150,7 @@ El detalle consulta el ID de la ruta y muestra `id`, `piso_dpto` y `consorcio_id
 
 ### Contrato de datos y consultas
 
-La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-lectura-de-unidades-funcionales). `src/services/unidadesApi.ts` concentra las dos consultas; se podrá integrar posteriormente con el cliente HTTP compartido de la tarea de integración Front/Back.
+La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-unidades-funcionales). `src/services/unidadesApi.ts` concentra las dos consultas; se podrá integrar posteriormente con el cliente HTTP compartido de la tarea de integración Front/Back.
 
 - `GET /unidades`: el cuerpo JSON contiene los registros en `data.data` y los metadatos en `data.meta` (`page`, `limit`, `total` y `totalPages`).
 - `GET /unidades/:id`: el cuerpo JSON contiene la unidad en `data`.
@@ -180,7 +180,7 @@ El alta comienza con campos vacíos. La edición los precarga mediante `GET /uni
 
 La acción **Validar datos** funciona con el botón o con Enter y utiliza las restricciones nativas del formulario. Si los datos son válidos, informa **Datos válidos. No se guardaron cambios.** Al modificar un campo, retira esa confirmación. Los mensajes nativos de campos inválidos dependen del idioma del navegador.
 
-El guardado queda pendiente de la tarea posterior de CRUD: actualmente no existen `POST /unidades` ni `PUT/PATCH /unidades/:id`. Los formularios informan esa limitación desde el inicio y no realizan peticiones de escritura ni simulan una creación o modificación exitosa. El criterio de aceptación que exige conectar el guardado permanece pendiente hasta incorporar esos endpoints.
+El backend ya implementa `POST /unidades`, `PUT/PATCH /unidades/:id` y `DELETE /unidades/:id`, documentados en el [contrato del CRUD](./backend.md#contrato-de-unidades-funcionales). La interfaz aún no invoca estos endpoints: los formularios avisan que no guardan y no simulan una creación o modificación exitosa. El criterio de aceptación que exige conectar el guardado permanece pendiente de la integración frontend/backend; la disponibilidad de la API no cambia por sí sola el comportamiento de las pantallas.
 
 ### Comprobación visual
 
@@ -204,11 +204,12 @@ La pestaña Network de las herramientas del navegador permite comprobar las cons
 
 ### Verificación y alcance pendiente
 
-La implementación se desarrolló en ciclos RED y GREEN separados para adaptador, rutas, listado, filtros, paginación, detalle, alta y edición. La revisión integral dejó **188 pruebas del frontend y 147 del backend aprobadas** (335 en total) y ambas compilaciones correctas.
+La implementación se desarrolló en ciclos RED y GREEN separados para adaptador, rutas, listado, filtros, paginación, detalle, alta y edición. La revisión posterior del CRUD comprobó nuevamente las pantallas y dejó **224 pruebas locales del frontend aprobadas**, junto con las del backend y ambas compilaciones. El [resumen de verificación del backend](./backend.md#verificación-y-alcance) reúne los resultados actuales.
 
 La revisión puntual con Chrome y la API real de fixtures incluyó **57 comprobaciones locales**, con las cuatro pantallas en siete anchos entre 320 y 1280 px, navegación, validaciones, errores y recuperación de conexión. La revisión Docker se detalla [más abajo](#revisión-realizada-con-docker). Estas comprobaciones de navegador complementan las pruebas versionadas de Vitest.
 
-La rama `feature/unidades-ui` se creó desde `feature/unidades-api`. Si la API todavía no está integrada, la base temporal de su PR debe ser `feature/unidades-api`; después se ajustará a `develop`. El guardado y la persistencia siguen pendientes del CRUD. La revisión de esta interfaz por **Martín Alcaraz queda pendiente**.
+La integración de las acciones de escritura en la interfaz y la persistencia real siguen pendientes de sus respectivas tareas. La revisión de esta interfaz por **Martín Alcaraz queda pendiente**.
+
 ## Autenticación simulada
 
 El enlace **Ingresar** del header lleva a `/login`. Desde allí se puede acceder a **Crear cuenta** y **Olvidé mi contraseña**; ambas pantallas permiten volver al login. Las tres conservan el header, el footer y el menú compartidos, y sus estilos usan `FormLayout` y las clases del tema de Tailwind.
@@ -345,8 +346,7 @@ El botón de cancelar usa `type="button"` para evitar que envíe el formulario. 
 
 ## Pruebas
 
-Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil, ambos layouts reutilizables y la interfaz completa de Unidades. Las respuestas HTTP se controlan con mocks de `fetch`, por lo que los tests no requieren un backend iniciado ni PostgreSQL.
-Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil, ambos layouts reutilizables y los formularios y flujos de autenticación simulada.
+Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil, ambos layouts reutilizables, la interfaz de Unidades y los flujos de autenticación simulada. Las respuestas HTTP de Unidades se controlan con mocks de `fetch`, por lo que los tests no requieren un backend iniciado ni PostgreSQL.
 
 `src/test/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `src/test/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. Este archivo está incluido mediante `src` en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
 
@@ -485,7 +485,10 @@ docker compose --env-file .env.example --project-name civitas-prod-check -f dock
 Con esos valores, abrir `http://localhost:5173/unidades`. El puerto público de Nginx es `5173`, aunque escucha en el puerto interno `80`. La API directa queda en `http://localhost:3000`.
 
 Nginx resuelve las rutas de la aplicación con `index.html`, por lo que abrir directamente `/unidades/1/editar` carga la aplicación y su formulario. Reenvía `/api/` al backend quitando ese prefijo: `/api/unidades/1` llega a `/unidades/1`. También ofrece `/health` directamente. Las respuestas JSON de error de la API mantienen sus estados HTTP y no se reemplazan por el HTML de la SPA.
-La revisión del shell y sus estilos incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. La verificación de autenticación simulada también pasó en ambos entornos: los 95 tests del frontend aprobaron dentro del contenedor de desarrollo, y los recorridos de registro y recuperación hasta el login y el inicio funcionaron en Chrome. En producción se comprobaron además los recursos CSS/JS compilados y el proxy de Nginx mediante `/health` y `/api/health`. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
+
+El proxy comparte la resolución dinámica del servicio `backend` para `/api/` y `/health`, de modo que recupera la conexión cuando cambia la IP del contenedor sin requerir una recarga manual de Nginx. La configuración y el comando para comprobarlo están en la [prueba Docker de reconexión](./backend.md#reconexión-del-proxy-y-prueba-de-integración).
+
+La revisión del shell, la autenticación simulada y los estilos incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas, flujos de registro y recuperación hasta el login y el inicio, y conexión con el endpoint de salud. En producción se comprobaron además los recursos CSS/JS compilados. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
 
 Ejemplos de consultas al proxy en PowerShell:
 
@@ -505,11 +508,13 @@ Después se puede volver a desarrollo con `docker compose up --detach --wait`. L
 
 ### Revisión realizada con Docker
 
-La verificación de Unidades incluyó:
+La revisión de la interfaz junto con el CRUD del backend incluyó:
 
-- **335 pruebas aprobadas dentro de desarrollo:** 188 del frontend y 147 del backend, con Node `22.23.4` y pnpm `12.10.1`.
 - Compilación optimizada del frontend y construcción de ambas imágenes de producción. El backend de producción ejecuta el código compilado con usuario `node`, incluye los fixtures y no monta el código local; el frontend sirve el build estático con Nginx.
 - **57 comprobaciones de navegador en desarrollo y 57 en producción:** listado, búsqueda, filtros, paginación, detalle, alta, edición, validaciones, navegación, errores y reintento. Las cuatro pantallas se verificaron en siete anchos de 320 a 1280 px. No hubo errores de JavaScript ni peticiones de escritura.
-- **48 comprobaciones HTTP:** 12 casos de API en desarrollo, 12 en producción directa y 12 mediante Nginx, más salud, rutas SPA, archivos estáticos y un error de API conservado como JSON.
+- Comprobación de salud, rutas SPA, archivos CSS/JS compilados y conservación de las respuestas JSON de error de la API a través de Nginx.
+- Prueba automatizada de reconexión tras cambiar la IP del backend, que también comprueba navegación directa y recursos estáticos.
 
-Para mantener ambos entornos activos durante esa revisión se usaron `BACKEND_PORT=3001` y `FRONTEND_PORT=5180` en producción; los comandos anteriores los ejecutan por separado con los valores del ejemplo. Las comprobaciones de navegador y HTTP fueron una revisión puntual; no agregan una suite E2E versionada. Ambos entornos quedaron cerrados y sus volúmenes conservados. La aprobación de Martín sigue pendiente y el guardado continúa reservado al CRUD.
+Los resultados de las suites y del CRUD se reúnen en el [resumen de verificación del backend](./backend.md#verificación-y-alcance). Las comprobaciones de navegador fueron una revisión puntual y complementan los tests de Vitest y la prueba de integración Docker; no agregan una suite E2E de navegador versionada.
+
+Los entornos de revisión quedaron cerrados y sus volúmenes conservados. La aprobación de Martín sigue pendiente, al igual que la integración de las escrituras desde las pantallas.
