@@ -16,4 +16,5 @@ export interface IUnidadFuncionalRepository {
   nextId(): Promise<number>;
   save(unidad: UnidadFuncional): Promise<UnidadFuncional>;
   update(unidad: UnidadFuncional): Promise<UnidadFuncional | null>;
+  delete(id: number): Promise<UnidadFuncional | null>;
 }

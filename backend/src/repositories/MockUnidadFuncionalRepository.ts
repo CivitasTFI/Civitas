@@ -61,4 +61,12 @@ export class MockUnidadFuncionalRepository implements IUnidadFuncionalRepository
     this.items[indice] = unidad;
     return unidad;
   }
+
+  async delete(id: number): Promise<UnidadFuncional | null> {
+    const indice = this.items.findIndex((unidad) => unidad.id === id);
+    if (indice === -1) return null;
+
+    const [eliminada] = this.items.splice(indice, 1);
+    return eliminada;
+  }
 }

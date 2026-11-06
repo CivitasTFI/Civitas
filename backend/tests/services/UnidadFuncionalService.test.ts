@@ -15,6 +15,7 @@ function crearContexto() {
     nextId: vi.fn<IUnidadFuncionalRepository["nextId"]>(),
     save: vi.fn<IUnidadFuncionalRepository["save"]>(),
     update: vi.fn<IUnidadFuncionalRepository["update"]>(),
+    delete: vi.fn<IUnidadFuncionalRepository["delete"]>(),
   } satisfies IUnidadFuncionalRepository;
 
   const referencias = {

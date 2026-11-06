@@ -23,6 +23,7 @@ function crearContexto() {
     nextId: vi.fn<IUnidadFuncionalRepository["nextId"]>().mockResolvedValue(42),
     save: vi.fn<IUnidadFuncionalRepository["save"]>().mockImplementation(async (unidad) => unidad),
     update: vi.fn<IUnidadFuncionalRepository["update"]>(),
+    delete: vi.fn<IUnidadFuncionalRepository["delete"]>(),
   } satisfies IUnidadFuncionalRepository;
   const referencias = crearReferencias();
 

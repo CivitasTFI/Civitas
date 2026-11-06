@@ -18,6 +18,7 @@ function crearContexto() {
     nextId: vi.fn<IUnidadFuncionalRepository["nextId"]>(),
     save: vi.fn<IUnidadFuncionalRepository["save"]>(),
     update: vi.fn<IUnidadFuncionalRepository["update"]>().mockImplementation(async (unidad) => unidad),
+    delete: vi.fn<IUnidadFuncionalRepository["delete"]>(),
   } satisfies IUnidadFuncionalRepository;
   const referencias = {
     existeConsorcio: vi.fn<IUnidadFuncionalReferenciasRepository["existeConsorcio"]>()
