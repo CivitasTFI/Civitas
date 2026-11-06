@@ -4,6 +4,7 @@ import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/MockUnidadFuncionalRepository";
 import type { ReemplazarUnidadInput } from "../../src/validators/unidad.schema";
+import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades.http";
 
 const datosEditados = { piso_dpto: "PB D", consorcio_id: 2 };
 const primerIdNuevo = Math.max(...unidades.map((unidad) => unidad.id)) + 1;
@@ -14,26 +15,6 @@ function reemplazarUnidad(
   datos: ReemplazarUnidadInput = datosEditados,
 ) {
   return request(app).put(`/unidades/${id}`).send(datos).expect(200);
-}
-
-async function comprobarListadoInicial(app: ReturnType<typeof crearApp>) {
-  const listado = await request(app).get("/unidades").expect(200);
-
-  expect(listado.body).toEqual({
-    success: true,
-    data: {
-      data: unidades,
-      meta: { page: 1, limit: 10, total: unidades.length, totalPages: 1 },
-    },
-  });
-}
-
-async function comprobarRechazoSinCambios(app: ReturnType<typeof crearApp>) {
-  await comprobarListadoInicial(app);
-
-  const alta = await request(app).post("/unidades").send(datosEditados).expect(201);
-
-  expect(alta.body).toEqual({ success: true, data: { id: primerIdNuevo, ...datosEditados } });
 }
 
 describe("PUT /unidades/:id", () => {

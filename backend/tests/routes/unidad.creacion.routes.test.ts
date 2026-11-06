@@ -4,32 +4,13 @@ import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/MockUnidadFuncionalRepository";
 import type { CrearUnidadInput } from "../../src/validators/unidad.schema";
+import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades.http";
 
 const datosValidos = { piso_dpto: "PB D", consorcio_id: 2 };
 const primerId = Math.max(...unidades.map((unidad) => unidad.id)) + 1;
 
 function crearUnidad(app: ReturnType<typeof crearApp>, datos: CrearUnidadInput = datosValidos) {
   return request(app).post("/unidades").send(datos).expect(201);
-}
-
-async function comprobarListadoInicial(app: ReturnType<typeof crearApp>) {
-  const response = await request(app).get("/unidades").expect(200);
-
-  expect(response.body).toEqual({
-    success: true,
-    data: {
-      data: unidades,
-      meta: { page: 1, limit: 10, total: unidades.length, totalPages: 1 },
-    },
-  });
-}
-
-async function comprobarRechazoSinCambios(app: ReturnType<typeof crearApp>) {
-  await comprobarListadoInicial(app);
-
-  const alta = await crearUnidad(app);
-
-  expect(alta.body).toEqual({ success: true, data: { id: primerId, ...datosValidos } });
 }
 
 describe("POST /unidades", () => {
