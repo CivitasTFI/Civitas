@@ -56,6 +56,27 @@ export class UnidadFuncionalService {
     return actualizada;
   }
 
+  async eliminar(id: number): Promise<UnidadFuncional> {
+    await this.obtenerPorId(id);
+    const vinculos = await this.referencias.obtenerVinculos(id);
+
+    if (vinculos.residentes || vinculos.reclamos) {
+      throw new AppError(
+        409,
+        "CONFLICT",
+        "La unidad funcional tiene residentes o reclamos vinculados",
+        vinculos,
+      );
+    }
+
+    const eliminada = await this.repository.delete(id);
+    if (eliminada === null) {
+      throw new AppError(404, "NOT_FOUND", "Unidad funcional no encontrada");
+    }
+
+    return eliminada;
+  }
+
   async obtenerTodos(
     query?: UnidadFuncionalQuery
   ): Promise<PaginatedResponse<UnidadFuncional>> {

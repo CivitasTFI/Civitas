@@ -13,6 +13,7 @@ function crearReferencias() {
   return {
     existeConsorcio: vi.fn<IUnidadFuncionalReferenciasRepository["existeConsorcio"]>()
       .mockResolvedValue(true),
+    obtenerVinculos: vi.fn<IUnidadFuncionalReferenciasRepository["obtenerVinculos"]>(),
   } satisfies IUnidadFuncionalReferenciasRepository;
 }
 

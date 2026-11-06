@@ -20,6 +20,7 @@ function crearContexto() {
 
   const referencias = {
     existeConsorcio: vi.fn<IUnidadFuncionalReferenciasRepository["existeConsorcio"]>(),
+    obtenerVinculos: vi.fn<IUnidadFuncionalReferenciasRepository["obtenerVinculos"]>(),
   } satisfies IUnidadFuncionalReferenciasRepository;
 
   return { repository, service: new UnidadFuncionalService(repository, referencias) };
