@@ -49,11 +49,7 @@ export class UnidadFuncionalService {
     });
     const actualizada = await this.repository.update(unidad);
 
-    if (actualizada === null) {
-      throw new AppError(404, "NOT_FOUND", "Unidad funcional no encontrada");
-    }
-
-    return actualizada;
+    return this.exigirUnidad(actualizada);
   }
 
   async eliminar(id: number): Promise<UnidadFuncional> {
@@ -70,11 +66,8 @@ export class UnidadFuncionalService {
     }
 
     const eliminada = await this.repository.delete(id);
-    if (eliminada === null) {
-      throw new AppError(404, "NOT_FOUND", "Unidad funcional no encontrada");
-    }
 
-    return eliminada;
+    return this.exigirUnidad(eliminada);
   }
 
   async obtenerTodos(
@@ -86,6 +79,10 @@ export class UnidadFuncionalService {
   async obtenerPorId(id: number): Promise<UnidadFuncional> {
     const unidad = await this.repository.findById(id);
 
+    return this.exigirUnidad(unidad);
+  }
+
+  private exigirUnidad(unidad: UnidadFuncional | null): UnidadFuncional {
     if (unidad === null) {
       throw new AppError(404, "NOT_FOUND", "Unidad funcional no encontrada");
     }
