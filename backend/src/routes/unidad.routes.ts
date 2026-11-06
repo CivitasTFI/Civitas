@@ -22,6 +22,7 @@ export default function crearUnidadRouter() {
   router.post("/", validateBody(crearUnidadSchema), controller.crear);
   router.put("/:id", validateBody(reemplazarUnidadSchema), controller.reemplazar);
   router.patch("/:id", validateBody(actualizarUnidadSchema), controller.actualizar);
+  router.delete("/:id", controller.eliminar);
 
   return router;
 }

@@ -48,6 +48,20 @@ export class UnidadFuncionalController {
     }
   };
 
+  eliminar = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const id = this.leerId(req.params.id);
+      const unidad = await this.service.eliminar(id);
+      res.status(200).json(successResponse(unidad));
+    } catch (error) {
+      next(error);
+    }
+  };
+
   listar = async (
     req: Request,
     res: Response,
