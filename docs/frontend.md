@@ -1,0 +1,515 @@
+# Frontend de Civitas
+
+El frontend usa React, TypeScript, Vite, React Router y Tailwind CSS 4, integrado mediante `@tailwindcss/vite`. Los comandos de esta guía se ejecutan desde la raíz del repositorio, salvo indicación contraria. Los requisitos de Node y pnpm y la instalación inicial están en el [README](../README.md).
+
+## Alcance actual
+
+La estructura global incluye header, footer, menú de navegación y contenido principal compartidos por todas las pantallas, incluida la página de ruta inexistente. La navegación se adapta a pantallas pequeñas y señala la sección activa.
+
+Unidades Funcionales incluye listado conectado a la API mock, búsqueda, filtro por consorcio, paginación, detalle y formularios navegables de alta y edición. Los formularios validan los datos; el guardado queda pendiente del CRUD.
+
+La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios, residentes, profesionales y reclamos mantienen pantallas temporales. Unidades reutiliza `ListLayout` y `FormLayout`. La autenticación se desarrolla en una rama independiente; esta interfaz no requiere sesión. La edición del perfil y la persistencia quedan fuera de este alcance.
+`ListLayout` y `FormLayout` están disponibles para reutilizarse, pero todavía no se montan en esas pantallas temporales. Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La autenticación real, la edición del perfil y la persistencia quedan pendientes de sus respectivas tareas.
+
+El header utiliza una marca provisional con la letra **C** y el nombre **Civitas**. Cuando esté disponible el logo oficial, se podrá integrar en `Brand.tsx` y ajustar sus clases de Tailwind. Los colores compartidos se configuran en el tema de `global.css`.
+
+## Desarrollo y compilación
+
+```bash
+pnpm --filter @civitas/frontend dev
+```
+
+Abre el frontend en `http://localhost:5173`. Para consultar el listado, el detalle y la edición de Unidades, también debe estar iniciado el backend en `http://localhost:3000`. Se pueden levantar ambos desde la raíz con:
+
+```bash
+pnpm dev
+```
+
+Abrir `http://localhost:5173/unidades`. La API local consulta fixtures en memoria, por lo que no requiere PostgreSQL. El shell, el perfil y el formulario de alta pueden recorrerse sin la API; las pantallas que consultan datos mostrarán un error recuperable si no logran conectarse.
+
+```bash
+pnpm --filter @civitas/frontend build
+```
+
+Comprueba TypeScript y genera los archivos estáticos de producción en `frontend/dist/`.
+
+## Estructura
+
+Las rutas de esta tabla son relativas a `frontend/`:
+
+| Archivo o carpeta | Responsabilidad |
+| --- | --- |
+| `src/main.tsx` | Monta la aplicación React. |
+| `src/App.tsx` | Conecta `BrowserRouter`, `AppLayout`, `AppRoutes` y los estilos globales. |
+| `src/routes/AppRoutes.tsx` | Define las rutas y normaliza las barras finales. |
+| `src/components/layout/` | Contiene `AppLayout`, `Header`, `Footer` y `Navigation`. |
+| `src/components/common/Brand.tsx` | Muestra la marca provisional del header. |
+| `src/components/common/ListLayout.tsx` | Presenta tablas con columnas, registros y acciones configurables. |
+| `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
+| `src/pages/` | Contiene inicio, perfil, Unidades, pantallas temporales y página de ruta inexistente. |
+| `src/pages/UnidadesPage.tsx` | Gestiona la consulta del listado, los filtros, la URL y los estados de carga, vacío y error. |
+| `src/pages/UnidadDetailPage.tsx` | Consulta una unidad por ID y permite volver al listado o abrir edición. |
+| `src/pages/UnidadFormPage.tsx` | Comparte los campos y validaciones de alta y edición; precarga la edición desde la API. |
+| `src/components/unidades/UnidadesPagination.tsx` | Muestra el rango de registros, la página y los controles de paginación. |
+| `src/services/unidadesApi.ts` | Implementa `listarUnidades`, `obtenerUnidad` y `UnidadesApiError`. |
+| `src/types/unidad.ts` | Define la unidad, la consulta del listado y el resultado paginado. |
+| `src/pages/` | Contiene inicio, perfil, autenticación simulada, pantallas temporales y página de ruta inexistente. |
+| `src/pages/LoginPage.tsx` | Simula el ingreso y redirige al inicio. |
+| `src/pages/RegisterPage.tsx` | Valida los campos del registro y muestra su confirmación simulada. |
+| `src/pages/PasswordRecoveryPage.tsx` | Muestra el formulario y la confirmación de recuperación simulada. |
+| `src/styles/global.css` | Importa Tailwind con Preflight y define la paleta y la tipografía de Civitas mediante `@theme`. |
+| `src/test/setup.ts` | Registra los matchers de Testing Library sobre el `expect` de Vitest del frontend y configura la limpieza entre pruebas. |
+| `src/test/vitest.d.ts` | Extiende los tipos de `Matchers<R, T>` de Vitest con los matchers de jest-dom. |
+| `vite.config.ts` | Configura React, el plugin de Tailwind y el servidor de desarrollo. |
+| `vitest.config.ts` | Integra la configuración de Vite con Vitest y el entorno jsdom. |
+
+Los componentes definen sus estilos mediante clases de Tailwind en `className`. Se eliminaron `ProfilePage.css`, `ListLayout.css` y `FormLayout.css`; el único archivo CSS propio es `src/styles/global.css`. Las pruebas se ubican junto al archivo que verifican, con extensión `.test.ts` o `.test.tsx`.
+
+## Estilos con Tailwind CSS
+
+La entrada [global.css](../frontend/src/styles/global.css) contiene `@import "tailwindcss";` y un bloque `@theme` con la identidad visual actual de Civitas. El import activa Preflight, que normaliza los estilos del navegador. Los componentes establecen explícitamente los tamaños de títulos, márgenes, bordes y controles que necesitan.
+
+La tipografía usa `system-ui, sans-serif`, disponible mediante `font-sans`. El layout compartido establece la fuente, el fondo y el color principal del texto. La estructura, los espacios y los estados de interacción se escriben en los componentes con utilidades como `flex`, `gap-4`, `hover:` y `focus-visible:`.
+
+Para mantener la misma paleta entre pantallas, usar las clases del tema:
+
+| Uso | Ejemplos de clases |
+| --- | --- |
+| Color principal de la identidad | `bg-civitas-primary`, `text-civitas-primary` |
+| Acento y foco | `bg-civitas-accent`, `border-civitas-accent`, `focus-visible:outline-civitas-accent` |
+| Texto secundario del header | `text-civitas-header-muted` |
+| Fondo de la marca provisional | `bg-civitas-brand-background` |
+| Fondo al pasar el puntero | `hover:bg-civitas-hover` |
+| Fondo de la sección activa | `aria-[current=page]:bg-civitas-active-background` |
+| Texto de la sección activa | `aria-[current=page]:text-civitas-active-text` |
+| Fondo general | `bg-civitas-background` |
+| Texto principal | `text-civitas-text` |
+| Texto secundario | `text-civitas-text-secondary` |
+| Texto auxiliar | `text-civitas-text-muted` |
+| Bordes de tarjetas y separadores | `border-civitas-border` |
+| Bordes de controles | `border-civitas-control-border` |
+| Fondo de encabezados de tabla | `bg-civitas-table-header` |
+
+Los colores se definen una sola vez en `@theme`; las pantallas reutilizan sus nombres en lugar de repetir valores hexadecimales. Las utilidades predeterminadas de Tailwind, como `bg-white`, siguen disponibles. Si se acuerda un nuevo color compartido, agregarlo al tema con un nombre que describa su uso.
+
+La navegación conserva los cambios de distribución a 760 píxeles y los ajustes de espaciado a 600 píxeles. Los componentes usan variantes como `[@media(width<=600px)]:p-4` para respetar esos límites.
+
+Las pruebas con jsdom comprueban el comportamiento de los componentes. Para verificar colores, medidas, foco y adaptación a pantallas pequeñas, complementar las pruebas con una revisión en el navegador.
+
+## Rutas
+
+| Ruta | Pantalla actual |
+| --- | --- |
+| `/` | Inicio y presentación de Civitas. |
+| `/login` | Formulario de ingreso simulado. |
+| `/registro` | Formulario de creación de cuenta simulada. |
+| `/recuperar-contrasena` | Formulario de solicitud de recuperación simulada. |
+| `/consorcios` | Pantalla temporal de consorcios. |
+| `/unidades` | Listado conectado a la API, búsqueda, filtro y paginación. |
+| `/unidades/nueva` | Formulario de alta navegable y validado, sin guardado. |
+| `/unidades/:id` | Detalle conectado a la API. |
+| `/unidades/:id/editar` | Formulario de edición precargado desde la API, sin guardado. |
+| `/residentes` | Pantalla temporal de residentes. |
+| `/profesionales` | Pantalla temporal de profesionales. |
+| `/reclamos` | Pantalla temporal de reclamos. |
+| `/perfil` | Perfil con datos ficticios de contacto y rol. |
+| Cualquier ruta no definida | Página no encontrada. |
+
+`Navigation` usa `NavLink` de `react-router`. La sección de Unidades se mantiene activa en alta, detalle y edición; el resto de los enlaces usa coincidencia completa (`end`). Una ruta desconocida, como `/unidades/1/otra-seccion`, muestra la página de error sin activar Unidades. Al agregar una sección al menú, se debe definir su ruta en `AppRoutes.tsx` y su enlace en `Navigation.tsx`. Las páginas reciben la estructura compartida a través de `AppLayout`; no necesitan agregar header, footer ni menú.
+
+Las URLs con barra final se normalizan: `/perfil/` pasa a `/perfil`. Se conservan los parámetros de consulta, el fragmento y el estado de navegación; la redirección reemplaza la entrada del historial. Una ruta desconocida sigue mostrando la página de error aunque tenga barra final.
+
+## Unidades Funcionales
+
+La interfaz consume los endpoints de lectura de Unidades mediante un adaptador propio de esta entidad. No importa fixtures del backend en el código de las pantallas y no requiere autenticación.
+
+### Listado, filtros y paginación
+
+El listado usa `ListLayout` para mostrar ID, piso/departamento y consorcio. El enlace del piso/departamento abre el detalle de esa unidad. Los controles de búsqueda se envían al pulsar **Buscar**; escribir un borrador no dispara consultas. El ID de consorcio es opcional como filtro, pero, si se ingresa, debe ser un entero seguro positivo.
+
+| Parámetro | Valor inicial | Uso |
+| --- | --- | --- |
+| `piso_dpto` | Sin filtro | Búsqueda parcial; se quitan espacios de los extremos y la API ignora mayúsculas/minúsculas. |
+| `consorcio_id` | Sin filtro | Coincidencia exacta con el ID del consorcio. |
+| `page` | `1` | Página solicitada. |
+| `limit` | `10` | Registros por página; el selector ofrece `2`, `5` y `10`, y conserva un límite distinto recibido en la URL. |
+| `sortBy` | `id` | Ordenamiento por `id` o `consorcio_id`. |
+| `order` | `asc` | Orden ascendente o descendente. |
+
+Los filtros aplicados, la página, el límite y el ordenamiento se leen de la URL. El ordenamiento no tiene un control visual en esta tarea, pero puede indicarse en la URL y se conserva al navegar. La API filtra, ordena y pagina; el frontend muestra los registros y metadatos recibidos.
+
+Buscar, limpiar filtros o cambiar el límite reinicia la página a `1`. Los controles **Anterior** y **Siguiente** respetan los límites de las páginas. El indicador muestra el rango de registros y el total filtrado. Si no hay coincidencias, informa el listado vacío y **Sin páginas**; una página posterior a la última conserva el total y permite regresar a una página válida.
+
+Las consultas presentan estados de carga y error con reintento. Al cambiar la consulta o abandonar la pantalla se cancela la petición pendiente y se ignoran sus respuestas atrasadas. Volver con el historial restaura los filtros aplicados.
+
+### Detalle y navegación
+
+El detalle consulta el ID de la ruta y muestra `id`, `piso_dpto` y `consorcio_id`. Mientras carga no ofrece edición. Distingue un ID inválido, una unidad inexistente (`404`) y un fallo recuperable de servidor o conexión. Un ID inválido se rechaza sin consultar la API.
+
+**Volver al listado**, **Editar unidad** y **Cancelar** conservan la consulta del listado para mantener filtros, página, límite y ordenamiento. Tanto el detalle como la edición cancelan peticiones al salir o cambiar de unidad e ignoran respuestas anteriores.
+
+### Contrato de datos y consultas
+
+La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-lectura-de-unidades-funcionales). `src/services/unidadesApi.ts` concentra las dos consultas; se podrá integrar posteriormente con el cliente HTTP compartido de la tarea de integración Front/Back.
+
+- `GET /unidades`: el cuerpo JSON contiene los registros en `data.data` y los metadatos en `data.meta` (`page`, `limit`, `total` y `totalPages`).
+- `GET /unidades/:id`: el cuerpo JSON contiene la unidad en `data`.
+- Los errores de la API tienen `success: false` y un objeto `error` con `code` y `message`. `UnidadesApiError` conserva el estado HTTP, código y mensaje; los fallos de conexión y las cancelaciones se propagan.
+
+`listarUnidades(query, { signal })` devuelve directamente `{ data, meta }` y `obtenerUnidad(id, { signal })` devuelve la unidad, retirando el envoltorio HTTP `success`/`data`. La señal es opcional y permite cancelar las peticiones con `AbortController`.
+
+### URL de la API
+
+El adaptador usa `VITE_API_URL` cuando tiene un valor no vacío. Si falta, usa `http://localhost:3000` en desarrollo y `/api` en producción. La base admite direcciones absolutas o relativas y quita barras finales para unir correctamente las rutas.
+
+En desarrollo local, se puede definir una dirección distinta en `frontend/.env`, ignorado por Git:
+
+```dotenv
+VITE_API_URL=http://localhost:4000
+```
+
+Reiniciar Vite después de cambiarla y comprobar que el backend escuche en ese puerto. El `.env` de la raíz no se carga automáticamente en Vite, cuya raíz es `frontend/`. Docker Compose sí lee la configuración de la raíz y proporciona al frontend de desarrollo `http://localhost:${BACKEND_PORT}`.
+
+En la imagen de producción incluida en el proyecto, el navegador consulta `/api/unidades` y Nginx reenvía la petición al backend interno quitando `/api`. Las variables `VITE_*` se incorporan al compilar el frontend; cambiar el entorno de un contenedor Nginx ya construido no modifica su JavaScript.
+
+### Alcance de los formularios
+
+Alta y edición comparten un formulario basado en `FormLayout`. `piso_dpto` es obligatorio, admite hasta 20 caracteres y no acepta solo espacios. `consorcio_id` es obligatorio y debe ser un entero seguro positivo; se ingresa como número porque esta base todavía no ofrece un endpoint de Consorcios. El ID de la unidad no se ingresa manualmente.
+
+El alta comienza con campos vacíos. La edición los precarga mediante `GET /unidades/:id` y presenta los mismos estados de carga y error que el detalle. **Cancelar** descarta el borrador y regresa al detalle con los datos originales. Cambiar de unidad o regresar al alta no arrastra el borrador ni su confirmación de validación.
+
+La acción **Validar datos** funciona con el botón o con Enter y utiliza las restricciones nativas del formulario. Si los datos son válidos, informa **Datos válidos. No se guardaron cambios.** Al modificar un campo, retira esa confirmación. Los mensajes nativos de campos inválidos dependen del idioma del navegador.
+
+El guardado queda pendiente de la tarea posterior de CRUD: actualmente no existen `POST /unidades` ni `PUT/PATCH /unidades/:id`. Los formularios informan esa limitación desde el inicio y no realizan peticiones de escritura ni simulan una creación o modificación exitosa. El criterio de aceptación que exige conectar el guardado permanece pendiente hasta incorporar esos endpoints.
+
+### Comprobación visual
+
+Ejecutar `pnpm dev` y abrir `http://localhost:5173/unidades`. Con los fixtures actuales:
+
+| Acción | Resultado esperado |
+| --- | --- |
+| Abrir el listado | Unidades `1` (`3° A`), `2` (`5° B`) y `3` (`1° C`); indicador `Mostrando 1–3 de 3 unidades`. |
+| Elegir 2 por página y pulsar Siguiente | Unidad `3`, página 2 de 2 e indicador `Mostrando 3–3 de 3 unidades`; Siguiente queda deshabilitado. |
+| Buscar `B` y filtrar por consorcio `1` | Solo `5° B`; la página vuelve a 1 y los parámetros aparecen en la URL. |
+| Buscar texto sin coincidencias y luego limpiar filtros | Primero aparece el mensaje de listado vacío; al limpiar, vuelven los registros desde la página 1. |
+| Abrir un piso/departamento y entrar en edición | Se consultan los datos de esa unidad y se mantienen los parámetros del listado. |
+| Modificar datos, validar y cancelar la edición | Se informa que no se guardó; el detalle vuelve a mostrar los valores originales. |
+| Abrir Nueva unidad funcional | Campos vacíos; exige ambos datos y rechaza espacios, consorcios cero, negativos, decimales o fuera del rango seguro. |
+| Abrir `/unidades/999` o `/unidades/999/editar` | Mensaje de unidad inexistente, sin formulario de edición disponible. |
+| Abrir `/unidades/abc` o `/unidades/0/editar` | Mensaje de ID inválido, sin consultar la API. |
+| Detener solo el backend y abrir una pantalla de consulta | Error recuperable; al reiniciar la API y pulsar Reintentar, vuelven los datos. |
+| Reducir el ancho de la ventana o activar el modo móvil | Menú y formularios se adaptan; la tabla permite desplazamiento horizontal si hace falta. |
+
+La pestaña Network de las herramientas del navegador permite comprobar las consultas GET y sus parámetros. Validar un formulario no debe generar POST, PUT ni PATCH. Para detener los servidores locales, pulsar `Ctrl+C`.
+
+### Verificación y alcance pendiente
+
+La implementación se desarrolló en ciclos RED y GREEN separados para adaptador, rutas, listado, filtros, paginación, detalle, alta y edición. La revisión integral dejó **188 pruebas del frontend y 147 del backend aprobadas** (335 en total) y ambas compilaciones correctas.
+
+La revisión puntual con Chrome y la API real de fixtures incluyó **57 comprobaciones locales**, con las cuatro pantallas en siete anchos entre 320 y 1280 px, navegación, validaciones, errores y recuperación de conexión. La revisión Docker se detalla [más abajo](#revisión-realizada-con-docker). Estas comprobaciones de navegador complementan las pruebas versionadas de Vitest.
+
+La rama `feature/unidades-ui` se creó desde `feature/unidades-api`. Si la API todavía no está integrada, la base temporal de su PR debe ser `feature/unidades-api`; después se ajustará a `develop`. El guardado y la persistencia siguen pendientes del CRUD. La revisión de esta interfaz por **Martín Alcaraz queda pendiente**.
+## Autenticación simulada
+
+El enlace **Ingresar** del header lleva a `/login`. Desde allí se puede acceder a **Crear cuenta** y **Olvidé mi contraseña**; ambas pantallas permiten volver al login. Las tres conservan el header, el footer y el menú compartidos, y sus estilos usan `FormLayout` y las clases del tema de Tailwind.
+
+| Pantalla | Campos obligatorios | Resultado de un envío válido |
+| --- | --- | --- |
+| Login | Correo electrónico y contraseña. | Redirige a `/`, reemplazando la entrada del login en el historial. |
+| Registro | Nombre, apellido, correo electrónico, contraseña y confirmación de contraseña. | Reemplaza el formulario por el mensaje «Cuenta creada de forma simulada» y conserva el enlace al login. |
+| Recuperación | Correo electrónico. | Reemplaza el formulario por el mensaje «Solicitud de recuperación simulada» y conserva el enlace al login. |
+
+Los campos usan `required` y los correos usan `type="email"`. El navegador impide enviar formularios con campos obligatorios vacíos o correos con formato inválido. El texto y el idioma de esos avisos dependen del navegador, incluido el navegador integrado de VS Code.
+
+En el registro, las contraseñas deben coincidir. Si son distintas, se muestra **Las contraseñas no coinciden.** mediante `role="alert"`; el campo de confirmación queda marcado con `aria-invalid` y asociado al mensaje con `aria-describedby`. Se pueden corregir las contraseñas y volver a enviar. Las confirmaciones de registro y recuperación usan `role="status"`.
+
+El login acepta cualquier correo con formato válido y una contraseña no vacía, sin exigir un registro previo. No se crean cuentas ni sesiones reales, no se almacenan credenciales en `localStorage` o `sessionStorage`, y no se realizan llamadas a la API ni envíos de correo. Las confirmaciones son estado local de la pantalla: al recargar o salir y volver a entrar se muestra nuevamente el formulario.
+
+Las rutas internas siguen siendo accesibles sin iniciar sesión y el perfil conserva sus datos ficticios; los datos ingresados en estos formularios no lo actualizan. El destino del login es el inicio existente; el desarrollo del Home/Dashboard corresponde a su propia tarea. La revisión de esta implementación por Martín Alcaraz queda pendiente.
+
+### Comprobación en el navegador
+
+Iniciar únicamente el frontend:
+
+```bash
+pnpm --filter @civitas/frontend dev
+```
+
+Abrir `http://localhost:5173` y recorrer estos casos con datos ficticios, por ejemplo `ana.garcia@example.com` y `clave-demo`:
+
+1. Entrar por **Ingresar**. Intentar enviar el login vacío y luego con `correo-invalido`: debe permanecer en `/login` y mostrar la validación nativa. Con un correo válido y contraseña, debe ir a `/`.
+2. Volver al login y elegir **Crear cuenta**. Verificar los campos obligatorios y el formato del correo. Completar el formulario con contraseñas distintas: debe mostrar el error sin confirmar el registro. Corregirlas y reenviar: debe aparecer la confirmación simulada. Usar **Volver a iniciar sesión** y comprobar el ingreso al inicio.
+3. Desde el login elegir **Olvidé mi contraseña**. Un correo vacío o inválido debe impedir el envío. Con un correo válido debe aparecer la confirmación simulada, sin recibirse ningún correo. Volver al login y completar el ingreso.
+4. Recorrer los controles con `Tab` y comprobar el foco visible. Enviar login y recuperación con `Enter` desde el último campo.
+5. Abrir directamente y recargar `/login`, `/registro` y `/recuperar-contrasena`. Probar también `/login/?origen=prueba#formulario`: debe normalizarse a `/login?origen=prueba#formulario`.
+6. Repetir en un ancho de escritorio y uno móvil, comprobando que los campos, botones y enlaces sean utilizables y que no haya desplazamiento horizontal.
+
+La revisión en Chrome, tanto con Vite local como con Docker en desarrollo y producción, cubrió ambos recorridos completos, validaciones, corrección de contraseñas, teclado, acceso directo, recarga y normalización de rutas. Se comprobaron anchos entre 320 y 1280 píxeles, sin desbordamientos, errores JavaScript ni solicitudes a la API desde los flujos simulados.
+
+## Layout reutilizable de listados
+
+`ListLayout<T>` recibe los registros y la definición de columnas desde la pantalla que lo utiliza.
+
+| Prop | Tipo | Uso |
+| --- | --- | --- |
+| `title` | `string` | Título y nombre accesible de la tabla. |
+| `columns` | `readonly ListColumn<T>[]` | Columnas en el orden en que deben mostrarse. |
+| `items` | `readonly T[]` | Registros que se renderizan. |
+| `getRowKey` | `(item: T) => Key` | Identificador estable y único de cada fila. |
+| `actions` | `ReactNode`, opcional | Acciones junto al título, como un enlace de creación. |
+| `toolbar` | `ReactNode`, opcional | Controles entre el título y el contenido, como el formulario de búsqueda. |
+| `content` | `ReactNode`, opcional | Reemplaza la tabla y su mensaje vacío por un estado de carga o error; conserva el título, las acciones y los filtros. |
+| `emptyMessage` | `string`, opcional | Mensaje cuando no hay registros. Por defecto: `No hay registros para mostrar.` |
+
+Cada `ListColumn<T>` tiene una `key` única, un `header` de tipo `string` y una función `render(item)` que devuelve un `ReactNode`. Permite mostrar texto, enlaces o botones en cada celda. La tabla dispone de desplazamiento horizontal para pantallas pequeñas.
+
+Ejemplo de uso en una página dentro de `src/pages/`, con datos locales ilustrativos:
+
+```tsx
+import ListLayout, { type ListColumn } from "../components/common/ListLayout";
+
+type Fila = { id: number; nombre: string };
+
+const columnas: ListColumn<Fila>[] = [
+  { key: "nombre", header: "Nombre", render: (fila) => fila.nombre },
+];
+
+export default function EjemploListado() {
+  return (
+    <ListLayout
+      title="Listado de ejemplo"
+      columns={columnas}
+      items={[{ id: 1, nombre: "Registro de ejemplo" }]}
+      getRowKey={(fila) => fila.id}
+    />
+  );
+}
+```
+
+La pantalla que lo utiliza gestiona la carga de datos, los filtros, la paginación y el comportamiento de las acciones según corresponda a su funcionalidad. `ListLayout` organiza las acciones recibidas; la pantalla define su apariencia con clases de Tailwind, tanto en `actions` como en botones o enlaces renderizados en las celdas.
+
+## Layout reutilizable de formularios
+
+| Prop | Tipo | Uso |
+| --- | --- | --- |
+| `title` | `string` | Título y nombre accesible del formulario. |
+| `children` | `ReactNode` | Campos proporcionados por la pantalla. |
+| `actions` | `ReactNode`, opcional | Botones o enlaces de acción dentro del formulario. |
+| `onSubmit` | `SubmitEventHandler<HTMLFormElement>`, opcional | Manejador del envío. |
+
+`FormLayout` evita el envío nativo y la recarga, incluso si no recibe `onSubmit`. Mantiene la validación nativa del navegador, por ejemplo con `required`. La pantalla define las etiquetas, los nombres de los campos y el comportamiento de guardar y cancelar.
+
+El layout aplica estilos compartidos a las etiquetas, los campos de texto, los `select`, los `textarea` y los botones de acción recibidos. Los checkbox, radio y campos ocultos quedan excluidos del estilo de los campos de texto y conservan sus valores nativos de fuente, color y margen. Los botones `type="submit"` usan el acento de Civitas; los demás botones usan el estilo secundario. Los enlaces proporcionados por la pantalla deben incluir sus propias clases de color y decoración.
+
+Ejemplo de uso en `src/pages/`, con callbacks proporcionados por quien lo utilice:
+
+```tsx
+import type { SubmitEventHandler } from "react";
+import FormLayout from "../components/common/FormLayout";
+
+interface EjemploFormularioProps {
+  onSave: (nombre: string) => void;
+  onCancel: () => void;
+}
+
+export default function EjemploFormulario({
+  onSave,
+  onCancel,
+}: EjemploFormularioProps) {
+  const handleSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
+    const datos = new FormData(event.currentTarget);
+    onSave(String(datos.get("nombre") ?? ""));
+  };
+
+  return (
+    <FormLayout
+      title="Formulario de ejemplo"
+      onSubmit={handleSubmit}
+      actions={
+        <>
+          <button type="button" onClick={onCancel}>Cancelar</button>
+          <button type="submit">Guardar</button>
+        </>
+      }
+    >
+      <label>
+        Nombre
+        <input name="nombre" required />
+      </label>
+    </FormLayout>
+  );
+}
+```
+
+El botón de cancelar usa `type="button"` para evitar que envíe el formulario. Las validaciones de negocio y las llamadas a la API corresponden a la funcionalidad que reutilice este layout.
+
+## Pruebas
+
+Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil, ambos layouts reutilizables y la interfaz completa de Unidades. Las respuestas HTTP se controlan con mocks de `fetch`, por lo que los tests no requieren un backend iniciado ni PostgreSQL.
+Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil, ambos layouts reutilizables y los formularios y flujos de autenticación simulada.
+
+`src/test/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `src/test/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. Este archivo está incluido mediante `src` en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
+
+Ejecutar toda la suite del frontend:
+
+```bash
+pnpm --filter @civitas/frontend test
+```
+
+Ejecutar solo el archivo de la funcionalidad que se está trabajando:
+
+```bash
+pnpm --filter @civitas/frontend test src/App.test.tsx
+pnpm --filter @civitas/frontend test src/components/layout/AppLayout.test.tsx
+pnpm --filter @civitas/frontend test src/components/layout/Navigation.test.tsx
+pnpm --filter @civitas/frontend test src/pages/ProfilePage.test.tsx
+pnpm --filter @civitas/frontend test src/components/common/ListLayout.test.tsx
+pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
+```
+
+Las pruebas específicas de Unidades se separan por incremento:
+
+| Archivo relativo a `frontend/` | Casos | Cobertura |
+| --- | --- | --- |
+| `src/services/unidadesApi.test.ts` | 15 | Consulta del listado, parámetros, base de API, errores y cancelación. |
+| `src/services/unidadesApi.detail.test.ts` | 12 | Consulta por ID, configuración, errores HTTP y cancelación. |
+| `src/routes/UnidadesRoutes.test.tsx` | 16 | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
+| `src/pages/UnidadesPage.test.tsx` | 8 | Listado conectado, carga, vacío, error, reintento y apertura del detalle. |
+| `src/pages/UnidadesPage.filters.test.tsx` | 13 | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
+| `src/pages/UnidadesPage.pagination.test.tsx` | 11 | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
+| `src/pages/UnidadDetailPage.test.tsx` | 16 | Datos, ID inválido, 404, errores recuperables, reintento y navegación. |
+| `src/pages/UnidadFormPage.create.test.tsx` | 16 | Campos, validaciones, aviso de guardado pendiente y regreso al listado sin escritura. |
+| `src/pages/UnidadFormPage.edit.test.tsx` | 22 | Precarga, estados de consulta, validaciones, borrador, cancelación y cambio de unidad. |
+
+Comandos para ejecutar cada fracción:
+
+```bash
+pnpm --filter @civitas/frontend test src/services/unidadesApi.test.ts
+pnpm --filter @civitas/frontend test src/services/unidadesApi.detail.test.ts
+pnpm --filter @civitas/frontend test src/routes/UnidadesRoutes.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadesPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadesPage.filters.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadesPage.pagination.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadDetailPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadFormPage.create.test.tsx
+pnpm --filter @civitas/frontend test src/pages/UnidadFormPage.edit.test.tsx
+```
+
+Para comprobar la autenticación simulada por separado:
+
+```bash
+pnpm --filter @civitas/frontend test src/routes/AuthRoutes.test.tsx
+pnpm --filter @civitas/frontend test src/pages/LoginPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/RegisterPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/PasswordRecoveryPage.test.tsx
+```
+
+Estos archivos verifican las rutas y enlaces, la conservación del shell, los campos obligatorios, el formato del correo, la coincidencia y corrección de contraseñas, las confirmaciones simuladas y la redirección al inicio. El envío con `Enter` está cubierto en login y recuperación. Los avisos nativos se comprueban por la validez de los campos, sin depender del idioma del navegador.
+
+Para comprobar únicamente los casos de URLs con barra final:
+
+```bash
+pnpm --filter @civitas/frontend test src/components/layout/Navigation.test.tsx -t "URLs con barra final"
+```
+
+Para mantener Vitest abierto y volver a ejecutar las pruebas al editar:
+
+```bash
+pnpm --filter @civitas/frontend test:watch
+```
+
+Los comandos con `test` deben finalizar sin fallos cuando la funcionalidad esté en verde. El comando raíz `pnpm test` también ejecuta las pruebas del backend; para corroborar solo esta capa, usar los comandos filtrados anteriores.
+
+## Docker
+
+### Desarrollo
+
+Con Docker Desktop iniciado y el motor Linux activo:
+
+```bash
+docker compose up --build --detach --wait
+docker compose ps
+```
+
+El Compose de desarrollo inicia PostgreSQL, backend y frontend. El frontend usa Node y Vite; los archivos locales de `frontend/` se montan en el contenedor para reflejar los cambios sin reconstruir la imagen en cada edición. Las dependencias se mantienen en volúmenes internos del contenedor.
+
+Los puertos externos predeterminados son `5173` para el frontend, `3000` para el backend y `5432` para PostgreSQL. Se pueden configurar con `FRONTEND_PORT`, `BACKEND_PORT` y `POSTGRES_PORT` en el `.env` de la raíz, tomando como referencia `.env.example`.
+
+El Compose proporciona `VITE_API_URL` con la dirección pública del backend (`http://localhost:3000` por defecto). Las pantallas de Unidades consultan esa dirección desde el navegador; no deben usar el nombre interno `backend` como host público.
+
+Para ejecutar las pruebas dentro del contenedor de desarrollo, con los servicios iniciados:
+
+```bash
+docker compose exec -T frontend pnpm test
+docker compose exec -T frontend pnpm test src/pages/UnidadFormPage.edit.test.tsx
+docker compose exec -T backend pnpm test
+```
+
+Para comprobar el build optimizado dentro del contenedor de desarrollo:
+
+```bash
+docker compose exec -T -e NODE_ENV=production frontend pnpm build
+```
+
+El override afecta solo a ese comando; el servidor Vite continúa en desarrollo.
+
+Para consultar los logs o detener los servicios:
+
+```bash
+docker compose logs --tail 100 frontend
+docker compose down
+```
+
+`down` conserva el volumen de PostgreSQL. Después de modificar `package.json` o `pnpm-lock.yaml`, hay que actualizar también las dependencias de los contenedores: reconstruir la imagen no reemplaza las que ya existan en sus volúmenes. Para reconstruir y renovar los volúmenes anónimos de dependencias:
+
+```bash
+docker compose up --build --detach --wait --renew-anon-volumes
+```
+
+El volumen con nombre de PostgreSQL se conserva. Esta actualización es necesaria también al incorporar Tailwind y su plugin de Vite a un entorno de desarrollo que ya estaba creado.
+
+### Imagen de producción
+
+El Dockerfile compila el frontend y copia `dist/` a una imagen de Nginx. Esta imagen sirve archivos estáticos y no incluye el entorno de Node ni las herramientas de pruebas del contenedor de desarrollo.
+
+Para una comprobación local de producción, usar los valores de `.env.example` y un proyecto separado. Estos valores son para la prueba local. El procedimiento no modifica el `.env` de la raíz y supone que no hay variables de entorno de la terminal que sobrescriban los puertos del ejemplo.
+
+Detener primero el entorno de desarrollo para liberar los puertos `5173` y `3000`:
+
+```bash
+docker compose down
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml up --build --detach --wait
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml ps
+```
+
+Con esos valores, abrir `http://localhost:5173/unidades`. El puerto público de Nginx es `5173`, aunque escucha en el puerto interno `80`. La API directa queda en `http://localhost:3000`.
+
+Nginx resuelve las rutas de la aplicación con `index.html`, por lo que abrir directamente `/unidades/1/editar` carga la aplicación y su formulario. Reenvía `/api/` al backend quitando ese prefijo: `/api/unidades/1` llega a `/unidades/1`. También ofrece `/health` directamente. Las respuestas JSON de error de la API mantienen sus estados HTTP y no se reemplazan por el HTML de la SPA.
+La revisión del shell y sus estilos incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. La verificación de autenticación simulada también pasó en ambos entornos: los 95 tests del frontend aprobaron dentro del contenedor de desarrollo, y los recorridos de registro y recuperación hasta el login y el inicio funcionaron en Chrome. En producción se comprobaron además los recursos CSS/JS compilados y el proxy de Nginx mediante `/health` y `/api/health`. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
+
+Ejemplos de consultas al proxy en PowerShell:
+
+```powershell
+Invoke-RestMethod -Uri 'http://localhost:5173/api/unidades?page=2&limit=2' | ConvertTo-Json -Depth 6
+Invoke-RestMethod -Uri 'http://localhost:5173/api/unidades/1' | ConvertTo-Json -Depth 6
+```
+
+Para consultar logs y finalizar la comprobación:
+
+```bash
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml logs --tail 100 frontend backend
+docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml down
+```
+
+Después se puede volver a desarrollo con `docker compose up --detach --wait`. Los volúmenes de PostgreSQL de ambos proyectos se conservan por separado al usar `down` sin `-v`.
+
+### Revisión realizada con Docker
+
+La verificación de Unidades incluyó:
+
+- **335 pruebas aprobadas dentro de desarrollo:** 188 del frontend y 147 del backend, con Node `22.23.4` y pnpm `12.10.1`.
+- Compilación optimizada del frontend y construcción de ambas imágenes de producción. El backend de producción ejecuta el código compilado con usuario `node`, incluye los fixtures y no monta el código local; el frontend sirve el build estático con Nginx.
+- **57 comprobaciones de navegador en desarrollo y 57 en producción:** listado, búsqueda, filtros, paginación, detalle, alta, edición, validaciones, navegación, errores y reintento. Las cuatro pantallas se verificaron en siete anchos de 320 a 1280 px. No hubo errores de JavaScript ni peticiones de escritura.
+- **48 comprobaciones HTTP:** 12 casos de API en desarrollo, 12 en producción directa y 12 mediante Nginx, más salud, rutas SPA, archivos estáticos y un error de API conservado como JSON.
+
+Para mantener ambos entornos activos durante esa revisión se usaron `BACKEND_PORT=3001` y `FRONTEND_PORT=5180` en producción; los comandos anteriores los ejecutan por separado con los valores del ejemplo. Las comprobaciones de navegador y HTTP fueron una revisión puntual; no agregan una suite E2E versionada. Ambos entornos quedaron cerrados y sus volúmenes conservados. La aprobación de Martín sigue pendiente y el guardado continúa reservado al CRUD.
