@@ -1,7 +1,7 @@
 import consorcios from "../mocks/consorcio.json";
 import reclamos from "../mocks/reclamo.json";
-import residentesUnidades from "../mocks/residentes_unidades.json";
-import { findMockByKey } from "../utils/mockPagination";
+import residentesUnidades from "../mocks/residentes-unidades.json";
+import { findMockByKey } from "../utils/mock-pagination";
 import type {
   IUnidadFuncionalReferenciasRepository,
   VinculosUnidadFuncional,

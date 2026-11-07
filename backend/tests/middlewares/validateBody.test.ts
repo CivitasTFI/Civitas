@@ -2,9 +2,9 @@ import express, { type RequestHandler } from "express";
 import request from "supertest";
 import type { ZodType } from "zod";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { errorHandler } from "../../src/middlewares/errorHandler";
+import { errorHandler } from "../../src/middlewares/error-handler.middleware";
 import { validateBody } from "../../src/middlewares/validateBody";
-import { successResponse } from "../../src/utils/httpResponse";
+import { successResponse } from "../../src/utils/http-response";
 import {
   actualizarUnidadSchema,
   crearUnidadSchema,

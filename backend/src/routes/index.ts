@@ -1,12 +1,16 @@
 import { Router } from "express";
 import healthRouter from "./health.routes";
-import crearUnidadRouter from "./unidad.routes";
+import crearUnidadRouter from "./unidad-funcional.routes";
+import profesionalRouter from "./profesional.routes";
+import residenteRouter from "./residente.routes";
 
 export default function crearRouter() {
   const router = Router();
 
   router.use("/health", healthRouter);
   router.use("/unidades", crearUnidadRouter());
+  router.use("/profesionales", profesionalRouter);
+  router.use("/residentes", residenteRouter);
 
   return router;
 }

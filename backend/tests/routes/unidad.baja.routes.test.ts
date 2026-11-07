@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/MockUnidadFuncionalReferenciasRepository";
-import { MockUnidadFuncionalRepository } from "../../src/repositories/MockUnidadFuncionalRepository";
+import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
 import type { UnidadFuncional } from "../../src/types/entities/unidad-funcional.types";
 import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades.http";
 

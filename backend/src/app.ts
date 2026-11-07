@@ -1,8 +1,8 @@
 import cors from "cors";
 import express from "express";
 import crearRouter from "./routes";
-import { notFound } from "./middlewares/notFound";
-import { errorHandler } from "./middlewares/errorHandler";
+import { notFound } from "./middlewares/not-found.middleware";
+import { errorHandler } from "./middlewares/error-handler.middleware";
 
 export function crearApp() {
   const app = express();

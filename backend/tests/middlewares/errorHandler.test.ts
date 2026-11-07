@@ -2,8 +2,8 @@ import express from "express";
 import request from "supertest";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import app, { crearApp } from "../../src/app";
-import { errorHandler } from "../../src/middlewares/errorHandler";
-import { AppError } from "../../src/utils/AppError";
+import { errorHandler } from "../../src/middlewares/error-handler.middleware";
+import { AppError } from "../../src/utils/app.error";
 import { comprobarRechazoSinCambios } from "../helpers/unidades.http";
 
 function appConError(error: Error) {

@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import unidades from "../../src/mocks/unidad-funcional.json";
-import { UnidadFuncional } from "../../src/models/UnidadFuncional";
+import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
 import type { IUnidadFuncionalReferenciasRepository } from "../../src/repositories/IUnidadFuncionalReferenciasRepository";
-import type { IUnidadFuncionalRepository } from "../../src/repositories/IUnidadFuncionalRepository";
-import { MockUnidadFuncionalRepository } from "../../src/repositories/MockUnidadFuncionalRepository";
-import { UnidadFuncionalService } from "../../src/services/UnidadFuncionalService";
-import { AppError } from "../../src/utils/AppError";
+import type { UnidadFuncionalRepository } from "../../src/repositories/unidad-funcional.repository";
+import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
+import { UnidadFuncionalService } from "../../src/services/unidad-funcional.service";
+import { AppError } from "../../src/utils/app.error";
 
 const datosNuevos = { piso_dpto: "PB D", consorcio_id: 1 };
 
@@ -19,13 +19,13 @@ function crearReferencias() {
 
 function crearContexto() {
   const repository = {
-    findAll: vi.fn<IUnidadFuncionalRepository["findAll"]>(),
-    findById: vi.fn<IUnidadFuncionalRepository["findById"]>(),
-    nextId: vi.fn<IUnidadFuncionalRepository["nextId"]>().mockResolvedValue(42),
-    save: vi.fn<IUnidadFuncionalRepository["save"]>().mockImplementation(async (unidad) => unidad),
-    update: vi.fn<IUnidadFuncionalRepository["update"]>(),
-    delete: vi.fn<IUnidadFuncionalRepository["delete"]>(),
-  } satisfies IUnidadFuncionalRepository;
+    findAll: vi.fn<UnidadFuncionalRepository["findAll"]>(),
+    findById: vi.fn<UnidadFuncionalRepository["findById"]>(),
+    nextId: vi.fn<UnidadFuncionalRepository["nextId"]>().mockResolvedValue(42),
+    save: vi.fn<UnidadFuncionalRepository["save"]>().mockImplementation(async (unidad) => unidad),
+    update: vi.fn<UnidadFuncionalRepository["update"]>(),
+    delete: vi.fn<UnidadFuncionalRepository["delete"]>(),
+  } satisfies UnidadFuncionalRepository;
   const referencias = crearReferencias();
 
   return { repository, referencias, service: new UnidadFuncionalService(repository, referencias) };

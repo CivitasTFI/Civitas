@@ -1,26 +1,26 @@
 import { describe, expect, it, vi } from "vitest";
 import unidades from "../../src/mocks/unidad-funcional.json";
-import { UnidadFuncional } from "../../src/models/UnidadFuncional";
+import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
 import type {
   IUnidadFuncionalReferenciasRepository,
   VinculosUnidadFuncional,
 } from "../../src/repositories/IUnidadFuncionalReferenciasRepository";
-import type { IUnidadFuncionalRepository } from "../../src/repositories/IUnidadFuncionalRepository";
+import type { UnidadFuncionalRepository } from "../../src/repositories/unidad-funcional.repository";
 import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/MockUnidadFuncionalReferenciasRepository";
-import { MockUnidadFuncionalRepository } from "../../src/repositories/MockUnidadFuncionalRepository";
-import { UnidadFuncionalService } from "../../src/services/UnidadFuncionalService";
-import { AppError } from "../../src/utils/AppError";
+import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
+import { UnidadFuncionalService } from "../../src/services/unidad-funcional.service";
+import { AppError } from "../../src/utils/app.error";
 
 function crearContexto() {
   const existente = Object.freeze(new UnidadFuncional(unidades[0]));
   const repository = {
-    findAll: vi.fn<IUnidadFuncionalRepository["findAll"]>(),
-    findById: vi.fn<IUnidadFuncionalRepository["findById"]>().mockResolvedValue(existente),
-    nextId: vi.fn<IUnidadFuncionalRepository["nextId"]>(),
-    save: vi.fn<IUnidadFuncionalRepository["save"]>(),
-    update: vi.fn<IUnidadFuncionalRepository["update"]>(),
-    delete: vi.fn<IUnidadFuncionalRepository["delete"]>().mockResolvedValue(existente),
-  } satisfies IUnidadFuncionalRepository;
+    findAll: vi.fn<UnidadFuncionalRepository["findAll"]>(),
+    findById: vi.fn<UnidadFuncionalRepository["findById"]>().mockResolvedValue(existente),
+    nextId: vi.fn<UnidadFuncionalRepository["nextId"]>(),
+    save: vi.fn<UnidadFuncionalRepository["save"]>(),
+    update: vi.fn<UnidadFuncionalRepository["update"]>(),
+    delete: vi.fn<UnidadFuncionalRepository["delete"]>().mockResolvedValue(existente),
+  } satisfies UnidadFuncionalRepository;
   const referencias = {
     existeConsorcio: vi.fn<IUnidadFuncionalReferenciasRepository["existeConsorcio"]>(),
     obtenerVinculos: vi.fn<IUnidadFuncionalReferenciasRepository["obtenerVinculos"]>()

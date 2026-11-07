@@ -134,4 +134,4 @@ Esta prueba construye ambas imágenes de producción, comprueba las rutas y reem
 
 - [Frontend: estructura, autenticación simulada, Unidades Funcionales, pruebas y Docker](docs/frontend.md).
 - [Backend: CRUD mock de Unidades Funcionales, arquitectura, pruebas y Docker](docs/backend.md).
-- [Guía de contribución](CONTRIBUTING.md).
+- [Guía de contribución y convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).
