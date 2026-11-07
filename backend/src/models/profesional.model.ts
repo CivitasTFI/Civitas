@@ -1,10 +1,10 @@
-import { Persona } from "./persona";
-import { Profesional as ProfesionalType } from "../types/entities/profesional.types";
-import { Persona as PersonaType } from "../types/entities/persona.types";
+import { Persona } from "./persona.model";
+import type { Profesional as ProfesionalType } from "../types/entities/profesional.types";
+import type { Persona as PersonaType } from "../types/entities/persona.types";
 
 export class Profesional extends Persona {
-    private _matricula: string;
-    private _especialidad: string;
+    private readonly matricula: string;
+    private readonly especialidad: string;
 
     constructor(
         id: number,
@@ -17,8 +17,8 @@ export class Profesional extends Persona {
         especialidad: string,
     ) {
         super(id, nombre, apellido, dni, email, telefono);
-        this._matricula = matricula;
-        this._especialidad = especialidad;
+        this.matricula = matricula;
+        this.especialidad = especialidad;
     }
 
     public static fromMock(profesional: ProfesionalType, persona: PersonaType): Profesional {
@@ -42,8 +42,8 @@ export class Profesional extends Persona {
             dni: this.dni,
             email: this.email,
             telefono: this.telefono ?? "",
-            matricula: this._matricula,
-            especialidad: this._especialidad,
+            matricula: this.matricula,
+            especialidad: this.especialidad,
         };
     }
 }
