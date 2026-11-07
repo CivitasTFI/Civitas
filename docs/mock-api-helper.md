@@ -1,164 +1,157 @@
-# Alcance y Guía Técnica: Helper de la tarea "Mock API"
+# Helper de la tarea Mock API
 
-Documento de consulta basado en los requerimientos del prototipo (*Prototipo_V1.1.pdf*) y las tarjetas del Sprint 1 del proyecto Civitas.
+El backend del prototipo consulta fixtures JSON en memoria. Cada entidad usa un repositorio mock para filtrar, paginar y buscar registros. El helper compartido evita repetir el corte de páginas y el cálculo de metadatos.
 
----
+## Responsabilidades
 
-## 1. La Pregunta Central
+| Capa | Responsabilidad |
+| --- | --- |
+| Controlador | Lee y valida los parámetros HTTP; convierte el ID y los parámetros numéricos. |
+| Servicio | Coordina la consulta y genera un error de entidad inexistente cuando corresponde. |
+| Repositorio mock | Carga los fixtures, aplica filtros y llama al helper con datos y parámetros ya preparados. |
+| Helper | Ordena por una clave numérica, pagina, calcula los metadatos y permite buscar por una clave. |
 
-> *¿El helper que pide la tarea Mock API solo es algo para que en vez de devolver un JSON todo feo devuelva `{ data: {...}, meta: {...} }`? ¿O algo más?*
+El helper devuelve datos; el controlador construye la respuesta HTTP con `successResponse`. Los errores pasan al middleware `errorHandler`, que usa `errorResponse`. No se consulta ni se modifica la base de datos.
 
-**Respuesta directa:** **No, hace algo más.** No se trata únicamente de envolver datos en un molde estático. Su función principal es resolver la **lógica de paginación y búsqueda en memoria** sobre los archivos JSON para que los endpoints `GET` de las 5 entidades funcionen de verdad sin usar base de datos.
+## Funciones disponibles
 
----
+La implementación está en [mock-pagination.ts](../backend/src/utils/mock-pagination.ts). El contrato paginado se define en [pagination.types.ts](../backend/src/types/pagination.types.ts).
 
-## 2. ¿Qué debe resolver exactamente el helper?
+- `paginateMock(data, key, page, limit, sort)`: ordena por una clave numérica y devuelve `data` y `meta` con `page`, `limit`, `total` y `totalPages`. Trabaja con una copia del array. Con un listado vacío, `totalPages` vale `0`.
+- `findMockByKey(data, key, value)`: busca con igualdad estricta y devuelve el registro o `undefined`. Para buscar un ID numérico, el valor debe llegar convertido a número.
 
-De acuerdo con la consigna de la cátedra (*Prototipo_V1.1*, pág. 2) y los criterios de aceptación de la tarjeta **Mock API** (Sprint 1):
-
-| Responsabilidad | Qué hace | Por qué es necesario |
-| :--- | :--- | :--- |
-| **Corte de datos (Paginación)** | Aplica `.slice((page - 1) * limit, page * limit)` sobre el array de datos del JSON. | Si el frontend solicita `?page=2&limit=5`, debe recibir únicamente esos 5 registros y no la lista completa. |
-| **Cálculo de `meta`** | Calcula dinámicamente `total` (longitud total del array), `page`, `limit` y `totalPages`. | El componente de tabla y paginado del frontend necesita estos números para armar los botones de navegación y mostrar el total de registros. |
-| **Búsqueda por ID** | Busca el registro en el array por `id` (`items.find(i => i.id === id)`). | Permite resolver el endpoint individual `GET /:id` y disparar un error `404` estandarizado si el ID no existe. |
-| **Filtros y ordenamiento** | Procesa parámetros opcionales como `sortBy`, `order` o búsquedas por texto. | La consigna exige contemplar búsquedas del tipo `/api/v1/entidad?page=1&limit=10&sortBy=id&order=desc`. |
-| **Estandarización HTTP** | Se acopla a `successResponse` definido en `httpResponse.ts`. | Asegura que todas las respuestas de la API compartan la misma estructura (`success: true`, etc.). |
-
----
-
-## 3. Beneficio para el equipo
-
-Si este helper está bien implementado, **Federico, Homero, Martín, Matías y Nicolás** no tienen que programar a mano la lógica de corte de arrays ni el cálculo de páginas en sus respectivas tareas de API (`Consorcios`, `Unidades`, `Residentes`, `Profesionales`, `Reclamos`).
-
-Cada integrante solo necesita importar los datos del JSON de su entidad y pasarle la consulta al helper.
-
----
-
-## 4. Ejemplo de Implementación de Referencia
-
-### Helper de Paginación (`src/utils/mockPagination.ts`)
+La consulta no se pasa como un objeto único a `paginateMock`: el repositorio entrega los argumentos por separado. Los filtros se aplican antes de paginar y la validación de parámetros queda a cargo del controlador.
 
 ```typescript
-export interface PaginationQuery {
-  page?: string | number;
-  limit?: string | number;
-  sortBy?: string;
-  order?: 'asc' | 'desc';
-}
+import { PaginatedResponse } from "../types/pagination.types";
 
-export interface PaginatedResult<T> {
-  data: T[];
-  meta: {
-    total: number;
-    page: number;
-    limit: number;
-    totalPages: number;
-  };
-}
-
-export function paginateMock<T>(items: T[], query: PaginationQuery): PaginatedResult<T> {
-  const page = Math.max(1, Number(query.page) || 1);
-  const limit = Math.max(1, Number(query.limit) || 10);
-  const total = items.length;
-  const totalPages = Math.ceil(total / limit) || 1;
-
-  let result = [...items];
-
-  // Ordenamiento opcional
-  if (query.sortBy) {
-    const key = query.sortBy as keyof T;
-    const isDesc = query.order === 'desc';
-    result.sort((a, b) => {
-      if (a[key] < b[key]) return isDesc ? 1 : -1;
-      if (a[key] > b[key]) return isDesc ? -1 : 1;
-      return 0;
-    });
-  }
-
-  // Recorte de paginación
+export function paginateMock<T, K extends keyof T>(
+  data: T[],
+  key: K,
+  page: number,
+  limit: number,
+  sort: 'asc' | 'desc' = 'asc',
+): PaginatedResponse<T> {
+  const sortedData = [...data].sort((a, b) => {
+    if (sort === 'asc') {
+      return (a[key] as number) - (b[key] as number);
+    } else {
+      return (b[key] as number) - (a[key] as number);
+    }
+  });
   const startIndex = (page - 1) * limit;
-  const paginatedData = result.slice(startIndex, startIndex + limit);
-
+  const paginatedData = sortedData.slice(startIndex, startIndex + limit);
   return {
     data: paginatedData,
     meta: {
-      total,
       page,
       limit,
-      totalPages,
+      total: sortedData.length,
+      totalPages: Math.ceil(sortedData.length / limit),
     },
   };
 }
 
-export function findMockById<T extends { id: string | number }>(items: T[], id: string | number): T | undefined {
-  return items.find(item => String(item.id) === String(id));
+export function findMockByKey<T, K extends keyof T>(
+  data: T[],
+  key: K,
+  value: T[K],
+): T | undefined {
+  return data.find((item) => item[key] === value);
 }
 ```
 
----
+## Ejemplo actual: Unidades Funcionales
 
-### Cómo se integra con la Arquitectura Limpia (en el Repositorio Mock)
+Los siguientes ejemplos corresponden a la implementación existente de Unidades y sirven de referencia para las demás entidades. Los archivos del backend usan minúsculas con guiones y un sufijo de responsabilidad; las clases e interfaces mantienen PascalCase. Ver [convenciones de nombres](../CONTRIBUTING.md#convenciones-de-nombres).
 
-Siguiendo la [Guía de Arquitectura del Backend](./arquitectura-backend.md), el helper y los datos JSON **se consumen dentro del Repositorio Mock**, no directamente en el controlador:
+### Repositorio mock
 
-#### 1. En el Repositorio (`src/repositories/MockConsorcioRepository.ts`):
+[MockUnidadFuncionalRepository](../backend/src/repositories/mock-unidad-funcional.repository.ts) implementa el contrato [UnidadFuncionalRepository](../backend/src/repositories/unidad-funcional.repository.ts). Convierte cada fixture en un modelo, filtra los registros y llama al helper compartido.
+
 ```typescript
-import consorciosData from '../mocks/consorcios.json';
-import { paginateMock, findMockById, PaginationQuery, PaginatedResult } from '../utils/mockPagination';
-import { Consorcio } from '../models/Consorcio';
-import { IConsorcioRepository } from './IConsorcioRepository';
+import unidades from "../mocks/unidad-funcional.json";
+import { UnidadFuncional } from "../models/unidad-funcional.model";
+import type { PaginatedResponse } from "../types/pagination.types";
+import { findMockByKey, paginateMock } from "../utils/mock-pagination";
+import type {
+  UnidadFuncionalRepository,
+  UnidadFuncionalQuery,
+} from "./unidad-funcional.repository";
 
-export class MockConsorcioRepository implements IConsorcioRepository {
-  private items: Consorcio[] = consorciosData.map(c => new Consorcio(c));
+export class MockUnidadFuncionalRepository implements UnidadFuncionalRepository {
+  private readonly items: UnidadFuncional[] = unidades.map(
+    (datos) => new UnidadFuncional(datos)
+  );
 
-  async findAll(query: PaginationQuery): Promise<PaginatedResult<Consorcio>> {
-    return paginateMock(this.items, query);
+  async findAll({
+    page = 1,
+    limit = 10,
+    sortBy = "id",
+    order = "asc",
+    consorcio_id,
+    piso_dpto = "",
+  }: UnidadFuncionalQuery = {}): Promise<PaginatedResponse<UnidadFuncional>> {
+    const busqueda = piso_dpto.trim().toLowerCase();
+    const filtrados = this.items.filter(
+      (unidad) =>
+        (consorcio_id === undefined || unidad.consorcio_id === consorcio_id) &&
+        unidad.piso_dpto.toLowerCase().includes(busqueda)
+    );
+
+    return paginateMock(filtrados, sortBy, page, limit, order);
   }
 
-  async findById(id: string): Promise<Consorcio | null> {
-    const found = findMockById(this.items, id);
-    return found || null;
+  async findById(id: number): Promise<UnidadFuncional | null> {
+    return findMockByKey(this.items, "id", id) ?? null;
   }
 }
 ```
 
-#### 2. En el Servicio (`src/services/ConsorcioService.ts`):
+### Servicio
+
+[UnidadFuncionalService](../backend/src/services/unidad-funcional.service.ts) recibe el contrato del repositorio por constructor. La consulta por ID genera un `AppError` con estado `404` cuando el repositorio devuelve `null`.
+
 ```typescript
-import { IConsorcioRepository } from '../repositories/IConsorcioRepository';
-import { PaginationQuery } from '../utils/mockPagination';
+import type { UnidadFuncional } from "../models/unidad-funcional.model";
+import type {
+  UnidadFuncionalRepository,
+  UnidadFuncionalQuery,
+} from "../repositories/unidad-funcional.repository";
+import type { PaginatedResponse } from "../types/pagination.types";
+import { AppError } from "../utils/app.error";
 
-export class ConsorcioService {
-  constructor(private repo: IConsorcioRepository) {}
+export class UnidadFuncionalService {
+  constructor(private repository: UnidadFuncionalRepository) {}
 
-  async obtenerTodos(query: PaginationQuery) {
-    return await this.repo.findAll(query);
+  async obtenerTodos(
+    query?: UnidadFuncionalQuery
+  ): Promise<PaginatedResponse<UnidadFuncional>> {
+    return this.repository.findAll(query);
   }
 
-  async obtenerPorId(id: string) {
-    const consorcio = await this.repo.findById(id);
-    if (!consorcio) throw new Error("Consorcio no encontrado");
-    return consorcio;
-  }
-}
-```
+  async obtenerPorId(id: number): Promise<UnidadFuncional> {
+    const unidad = await this.repository.findById(id);
 
-#### 3. En el Controlador (`src/controllers/ConsorcioController.ts`):
-```typescript
-import { Request, Response, NextFunction } from 'express';
-import { ConsorcioService } from '../services/ConsorcioService';
-import { httpResponse } from '../utils/httpResponse';
-
-export class ConsorcioController {
-  constructor(private service: ConsorcioService) {}
-
-  listar = async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      const resultado = await this.service.obtenerTodos(req.query);
-      httpResponse.ok(res, resultado);
-    } catch (error) {
-      next(error);
+    if (unidad === null) {
+      throw new AppError(404, "NOT_FOUND", "Unidad funcional no encontrada");
     }
-  };
+
+    return unidad;
+  }
 }
 ```
 
+### Controlador y respuesta HTTP
+
+[UnidadFuncionalController](../backend/src/controllers/unidad-funcional.controller.ts) valida la consulta, llama al servicio y responde con el formato unificado de [http-response.ts](../backend/src/utils/http-response.ts):
+
+```typescript
+import { successResponse } from "../utils/http-response";
+
+// Dentro de listar, después de validar y preparar los parámetros:
+const resultado = await this.service.obtenerTodos(query);
+res.status(200).json(successResponse(resultado));
+```
+
+Las consultas y respuestas completas están documentadas en la [guía del backend](backend.md). La separación entre capas se explica en la [guía de arquitectura](arquitectura-backend.md).
