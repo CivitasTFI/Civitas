@@ -1,4 +1,4 @@
-export interface CreateResidenteDTO {
+export interface CrearResidenteDto {
   nombre: string;
   apellido: string;
   dni: string;
@@ -6,4 +6,4 @@ export interface CreateResidenteDTO {
   telefono?: string;
 }
 
-export type UpdateResidenteDTO = Partial<CreateResidenteDTO>;
+export type ActualizarResidenteDto = Partial<CrearResidenteDto>;
