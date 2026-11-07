@@ -1,4 +1,4 @@
-import type { UnidadFuncional } from "../models/UnidadFuncional";
+import type { UnidadFuncional } from "../models/unidad-funcional.model";
 import type { PaginatedResponse } from "../types/pagination.types";
 
 export interface UnidadFuncionalQuery {
@@ -10,7 +10,7 @@ export interface UnidadFuncionalQuery {
   piso_dpto?: string;
 }
 
-export interface IUnidadFuncionalRepository {
+export interface UnidadFuncionalRepository {
   findAll(query?: UnidadFuncionalQuery): Promise<PaginatedResponse<UnidadFuncional>>;
   findById(id: number): Promise<UnidadFuncional | null>;
 }

@@ -1,8 +1,8 @@
 import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
-import { obtenerUnidad, UnidadesApiError } from "../services/unidadesApi";
-import type { UnidadFuncional } from "../types/unidad";
+import { obtenerUnidad, UnidadesApiError } from "../services/UnidadesApi.service";
+import type { UnidadFuncional } from "../types/UnidadFuncional.types";
 
 const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 

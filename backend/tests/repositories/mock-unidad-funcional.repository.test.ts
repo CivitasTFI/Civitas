@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import unidades from "../../src/mocks/unidad-funcional.json";
-import { UnidadFuncional } from "../../src/models/UnidadFuncional";
-import { MockUnidadFuncionalRepository } from "../../src/repositories/MockUnidadFuncionalRepository";
+import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
+import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
 
 describe("MockUnidadFuncionalRepository", () => {
   describe("findAll: paginación", () => {

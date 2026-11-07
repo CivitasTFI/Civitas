@@ -35,6 +35,8 @@ Comprueba TypeScript y genera los archivos estáticos de producción en `fronten
 
 ## Estructura
 
+Los módulos del frontend usan un nombre base en PascalCase y sufijos en minúsculas cuando corresponde: `UnidadesApi.service.ts`, `UnidadFuncional.types.ts` y `MockListadoUnidades.ts`. Los archivos que definen componentes coinciden con el nombre del componente exportado: `App.tsx`, `FormLayout.tsx`, `LoginPage.tsx` y `AppRoutes.tsx`, sin sufijos `.component` o `.page`. Las pruebas conservan el nombre completo del módulo: `LoginPage.test.tsx`, `UnidadesApi.service.test.ts` y `UnidadesApi.service.detail.test.ts`. Las funciones que no son componentes mantienen camelCase dentro del código. Se conservan los archivos de entrada, estilos e integración con herramientas, como `main.tsx`, `global.css`, `setup.ts`, `vitest.d.ts` y `vite-env.d.ts`. Ver [Convenciones de nombres](../CONTRIBUTING.md#convenciones-de-nombres).
+
 Las rutas de esta tabla son relativas a `frontend/`:
 
 | Archivo o carpeta | Responsabilidad |
@@ -51,8 +53,8 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/pages/UnidadDetailPage.tsx` | Consulta una unidad por ID y permite volver al listado o abrir edición. |
 | `src/pages/UnidadFormPage.tsx` | Comparte los campos y validaciones de alta y edición; precarga la edición desde la API. |
 | `src/components/unidades/UnidadesPagination.tsx` | Muestra el rango de registros, la página y los controles de paginación. |
-| `src/services/unidadesApi.ts` | Implementa `listarUnidades`, `obtenerUnidad` y `UnidadesApiError`. |
-| `src/types/unidad.ts` | Define la unidad, la consulta del listado y el resultado paginado. |
+| `src/services/UnidadesApi.service.ts` | Implementa `listarUnidades`, `obtenerUnidad` y `UnidadesApiError`. |
+| `src/types/UnidadFuncional.types.ts` | Define la unidad, la consulta del listado y el resultado paginado. |
 | `src/pages/` | Contiene inicio, perfil, autenticación simulada, pantallas temporales y página de ruta inexistente. |
 | `src/pages/LoginPage.tsx` | Simula el ingreso y redirige al inicio. |
 | `src/pages/RegisterPage.tsx` | Valida los campos del registro y muestra su confirmación simulada. |
@@ -150,7 +152,7 @@ El detalle consulta el ID de la ruta y muestra `id`, `piso_dpto` y `consorcio_id
 
 ### Contrato de datos y consultas
 
-La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-lectura-de-unidades-funcionales). `src/services/unidadesApi.ts` concentra las dos consultas; se podrá integrar posteriormente con el cliente HTTP compartido de la tarea de integración Front/Back.
+La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-lectura-de-unidades-funcionales). `src/services/UnidadesApi.service.ts` concentra las dos consultas; se podrá integrar posteriormente con el cliente HTTP compartido de la tarea de integración Front/Back.
 
 - `GET /unidades`: el cuerpo JSON contiene los registros en `data.data` y los metadatos en `data.meta` (`page`, `limit`, `total` y `totalPages`).
 - `GET /unidades/:id`: el cuerpo JSON contiene la unidad en `data`.
@@ -371,9 +373,9 @@ Las pruebas específicas de Unidades se separan por incremento:
 
 | Archivo relativo a `frontend/` | Casos | Cobertura |
 | --- | --- | --- |
-| `src/services/unidadesApi.test.ts` | 15 | Consulta del listado, parámetros, base de API, errores y cancelación. |
-| `src/services/unidadesApi.detail.test.ts` | 12 | Consulta por ID, configuración, errores HTTP y cancelación. |
-| `src/routes/UnidadesRoutes.test.tsx` | 16 | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
+| `src/services/UnidadesApi.service.test.ts` | 15 | Consulta del listado, parámetros, base de API, errores y cancelación. |
+| `src/services/UnidadesApi.service.detail.test.ts` | 12 | Consulta por ID, configuración, errores HTTP y cancelación. |
+| `src/routes/Unidades.routes.test.tsx` | 16 | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
 | `src/pages/UnidadesPage.test.tsx` | 8 | Listado conectado, carga, vacío, error, reintento y apertura del detalle. |
 | `src/pages/UnidadesPage.filters.test.tsx` | 13 | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
 | `src/pages/UnidadesPage.pagination.test.tsx` | 11 | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
@@ -384,9 +386,9 @@ Las pruebas específicas de Unidades se separan por incremento:
 Comandos para ejecutar cada fracción:
 
 ```bash
-pnpm --filter @civitas/frontend test src/services/unidadesApi.test.ts
-pnpm --filter @civitas/frontend test src/services/unidadesApi.detail.test.ts
-pnpm --filter @civitas/frontend test src/routes/UnidadesRoutes.test.tsx
+pnpm --filter @civitas/frontend test src/services/UnidadesApi.service.test.ts
+pnpm --filter @civitas/frontend test src/services/UnidadesApi.service.detail.test.ts
+pnpm --filter @civitas/frontend test src/routes/Unidades.routes.test.tsx
 pnpm --filter @civitas/frontend test src/pages/UnidadesPage.test.tsx
 pnpm --filter @civitas/frontend test src/pages/UnidadesPage.filters.test.tsx
 pnpm --filter @civitas/frontend test src/pages/UnidadesPage.pagination.test.tsx
@@ -398,7 +400,7 @@ pnpm --filter @civitas/frontend test src/pages/UnidadFormPage.edit.test.tsx
 Para comprobar la autenticación simulada por separado:
 
 ```bash
-pnpm --filter @civitas/frontend test src/routes/AuthRoutes.test.tsx
+pnpm --filter @civitas/frontend test src/routes/Auth.routes.test.tsx
 pnpm --filter @civitas/frontend test src/pages/LoginPage.test.tsx
 pnpm --filter @civitas/frontend test src/pages/RegisterPage.test.tsx
 pnpm --filter @civitas/frontend test src/pages/PasswordRecoveryPage.test.tsx

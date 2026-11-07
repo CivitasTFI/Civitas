@@ -6,8 +6,8 @@ import administradoresRaw from "../mocks/administrador.json";
 import profesionalesRaw from "../mocks/profesional.json";
 import reclamosRaw from "../mocks/reclamo.json";
 import presupuestosRaw from "../mocks/presupuesto.json";
-import residentesUnidadesRaw from "../mocks/residentes_unidades.json";
-import administracionConsorcioRaw from "../mocks/administracion_consorcio.json";
+import residentesUnidadesRaw from "../mocks/residentes-unidades.json";
+import administracionConsorcioRaw from "../mocks/administracion-consorcio.json";
 
 import type { Persona } from "../types/entities/persona.types";
 import type { Consorcio } from "../types/entities/consorcio.types";
@@ -16,11 +16,11 @@ import type { Residente } from "../types/entities/residente.types";
 import type { Administrador } from "../types/entities/administrador.types";
 import type { Profesional } from "../types/entities/profesional.types";
 import type { Reclamo } from "../types/entities/reclamo.types";
-import type { Presupuesto } from "../types/entities/presupuesto.type";
-import type { ResidentesUnidades } from "../types/entities/entities_relations/residentes_unidades.types";
-import type { AdministracionConsorcio } from "../types/entities/entities_relations/administracion_consorcio.types";
+import type { Presupuesto } from "../types/entities/presupuesto.types";
+import type { ResidentesUnidades } from "../types/entities/entities-relations/residentes-unidades.types";
+import type { AdministracionConsorcio } from "../types/entities/entities-relations/administracion-consorcio.types";
 
-import { asMock, withDates } from "../utils/mockLoad";
+import { asMock, withDates } from "../utils/mock-load";
 
 export const personas: Persona[] = asMock<Persona>(personasRaw);
 export const consorcios: Consorcio[] = asMock<Consorcio>(consorciosRaw);

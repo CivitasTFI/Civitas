@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
-import { errorResponse } from "../utils/httpResponse";
-import { AppError } from "../utils/AppError";
+import { errorResponse } from "../utils/http-response";
+import { AppError } from "../utils/app.error";
 
 export function errorHandler(
   err: Error,
