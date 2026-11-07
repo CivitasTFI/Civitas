@@ -1,5 +1,6 @@
 import { PaginatedResponse } from "../types/pagination.types";
 
+// SOLO USAR CLAVES NUMÉRICAS
 export function paginateMock<T, K extends keyof T>(
   data: T[],
   key: K,
