@@ -1,204 +1,79 @@
-# Documentación Técnica: Módulo Residentes & Clean Architecture Base (Civitas)
+# API de residentes
 
-## 1. Información General del Proyecto
+El módulo usa las capas de rutas, controlador, servicio, modelo y repositorio descritas en la [guía de arquitectura](arquitectura-backend.md). Funciona en memoria; no modifica los fixtures ni utiliza una base de datos.
 
-* **Proyecto:** Civitas (Web App de Gestión Consorcial para Hoteles y Barrios Privados)
-* **Sprint / Tarea:** S1 - API Residentes | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes)
-* **Stack Tecnológico:** Node.js, Express, TypeScript
+## Archivos
 
----
+- `src/models/persona.model.ts` y `src/models/residente.model.ts`: atributos, invariantes y serialización del residente.
+- `src/dtos/residente.dto.ts`: contratos de creación y actualización.
+- `src/validators/residente.schema.ts`: validación de los cuerpos HTTP.
+- `src/repositories/residente.repository.ts` y `src/repositories/mock-residente.repository.ts`: contrato y almacenamiento en memoria.
+- `src/services/residente.service.ts`: operaciones y errores por registros inexistentes.
+- `src/controllers/residente.controller.ts`: respuestas con `successResponse` y delegación de errores al middleware.
+- `src/routes/residente.routes.ts`: endpoints registrados en el router principal.
 
-## 2. Arquitectura de Capas (Clean Architecture)
+Las rutas validan los cuerpos antes de llamar al controlador. Zod sigue pendiente en el proyecto: este módulo valida los tipos mediante funciones sin dependencias adicionales. El modelo protege también las escrituras internas para evitar guardar datos inválidos.
 
-Se aplicó el patrón **Clean Architecture** para mantener la lógica de negocio desacoplada de los detalles de infraestructura (servidor HTTP, frameworks y almacenamiento de datos).
+Esta adaptación reutiliza `successResponse`, `AppError` y el middleware de errores existentes. No modifica el cliente HTTP del frontend del [PR #16](https://github.com/CivitasTFI/Civitas/pull/16), ni incorpora el validador genérico o los cambios globales del [PR #19](https://github.com/CivitasTFI/Civitas/pull/19). Cuando se integre ese validador, las reglas propias de residentes podrán conectarse a él. El CRUD de residentes ya formaba parte del PR original.
 
+## Endpoints
+
+En desarrollo local se usa `http://localhost:3000/residentes`. Nginx agrega el prefijo público `/api` al servir la aplicación completa.
+
+| Método | Ruta local | Resultado |
+| --- | --- | --- |
+| GET | `/residentes` | Listado completo, 200 |
+| GET | `/residentes/:id` | Detalle, 200 |
+| POST | `/residentes` | Crea un residente, 201 |
+| PUT | `/residentes/:id` | Actualización parcial, 200 |
+| DELETE | `/residentes/:id` | Elimina un residente, 200 |
+
+El ID debe contener solo dígitos y representar un entero seguro positivo. Se aceptan ceros iniciales. Un ID inválido devuelve 400 con `INVALID_ID`; un residente inexistente devuelve 404 con `NOT_FOUND`.
+
+Para crear, enviar `nombre`, `apellido`, `dni` y `email` como textos no vacíos. `telefono` es un texto opcional. La actualización acepta esos mismos campos de forma parcial; el teléfono puede vaciarse con `""`. Los campos desconocidos se ignoran y un cuerpo inválido devuelve 400 con `INVALID_BODY`. No se agregan reglas nuevas de formato de DNI, email o teléfono.
+
+```json
+{
+  "nombre": "Lucas",
+  "apellido": "Pérez",
+  "dni": "38123456",
+  "email": "lucas@example.com",
+  "telefono": "2914000111"
+}
 ```
-[ Capa de Presentación ]      -> Router + Controller (Express)
-         │
-[ Capa de Dominio / Negocio]  -> Service + Entities (Persona / Residente)
-         │
-[ Capa de Datos / Infra ]     -> ResidenteMockRepository (Interface ResidenteRepository)
-```
 
----
+Se conserva el contrato HTTP introducido por este PR: el identificador de salida es `personaId`, el DNI es texto y se incluye `nombreCompleto`. Los fixtures mantienen su contrato original (`persona_id` y DNI numérico); el repositorio une residentes con personas y adapta esos datos al modelo. Esta diferencia deberá conciliarse al acordar el contrato de persistencia.
 
-## 3. Modelo de Dominio (`Models`)
+Los nuevos IDs se asignan después del mayor ID de todas las personas, incluidos administradores y profesionales, y no se reutilizan tras eliminar un residente. Los cambios se pierden al reiniciar el servidor.
 
-Acorde al diagrama relacional del proyecto, la clase `Persona` define los campos base comunes a todos los usuarios, mientras que `Residente` especializa este comportamiento.
-
-### Jerarquía de Clases
-
-* **`Persona` (Clase Abstracta):** Contiene las propiedades protegidas (`protected` / `public`), el getter `Id` y el getter computado `nombreCompleto`.
-* **`Residente` (Clase Hija):** Extiende de `Persona` mediante `super()` y expone el método `toJSON()` para dar formato a la respuesta de la API.
-
----
-
-## 4. Endpoints HTTP y Respuestas
-
-| Método | Ruta | Descripción | HTTP Status |
-|---|---|---|---|
-| `GET` | `/api/residentes` | Obtiene el listado completo de residentes. | `200 OK` |
-| `GET` | `/api/residentes/:id` | Obtiene un residente por su ID. | `200 OK`, `400 Bad Request`, `404 Not Found` |
-
-### Ejemplo de Respuesta Exitosa (`GET /api/residentes/1`)
+Ejemplo de respuesta de creación con los fixtures actuales:
 
 ```json
 {
   "success": true,
   "data": {
-    "personaId": 1,
-    "nombre": "Agustin",
-    "apellido": "Tristap",
-    "dni": "42888999",
-    "email": "agus.trip@civitas.com",
-    "telefono": "2914123456",
-    "nombreCompleto": "Agustin Tristap"
+    "personaId": 6,
+    "nombre": "Lucas",
+    "apellido": "Pérez",
+    "dni": "38123456",
+    "email": "lucas@example.com",
+    "telefono": "2914000111",
+    "nombreCompleto": "Lucas Pérez"
   }
 }
 ```
 
-## 5. Especificación de Endpoints (CRUD)
+La eliminación devuelve `{ "success": true, "data": { "message": "Residente eliminado correctamente." } }`. Los errores usan el formato común `{ "success": false, "error": { "code": "...", "message": "..." } }`; los fallos inesperados responden 500 sin exponer el mensaje interno.
 
-| Método | Ruta | Descripción | HTTP Status Exitoso | Body Requerido |
-| :--- | :--- | :--- | :--- | :--- |
-| `GET` | `/api/residentes` | Obtiene el listado completo de residentes. | `200 OK` | N/A |
-| `GET` | `/api/residentes/:id` | Obtiene un residente por su ID. | `200 OK` | N/A |
-| `POST` | `/api/residentes` | Registra un nuevo residente en el sistema. | `201 Created` | `{ "nombre", "apellido", "dni", "email", "telefono" }` |
-| `PUT` | `/api/residentes/:id` | Actualiza datos de un residente existente. | `200 OK` | Objeto parcial (`UpdateResidenteDTO`) |
-| `DELETE` | `/api/residentes/:id` | Elimina un residente del sistema. | `200 OK` | N/A |
+## Verificación
 
-## 6. Pruebas Unitarias (Jest + Supertest)
+Las pruebas usan Vitest y Supertest, con suites en `backend/tests/models/`, `services/`, `repositories/` y `routes/`. Cubren invariantes, operaciones, fixtures, validaciones HTTP y manejo de errores.
 
-Para garantizar la cobertura de la lógica de negocio y los controladores HTTP, implementamos pruebas unitarias sobre el `ResidenteService` y pruebas de integración/controller con `Supertest`.
-
-### 6.1. Instalación de Dependencias de Testing
+Desde la raíz del repositorio:
 
 ```bash
-npm install --save-dev jest ts-jest @types/jest supertest @types/supertest
-npx ts-jest config:init
+pnpm test
+pnpm build
 ```
 
-### 6.2. Test de Dominio & Servicio (`tests/unit/ResidenteService.test.ts`)
-
-Prueba las reglas de negocio del servicio aislándolas del transporte HTTP:
-
-```typescript
-import { ResidenteService } from '../../src/services/ResidenteService';
-import { ResidenteMockRepository } from '../../src/repositories/ResidenteMockRepository';
-
-describe('ResidenteService Unit Tests', () => {
-  let service: ResidenteService;
-  let repository: ResidenteMockRepository;
-
-  beforeEach(() => {
-    repository = new ResidenteMockRepository();
-    service = new ResidenteService(repository);
-  });
-
-  test('Debería retornar todos los residentes', async () => {
-    const residentes = await service.obtenerTodos();
-    expect(residentes.length).toBeGreaterThan(0);
-    expect(residentes[0]).toHaveProperty('id');
-  });
-
-  test('Debería obtener un residente por ID existente', async () => {
-    const residente = await service.obtenerPorId(1);
-    expect(residente).not.toBeNull();
-    expect(residente?.id).toBe(1);
-  });
-
-  test('Debería lanzar error si el ID es menor o igual a 0', async () => {
-    await expect(service.obtenerPorId(0)).rejects.toThrow('El ID provisto no es válido.');
-  });
-
-  test('Debería crear un nuevo residente correctamente', async () => {
-    const nuevoDTO = {
-      nombre: 'Lucas',
-      apellido: 'Pérez',
-      dni: '38123456',
-      email: 'lucas@civitas.com',
-      telefono: '2914000111'
-    };
-    const creado = await service.crear(nuevoDTO);
-    expect(creado.id).toBeDefined();
-    expect(creado.nombreCompleto).toBe('Lucas Pérez');
-  });
-
-  test('Debería lanzar error al intentar crear sin campos obligatorios', async () => {
-    const dtoIncompleto = { nombre: '', apellido: '', dni: '', email: '' };
-    await expect(service.crear(dtoIncompleto)).rejects.toThrow('Los campos nombre, apellido, DNI y email son obligatorios.');
-  });
-});
-```
-
-### 6.3. Execución de Tests
-
-Para ejecutar las pruebas en el entorno de desarrollo:
-
-```bash
-npm test
-```
-
----
-
-## 7. Configuración de Colección Postman
-
-Para probar la API de forma interactiva, podés exportar el siguiente contenido JSON e importarlo en **Postman** (`File -> Import`):
-
-### `Civitas_Residentes.postman_collection.json`
-
-```json
-{
-  "info": {
-    "name": "Civitas - API Residentes CRUD",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
-  },
-  "item": [
-    {
-      "name": "GET Todos los Residentes",
-      "request": {
-        "method": "GET",
-        "url": { "raw": "http://localhost:3000/api/residentes", "protocol": "http", "host": ["localhost"], "port": "3000", "path": ["api", "residentes"] }
-      }
-    },
-    {
-      "name": "GET Residente por ID",
-      "request": {
-        "method": "GET",
-        "url": { "raw": "http://localhost:3000/api/residentes/1", "protocol": "http", "host": ["localhost"], "port": "3000", "path": ["api", "residentes", "1"] }
-      }
-    },
-    {
-      "name": "POST Crear Residente",
-      "request": {
-        "method": "POST",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"nombre\": \"Lucas\",\n  \"apellido\": \"Pérez\",\n  \"dni\": \"38123456\",\n  \"email\": \"lucas@civitas.com\",\n  \"telefono\": \"2914000111\"\n}"
-        },
-        "url": { "raw": "http://localhost:3000/api/residentes", "protocol": "http", "host": ["localhost"], "port": "3000", "path": ["api", "residentes"] }
-      }
-    },
-    {
-      "name": "PUT Actualizar Residente",
-      "request": {
-        "method": "PUT",
-        "header": [{ "key": "Content-Type", "value": "application/json" }],
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"telefono\": \"2914999888\"\n}"
-        },
-        "url": { "raw": "http://localhost:3000/api/residentes/1", "protocol": "http", "host": ["localhost"], "port": "3000", "path": ["api", "residentes", "1"] }
-      }
-    },
-    {
-      "name": "DELETE Eliminar Residente",
-      "request": {
-        "method": "DELETE",
-        "url": { "raw": "http://localhost:3000/api/residentes/1", "protocol": "http", "host": ["localhost"], "port": "3000", "path": ["api", "residentes", "1"] }
-      }
-    }
-  ]
-}
-```
+Para ejecutar solo las pruebas del backend: `pnpm --filter @civitas/backend test`.
