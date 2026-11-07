@@ -88,7 +88,7 @@ Petición del Frontend (JSON)
 
 ## 3. El viaje de una petición: Flujo completo paso a paso
 
-El siguiente flujo ilustra la futura creación de un consorcio en memoria. Actualmente la API implementa las rutas de lectura de Unidades; los endpoints de Consorcios de este ejemplo todavía no están implementados.
+El siguiente flujo ilustra la futura creación de un consorcio en memoria. Actualmente la API implementa las rutas de lectura de Unidades y el [CRUD de Residentes](residentes-docs.md); los endpoints de Consorcios de este ejemplo todavía no están implementados.
 
 El formulario enviaría `POST http://localhost:3000/consorcios` con:
 

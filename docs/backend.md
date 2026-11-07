@@ -37,6 +37,8 @@ Para consultar la especificación completa del patrón arquitectónico, el flujo
 
 ## Contrato de lectura de Unidades Funcionales
 
+El CRUD de Residentes también está disponible en memoria. Sus rutas, cuerpos y respuestas están documentados en [API de residentes](residentes-docs.md).
+
 Están implementados `GET /unidades` y `GET /unidades/:id`, con datos mock en memoria. Pueden probarse iniciando solo el backend, sin levantar PostgreSQL ni el frontend.
 
 ### Entidad y arquitectura
