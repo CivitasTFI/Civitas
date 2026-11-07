@@ -1,5 +1,5 @@
 import { vi } from "vitest";
-import type { UnidadFuncional } from "../types/unidad";
+import type { UnidadFuncional } from "../types/UnidadFuncional.types";
 
 export function mockListadoUnidadesVacio(detalles: UnidadFuncional[] = []) {
   const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, options) => {
