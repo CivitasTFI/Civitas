@@ -49,26 +49,14 @@ export async function crearUnidad(
   datos: DatosUnidadFuncional,
   options: { signal?: AbortSignal } = {}
 ): Promise<UnidadFuncional> {
-  const base = (
-    import.meta.env.VITE_API_URL?.trim() ||
-    (import.meta.env.PROD ? "/api" : "http://localhost:3000")
-  ).replace(/\/+$/, "");
-  const response = await fetch(`${base}/unidades`, {
+  const response = await fetch(construirUrlApi("/unidades"), {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ piso_dpto: datos.piso_dpto, consorcio_id: datos.consorcio_id }),
     signal: options.signal,
   });
 
-  let payload: RespuestaApi<UnidadFuncional> | null;
-  try {
-    payload = await response.json();
-  } catch (error) {
-    if (response.ok || (error instanceof Error && error.name === "AbortError")) {
-      throw error;
-    }
-    payload = null;
-  }
+  const payload = await leerRespuestaApi<UnidadFuncional>(response);
 
   if (!response.ok) {
     const error = payload?.success === false ? payload.error : undefined;
@@ -101,22 +89,8 @@ async function consultarUnidades<T>(
   recurso: string,
   options: { signal?: AbortSignal }
 ): Promise<T> {
-  const base = (
-    import.meta.env.VITE_API_URL?.trim() ||
-    (import.meta.env.PROD ? "/api" : "http://localhost:3000")
-  ).replace(/\/+$/, "");
-  const url = `${base}${ruta}`;
-  const response = await fetch(url, { method: "GET", signal: options.signal });
-
-  let payload: RespuestaApi<T> | null;
-  try {
-    payload = await response.json();
-  } catch (error) {
-    if (response.ok || (error instanceof Error && error.name === "AbortError")) {
-      throw error;
-    }
-    payload = null;
-  }
+  const response = await fetch(construirUrlApi(ruta), { method: "GET", signal: options.signal });
+  const payload = await leerRespuestaApi<T>(response);
 
   if (!response.ok) {
     const error = payload?.success === false ? payload.error : undefined;
@@ -136,4 +110,23 @@ async function consultarUnidades<T>(
   }
 
   return payload.data;
+}
+
+function construirUrlApi(ruta: string): string {
+  const base = (
+    import.meta.env.VITE_API_URL?.trim() ||
+    (import.meta.env.PROD ? "/api" : "http://localhost:3000")
+  ).replace(/\/+$/, "");
+  return `${base}${ruta}`;
+}
+
+async function leerRespuestaApi<T>(response: Response): Promise<RespuestaApi<T> | null> {
+  try {
+    return await response.json();
+  } catch (error) {
+    if (response.ok || (error instanceof Error && error.name === "AbortError")) {
+      throw error;
+    }
+    return null;
+  }
 }
