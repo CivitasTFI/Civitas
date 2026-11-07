@@ -182,7 +182,7 @@ El alta comienza con campos vacíos. La edición los precarga mediante `GET /uni
 
 La acción **Validar datos** funciona con el botón o con Enter y utiliza las restricciones nativas del formulario. Si los datos son válidos, informa **Datos válidos. No se guardaron cambios.** Al modificar un campo, retira esa confirmación. Los mensajes nativos de campos inválidos dependen del idioma del navegador.
 
-El guardado queda pendiente de la tarea posterior de CRUD: actualmente no existen `POST /unidades` ni `PUT/PATCH /unidades/:id`. Los formularios informan esa limitación desde el inicio y no realizan peticiones de escritura ni simulan una creación o modificación exitosa. El criterio de aceptación que exige conectar el guardado permanece pendiente hasta incorporar esos endpoints.
+El guardado corresponde a la tarjeta CRUD Unidades del Sprint 3: actualmente no existen `POST /unidades` ni `PUT/PATCH /unidades/:id`. Los formularios informan esa limitación desde el inicio y no realizan peticiones de escritura ni simulan una creación o modificación exitosa. Esto respeta el alcance de UI Unidades del Sprint 2, que cubre navegación, lecturas y validación; la conexión del guardado y sus respuestas se completa en S3.
 
 ### Comprobación visual
 

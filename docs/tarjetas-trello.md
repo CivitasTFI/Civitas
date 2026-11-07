@@ -199,6 +199,8 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 
 ## Sprint 2 — Frontend Navegable + Integración de Vistas
 
+El alcance de las tarjetas UI de este sprint incluye listados, filtros, paginación, detalle y precarga de edición mediante endpoints GET. Los formularios permiten completar, validar y cancelar un borrador, con un aviso de guardado pendiente. La conexión de alta y edición a los endpoints de escritura se realiza en las tarjetas CRUD del Sprint 3; no es un requisito para cerrar las tarjetas UI de S2.
+
 ---
 
 ### 🎫 Shell Frontend
@@ -320,7 +322,7 @@ Desplegar el frontend, configurar el linter y verificar la conexión CORS con el
 ### 🎫 UI Consorcios
 
 **Descripción**
-Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Consorcios, conectadas a la API mock.
+Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Consorcios, conectadas a los endpoints GET de la API mock. Los formularios permiten validar el borrador; el envío y guardado se integran en S3.
 
 **Capa:** Frontend\
 **Story Points:** 5\
@@ -336,7 +338,9 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
 - Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /consorcios/:id`.
-- El formulario de alta y edición está maquetado y conectado a los endpoints mock.
+- Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
+- La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
+- Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
 - La implementación fue revisada por Homero Colombo.
 
 ---
@@ -344,7 +348,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 ### 🎫 UI Unidades
 
 **Descripción**
-Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Unidades Funcionales, conectadas a la API mock.
+Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Unidades Funcionales, conectadas a los endpoints GET de la API mock. Los formularios permiten validar el borrador; el envío y guardado se integran en S3.
 
 **Capa:** Frontend\
 **Story Points:** 5\
@@ -360,7 +364,9 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
 - Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /unidades/:id`.
-- El formulario de alta y edición está maquetado y conectado a los endpoints mock.
+- Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
+- La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
+- Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
 - La implementación fue revisada por Martín Alcaraz.
 
 ---
@@ -368,7 +374,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 ### 🎫 UI Residentes
 
 **Descripción**
-Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Residentes, conectadas a la API mock.
+Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Residentes, conectadas a los endpoints GET de la API mock. Los formularios permiten validar el borrador; el envío y guardado se integran en S3.
 
 **Capa:** Frontend\
 **Story Points:** 5\
@@ -384,7 +390,9 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
 - Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /personas/:id`.
-- El formulario de alta y edición está maquetado y conectado a los endpoints mock.
+- Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
+- La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
+- Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
 - La implementación fue revisada por Matías Oviedo.
 
 ---
@@ -392,7 +400,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 ### 🎫 UI Profesionales
 
 **Descripción**
-Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Profesionales, conectadas a la API mock.
+Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Profesionales, conectadas a los endpoints GET de la API mock. Los formularios permiten validar el borrador; el envío y guardado se integran en S3.
 
 **Capa:** Frontend\
 **Story Points:** 5\
@@ -408,7 +416,9 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
 - Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /profesionales/:id`.
-- El formulario de alta y edición está maquetado y conectado a los endpoints mock.
+- Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
+- La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
+- Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
 - La implementación fue revisada por Nicolás Espulef.
 
 ---
@@ -416,7 +426,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 ### 🎫 UI Reclamos
 
 **Descripción**
-Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Reclamos, conectadas a la API mock.
+Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Reclamos, conectadas a los endpoints GET de la API mock. Los formularios permiten validar el borrador; el envío y guardado se integran en S3.
 
 **Capa:** Frontend\
 **Story Points:** 5\
@@ -432,12 +442,16 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
 - Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /reclamos/:id`.
-- El formulario de alta y edición está maquetado y conectado a los endpoints mock.
+- Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
+- La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
+- Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
 - La implementación fue revisada por Federico Heinrich.
 
 ---
 
-## Sprint 3 — Cierre del Prototipo (Endpoints CRUD Simulados)
+## Sprint 3 — CRUD Simulado e Integración del Guardado
+
+Cada tarjeta CRUD incluye la implementación de los endpoints en memoria y la conexión de los formularios creados en S2. El responsable de cada vertical realiza la integración del backend y frontend, conservando los puntos y plazos asignados. El guardado solo se confirma cuando la API responde con éxito.
 
 ---
 
@@ -446,7 +460,9 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 **Descripción**
 Implementar los esquemas de validación Zod (`src/validators/consorcio.schema.ts`), los métodos de persistencia en memoria en `MockConsorcioRepository`, la lógica en `ConsorcioService` y los endpoints `POST`, `PUT/PATCH` y `DELETE` en `ConsorcioController` según la Guía de Arquitectura (`docs/arquitectura-backend.md`).
 
-**Capa:** Backend\
+La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
+
+**Capa:** Backend/Frontend\
 **Story Points:** 2\
 **Implementador:** Federico Heinrich\
 **Revisor:** Homero Colombo\
@@ -461,6 +477,9 @@ Implementar los esquemas de validación Zod (`src/validators/consorcio.schema.ts
 - El endpoint `POST /consorcios` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
 - El endpoint `PUT/PATCH /consorcios/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
 - El endpoint `DELETE /consorcios/:id` da de baja en el repositorio mock y responde `200 OK`.
+- Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
+- Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
+- Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
 - Ningún endpoint genera movimientos en la base de datos real.
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Homero Colombo.
@@ -472,7 +491,9 @@ Implementar los esquemas de validación Zod (`src/validators/consorcio.schema.ts
 **Descripción**
 Implementar los esquemas de validación Zod (`src/validators/unidad-funcional.schema.ts`), los métodos de persistencia en memoria en `MockUnidadFuncionalRepository`, la lógica en `UnidadFuncionalService` y los endpoints `POST`, `PUT/PATCH` y `DELETE` en `UnidadFuncionalController` según la Guía de Arquitectura (`docs/arquitectura-backend.md`).
 
-**Capa:** Backend\
+La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
+
+**Capa:** Backend/Frontend\
 **Story Points:** 2\
 **Implementador:** Homero Colombo\
 **Revisor:** Martín Alcaraz\
@@ -487,6 +508,9 @@ Implementar los esquemas de validación Zod (`src/validators/unidad-funcional.sc
 - El endpoint `POST /unidades` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
 - El endpoint `PUT/PATCH /unidades/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
 - El endpoint `DELETE /unidades/:id` da de baja en el repositorio mock y responde `200 OK`.
+- Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
+- Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
+- Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
 - Ningún endpoint genera movimientos en la base de datos real.
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Martín Alcaraz.
@@ -498,7 +522,9 @@ Implementar los esquemas de validación Zod (`src/validators/unidad-funcional.sc
 **Descripción**
 Implementar los esquemas de validación Zod (`src/validators/residente.schema.ts`), los métodos de persistencia en memoria en `MockResidenteRepository`, la lógica en `ResidenteService` y los endpoints `POST`, `PUT/PATCH` y `DELETE` en `ResidenteController` según la Guía de Arquitectura (`docs/arquitectura-backend.md`).
 
-**Capa:** Backend\
+La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
+
+**Capa:** Backend/Frontend\
 **Story Points:** 2\
 **Implementador:** Martín Alcaraz\
 **Revisor:** Matías Oviedo\
@@ -513,6 +539,9 @@ Implementar los esquemas de validación Zod (`src/validators/residente.schema.ts
 - El endpoint `POST /personas` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
 - El endpoint `PUT/PATCH /personas/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
 - El endpoint `DELETE /personas/:id` da de baja en el repositorio mock y responde `200 OK`.
+- Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
+- Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
+- Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
 - Ningún endpoint genera movimientos en la base de datos real.
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Matías Oviedo.
@@ -524,7 +553,9 @@ Implementar los esquemas de validación Zod (`src/validators/residente.schema.ts
 **Descripción**
 Implementar los esquemas de validación Zod (`src/validators/profesional.schema.ts`), los métodos de persistencia en memoria en `MockProfesionalRepository`, la lógica en `ProfesionalService` y los endpoints `POST`, `PUT/PATCH` y `DELETE` en `ProfesionalController` según la Guía de Arquitectura (`docs/arquitectura-backend.md`).
 
-**Capa:** Backend\
+La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
+
+**Capa:** Backend/Frontend\
 **Story Points:** 2\
 **Implementador:** Matías Oviedo\
 **Revisor:** Nicolás Espulef\
@@ -539,6 +570,9 @@ Implementar los esquemas de validación Zod (`src/validators/profesional.schema.
 - El endpoint `POST /profesionales` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
 - El endpoint `PUT/PATCH /profesionales/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
 - El endpoint `DELETE /profesionales/:id` da de baja en el repositorio mock y responde `200 OK`.
+- Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
+- Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
+- Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
 - Ningún endpoint genera movimientos en la base de datos real.
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Nicolás Espulef.
@@ -550,7 +584,9 @@ Implementar los esquemas de validación Zod (`src/validators/profesional.schema.
 **Descripción**
 Implementar los esquemas de validación Zod (`src/validators/reclamo.schema.ts`), los métodos de persistencia en memoria en `MockReclamoRepository`, la lógica en `ReclamoService` y los endpoints `POST`, `PUT/PATCH` y `DELETE` en `ReclamoController` según la Guía de Arquitectura (`docs/arquitectura-backend.md`).
 
-**Capa:** Backend\
+La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
+
+**Capa:** Backend/Frontend\
 **Story Points:** 2\
 **Implementador:** Nicolás Espulef\
 **Revisor:** Federico Heinrich\
@@ -565,6 +601,9 @@ Implementar los esquemas de validación Zod (`src/validators/reclamo.schema.ts`)
 - El endpoint `POST /reclamos` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
 - El endpoint `PUT/PATCH /reclamos/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
 - El endpoint `DELETE /reclamos/:id` da de baja en el repositorio mock y responde `200 OK`.
+- Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
+- Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
+- Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
 - Ningún endpoint genera movimientos en la base de datos real.
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Federico Heinrich.
