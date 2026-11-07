@@ -2,8 +2,8 @@ import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
 import UnidadesPagination from "../components/unidades/UnidadesPagination";
-import { listarUnidades } from "../services/unidadesApi";
-import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/unidad";
+import { listarUnidades } from "../services/UnidadesApi.service";
+import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/UnidadFuncional.types";
 
 type EstadoListado =
   | { estado: "cargando" }

@@ -1,5 +1,5 @@
 export interface Profesional {
     persona_id: number;
-    matricula: number;
+    matricula: string;
     especialidad: string;
 }

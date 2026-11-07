@@ -37,6 +37,8 @@ Para consultar la especificación completa del patrón arquitectónico, el flujo
 
 ## Contrato de lectura de Unidades Funcionales
 
+El CRUD de Residentes también está disponible en memoria. Sus rutas, cuerpos y respuestas están documentados en [API de residentes](residentes-docs.md).
+
 Están implementados `GET /unidades` y `GET /unidades/:id`, con datos mock en memoria. Pueden probarse iniciando solo el backend, sin levantar PostgreSQL ni el frontend.
 
 ### Entidad y arquitectura
@@ -51,18 +53,18 @@ La representación de una unidad funcional conserva los campos de los fixtures y
 }
 ```
 
-`id` y `consorcio_id` son números enteros seguros positivos. `piso_dpto` es un texto obligatorio de hasta 20 caracteres que no puede contener solo espacios. El nombre `piso_dpto` se mantiene también en el [diccionario del ER](./diagram_docs.md), sin agregar un alias `piso_depto`. Las relaciones con residentes y consorcios no se expanden en estas respuestas.
+`id` y `consorcio_id` son números enteros seguros positivos. `piso_dpto` es un texto obligatorio de hasta 20 caracteres que no puede contener solo espacios. El nombre `piso_dpto` se mantiene también en el [diccionario del ER](./diagram-docs.md), sin agregar un alias `piso_depto`. Las relaciones con residentes y consorcios no se expanden en estas respuestas.
 
 Los archivos de la entidad dentro de `backend/src/` son:
 
 | Archivo | Responsabilidad |
 | --- | --- |
-| `models/UnidadFuncional.ts` | Modelo de dominio puro, con sus atributos y validaciones básicas. |
-| `repositories/IUnidadFuncionalRepository.ts` | Contrato asíncrono de listado y búsqueda por ID, sin dependencias de Express. |
-| `repositories/MockUnidadFuncionalRepository.ts` | Lectura de `mocks/unidad-funcional.json`, filtros en memoria y uso de `paginateMock` y `findMockByKey`. |
-| `services/UnidadFuncionalService.ts` | Casos de uso de consulta y error de entidad inexistente, con el repositorio recibido por constructor. |
-| `controllers/UnidadFuncionalController.ts` | Conversión y validación de parámetros HTTP, llamada al servicio y respuesta unificada. |
-| `routes/unidad.routes.ts` | Conexión de las dos rutas GET con el controlador y sus dependencias. |
+| `models/unidad-funcional.model.ts` | Modelo de dominio puro, con sus atributos y validaciones básicas. |
+| `repositories/unidad-funcional.repository.ts` | Contrato asíncrono de listado y búsqueda por ID, sin dependencias de Express. |
+| `repositories/mock-unidad-funcional.repository.ts` | Lectura de `mocks/unidad-funcional.json`, filtros en memoria y uso de `paginateMock` y `findMockByKey`. |
+| `services/unidad-funcional.service.ts` | Casos de uso de consulta y error de entidad inexistente, con el repositorio recibido por constructor. |
+| `controllers/unidad-funcional.controller.ts` | Conversión y validación de parámetros HTTP, llamada al servicio y respuesta unificada. |
+| `routes/unidad-funcional.routes.ts` | Conexión de las dos rutas GET con el controlador y sus dependencias. |
 
 El router está registrado en `src/routes/index.ts` bajo `/unidades`. El repositorio filtra antes de paginar, sin modificar los fixtures ni el helper compartido. La consulta individual convierte el ID de la URL a número antes de buscarlo, porque `findMockByKey` compara con igualdad estricta. El servicio recibe la interfaz del repositorio por constructor y no depende de Express ni de Prisma.
 
@@ -125,7 +127,7 @@ El ID usa las mismas reglas numéricas del listado. Se aceptan ceros iniciales: 
 
 ### Respuestas HTTP
 
-La implementación usa las funciones existentes `successResponse(data)` y `errorResponse(code, message, details?)`, junto al middleware `errorHandler`. Los errores se construyen con la firma real `new AppError(statusCode, code, message, details?)`. Los ejemplos generales de arquitectura que usan `httpResponse.ok` u otra firma de `AppError` deben adaptarse a estas utilidades.
+La implementación usa las funciones `successResponse(data)` y `errorResponse(code, message, details?)` de `src/utils/http-response.ts`, junto al middleware `errorHandler`. Los errores se construyen con la firma `new AppError(statusCode, code, message, details?)`. Los ejemplos de la guía de arquitectura siguen estas mismas utilidades.
 
 | Situación | Estado | Código de error |
 | --- | --- | --- |
@@ -170,19 +172,19 @@ Se utiliza Vitest para modelo, repositorio y servicio, y Supertest para comproba
 Para ejecutar un archivo específico:
 
 ```bash
-pnpm --filter @civitas/backend test tests/models/UnidadFuncional.test.ts
-pnpm --filter @civitas/backend test tests/repositories/MockUnidadFuncionalRepository.test.ts
-pnpm --filter @civitas/backend test tests/services/UnidadFuncionalService.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad.routes.test.ts
+pnpm --filter @civitas/backend test tests/models/unidad-funcional.model.test.ts
+pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts
+pnpm --filter @civitas/backend test tests/services/unidad-funcional.service.test.ts
+pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.test.ts
 ```
 
 Para comprobar una parte del repositorio:
 
 ```bash
-pnpm --filter @civitas/backend test tests/repositories/MockUnidadFuncionalRepository.test.ts -t "findById"
-pnpm --filter @civitas/backend test tests/repositories/MockUnidadFuncionalRepository.test.ts -t "findAll: paginación"
-pnpm --filter @civitas/backend test tests/repositories/MockUnidadFuncionalRepository.test.ts -t "findAll: ordenamiento"
-pnpm --filter @civitas/backend test tests/repositories/MockUnidadFuncionalRepository.test.ts -t "findAll: filtros"
+pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findById"
+pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: paginación"
+pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: ordenamiento"
+pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: filtros"
 ```
 
 Para ejecutar la suite del backend y comprobar su compilación:
@@ -213,7 +215,7 @@ docker compose exec -T backend pnpm test
 Para ejecutar solo las pruebas HTTP dentro del contenedor:
 
 ```bash
-docker compose exec -T backend pnpm test tests/routes/unidad.routes.test.ts
+docker compose exec -T backend pnpm test tests/routes/unidad-funcional.routes.test.ts
 ```
 
 El Compose levanta PostgreSQL, backend y frontend. El backend sigue consultando fixtures en memoria; no usa PostgreSQL para estos endpoints. Los archivos locales de `backend/` se montan para el desarrollo y las dependencias se mantienen en volúmenes internos. Con los puertos predeterminados, la API está disponible en `http://localhost:3000/unidades`.

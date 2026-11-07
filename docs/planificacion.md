@@ -32,16 +32,17 @@ Cada integrante implementa para su entidad:
   * Tabla/listado con consumo real de la API mock.
   * Controles de búsqueda, filtrado y paginación sincronizados con los parámetros del endpoint.
   * Vista de detalle del registro (`GET /:id`).
-  * Formularios de alta y edición (`POST`, `PUT/PATCH`) con feedback visual de respuesta.
+  * Formularios de alta y edición navegables y validados en S2: alta con campos vacíos y edición precargada mediante `GET /:id`, con un aviso visible de que el guardado está pendiente.
+  * Conexión del guardado a `POST` y `PUT/PATCH` en S3, con feedback visual de éxito o error y cambios conservados en memoria por el backend.
 * **Backend:**
-  * Implementación bajo **Clean Layered Architecture** ([guía completa en docs/arquitectura-backend.md](docs/arquitectura-backend.md)).
+  * Implementación bajo **Clean Layered Architecture** ([guía completa en docs/arquitectura-backend.md](arquitectura-backend.md)).
   * Capas: Modelo de Dominio (`models/`), Repositorio Mock (`repositories/`), Servicio (`services/`), Controlador (`controllers/`), Rutas (`routes/`) y Validadores Zod (`validators/`).
   * Endpoints de lectura (S1): `GET` listado paginado/filtrado y `GET /:id` individual.
   * Endpoints de escritura (S3): `POST` (201 Created), `PUT/PATCH` (200 OK) y `DELETE` (200 OK) gestionados en memoria por el repositorio mock.
 
 #### C. Infraestructura y Entregables Formales
 * **Control de versiones:** Ramas `main` (producción), `develop` (desarrollo) y ramas individuales con commits trazables.
-* **Configuración:** `.env` ignorado en Git, `sample.env` documentado y CORS habilitado.
+* **Configuración:** `.env` ignorado en Git, `.env.example` documentado y CORS habilitado.
 * **Despliegue:** Frontend y Backend desplegados en la nube y comunicados entre sí.
 * **Modelado:** Diagrama Entidad-Relación (acotado a las 5 entidades y Usuarios) que fija los atributos exactos de los JSON mock.
 * **Calidad y Entrega:** Linter configurado, Colección de Postman exportada en JSON, README técnico completo y Tablero de tickets actualizado.
@@ -79,10 +80,10 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 | S1 | Git/Tracking inicial | Crear `main`, `develop`, commits convencionales y trazabilidad | QA/Docs | 2 | Homero | Martín | — | 08/10 (✅ Listo) |
 | S1 | Servidor Express | Configuración inicial del backend, dependencias y estructura | Backend | 3 | Federico | Homero | — | 09/10 (✅ Listo) |
 | S1 | Respuestas HTTP | Estandarizar respuestas 2xx/4xx/5xx y estructura de rutas | Backend | 3 | Homero | Martín | Servidor Express | 10/10 (✅ Listo) |
-| S1 | Configuración backend | Variables de entorno, CORS, configuración por ambiente y sample.env | Backend | 3 | Matías | Nicolás | Servidor Express | 12/10 (✅ Listo) |
+| S1 | Configuración backend | Variables de entorno, CORS, configuración por ambiente y .env.example | Backend | 3 | Matías | Nicolás | Servidor Express | 12/10 (✅ Listo) |
 | S1 | Deploy backend | Deploy del servidor y configuración del linter backend | Backend | 3 | Nicolás | Federico | Servidor Express | 14/10 (✅ Listo) |
 | S1 | Diagrama ER | Diseño de las 5 entidades, relaciones y atributos JSON | Backend | 3 | Martín / Matías | Homero | Entidades propuestas | 26/10 (🔄 En curso) |
-| S1 | Mock API | Fixtures JSON y helper de paginación/búsqueda en memoria (`utils/mockPagination.ts`) | Backend | 2 | Matías / Martín | Homero | Diagrama ER | 26/10 (⏳ Por hacer) |
+| S1 | Mock API | Fixtures JSON y helper de paginación/búsqueda en memoria (`utils/mock-pagination.ts`) | Backend | 2 | Matías / Martín | Homero | Diagrama ER | 26/10 (⏳ Por hacer) |
 | S1 | API Consorcios | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Federico | Homero | Mock API + ER | 29/10 (⏳ Tope común) |
 | S1 | API Unidades | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Homero | Martín | Mock API + ER | 29/10 (⏳ Tope común) |
 | S1 | API Residentes | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Martín | Matías | Mock API + ER | 29/10 (⏳ Tope común) |
@@ -96,6 +97,8 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 ### Sprint 2 — Frontend Navegable e Integración de Vistas
 **21/10 → 12/11**
 
+Las tarjetas de UI de este sprint consumen los endpoints de lectura para listados, filtros, paginación, detalle y precarga de edición. Los formularios permiten completar, validar y cancelar un borrador; informan que el guardado está pendiente y no envían peticiones de escritura ni muestran una creación o modificación exitosa. La conexión de esas acciones a la API corresponde a S3.
+
 | Sprint | Feature | Descripción | Capa | Puntos | Implementador | Revisor | Prerrequisito | Plazo (Modalidad) |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | S2 | Shell Frontend | Header, footer, menú, perfil, ruteo y layout base reutilizable | Frontend | 3 | Federico | Homero | — (Paralelo a ER) | 25/10 (Adelanto) |
@@ -103,28 +106,30 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 | S2 | Home/Dashboard | Home, accesos rápidos y dashboard de estadísticas mock | Frontend | 3 | Martín | Matías | Shell Frontend | 30/10 |
 | S2 | Integración Front/Back | Cliente HTTP base y configuración de `API_URL` por entorno | Frontend | 3 | Matías | Nicolás | Shell + API S1 | 30/10 |
 | S2 | Deploy Frontend | Deploy del frontend, linter y verificación CORS con backend | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 |
-| S2 | UI Consorcios | Listado, búsqueda, paginado, detalle y formulario navegable | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (Tope común) |
-| S2 | UI Unidades | Listado, búsqueda, paginado, detalle y formulario navegable | Frontend | 5 | Homero | Martín | API Unidades + Shell | 12/11 (Tope común) |
-| S2 | UI Residentes | Listado, búsqueda, paginado, detalle y formulario navegable | Frontend | 5 | Martín | Matías | API Residentes + Shell | 12/11 (Tope común) |
-| S2 | UI Profesionales | Listado, búsqueda, paginado, detalle y formulario navegable | Frontend | 5 | Matías | Nicolás | API Profesionales + Shell | 12/11 (Tope común) |
-| S2 | UI Reclamos | Listado, búsqueda, paginado, detalle y formulario navegable | Frontend | 5 | Nicolás | Federico | API Reclamos + Shell | 12/11 (Tope común) |
+| S2 | UI Consorcios | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (Tope común) |
+| S2 | UI Unidades | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Homero | Martín | API Unidades + Shell | 12/11 (Tope común) |
+| S2 | UI Residentes | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Martín | Matías | API Residentes + Shell | 12/11 (Tope común) |
+| S2 | UI Profesionales | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Matías | Nicolás | API Profesionales + Shell | 12/11 (Tope común) |
+| S2 | UI Reclamos | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Nicolás | Federico | API Reclamos + Shell | 12/11 (Tope común) |
 
-*Resultado de S2:* Frontend completamente navegable de punta a punta, con las 5 entidades renderizando información desde la API mock.
+*Resultado de S2:* Frontend navegable de punta a punta, con las 5 entidades consultando la API mock de lectura y formularios de alta y edición validados. El guardado se informa como pendiente y queda reservado para S3.
 
 ---
 
-### Sprint 3 — Cierre de Endpoints CRUD Simulados
+### Sprint 3 — CRUD Simulado e Integración del Guardado
 **13/11 → 23/11** *(Incluye margen para exámenes parciales del 18/11 al 23/11)*
+
+Cada tarjeta CRUD incluye los endpoints `POST`, `PUT/PATCH` y `DELETE` en memoria y la conexión de los formularios creados en S2 a las operaciones de alta y edición. El mismo responsable de la vertical implementa ambos lados de esa integración. Los formularios muestran los errores de la API o confirman el éxito únicamente después de recibir una respuesta exitosa; los cambios deben verse en las consultas posteriores de listado o detalle.
 
 | Sprint | Feature | Descripción | Capa | Puntos | Implementador | Revisor | Prerrequisito | Plazo |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| S3 | CRUD Consorcios | POST, PUT/PATCH y DELETE con validadores Zod, lógica en Service y MockRepository | Backend | 2 | Federico | Homero | API + UI Consorcios | 18/11 (Tope común) |
-| S3 | CRUD Unidades | POST, PUT/PATCH y DELETE con validadores Zod, lógica en Service y MockRepository | Backend | 2 | Homero | Martín | API + UI Unidades | 18/11 (Tope común) |
-| S3 | CRUD Residentes | POST, PUT/PATCH y DELETE con validadores Zod, lógica en Service y MockRepository | Backend | 2 | Martín | Matías | API + UI Residentes | 18/11 (Tope común) |
-| S3 | CRUD Profesionales | POST, PUT/PATCH y DELETE con validadores Zod, lógica en Service y MockRepository | Backend | 2 | Matías | Nicolás | API + UI Profesionales | 18/11 (Tope común) |
-| S3 | CRUD Reclamos | POST, PUT/PATCH y DELETE con validadores Zod, lógica en Service y MockRepository | Backend | 2 | Nicolás | Federico | API + UI Reclamos | 18/11 (Tope común) |
+| S3 | CRUD Consorcios | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Federico | Homero | API + UI Consorcios | 18/11 (Tope común) |
+| S3 | CRUD Unidades | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Homero | Martín | API + UI Unidades | 18/11 (Tope común) |
+| S3 | CRUD Residentes | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Martín | Matías | API + UI Residentes | 18/11 (Tope común) |
+| S3 | CRUD Profesionales | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Matías | Nicolás | API + UI Profesionales | 18/11 (Tope común) |
+| S3 | CRUD Reclamos | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Nicolás | Federico | API + UI Reclamos | 18/11 (Tope común) |
 
-*Resultado de S3:* Formularios de alta y edición completamente funcionales contra endpoints de escritura simulados en memoria, completando el desarrollo antes del período de parciales.
+*Resultado de S3:* Las 5 entidades cuentan con endpoints CRUD simulados en memoria y sus formularios de alta y edición envían los datos, muestran los errores o confirman el guardado y permiten consultar los cambios. El desarrollo queda completo antes del período de parciales.
 
 ---
 
@@ -142,6 +147,8 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 | S4 | Auditoría Git | Verificación de ramas, commits convencionales y trazabilidad individual | QA | 1 | Homero | Martín | Trabajo individual | 29/11 |
 | S4 | Postman | Colección exportada en JSON cubriendo todos los endpoints mock de la API | QA/Docs | 2 | Martín | Matías | APIs terminadas | 29/11 |
 | S4 | Entrega final | Verificación integral de despliegue, `.env`, Diagrama ER y checklist final | QA/Docs | 2 | Nicolás | Federico | Todo lo anterior | 30/11 |
+
+*Resultado de S4:* Prototipo listo para la entrega del 30/11, con las 5 verticales verificadas, frontend y backend desplegados y comunicados, documentación y Diagrama ER actualizados, colección de Postman exportada y configuración de entorno documentada. El tablero, la trazabilidad individual y el checklist de entrega quedan completos y revisados.
 
 ---
 
