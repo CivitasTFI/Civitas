@@ -12,6 +12,22 @@ type EstadoAlta =
   | { estado: "creado" }
   | { estado: "error"; mensaje: string };
 
+function obtenerMensajeErrorGuardado(error: unknown): string {
+  if (!(error instanceof UnidadesApiError)) {
+    return "No se pudo guardar la unidad funcional. Intentá nuevamente.";
+  }
+
+  const detalles = Array.isArray(error.details)
+    ? error.details.flatMap((detalle: unknown) =>
+      detalle !== null && typeof detalle === "object" &&
+      "message" in detalle && typeof detalle.message === "string"
+        ? [detalle.message]
+        : []
+    )
+    : [];
+  return [error.message, ...detalles].join(" ");
+}
+
 function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncional }) {
   const [piso, setPiso] = useState(unidad?.piso_dpto ?? "");
   const [consorcio, setConsorcio] = useState(String(unidad?.consorcio_id ?? ""));
@@ -34,19 +50,7 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
       await crearUnidad({ piso_dpto: piso, consorcio_id: Number(consorcio) });
       setAlta({ estado: "creado" });
     } catch (error: unknown) {
-      let mensaje = "No se pudo guardar la unidad funcional. Intentá nuevamente.";
-      if (error instanceof UnidadesApiError) {
-        const detalles = Array.isArray(error.details)
-          ? error.details.flatMap((detalle: unknown) =>
-            detalle !== null && typeof detalle === "object" &&
-            "message" in detalle && typeof detalle.message === "string"
-              ? [detalle.message]
-              : []
-          )
-          : [];
-        mensaje = [error.message, ...detalles].join(" ");
-      }
-      setAlta({ estado: "error", mensaje });
+      setAlta({ estado: "error", mensaje: obtenerMensajeErrorGuardado(error) });
     } finally {
       envioEnCurso.current = false;
     }
