@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { UnidadFuncional } from "../../src/models/UnidadFuncional";
+import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
 import type { UnidadFuncional as UnidadFuncionalData } from "../../src/types/entities/unidad-funcional.types";
 
 const datosValidos: UnidadFuncionalData = {

@@ -1,6 +1,6 @@
 import { Router } from "express";
 import healthRouter from "./health.routes";
-import unidadRouter from "./unidad.routes";
+import unidadRouter from "./unidad-funcional.routes";
 
 const router = Router();
 

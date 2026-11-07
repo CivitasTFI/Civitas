@@ -1,13 +1,13 @@
-import type { UnidadFuncional } from "../models/UnidadFuncional";
+import type { UnidadFuncional } from "../models/unidad-funcional.model";
 import type {
-  IUnidadFuncionalRepository,
+  UnidadFuncionalRepository,
   UnidadFuncionalQuery,
-} from "../repositories/IUnidadFuncionalRepository";
+} from "../repositories/unidad-funcional.repository";
 import type { PaginatedResponse } from "../types/pagination.types";
-import { AppError } from "../utils/AppError";
+import { AppError } from "../utils/app.error";
 
 export class UnidadFuncionalService {
-  constructor(private repository: IUnidadFuncionalRepository) {}
+  constructor(private repository: UnidadFuncionalRepository) {}
 
   async obtenerTodos(
     query?: UnidadFuncionalQuery

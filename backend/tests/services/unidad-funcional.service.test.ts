@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
-import { UnidadFuncional } from "../../src/models/UnidadFuncional";
+import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
 import type {
-  IUnidadFuncionalRepository,
+  UnidadFuncionalRepository,
   UnidadFuncionalQuery,
-} from "../../src/repositories/IUnidadFuncionalRepository";
-import { UnidadFuncionalService } from "../../src/services/UnidadFuncionalService";
-import { AppError } from "../../src/utils/AppError";
+} from "../../src/repositories/unidad-funcional.repository";
+import { UnidadFuncionalService } from "../../src/services/unidad-funcional.service";
+import { AppError } from "../../src/utils/app.error";
 
 function crearContexto() {
   const repository = {
-    findAll: vi.fn<IUnidadFuncionalRepository["findAll"]>(),
-    findById: vi.fn<IUnidadFuncionalRepository["findById"]>(),
-  } satisfies IUnidadFuncionalRepository;
+    findAll: vi.fn<UnidadFuncionalRepository["findAll"]>(),
+    findById: vi.fn<UnidadFuncionalRepository["findById"]>(),
+  } satisfies UnidadFuncionalRepository;
 
   return { repository, service: new UnidadFuncionalService(repository) };
 }

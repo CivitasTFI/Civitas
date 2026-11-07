@@ -1,8 +1,8 @@
 import type { NextFunction, Request, Response } from "express";
-import type { UnidadFuncionalQuery } from "../repositories/IUnidadFuncionalRepository";
-import type { UnidadFuncionalService } from "../services/UnidadFuncionalService";
-import { AppError } from "../utils/AppError";
-import { successResponse } from "../utils/httpResponse";
+import type { UnidadFuncionalQuery } from "../repositories/unidad-funcional.repository";
+import type { UnidadFuncionalService } from "../services/unidad-funcional.service";
+import { AppError } from "../utils/app.error";
+import { successResponse } from "../utils/http-response";
 
 export class UnidadFuncionalController {
   constructor(private service: UnidadFuncionalService) {}

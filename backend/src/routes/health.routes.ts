@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { successResponse } from "../utils/httpResponse";
+import { successResponse } from "../utils/http-response";
 
 const healthRouter = Router();
 
