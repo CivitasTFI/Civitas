@@ -34,14 +34,14 @@ Cada integrante implementa para su entidad:
   * Vista de detalle del registro (`GET /:id`).
   * Formularios de alta y edición (`POST`, `PUT/PATCH`) con feedback visual de respuesta.
 * **Backend:**
-  * Implementación bajo **Clean Layered Architecture** ([guía completa en docs/arquitectura-backend.md](docs/arquitectura-backend.md)).
+  * Implementación bajo **Clean Layered Architecture** ([guía completa en docs/arquitectura-backend.md](arquitectura-backend.md)).
   * Capas: Modelo de Dominio (`models/`), Repositorio Mock (`repositories/`), Servicio (`services/`), Controlador (`controllers/`), Rutas (`routes/`) y Validadores Zod (`validators/`).
   * Endpoints de lectura (S1): `GET` listado paginado/filtrado y `GET /:id` individual.
   * Endpoints de escritura (S3): `POST` (201 Created), `PUT/PATCH` (200 OK) y `DELETE` (200 OK) gestionados en memoria por el repositorio mock.
 
 #### C. Infraestructura y Entregables Formales
 * **Control de versiones:** Ramas `main` (producción), `develop` (desarrollo) y ramas individuales con commits trazables.
-* **Configuración:** `.env` ignorado en Git, `sample.env` documentado y CORS habilitado.
+* **Configuración:** `.env` ignorado en Git, `.env.example` documentado y CORS habilitado.
 * **Despliegue:** Frontend y Backend desplegados en la nube y comunicados entre sí.
 * **Modelado:** Diagrama Entidad-Relación (acotado a las 5 entidades y Usuarios) que fija los atributos exactos de los JSON mock.
 * **Calidad y Entrega:** Linter configurado, Colección de Postman exportada en JSON, README técnico completo y Tablero de tickets actualizado.
@@ -79,10 +79,10 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 | S1 | Git/Tracking inicial | Crear `main`, `develop`, commits convencionales y trazabilidad | QA/Docs | 2 | Homero | Martín | — | 08/10 (✅ Listo) |
 | S1 | Servidor Express | Configuración inicial del backend, dependencias y estructura | Backend | 3 | Federico | Homero | — | 09/10 (✅ Listo) |
 | S1 | Respuestas HTTP | Estandarizar respuestas 2xx/4xx/5xx y estructura de rutas | Backend | 3 | Homero | Martín | Servidor Express | 10/10 (✅ Listo) |
-| S1 | Configuración backend | Variables de entorno, CORS, configuración por ambiente y sample.env | Backend | 3 | Matías | Nicolás | Servidor Express | 12/10 (✅ Listo) |
+| S1 | Configuración backend | Variables de entorno, CORS, configuración por ambiente y .env.example | Backend | 3 | Matías | Nicolás | Servidor Express | 12/10 (✅ Listo) |
 | S1 | Deploy backend | Deploy del servidor y configuración del linter backend | Backend | 3 | Nicolás | Federico | Servidor Express | 14/10 (✅ Listo) |
 | S1 | Diagrama ER | Diseño de las 5 entidades, relaciones y atributos JSON | Backend | 3 | Martín / Matías | Homero | Entidades propuestas | 26/10 (🔄 En curso) |
-| S1 | Mock API | Fixtures JSON y helper de paginación/búsqueda en memoria (`utils/mockPagination.ts`) | Backend | 2 | Matías / Martín | Homero | Diagrama ER | 26/10 (⏳ Por hacer) |
+| S1 | Mock API | Fixtures JSON y helper de paginación/búsqueda en memoria (`utils/mock-pagination.ts`) | Backend | 2 | Matías / Martín | Homero | Diagrama ER | 26/10 (⏳ Por hacer) |
 | S1 | API Consorcios | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Federico | Homero | Mock API + ER | 29/10 (⏳ Tope común) |
 | S1 | API Unidades | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Homero | Martín | Mock API + ER | 29/10 (⏳ Tope común) |
 | S1 | API Residentes | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Martín | Matías | Mock API + ER | 29/10 (⏳ Tope común) |

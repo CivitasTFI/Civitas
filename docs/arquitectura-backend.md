@@ -97,9 +97,9 @@ Imaginemos que desde el frontend enviamos un formulario para registrar un nuevo 
    Zod revisa el JSON: ¿Vino el nombre? ¿El CUIT tiene formato con guiones?  
    * Si algo viene mal: Frena todo inmediatamente y devuelve un `400 Bad Request` explicando el error al frontend.  
    * Si está bien: Deja pasar la petición al controlador.
-3. **El Controlador (`controllers/ConsorcioController.ts`):**  
+3. **El Controlador (`controllers/consorcio.controller.ts`):**
    Recibe el `req.body` ya limpio. Llama al servicio: `await this.service.crear(req.body)`. No hace nada más.
-4. **El Servicio (`services/ConsorcioService.ts`):**  
+4. **El Servicio (`services/consorcio.service.ts`):**
    Es el director del proceso:
    * Le pregunta al repositorio: *"¿Existe ya un consorcio con este CUIT?"* Si ya existe, corta y avisa con un error de conflicto (`409`).
    * Si no existe, crea una nueva instancia del **Modelo** `new Consorcio(datos)`.
@@ -170,6 +170,8 @@ backend/
 
 A continuación vemos cómo queda armada una entidad real de punta a punta. Cada integrante puede tomar este ejemplo como molde exacto para su entidad.
 
+Los archivos usan minúsculas, guiones y un sufijo de responsabilidad; las clases e interfaces mantienen PascalCase, sin prefijo `I` en las interfaces. La regla completa está en [Convenciones de nombres](../CONTRIBUTING.md#convenciones-de-nombres).
+
 ### 1. El Validador de Entrada (Zod)
 📁 `backend/src/validators/consorcio.schema.ts`
 ```typescript
@@ -189,7 +191,7 @@ export type CrearConsorcioInput = z.infer<typeof crearConsorcioSchema>;
 ---
 
 ### 2. El Modelo de Negocio
-📁 `backend/src/models/Consorcio.ts`
+📁 `backend/src/models/consorcio.model.ts`
 ```typescript
 export interface ConsorcioProps {
   id?: string;
@@ -235,12 +237,12 @@ export class Consorcio {
 ---
 
 ### 3. La Interfaz del Repositorio (El Contrato)
-📁 `backend/src/repositories/IConsorcioRepository.ts`
+📁 `backend/src/repositories/consorcio.repository.ts`
 ```typescript
-import { Consorcio } from "../models/Consorcio";
+import { Consorcio } from "../models/consorcio.model";
 
 // Define qué operaciones se pueden hacer con los datos, sin importar la tecnología
-export interface IConsorcioRepository {
+export interface ConsorcioRepository {
   findById(id: string): Promise<Consorcio | null>;
   findByCuit(cuit: string): Promise<Consorcio | null>;
   findAll(): Promise<Consorcio[]>;
@@ -251,13 +253,13 @@ export interface IConsorcioRepository {
 ---
 
 ### 4A. El Repositorio Mock (Para la entrega del 30/11)
-📁 `backend/src/repositories/MockConsorcioRepository.ts`
+📁 `backend/src/repositories/mock-consorcio.repository.ts`
 ```typescript
-import { Consorcio } from "../models/Consorcio";
-import { IConsorcioRepository } from "./IConsorcioRepository";
+import { Consorcio } from "../models/consorcio.model";
+import { ConsorcioRepository } from "./consorcio.repository";
 
 // Guarda datos en memoria para el prototipo navegable sin tocar bases de datos
-export class MockConsorcioRepository implements IConsorcioRepository {
+export class MockConsorcioRepository implements ConsorcioRepository {
   private consorcios: Consorcio[] = [
     new Consorcio({
       id: "c1",
@@ -297,9 +299,9 @@ export class MockConsorcioRepository implements IConsorcioRepository {
 ---
 
 ### 4B. El Mapper y Repositorio Prisma (Para la Fase 2)
-📁 `backend/src/mappers/ConsorcioMapper.ts`
+📁 `backend/src/mappers/consorcio.mapper.ts`
 ```typescript
-import { Consorcio } from "../models/Consorcio";
+import { Consorcio } from "../models/consorcio.model";
 
 // Traduce entre la tabla de la base de datos y nuestro objeto de negocio
 export class ConsorcioMapper {
@@ -324,14 +326,14 @@ export class ConsorcioMapper {
 }
 ```
 
-📁 `backend/src/repositories/PrismaConsorcioRepository.ts`
+📁 `backend/src/repositories/prisma-consorcio.repository.ts`
 ```typescript
-import { IConsorcioRepository } from "./IConsorcioRepository";
-import { Consorcio } from "../models/Consorcio";
-import { ConsorcioMapper } from "../mappers/ConsorcioMapper";
+import { ConsorcioRepository } from "./consorcio.repository";
+import { Consorcio } from "../models/consorcio.model";
+import { ConsorcioMapper } from "../mappers/consorcio.mapper";
 // import { prisma } from "../config/prisma"; // Se habilita en Fase 2
 
-export class PrismaConsorcioRepository implements IConsorcioRepository {
+export class PrismaConsorcioRepository implements ConsorcioRepository {
   async findById(id: string): Promise<Consorcio | null> {
     // const record = await prisma.consorcioTable.findUnique({ where: { id } });
     // return record ? ConsorcioMapper.toDomain(record) : null;
@@ -355,22 +357,22 @@ export class PrismaConsorcioRepository implements IConsorcioRepository {
 ---
 
 ### 5. El Servicio (Casos de Uso)
-📁 `backend/src/services/ConsorcioService.ts`
+📁 `backend/src/services/consorcio.service.ts`
 ```typescript
-import { Consorcio } from "../models/Consorcio";
-import { IConsorcioRepository } from "../repositories/IConsorcioRepository";
+import { Consorcio } from "../models/consorcio.model";
+import { ConsorcioRepository } from "../repositories/consorcio.repository";
 import { CrearConsorcioInput } from "../validators/consorcio.schema";
-import { AppError } from "../utils/AppError";
+import { AppError } from "../utils/app.error";
 
 export class ConsorcioService {
   // Recibe la interfaz del repositorio, no una base de datos específica
-  constructor(private repository: IConsorcioRepository) {}
+  constructor(private repository: ConsorcioRepository) {}
 
   async crear(dto: CrearConsorcioInput): Promise<Consorcio> {
     // 1. Regla de negocio que requiere consultar datos: que no esté repetido el CUIT
     const yaExiste = await this.repository.findByCuit(dto.cuit);
     if (yaExiste) {
-      throw new AppError("Ya existe un consorcio registrado con ese CUIT", 409);
+      throw new AppError(409, "CONFLICT", "Ya existe un consorcio registrado con ese CUIT");
     }
 
     // 2. Crea la entidad del modelo (se disparan sus validaciones internas)
@@ -391,7 +393,7 @@ export class ConsorcioService {
   async obtenerPorId(id: string): Promise<Consorcio> {
     const consorcio = await this.repository.findById(id);
     if (!consorcio) {
-      throw new AppError("Consorcio no encontrado", 404);
+      throw new AppError(404, "NOT_FOUND", "Consorcio no encontrado");
     }
     return consorcio;
   }
@@ -401,11 +403,11 @@ export class ConsorcioService {
 ---
 
 ### 6. El Controlador (Manejo HTTP)
-📁 `backend/src/controllers/ConsorcioController.ts`
+📁 `backend/src/controllers/consorcio.controller.ts`
 ```typescript
 import { Request, Response, NextFunction } from "express";
-import { ConsorcioService } from "../services/ConsorcioService";
-import { httpResponse } from "../utils/httpResponse";
+import { ConsorcioService } from "../services/consorcio.service";
+import { successResponse } from "../utils/http-response";
 
 export class ConsorcioController {
   constructor(private service: ConsorcioService) {}
@@ -413,7 +415,7 @@ export class ConsorcioController {
   crear = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const resultado = await this.service.crear(req.body);
-      httpResponse.created(res, resultado, "Consorcio registrado exitosamente");
+      res.status(201).json(successResponse(resultado));
     } catch (error) {
       next(error); // El middleware errorHandler se encarga del formato del error
     }
@@ -422,7 +424,7 @@ export class ConsorcioController {
   listar = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const lista = await this.service.obtenerTodos();
-      httpResponse.ok(res, lista);
+      res.status(200).json(successResponse(lista));
     } catch (error) {
       next(error);
     }
@@ -431,7 +433,7 @@ export class ConsorcioController {
   obtenerPorId = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const resultado = await this.service.obtenerPorId(req.params.id);
-      httpResponse.ok(res, resultado);
+      res.status(200).json(successResponse(resultado));
     } catch (error) {
       next(error);
     }
@@ -445,15 +447,15 @@ export class ConsorcioController {
 📁 `backend/src/routes/consorcio.routes.ts`
 ```typescript
 import { Router } from "express";
-import { ConsorcioController } from "../controllers/ConsorcioController";
-import { ConsorcioService } from "../services/ConsorcioService";
+import { ConsorcioController } from "../controllers/consorcio.controller";
+import { ConsorcioService } from "../services/consorcio.service";
 
 // 👇 FASE 1: Usamos el Mock para la entrega del 30/11
-import { MockConsorcioRepository } from "../repositories/MockConsorcioRepository";
+import { MockConsorcioRepository } from "../repositories/mock-consorcio.repository";
 const repository = new MockConsorcioRepository();
 
 // 👇 FASE 2: Para conectar PostgreSQL en el futuro, SOLO cambiamos esa línea por:
-// import { PrismaConsorcioRepository } from "../repositories/PrismaConsorcioRepository";
+// import { PrismaConsorcioRepository } from "../repositories/prisma-consorcio.repository";
 // const repository = new PrismaConsorcioRepository();
 
 const service = new ConsorcioService(repository);
@@ -482,13 +484,13 @@ Cada alumno está a cargo de un vertical slice completo:
 Para que tu entidad funcione a la perfección con la arquitectura, asegurate de crear estos archivos en `backend/src/`:
 
 - [ ] **1. `validators/<entidad>.schema.ts`:** Validador Zod para las peticiones de alta y edición.
-- [ ] **2. `models/<Entidad>.ts`:** Tu clase de negocio con sus atributos y reglas.
-- [ ] **3. `repositories/I<Entidad>Repository.ts`:** La interfaz con los métodos de datos.
-- [ ] **4. `repositories/Mock<Entidad>Repository.ts`:** El repositorio con datos falsos en memoria para el prototipo.
-- [ ] **5. `services/<Entidad>Service.ts`:** El servicio con la lógica de negocio.
-- [ ] **6. `controllers/<Entidad>Controller.ts`:** El controlador que responde con `httpResponse`.
+- [ ] **2. `models/<entidad>.model.ts`:** Tu clase de negocio con sus atributos y reglas.
+- [ ] **3. `repositories/<entidad>.repository.ts`:** La interfaz con los métodos de datos, sin prefijo `I`.
+- [ ] **4. `repositories/mock-<entidad>.repository.ts`:** El repositorio con datos falsos en memoria para el prototipo.
+- [ ] **5. `services/<entidad>.service.ts`:** El servicio con la lógica de negocio.
+- [ ] **6. `controllers/<entidad>.controller.ts`:** El controlador que responde con `successResponse`; los errores pasan al middleware `errorHandler`.
 - [ ] **7. `routes/<entidad>.routes.ts`:** Las rutas conectadas e importadas en `src/routes/index.ts`.
-- [ ] **8. `tests/<entidad>.test.ts`:** Pruebas unitarias con Vitest para validar tu servicio y modelo.
+- [ ] **8. `backend/tests/models/<entidad>.model.test.ts` y `backend/tests/services/<entidad>.service.test.ts`:** Pruebas unitarias con Vitest, fuera de `src/`.
 
 ---
 
