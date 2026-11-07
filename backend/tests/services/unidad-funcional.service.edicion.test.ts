@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
-import type { IUnidadFuncionalReferenciasRepository } from "../../src/repositories/IUnidadFuncionalReferenciasRepository";
+import type { UnidadFuncionalReferenciasRepository } from "../../src/repositories/unidad-funcional-referencias.repository";
 import type { UnidadFuncionalRepository } from "../../src/repositories/unidad-funcional.repository";
-import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/MockUnidadFuncionalReferenciasRepository";
+import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/mock-unidad-funcional-referencias.repository";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
 import { UnidadFuncionalService } from "../../src/services/unidad-funcional.service";
 import { AppError } from "../../src/utils/app.error";
@@ -21,10 +21,10 @@ function crearContexto() {
     delete: vi.fn<UnidadFuncionalRepository["delete"]>(),
   } satisfies UnidadFuncionalRepository;
   const referencias = {
-    existeConsorcio: vi.fn<IUnidadFuncionalReferenciasRepository["existeConsorcio"]>()
+    existeConsorcio: vi.fn<UnidadFuncionalReferenciasRepository["existeConsorcio"]>()
       .mockResolvedValue(true),
-    obtenerVinculos: vi.fn<IUnidadFuncionalReferenciasRepository["obtenerVinculos"]>(),
-  } satisfies IUnidadFuncionalReferenciasRepository;
+    obtenerVinculos: vi.fn<UnidadFuncionalReferenciasRepository["obtenerVinculos"]>(),
+  } satisfies UnidadFuncionalReferenciasRepository;
 
   return { existente, repository, referencias, service: new UnidadFuncionalService(repository, referencias) };
 }

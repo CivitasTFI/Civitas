@@ -1,5 +1,5 @@
 import { UnidadFuncional } from "../models/unidad-funcional.model";
-import type { IUnidadFuncionalReferenciasRepository } from "../repositories/IUnidadFuncionalReferenciasRepository";
+import type { UnidadFuncionalReferenciasRepository } from "../repositories/unidad-funcional-referencias.repository";
 import type {
   UnidadFuncionalRepository,
   UnidadFuncionalQuery,
@@ -10,12 +10,12 @@ import type {
   ActualizarUnidadInput,
   CrearUnidadInput,
   ReemplazarUnidadInput,
-} from "../validators/unidad.schema";
+} from "../validators/unidad-funcional.schema";
 
 export class UnidadFuncionalService {
   constructor(
     private repository: UnidadFuncionalRepository,
-    private referencias: IUnidadFuncionalReferenciasRepository,
+    private referencias: UnidadFuncionalReferenciasRepository,
   ) {}
 
   async crear(datos: CrearUnidadInput): Promise<UnidadFuncional> {

@@ -1,14 +1,14 @@
 import { Router } from "express";
 import { UnidadFuncionalController } from "../controllers/unidad-funcional.controller";
-import { validateBody } from "../middlewares/validateBody";
-import { MockUnidadFuncionalReferenciasRepository } from "../repositories/MockUnidadFuncionalReferenciasRepository";
+import { validateBody } from "../middlewares/validate-body.middleware";
+import { MockUnidadFuncionalReferenciasRepository } from "../repositories/mock-unidad-funcional-referencias.repository";
 import { MockUnidadFuncionalRepository } from "../repositories/mock-unidad-funcional.repository";
 import { UnidadFuncionalService } from "../services/unidad-funcional.service";
 import {
   actualizarUnidadSchema,
   crearUnidadSchema,
   reemplazarUnidadSchema,
-} from "../validators/unidad.schema";
+} from "../validators/unidad-funcional.schema";
 
 export default function crearUnidadRouter() {
   const repository = new MockUnidadFuncionalRepository();

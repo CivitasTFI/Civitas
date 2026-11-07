@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
-import type { CrearUnidadInput } from "../../src/validators/unidad.schema";
-import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades.http";
+import type { CrearUnidadInput } from "../../src/validators/unidad-funcional.schema";
+import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades-http";
 
 const datosValidos = { piso_dpto: "PB D", consorcio_id: 2 };
 const primerId = Math.max(...unidades.map((unidad) => unidad.id)) + 1;

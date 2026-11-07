@@ -3,11 +3,11 @@ import reclamos from "../mocks/reclamo.json";
 import residentesUnidades from "../mocks/residentes-unidades.json";
 import { findMockByKey } from "../utils/mock-pagination";
 import type {
-  IUnidadFuncionalReferenciasRepository,
+  UnidadFuncionalReferenciasRepository,
   VinculosUnidadFuncional,
-} from "./IUnidadFuncionalReferenciasRepository";
+} from "./unidad-funcional-referencias.repository";
 
-export class MockUnidadFuncionalReferenciasRepository implements IUnidadFuncionalReferenciasRepository {
+export class MockUnidadFuncionalReferenciasRepository implements UnidadFuncionalReferenciasRepository {
   async existeConsorcio(id: number): Promise<boolean> {
     return findMockByKey(consorcios, "id", id) !== undefined;
   }

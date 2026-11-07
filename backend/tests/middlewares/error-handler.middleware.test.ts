@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import app, { crearApp } from "../../src/app";
 import { errorHandler } from "../../src/middlewares/error-handler.middleware";
 import { AppError } from "../../src/utils/app.error";
-import { comprobarRechazoSinCambios } from "../helpers/unidades.http";
+import { comprobarRechazoSinCambios } from "../helpers/unidades-http";
 
 function appConError(error: Error) {
   const servidor = express();

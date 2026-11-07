@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
-import type { IUnidadFuncionalReferenciasRepository } from "../../src/repositories/IUnidadFuncionalReferenciasRepository";
+import type { UnidadFuncionalReferenciasRepository } from "../../src/repositories/unidad-funcional-referencias.repository";
 import type { UnidadFuncionalRepository } from "../../src/repositories/unidad-funcional.repository";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
 import { UnidadFuncionalService } from "../../src/services/unidad-funcional.service";
@@ -11,10 +11,10 @@ const datosNuevos = { piso_dpto: "PB D", consorcio_id: 1 };
 
 function crearReferencias() {
   return {
-    existeConsorcio: vi.fn<IUnidadFuncionalReferenciasRepository["existeConsorcio"]>()
+    existeConsorcio: vi.fn<UnidadFuncionalReferenciasRepository["existeConsorcio"]>()
       .mockResolvedValue(true),
-    obtenerVinculos: vi.fn<IUnidadFuncionalReferenciasRepository["obtenerVinculos"]>(),
-  } satisfies IUnidadFuncionalReferenciasRepository;
+    obtenerVinculos: vi.fn<UnidadFuncionalReferenciasRepository["obtenerVinculos"]>(),
+  } satisfies UnidadFuncionalReferenciasRepository;
 }
 
 function crearContexto() {

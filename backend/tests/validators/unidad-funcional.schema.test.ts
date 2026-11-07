@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crearUnidadSchema } from "../../src/validators/unidad.schema";
+import { crearUnidadSchema } from "../../src/validators/unidad-funcional.schema";
 
 const datosValidos = { piso_dpto: "3° A", consorcio_id: 1 };
 

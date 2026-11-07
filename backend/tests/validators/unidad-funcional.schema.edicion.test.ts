@@ -1,6 +1,6 @@
 import type { ZodType } from "zod";
 import { describe, expect, it } from "vitest";
-import { actualizarUnidadSchema, reemplazarUnidadSchema } from "../../src/validators/unidad.schema";
+import { actualizarUnidadSchema, reemplazarUnidadSchema } from "../../src/validators/unidad-funcional.schema";
 
 const datosValidos = { piso_dpto: "3° A", consorcio_id: 1 };
 

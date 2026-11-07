@@ -71,10 +71,10 @@ Los archivos de la entidad dentro de `backend/src/` son:
 | `models/unidad-funcional.model.ts` | Modelo de dominio puro, con sus atributos y validaciones básicas. |
 | `repositories/unidad-funcional.repository.ts` | Contrato asíncrono de consulta, reserva de ID (`nextId`) y persistencia (`save`, `update`, `delete`), sin dependencias de Express. |
 | `repositories/mock-unidad-funcional.repository.ts` | Inicialización desde el fixture, estado y secuencia de IDs por instancia, consultas con `paginateMock` y `findMockByKey`, y escrituras en el array en memoria. |
-| `repositories/IUnidadFuncionalReferenciasRepository.ts` | Contrato de consulta de consorcios y vínculos con residentes y reclamos. |
-| `repositories/MockUnidadFuncionalReferenciasRepository.ts` | Consulta de solo lectura a los fixtures de consorcios, residentes-unidades y reclamos. |
-| `validators/unidad.schema.ts` | Esquemas Zod estrictos de creación, reemplazo y actualización parcial, junto a sus tipos de entrada. |
-| `middlewares/validateBody.ts` | Valida el cuerpo con el esquema recibido y entrega sus errores al manejador HTTP. |
+| `repositories/unidad-funcional-referencias.repository.ts` | Contrato de consulta de consorcios y vínculos con residentes y reclamos. |
+| `repositories/mock-unidad-funcional-referencias.repository.ts` | Consulta de solo lectura a los fixtures de consorcios, residentes-unidades y reclamos. |
+| `validators/unidad-funcional.schema.ts` | Esquemas Zod estrictos de creación, reemplazo y actualización parcial, junto a sus tipos de entrada. |
+| `middlewares/validate-body.middleware.ts` | Valida el cuerpo con el esquema recibido y entrega sus errores al manejador HTTP. |
 | `services/unidad-funcional.service.ts` | Casos de uso del CRUD, existencia del consorcio y bloqueo de bajas con vínculos, mediante las interfaces recibidas por constructor. |
 | `controllers/unidad-funcional.controller.ts` | Conversión y validación de parámetros HTTP, llamada al servicio y respuesta unificada. |
 | `routes/unidad-funcional.routes.ts` | Factoría `crearUnidadRouter`, composición de dependencias y registro de los seis endpoints y sus validadores. |
@@ -392,14 +392,14 @@ pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.test.ts
 Para comprobar las validaciones y cada endpoint de escritura por separado:
 
 ```bash
-pnpm --filter @civitas/backend test tests/validators/unidad.schema.test.ts
-pnpm --filter @civitas/backend test tests/validators/unidad.edicion.schema.test.ts
-pnpm --filter @civitas/backend test tests/middlewares/validateBody.test.ts
-pnpm --filter @civitas/backend test tests/middlewares/errorHandler.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad.creacion.routes.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad.reemplazo.routes.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad.actualizacion.routes.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad.baja.routes.test.ts
+pnpm --filter @civitas/backend test tests/validators/unidad-funcional.schema.test.ts
+pnpm --filter @civitas/backend test tests/validators/unidad-funcional.schema.edicion.test.ts
+pnpm --filter @civitas/backend test tests/middlewares/validate-body.middleware.test.ts
+pnpm --filter @civitas/backend test tests/middlewares/error-handler.middleware.test.ts
+pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.creacion.test.ts
+pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.reemplazo.test.ts
+pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.actualizacion.test.ts
+pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.baja.test.ts
 ```
 
 Los tests de creación, edición y baja de repositorio y servicio están separados en archivos `.creacion.test.ts`, `.edicion.test.ts` y `.baja.test.ts`. También se pueden ejecutar todas las pruebas de una capa:

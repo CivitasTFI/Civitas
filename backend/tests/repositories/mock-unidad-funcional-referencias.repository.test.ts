@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import consorcios from "../../src/mocks/consorcio.json";
-import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/MockUnidadFuncionalReferenciasRepository";
+import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/mock-unidad-funcional-referencias.repository";
 
 describe("MockUnidadFuncionalReferenciasRepository: existeConsorcio", () => {
   it.each(consorcios)("reconoce el consorcio $id presente en el fixture", async ({ id }) => {

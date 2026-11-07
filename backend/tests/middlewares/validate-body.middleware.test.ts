@@ -3,13 +3,13 @@ import request from "supertest";
 import type { ZodType } from "zod";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { errorHandler } from "../../src/middlewares/error-handler.middleware";
-import { validateBody } from "../../src/middlewares/validateBody";
+import { validateBody } from "../../src/middlewares/validate-body.middleware";
 import { successResponse } from "../../src/utils/http-response";
 import {
   actualizarUnidadSchema,
   crearUnidadSchema,
   reemplazarUnidadSchema,
-} from "../../src/validators/unidad.schema";
+} from "../../src/validators/unidad-funcional.schema";
 
 const datosValidos = { piso_dpto: "3° A", consorcio_id: 1 };
 
