@@ -1,5 +1,4 @@
-// frontend/src/lib/api/client.ts
-import axios, { type AxiosError } from "axios";
+import axios from "axios";
 const baseURL = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
 
 if (!baseURL) {
@@ -24,25 +23,36 @@ export interface ApiErrorBody {
 }
 
 export function isApiErrorBody(x: unknown): x is ApiErrorBody {
+  if (
+    typeof x !== "object" ||
+    x === null ||
+    !("success" in x) ||
+    x.success !== false ||
+    !("error" in x)
+  ) {
+    return false;
+  }
+
+  const error = x.error;
   return (
-    typeof x === "object" &&
-    x !== null &&
-    "success" in x &&
-    (x as ApiErrorBody).success === false &&
-    "error" in x
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    typeof error.code === "string" &&
+    "message" in error &&
+    typeof error.message === "string"
   );
 }
 
 /** Mensaje legible para el usuario (red + API) */
 export function getErrorMessage(err: unknown): string {
-  if (axios.isAxiosError(err)) {
-    const ax = err as AxiosError<ApiErrorBody>;
-    if (ax.response?.data && isApiErrorBody(ax.response.data)) {
-      return ax.response.data.error.message;
+  if (axios.isAxiosError<unknown>(err)) {
+    if (isApiErrorBody(err.response?.data)) {
+      return err.response.data.error.message;
     }
-    if (ax.code === "ECONNABORTED") return "La petición tardó demasiado.";
-    if (!ax.response) return "No hay conexión con el servidor.";
-    return `Error ${ax.response.status}`;
+    if (err.code === "ECONNABORTED") return "La petición tardó demasiado.";
+    if (!err.response) return "No hay conexión con el servidor.";
+    return `Error ${err.response.status}`;
   }
   if (err instanceof Error) return err.message;
   return "Error desconocido";
