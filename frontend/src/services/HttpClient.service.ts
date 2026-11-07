@@ -5,7 +5,7 @@ if (!baseURL) {
   throw new Error("VITE_API_URL no está definida. Revisá .env");
 }
 
-export const apiClient = axios.create({
+export const httpClient = axios.create({
   baseURL,
   headers: { "Content-Type": "application/json" },
   timeout: 15_000,
@@ -58,7 +58,7 @@ export function getErrorMessage(err: unknown): string {
   return "Error desconocido";
 }
 
-apiClient.interceptors.response.use(
+httpClient.interceptors.response.use(
   (res) => res,
   (err) => Promise.reject(err),
 );
