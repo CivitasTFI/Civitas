@@ -2,7 +2,7 @@ import { Profesional } from "../models/profesional";
 import { IProfesionalRepository } from "../repositories/IProfesionalRepository";
 import { PaginatedResponse } from "../types/pagination.types";
 import type { ProfesionalListQuery } from "../types/profesional-list-query.types";
-import { AppError } from "../utils/AppError";
+import { AppError } from "../utils/app.error";
 
 export class ProfesionalService {
     constructor(private readonly profesionalRepository: IProfesionalRepository) {}

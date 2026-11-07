@@ -1,13 +1,13 @@
 import unidades from "../mocks/unidad-funcional.json";
-import { UnidadFuncional } from "../models/UnidadFuncional";
+import { UnidadFuncional } from "../models/unidad-funcional.model";
 import type { PaginatedResponse } from "../types/pagination.types";
-import { findMockByKey, paginateMock } from "../utils/mockPagination";
+import { findMockByKey, paginateMock } from "../utils/mock-pagination";
 import type {
-  IUnidadFuncionalRepository,
+  UnidadFuncionalRepository,
   UnidadFuncionalQuery,
-} from "./IUnidadFuncionalRepository";
+} from "./unidad-funcional.repository";
 
-export class MockUnidadFuncionalRepository implements IUnidadFuncionalRepository {
+export class MockUnidadFuncionalRepository implements UnidadFuncionalRepository {
   private readonly items: UnidadFuncional[] = unidades.map(
     (datos) => new UnidadFuncional(datos)
   );

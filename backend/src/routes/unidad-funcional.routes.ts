@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { UnidadFuncionalController } from "../controllers/UnidadFuncionalController";
-import { MockUnidadFuncionalRepository } from "../repositories/MockUnidadFuncionalRepository";
-import { UnidadFuncionalService } from "../services/UnidadFuncionalService";
+import { UnidadFuncionalController } from "../controllers/unidad-funcional.controller";
+import { MockUnidadFuncionalRepository } from "../repositories/mock-unidad-funcional.repository";
+import { UnidadFuncionalService } from "../services/unidad-funcional.service";
 
 const repository = new MockUnidadFuncionalRepository();
 const service = new UnidadFuncionalService(repository);

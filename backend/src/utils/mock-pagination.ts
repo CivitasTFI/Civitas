@@ -1,7 +1,7 @@
 import { PaginatedResponse } from "../types/pagination.types";
 
 // SOLO USAR CLAVES NUMÉRICAS
-export function mockPaginate<T, K extends keyof T>(
+export function paginateMock<T, K extends keyof T>(
   data: T[],
   key: K,
   page: number,
@@ -26,4 +26,12 @@ export function mockPaginate<T, K extends keyof T>(
       totalPages: Math.ceil(sortedData.length / limit),
     },
   };
+}
+
+export function findMockByKey<T, K extends keyof T>(
+  data: T[],
+  key: K,
+  value: T[K],
+): T | undefined {
+  return data.find((item) => item[key] === value);
 }

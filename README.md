@@ -123,4 +123,4 @@ La [guía de Docker del backend](docs/backend.md#docker) incluye los tests en el
 - [Backend: arquitectura, API de Unidades Funcionales, pruebas y Docker](docs/backend.md).
 - [Frontend: estructura, rutas, autenticación simulada, componentes reutilizables y pruebas](docs/frontend.md).
 - [Backend: desarrollo y arquitectura](docs/backend.md).
-- [Guía de contribución](CONTRIBUTING.md).
+- [Guía de contribución y convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).

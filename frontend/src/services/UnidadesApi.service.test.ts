@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { listarUnidades } from "./unidadesApi";
+import { listarUnidades } from "./UnidadesApi.service";
 
 const pagina = {
   data: [{ id: 7, piso_dpto: "4° B", consorcio_id: 2 }],

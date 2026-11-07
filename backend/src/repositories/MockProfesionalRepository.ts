@@ -1,9 +1,9 @@
 import { Profesional } from "../models/profesional";
 import { IProfesionalRepository } from "./IProfesionalRepository";
-import { mockPaginate } from "../utils/mockPagination";
+import { paginateMock } from "../utils/mock-pagination";
 import { PaginatedResponse } from "../types/pagination.types";
 import type { ProfesionalListQuery } from "../types/profesional-list-query.types";
-import { personas, profesionales } from "../services/mockData.service";
+import { personas, profesionales } from "../services/mock-data.service";
 import { Persona as PersonaType } from "../types/entities/persona.types";
 
 export class MockProfesionalRepository implements IProfesionalRepository {
@@ -17,7 +17,7 @@ export class MockProfesionalRepository implements IProfesionalRepository {
     }
 
     async getAll(query: ProfesionalListQuery): Promise<PaginatedResponse<Profesional>> {
-        return mockPaginate<Profesional, "Id">(
+        return paginateMock<Profesional, "Id">(
             this.profesionals,
             "Id",
             query.page,

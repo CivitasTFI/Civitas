@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from "express";
 import { ProfesionalService } from "../services/profesionalService";
-import { successResponse } from "../utils/httpResponse";
+import { successResponse } from "../utils/http-response";
 
 export class ProfesionalController {
     constructor(private readonly profesionalService: ProfesionalService) {}

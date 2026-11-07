@@ -1,4 +1,4 @@
-import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/unidad";
+import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/UnidadFuncional.types";
 
 type RespuestaApi<T> =
   | { success: true; data: T }
