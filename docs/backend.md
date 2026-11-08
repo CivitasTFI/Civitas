@@ -374,7 +374,7 @@ Para repetirlo mediante Nginx, usar `$api = 'http://localhost:5173/api'` con el 
 | `DELETE /unidades/1` | Sin body. | `409 CONFLICT`, conserva la unidad y sus vínculos. |
 | `DELETE /unidades/999` | Sin body. | `404 NOT_FOUND`. |
 
-Los casos de escritura se prueban mediante HTTP: la interfaz sigue ofreciendo **Validar datos** y todavía no envía POST, PUT, PATCH ni DELETE.
+Los formularios del frontend ya permiten crear y editar mediante POST y PUT. La baja y la edición parcial se pueden probar por HTTP; ver la [guía de formularios](./frontend.md#alcance-de-los-formularios).
 
 ## Pruebas
 
@@ -522,17 +522,14 @@ El resultado esperado es una prueba aprobada, sin fallos ni cancelaciones. Al fi
 
 ## Verificación y alcance
 
-La revisión del CRUD del 6 de noviembre de 2026 incluyó:
+La revisión de la integración del 8 de noviembre de 2026 incluyó:
 
-- **390 tests del backend en 20 archivos y 224 del frontend en 19 archivos aprobados localmente**: 614 en total. La prueba Docker de reconexión se ejecuta por separado.
-- Compilación de ambos paquetes y comprobación estricta de tipos de las fuentes y tests del backend.
-- Construcción de las imágenes de desarrollo y producción, comprobación de la suite del backend en el contenedor de desarrollo y revisión de `nginx -t`. El backend de producción corre como usuario `node`, con fixtures compilados y sin montar el código local.
-- Recorridos HTTP completos en el compilado local, Docker de desarrollo, producción directa y producción mediante Nginx, también con PostgreSQL detenido. Cada recorrido verificó 154 peticiones y 901 aserciones, incluyendo concurrencia, validaciones, errores, búsquedas y conservación del estado. Después de corregir el proxy se repitió el recorrido completo mediante Nginx.
-- Respuestas `413 PAYLOAD_TOO_LARGE` en POST, PUT y PATCH con cuerpos de 110000 caracteres, verificadas mediante el proxy de producción. Se conservaron los registros y la secuencia de IDs, y un alta válida posterior funcionó.
-- Reinicio de los backends con restauración de los fixtures y la secuencia inicial; conservación de los diez archivos JSON y ausencia de operaciones sobre la base de datos real.
-- **57 comprobaciones de navegador en desarrollo y 57 en producción**, en anchos de 320 a 1280 px, sin errores de JavaScript ni peticiones de escritura desde los formularios.
-- Prueba automatizada de cambio de IP del backend aprobada sin recargar Nginx. La espera HTTP también se verificó con una primera petición bloqueada simulada; la configuración anterior de Nginx siguió fallando por reconexión, sin cancelaciones del test.
+- **463 pruebas del backend y 295 del frontend aprobadas**, localmente y dentro de Docker.
+- Compilación de ambos paquetes, construcción de las imágenes de desarrollo y producción, `nginx -t` y prueba de reconexión del proxy aprobados.
+- Recorridos HTTP locales y en Docker, directos y mediante Nginx, también con PostgreSQL detenido. Cada recorrido verificó 154 peticiones y 901 comprobaciones del CRUD, consultas y errores.
+- **40 comprobaciones de navegador locales, 41 en Docker de desarrollo y 40 en producción**, incluyendo guardado, reintentos y respuestas tardías, sin errores JavaScript.
+- Fixtures intactos y cero tablas públicas en las bases de revisión antes y después de las pruebas.
 
 Los recorridos HTTP y de navegador fueron comprobaciones puntuales; la prueba versionada de Docker es la indicada arriba. Los entornos de revisión se cerraron conservando los volúmenes de PostgreSQL; los recursos temporales de la prueba de reconexión se retiraron.
 
-Este alcance completa el CRUD **del backend mock**. La interfaz integra listado, detalle y precarga de edición, y permite validar formularios sin guardar; conectar sus acciones de escritura a los endpoints existentes queda pendiente de integración frontend/backend. La persistencia real con Prisma y la autenticación real quedan fuera de esta tarea. La revisión de la implementación por **Martín Alcaraz sigue pendiente**.
+El CRUD mock y los formularios de alta y edición están integrados. La baja se ofrece mediante la API. La persistencia real con Prisma y la autenticación real quedan fuera de esta tarea. La revisión por **Martín Alcaraz sigue pendiente**.

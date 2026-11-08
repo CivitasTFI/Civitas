@@ -57,7 +57,7 @@ La aplicación queda disponible en `http://localhost:5173`.
 
 La sección `/unidades` incluye listado, búsqueda por piso/departamento, filtro por consorcio, paginación, detalle y formularios de alta y edición. Para probarla con los fixtures de la API, iniciar ambos paquetes con `pnpm dev`; no se necesita PostgreSQL en la ejecución local.
 
-Los formularios permiten completar y validar los datos. Los endpoints de escritura ya están disponibles en la API, pero su integración con los formularios sigue pendiente: la interfaz no envía escrituras ni simula una creación o modificación exitosa. Consultar la [guía de Unidades Funcionales](docs/frontend.md#unidades-funcionales) y la [comprobación visual](docs/frontend.md#comprobación-visual).
+Los formularios guardan mediante `POST` y `PUT`. Después de una respuesta exitosa, abren el detalle con la confirmación; ante errores, conservan el borrador para corregirlo o reintentar. Consultar la [guía de Unidades Funcionales](docs/frontend.md#unidades-funcionales) y la [comprobación visual](docs/frontend.md#comprobación-visual).
 
 Los estilos usan Tailwind CSS y un tema compartido de Civitas. Consultar la [guía de estilos del frontend](docs/frontend.md#estilos-con-tailwind-css) para reutilizar la paleta y la tipografía.
 
