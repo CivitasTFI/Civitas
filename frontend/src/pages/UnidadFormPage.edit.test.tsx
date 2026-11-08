@@ -63,8 +63,11 @@ async function comprobarBorrador(valores = datosEditados, id = 7) {
   expect(window.location.search).toBe(consulta);
 }
 
-async function comprobarGuardado() {
-  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/unidad funcional actualizada correctamente/i));
+async function comprobarGuardado(id = 7) {
+  await waitFor(() => expect(window.location.pathname).toBe(`/unidades/${id}`));
+  expect(screen.getByRole("heading", { name: "Detalle de unidad funcional", level: 1 })).toBeVisible();
+  expect(await screen.findByText("Unidad funcional actualizada correctamente.")).toHaveAttribute("role", "status");
+  expect(screen.queryByRole("form", { name: "Editar unidad funcional" })).not.toBeInTheDocument();
 }
 
 function comprobarLecturas(ids: number[]) {
@@ -366,7 +369,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
     await waitFor(() => expect(edicionesEnviadas()).toHaveLength(1));
     comprobarEdicion(unidad.id);
-    await comprobarGuardado();
+    await comprobarGuardado(unidad.id);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(window.location.search).toBe(consulta);
   });
@@ -551,5 +554,60 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/no se pudo (guardar|actualizar|editar)/i);
     await comprobarBorrador();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it.each([unidadB, unidadC])("vuelve a consultar el detalle actualizado de la unidad $id y regresa al listado con sus filtros", async (unidad) => {
+    const user = userEvent.setup();
+    let persistida = { ...unidad };
+    fetchMock.mockImplementation(async (input, options) => {
+      const url = new URL(String(input));
+      const metodo = options?.method ?? "GET";
+      if (url.pathname === `/unidades/${unidad.id}` && metodo === "GET") {
+        return respuestaDetalle(persistida);
+      }
+      if (url.pathname === `/unidades/${unidad.id}` && metodo === "PUT") {
+        persistida = { ...unidad, ...JSON.parse(String(options?.body)) };
+        return respuestaDetalle(persistida);
+      }
+      if (url.pathname === "/unidades" && metodo === "GET") {
+        return Response.json({
+          success: true,
+          data: { data: [], meta: { page: 2, limit: 2, total: 0, totalPages: 0 } },
+        });
+      }
+      throw new Error(`Petición no prevista: ${metodo} ${url.href}`);
+    });
+    abrirEdicion(unidad.id);
+    await editarCampos(user);
+
+    await enviarFormulario(user);
+
+    await comprobarGuardado(unidad.id);
+    const detalle = await screen.findByRole("region", { name: "Datos de la unidad funcional" });
+    for (const valor of [String(unidad.id), datosEditados.piso_dpto, String(datosEditados.consorcio_id)]) {
+      expect(within(detalle).getByText(valor, { exact: true })).toBeVisible();
+    }
+    expect(within(detalle).queryByText(unidad.piso_dpto, { exact: true })).not.toBeInTheDocument();
+    expect(window.location.search).toBe(consulta);
+    expect(fetchMock.mock.calls.map(([input, options]) => `${options?.method ?? "GET"} ${new URL(String(input)).pathname}`))
+      .toEqual([`GET /unidades/${unidad.id}`, `PUT /unidades/${unidad.id}`, `GET /unidades/${unidad.id}`]);
+    comprobarEdicion(unidad.id);
+    expect(screen.getByRole("link", { name: "Editar unidad" })).toHaveAttribute("href", `/unidades/${unidad.id}/editar${consulta}`);
+    const volver = screen.getByRole("link", { name: "Volver al listado" });
+    expect(volver).toHaveAttribute("href", `/unidades${consulta}`);
+
+    await user.click(volver);
+
+    expect(await screen.findByText("No hay unidades funcionales para mostrar.")).toBeVisible();
+    expect(window.location.pathname).toBe("/unidades");
+    expect(window.location.search).toBe(consulta);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    const [input, options] = fetchMock.mock.calls[3];
+    const url = new URL(String(input));
+    expect(url.pathname).toBe("/unidades");
+    expect(options?.method ?? "GET").toBe("GET");
+    expect(Object.fromEntries(url.searchParams)).toEqual(Object.fromEntries(new URLSearchParams(consulta)));
+    expect(screen.queryByText("Unidad funcional actualizada correctamente.")).not.toBeInTheDocument();
+    expect(edicionesEnviadas()).toHaveLength(1);
   });
 });

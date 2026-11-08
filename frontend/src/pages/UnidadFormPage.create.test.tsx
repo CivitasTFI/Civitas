@@ -36,8 +36,12 @@ async function completarFormulario(user: ReturnType<typeof userEvent.setup>, con
   await user.type(consorcio, consorcioId);
 }
 
+function altasEnviadas() {
+  return fetchMock.mock.calls.filter(([, options]) => options?.method === "POST");
+}
+
 function comprobarEnvio(valores = datos, indice = 0) {
-  const [url, options] = fetchMock.mock.calls[indice];
+  const [url, options] = altasEnviadas()[indice];
   expect(String(url)).toBe("http://localhost:3000/unidades");
   expect(options?.method).toBe("POST");
   expect(JSON.parse(String(options?.body))).toEqual(valores);
@@ -52,8 +56,11 @@ function comprobarBorrador(consorcioId = 2) {
   expect(window.location.search).toBe(consulta);
 }
 
-async function comprobarCreacion() {
-  await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent(/unidad funcional creada correctamente/i));
+async function comprobarCreacion(id = 7) {
+  await waitFor(() => expect(window.location.pathname).toBe(`/unidades/${id}`));
+  expect(screen.getByRole("heading", { name: "Detalle de unidad funcional", level: 1 })).toBeVisible();
+  expect(await screen.findByText("Unidad funcional creada correctamente.")).toHaveAttribute("role", "status");
+  expect(screen.queryByRole("form", { name: "Nueva unidad funcional" })).not.toBeInTheDocument();
 }
 
 describe("Alta de Unidad Funcional conectada a la API", () => {
@@ -64,10 +71,13 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     vi.stubEnv("VITE_API_URL", undefined);
     fetchMock.mockReset();
     fetchMock.mockImplementation(async (input, options) => {
-      if (String(input) !== "http://localhost:3000/unidades" || options?.method !== "POST") {
-        throw new Error(`Petición no prevista: ${String(input)}`);
+      if (String(input) === "http://localhost:3000/unidades" && options?.method === "POST") {
+        return respuestaAlta();
       }
-      return respuestaAlta();
+      if (String(input) === "http://localhost:3000/unidades/7" && (options?.method ?? "GET") === "GET") {
+        return Response.json({ success: true, data: { id: 7, ...datos } });
+      }
+      throw new Error(`Petición no prevista: ${String(input)}`);
     });
     vi.stubGlobal("fetch", fetchMock);
   });
@@ -205,7 +215,7 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
 
     await enviarFormulario(user);
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(altasEnviadas()).toHaveLength(1));
     comprobarEnvio(enviados);
     await comprobarCreacion();
     expect(window.location.search).toBe(consulta);
@@ -227,7 +237,7 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     await user.type(piso, "PB C");
     await enviarFormulario(user);
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(altasEnviadas()).toHaveLength(1));
     comprobarEnvio({ piso_dpto: "PB C", consorcio_id: 2 });
     await comprobarCreacion();
   });
@@ -274,7 +284,7 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
 
     await user.keyboard("{Enter}");
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(altasEnviadas()).toHaveLength(1));
     comprobarEnvio();
     await comprobarCreacion();
     expect(window.location.search).toBe(consulta);
@@ -283,7 +293,7 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
   it("muestra que está guardando y espera la respuesta de la API antes de confirmar el éxito", async () => {
     const user = userEvent.setup();
     let resolver!: (response: Response) => void;
-    fetchMock.mockReturnValue(new Promise<Response>((resolve) => { resolver = resolve; }));
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
     abrirAlta(consulta);
     await completarFormulario(user);
 
@@ -302,7 +312,7 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
   it("bloquea el botón y evita otro POST mientras el primer envío sigue pendiente", async () => {
     const user = userEvent.setup();
     let resolver!: (response: Response) => void;
-    fetchMock.mockReturnValue(new Promise<Response>((resolve) => { resolver = resolve; }));
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
     abrirAlta();
     await completarFormulario(user);
 
@@ -318,7 +328,7 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     await act(async () => { resolver(respuestaAlta()); });
 
     await comprobarCreacion();
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(altasEnviadas()).toHaveLength(1);
   });
 
   it("muestra el mensaje y los detalles de validación de la API sin perder el borrador", async () => {
@@ -390,7 +400,7 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     await enviarFormulario(user);
 
     await comprobarCreacion();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(altasEnviadas()).toHaveLength(2);
     comprobarEnvio({ ...datos, consorcio_id: 999 });
     comprobarEnvio(datos, 1);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -408,7 +418,7 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     await enviarFormulario(user);
 
     await comprobarCreacion();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(altasEnviadas()).toHaveLength(2);
     comprobarEnvio();
     comprobarEnvio(datos, 1);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -440,5 +450,67 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/no se pudo (crear|guardar)/i);
     comprobarBorrador();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { id: 7, search: "" },
+    { id: 42, search: consulta },
+  ])("abre el detalle del ID $id devuelto al crear y vuelve a consultar el listado conservando su URL", async ({ id, search }) => {
+    const user = userEvent.setup();
+    const creada = { id, ...datos };
+    const page = search ? 2 : 1;
+    const limit = search ? 2 : 10;
+    fetchMock.mockImplementation(async (input, options) => {
+      const url = new URL(String(input));
+      const metodo = options?.method ?? "GET";
+      if (url.pathname === "/unidades" && metodo === "POST") {
+        return Response.json({ success: true, data: creada }, { status: 201 });
+      }
+      if (url.pathname === `/unidades/${id}` && metodo === "GET") {
+        return Response.json({ success: true, data: creada });
+      }
+      if (url.pathname === "/unidades" && metodo === "GET") {
+        return Response.json({
+          success: true,
+          data: { data: [creada], meta: { page, limit, total: search ? 3 : 1, totalPages: page } },
+        });
+      }
+      throw new Error(`Petición no prevista: ${metodo} ${url.href}`);
+    });
+    abrirAlta(search);
+    await completarFormulario(user);
+
+    await enviarFormulario(user);
+
+    await comprobarCreacion(id);
+    const detalle = await screen.findByRole("region", { name: "Datos de la unidad funcional" });
+    for (const valor of [String(id), creada.piso_dpto, String(creada.consorcio_id)]) {
+      expect(within(detalle).getByText(valor, { exact: true })).toBeVisible();
+    }
+    expect(window.location.search).toBe(search);
+    expect(fetchMock.mock.calls.map(([input, options]) => `${options?.method ?? "GET"} ${new URL(String(input)).pathname}`))
+      .toEqual(["POST /unidades", `GET /unidades/${id}`]);
+    comprobarEnvio();
+    expect(screen.getByRole("link", { name: "Editar unidad" })).toHaveAttribute("href", `/unidades/${id}/editar${search}`);
+    const volver = screen.getByRole("link", { name: "Volver al listado" });
+    expect(volver).toHaveAttribute("href", `/unidades${search}`);
+
+    await user.click(volver);
+
+    const tabla = await screen.findByRole("table", { name: "Unidades funcionales" });
+    expect(within(tabla).getByRole("link", { name: creada.piso_dpto })).toBeVisible();
+    expect(window.location.pathname).toBe("/unidades");
+    expect(window.location.search).toBe(search);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const [input, options] = fetchMock.mock.calls[2];
+    const url = new URL(String(input));
+    expect(url.pathname).toBe("/unidades");
+    expect(options?.method ?? "GET").toBe("GET");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      page: String(page), limit: String(limit), sortBy: "id", order: "asc",
+      ...Object.fromEntries(new URLSearchParams(search)),
+    });
+    expect(screen.queryByText("Unidad funcional creada correctamente.")).not.toBeInTheDocument();
+    expect(altasEnviadas()).toHaveLength(1);
   });
 });
