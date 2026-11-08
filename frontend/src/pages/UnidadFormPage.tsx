@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
-import { crearUnidad, obtenerUnidad, UnidadesApiError } from "../services/UnidadesApi.service";
+import { crearUnidad, obtenerUnidad, reemplazarUnidad, UnidadesApiError } from "../services/UnidadesApi.service";
 import type { UnidadFuncional } from "../types/UnidadFuncional.types";
 
 const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
@@ -10,6 +10,7 @@ type EstadoAlta =
   | { estado: "listo" }
   | { estado: "guardando" }
   | { estado: "creado" }
+  | { estado: "actualizado" }
   | { estado: "error"; mensaje: string };
 
 function obtenerMensajeErrorGuardado(error: unknown): string {
@@ -31,24 +32,25 @@ function obtenerMensajeErrorGuardado(error: unknown): string {
 function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncional }) {
   const [piso, setPiso] = useState(unidad?.piso_dpto ?? "");
   const [consorcio, setConsorcio] = useState(String(unidad?.consorcio_id ?? ""));
-  const [validado, setValidado] = useState(false);
   const [alta, setAlta] = useState<EstadoAlta>({ estado: "listo" });
   const envioEnCurso = useRef(false);
   const guardando = alta.estado === "guardando";
 
   const enviar: SubmitEventHandler<HTMLFormElement> = async (event) => {
     const esValido = event.currentTarget.reportValidity();
-    if (unidad) {
-      setValidado(esValido);
-      return;
-    }
     if (!esValido || envioEnCurso.current) return;
 
     envioEnCurso.current = true;
     setAlta({ estado: "guardando" });
     try {
-      await crearUnidad({ piso_dpto: piso, consorcio_id: Number(consorcio) });
-      setAlta({ estado: "creado" });
+      const datos = { piso_dpto: piso, consorcio_id: Number(consorcio) };
+      if (unidad) {
+        await reemplazarUnidad(unidad.id, datos);
+        setAlta({ estado: "actualizado" });
+      } else {
+        await crearUnidad(datos);
+        setAlta({ estado: "creado" });
+      }
     } catch (error: unknown) {
       setAlta({ estado: "error", mensaje: obtenerMensajeErrorGuardado(error) });
     } finally {
@@ -69,14 +71,14 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
             {unidad ? "Cancelar" : "Volver al listado"}
           </Link>
           <button type="submit" disabled={guardando} className="disabled:cursor-wait disabled:opacity-60">
-            {unidad ? "Validar datos" : guardando ? "Guardando…" : "Guardar unidad"}
+            {guardando ? "Guardando…" : unidad ? "Guardar cambios" : "Guardar unidad"}
           </button>
         </>
       }
     >
       <p className="m-0 text-civitas-text-muted">
         {unidad
-          ? "Podés completar y validar los datos. El guardado está pendiente de una próxima actualización."
+          ? "Modificá los datos para actualizar la unidad funcional."
           : "Completá los datos para crear una unidad funcional."}
       </p>
       <label>
@@ -92,8 +94,7 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
           disabled={guardando}
           onChange={(event) => {
             setPiso(event.currentTarget.value);
-            setValidado(false);
-            if (!unidad) setAlta({ estado: "listo" });
+            setAlta({ estado: "listo" });
           }}
         />
       </label>
@@ -110,21 +111,18 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
           disabled={guardando}
           onChange={(event) => {
             setConsorcio(event.currentTarget.value);
-            setValidado(false);
-            if (!unidad) setAlta({ estado: "listo" });
+            setAlta({ estado: "listo" });
           }}
         />
       </label>
-      {validado && (
-        <p role="status" className="m-0 text-civitas-text-muted">
-          Datos válidos. No se guardaron cambios.
-        </p>
-      )}
       {alta.estado === "guardando" && (
         <p role="status" className="m-0 text-civitas-text-muted">Guardando unidad…</p>
       )}
       {alta.estado === "creado" && (
         <p role="status" className="m-0 text-civitas-text-muted">Unidad funcional creada correctamente.</p>
+      )}
+      {alta.estado === "actualizado" && (
+        <p role="status" className="m-0 text-civitas-text-muted">Unidad funcional actualizada correctamente.</p>
       )}
       {alta.estado === "error" && (
         <p role="alert" className="m-0">{alta.mensaje}</p>
