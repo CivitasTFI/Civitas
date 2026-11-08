@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type SubmitEventHandler } from "react";
-import { Link, useLocation, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
 import { crearUnidad, obtenerUnidad, reemplazarUnidad, UnidadesApiError } from "../services/UnidadesApi.service";
 import type { UnidadFuncional } from "../types/UnidadFuncional.types";
@@ -9,7 +9,6 @@ const linkClassName = "text-civitas-accent underline underline-offset-4 focus-vi
 type EstadoGuardado =
   | { estado: "listo" }
   | { estado: "guardando" }
-  | { estado: "guardado" }
   | { estado: "error"; mensaje: string };
 
 function obtenerMensajeErrorGuardado(error: unknown): string {
@@ -29,6 +28,7 @@ function obtenerMensajeErrorGuardado(error: unknown): string {
 }
 
 function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncional }) {
+  const navigate = useNavigate();
   const [piso, setPiso] = useState(unidad?.piso_dpto ?? "");
   const [consorcio, setConsorcio] = useState(String(unidad?.consorcio_id ?? ""));
   const [guardado, setGuardado] = useState<EstadoGuardado>({ estado: "listo" });
@@ -43,12 +43,13 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
     setGuardado({ estado: "guardando" });
     try {
       const datos = { piso_dpto: piso, consorcio_id: Number(consorcio) };
-      if (unidad) {
-        await reemplazarUnidad(unidad.id, datos);
-      } else {
-        await crearUnidad(datos);
-      }
-      setGuardado({ estado: "guardado" });
+      const confirmada = unidad
+        ? await reemplazarUnidad(unidad.id, datos)
+        : await crearUnidad(datos);
+      navigate({ pathname: `/unidades/${confirmada.id}`, search }, {
+        replace: true,
+        state: { unidadGuardada: { id: confirmada.id, operacion: unidad ? "edicion" : "alta" } },
+      });
     } catch (error: unknown) {
       setGuardado({ estado: "error", mensaje: obtenerMensajeErrorGuardado(error) });
     } finally {
@@ -115,11 +116,6 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
       </label>
       {guardado.estado === "guardando" && (
         <p role="status" className="m-0 text-civitas-text-muted">Guardando unidad…</p>
-      )}
-      {guardado.estado === "guardado" && (
-        <p role="status" className="m-0 text-civitas-text-muted">
-          {unidad ? "Unidad funcional actualizada correctamente." : "Unidad funcional creada correctamente."}
-        </p>
       )}
       {guardado.estado === "error" && (
         <p role="alert" className="m-0">{guardado.mensaje}</p>
