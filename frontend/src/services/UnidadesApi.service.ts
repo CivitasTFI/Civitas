@@ -84,6 +84,47 @@ export async function crearUnidad(
   return payload.data;
 }
 
+export async function reemplazarUnidad(
+  id: number,
+  datos: DatosUnidadFuncional,
+  options: { signal?: AbortSignal } = {}
+): Promise<UnidadFuncional> {
+  const response = await fetch(construirUrlApi(`/unidades/${id}`), {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ piso_dpto: datos.piso_dpto, consorcio_id: datos.consorcio_id }),
+    signal: options.signal,
+  });
+
+  const payload = await leerRespuestaApi<UnidadFuncional>(response);
+
+  if (!response.ok) {
+    const error = payload?.success === false ? payload.error : undefined;
+    throw new UnidadesApiError(
+      response.status,
+      error?.code || "HTTP_ERROR",
+      error?.message || "No se pudo actualizar la unidad funcional",
+      error?.details,
+    );
+  }
+
+  if (
+    payload?.success !== true ||
+    !payload.data ||
+    !Number.isSafeInteger(payload.data.id) ||
+    payload.data.id <= 0 ||
+    payload.data.id !== id
+  ) {
+    throw new UnidadesApiError(
+      response.status,
+      "INVALID_RESPONSE",
+      "La API devolvió una respuesta inválida al actualizar la unidad funcional",
+    );
+  }
+
+  return payload.data;
+}
+
 async function consultarUnidades<T>(
   ruta: string,
   recurso: string,
