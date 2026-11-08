@@ -6,11 +6,10 @@ import type { UnidadFuncional } from "../types/UnidadFuncional.types";
 
 const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
-type EstadoAlta =
+type EstadoGuardado =
   | { estado: "listo" }
   | { estado: "guardando" }
-  | { estado: "creado" }
-  | { estado: "actualizado" }
+  | { estado: "guardado" }
   | { estado: "error"; mensaje: string };
 
 function obtenerMensajeErrorGuardado(error: unknown): string {
@@ -32,27 +31,26 @@ function obtenerMensajeErrorGuardado(error: unknown): string {
 function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncional }) {
   const [piso, setPiso] = useState(unidad?.piso_dpto ?? "");
   const [consorcio, setConsorcio] = useState(String(unidad?.consorcio_id ?? ""));
-  const [alta, setAlta] = useState<EstadoAlta>({ estado: "listo" });
+  const [guardado, setGuardado] = useState<EstadoGuardado>({ estado: "listo" });
   const envioEnCurso = useRef(false);
-  const guardando = alta.estado === "guardando";
+  const guardando = guardado.estado === "guardando";
 
   const enviar: SubmitEventHandler<HTMLFormElement> = async (event) => {
     const esValido = event.currentTarget.reportValidity();
     if (!esValido || envioEnCurso.current) return;
 
     envioEnCurso.current = true;
-    setAlta({ estado: "guardando" });
+    setGuardado({ estado: "guardando" });
     try {
       const datos = { piso_dpto: piso, consorcio_id: Number(consorcio) };
       if (unidad) {
         await reemplazarUnidad(unidad.id, datos);
-        setAlta({ estado: "actualizado" });
       } else {
         await crearUnidad(datos);
-        setAlta({ estado: "creado" });
       }
+      setGuardado({ estado: "guardado" });
     } catch (error: unknown) {
-      setAlta({ estado: "error", mensaje: obtenerMensajeErrorGuardado(error) });
+      setGuardado({ estado: "error", mensaje: obtenerMensajeErrorGuardado(error) });
     } finally {
       envioEnCurso.current = false;
     }
@@ -94,7 +92,7 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
           disabled={guardando}
           onChange={(event) => {
             setPiso(event.currentTarget.value);
-            setAlta({ estado: "listo" });
+            setGuardado({ estado: "listo" });
           }}
         />
       </label>
@@ -111,21 +109,20 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
           disabled={guardando}
           onChange={(event) => {
             setConsorcio(event.currentTarget.value);
-            setAlta({ estado: "listo" });
+            setGuardado({ estado: "listo" });
           }}
         />
       </label>
-      {alta.estado === "guardando" && (
+      {guardado.estado === "guardando" && (
         <p role="status" className="m-0 text-civitas-text-muted">Guardando unidad…</p>
       )}
-      {alta.estado === "creado" && (
-        <p role="status" className="m-0 text-civitas-text-muted">Unidad funcional creada correctamente.</p>
+      {guardado.estado === "guardado" && (
+        <p role="status" className="m-0 text-civitas-text-muted">
+          {unidad ? "Unidad funcional actualizada correctamente." : "Unidad funcional creada correctamente."}
+        </p>
       )}
-      {alta.estado === "actualizado" && (
-        <p role="status" className="m-0 text-civitas-text-muted">Unidad funcional actualizada correctamente.</p>
-      )}
-      {alta.estado === "error" && (
-        <p role="alert" className="m-0">{alta.mensaje}</p>
+      {guardado.estado === "error" && (
+        <p role="alert" className="m-0">{guardado.mensaje}</p>
       )}
     </FormLayout>
   );
