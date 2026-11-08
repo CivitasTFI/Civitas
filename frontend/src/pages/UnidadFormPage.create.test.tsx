@@ -513,4 +513,72 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     expect(screen.queryByText("Unidad funcional creada correctamente.")).not.toBeInTheDocument();
     expect(altasEnviadas()).toHaveLength(1);
   });
+
+  it("permanece en Inicio si el POST responde exitosamente después de abandonar el alta", async () => {
+    const user = userEvent.setup();
+    let resolver!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
+    abrirAlta(consulta);
+    await completarFormulario(user);
+    await enviarFormulario(user);
+    await waitFor(() => expect(altasEnviadas()).toHaveLength(1));
+
+    await user.click(screen.getByRole("link", { name: "Inicio" }));
+
+    expect(window.location.pathname).toBe("/");
+    expect(screen.getByRole("heading", { name: "Civitas", level: 1 })).toBeVisible();
+
+    await act(async () => { resolver(respuestaAlta()); });
+
+    expect(window.location.pathname).toBe("/");
+    expect(screen.getByRole("heading", { name: "Civitas", level: 1 })).toBeVisible();
+    expect(screen.queryByText("Unidad funcional creada correctamente.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    comprobarEnvio();
+  });
+
+  it.each([
+    { caso: "un éxito", respuesta: () => respuestaAlta() },
+    { caso: "un error", respuesta: () => Response.json({ success: false, error: {
+      code: "INTERNAL_SERVER_ERROR", message: "Error interno del servidor",
+    } }, { status: 500 }) },
+  ])("conserva el nuevo borrador y permite guardarlo si el POST anterior devuelve $caso", async ({ respuesta }) => {
+    const user = userEvent.setup();
+    let resolverAnterior!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { resolverAnterior = resolve; }));
+    abrirAlta(consulta);
+    await completarFormulario(user);
+    await enviarFormulario(user);
+    await waitFor(() => expect(altasEnviadas()).toHaveLength(1));
+    await user.click(screen.getByRole("link", { name: "Inicio" }));
+
+    act(() => window.history.back());
+
+    const form = await screen.findByRole("form", { name: "Nueva unidad funcional" });
+    const piso = within(form).getByRole("textbox", { name: "Piso y departamento" });
+    const consorcio = within(form).getByRole("spinbutton", { name: "ID de consorcio" });
+    const nuevoBorrador = { piso_dpto: "Nuevo borrador", consorcio_id: 1 };
+    await user.type(piso, nuevoBorrador.piso_dpto);
+    await user.type(consorcio, String(nuevoBorrador.consorcio_id));
+
+    await act(async () => { resolverAnterior(respuesta()); });
+
+    expect(window.location.pathname).toBe("/unidades/nueva");
+    expect(window.location.search).toBe(consulta);
+    expect(screen.getByRole("form", { name: "Nueva unidad funcional" })).toBeVisible();
+    expect(piso).toHaveValue(nuevoBorrador.piso_dpto);
+    expect(consorcio).toHaveValue(nuevoBorrador.consorcio_id);
+    expect(screen.getByRole("button", { name: "Guardar unidad" })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await enviarFormulario(user);
+
+    await comprobarCreacion();
+    expect(altasEnviadas()).toHaveLength(2);
+    comprobarEnvio();
+    comprobarEnvio(nuevoBorrador, 1);
+  });
 });

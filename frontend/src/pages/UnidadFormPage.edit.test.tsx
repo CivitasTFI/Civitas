@@ -610,4 +610,75 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     expect(screen.queryByText("Unidad funcional actualizada correctamente.")).not.toBeInTheDocument();
     expect(edicionesEnviadas()).toHaveLength(1);
   });
+
+  it("respeta Cancelar y no agrega una confirmación si el PUT termina después de volver al detalle", async () => {
+    const user = userEvent.setup();
+    let resolver!: (response: Response) => void;
+    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+      .mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
+    abrirEdicion();
+    await editarCampos(user);
+    await enviarFormulario(user);
+    await waitFor(() => expect(edicionesEnviadas()).toHaveLength(1));
+
+    await user.click(screen.getByRole("link", { name: "Cancelar" }));
+
+    expect(await screen.findByRole("region", { name: "Datos de la unidad funcional" })).toBeVisible();
+    expect(window.location.pathname).toBe("/unidades/7");
+    expect(window.location.search).toBe(consulta);
+    expect(screen.queryByText("Unidad funcional actualizada correctamente.")).not.toBeInTheDocument();
+
+    await act(async () => { resolver(respuestaDetalle({ ...unidadB, ...datosEditados })); });
+
+    expect(window.location.pathname).toBe("/unidades/7");
+    expect(window.location.search).toBe(consulta);
+    expect(screen.queryByText("Unidad funcional actualizada correctamente.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Editar unidad" })).toHaveAttribute("href", `/unidades/7/editar${consulta}`);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    comprobarEdicion(7);
+  });
+
+  it.each([
+    { caso: "un éxito", respuesta: () => respuestaDetalle({ ...unidadB, ...datosEditados }) },
+    { caso: "un error", respuesta: () => respuestaError(500, "INTERNAL_SERVER_ERROR", "Error interno del servidor") },
+  ])("conserva el borrador de otra unidad y permite guardarlo si el PUT anterior devuelve $caso", async ({ respuesta }) => {
+    const user = userEvent.setup();
+    let resolverAnterior!: (response: Response) => void;
+    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+      .mockReturnValueOnce(new Promise<Response>((resolve) => { resolverAnterior = resolve; }));
+    window.history.replaceState(null, "", `/unidades/12/editar${consulta}`);
+    window.history.pushState(null, "", `/unidades/7/editar${consulta}`);
+    render(<App />);
+    await editarCampos(user);
+    await enviarFormulario(user);
+    await waitFor(() => expect(edicionesEnviadas()).toHaveLength(1));
+
+    act(() => window.history.back());
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    expect(window.location.pathname).toBe("/unidades/12/editar");
+    const { piso, consorcio } = await campos();
+    await waitFor(() => expect(piso).toHaveValue(unidadC.piso_dpto));
+    const nuevoBorrador = { piso_dpto: "Otro borrador", consorcio_id: 2 };
+    await user.clear(piso);
+    await user.type(piso, nuevoBorrador.piso_dpto);
+    await user.clear(consorcio);
+    await user.type(consorcio, String(nuevoBorrador.consorcio_id));
+
+    await act(async () => { resolverAnterior(respuesta()); });
+
+    await comprobarBorrador(nuevoBorrador, 12);
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    await enviarFormulario(user);
+
+    await comprobarGuardado(12);
+    expect(edicionesEnviadas()).toHaveLength(2);
+    comprobarEdicion(7);
+    comprobarEdicion(12, nuevoBorrador, 1);
+  });
 });
