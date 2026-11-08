@@ -33,7 +33,15 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
   const [consorcio, setConsorcio] = useState(String(unidad?.consorcio_id ?? ""));
   const [guardado, setGuardado] = useState<EstadoGuardado>({ estado: "listo" });
   const envioEnCurso = useRef(false);
+  const formularioActivo = useRef(false);
   const guardando = guardado.estado === "guardando";
+
+  useEffect(() => {
+    formularioActivo.current = true;
+    return () => {
+      formularioActivo.current = false;
+    };
+  }, []);
 
   const enviar: SubmitEventHandler<HTMLFormElement> = async (event) => {
     const esValido = event.currentTarget.reportValidity();
@@ -46,11 +54,13 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
       const confirmada = unidad
         ? await reemplazarUnidad(unidad.id, datos)
         : await crearUnidad(datos);
+      if (!formularioActivo.current) return;
       navigate({ pathname: `/unidades/${confirmada.id}`, search }, {
         replace: true,
         state: { unidadGuardada: { id: confirmada.id, operacion: unidad ? "edicion" : "alta" } },
       });
     } catch (error: unknown) {
+      if (!formularioActivo.current) return;
       setGuardado({ estado: "error", mensaje: obtenerMensajeErrorGuardado(error) });
     } finally {
       envioEnCurso.current = false;
