@@ -4,6 +4,10 @@ type RespuestaApi<T> =
   | { success: true; data: T }
   | { success: false; error: { code: string; message: string; details?: unknown } };
 
+type OperacionGuardado =
+  | { metodo: "POST" }
+  | { metodo: "PUT"; id: number };
+
 export class UnidadesApiError extends Error {
   constructor(
     public readonly status: number,
@@ -49,39 +53,7 @@ export async function crearUnidad(
   datos: DatosUnidadFuncional,
   options: { signal?: AbortSignal } = {}
 ): Promise<UnidadFuncional> {
-  const response = await fetch(construirUrlApi("/unidades"), {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ piso_dpto: datos.piso_dpto, consorcio_id: datos.consorcio_id }),
-    signal: options.signal,
-  });
-
-  const payload = await leerRespuestaApi<UnidadFuncional>(response);
-
-  if (!response.ok) {
-    const error = payload?.success === false ? payload.error : undefined;
-    throw new UnidadesApiError(
-      response.status,
-      error?.code || "HTTP_ERROR",
-      error?.message || "No se pudo crear la unidad funcional",
-      error?.details,
-    );
-  }
-
-  if (
-    payload?.success !== true ||
-    !payload.data ||
-    !Number.isSafeInteger(payload.data.id) ||
-    payload.data.id <= 0
-  ) {
-    throw new UnidadesApiError(
-      response.status,
-      "INVALID_RESPONSE",
-      "La API devolvió una respuesta inválida al crear la unidad funcional",
-    );
-  }
-
-  return payload.data;
+  return guardarUnidad({ metodo: "POST" }, datos, options);
 }
 
 export async function reemplazarUnidad(
@@ -89,8 +61,18 @@ export async function reemplazarUnidad(
   datos: DatosUnidadFuncional,
   options: { signal?: AbortSignal } = {}
 ): Promise<UnidadFuncional> {
-  const response = await fetch(construirUrlApi(`/unidades/${id}`), {
-    method: "PUT",
+  return guardarUnidad({ metodo: "PUT", id }, datos, options);
+}
+
+async function guardarUnidad(
+  operacion: OperacionGuardado,
+  datos: DatosUnidadFuncional,
+  options: { signal?: AbortSignal }
+): Promise<UnidadFuncional> {
+  const ruta = operacion.metodo === "POST" ? "/unidades" : `/unidades/${operacion.id}`;
+  const accion = operacion.metodo === "POST" ? "crear" : "actualizar";
+  const response = await fetch(construirUrlApi(ruta), {
+    method: operacion.metodo,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ piso_dpto: datos.piso_dpto, consorcio_id: datos.consorcio_id }),
     signal: options.signal,
@@ -103,7 +85,7 @@ export async function reemplazarUnidad(
     throw new UnidadesApiError(
       response.status,
       error?.code || "HTTP_ERROR",
-      error?.message || "No se pudo actualizar la unidad funcional",
+      error?.message || `No se pudo ${accion} la unidad funcional`,
       error?.details,
     );
   }
@@ -113,12 +95,12 @@ export async function reemplazarUnidad(
     !payload.data ||
     !Number.isSafeInteger(payload.data.id) ||
     payload.data.id <= 0 ||
-    payload.data.id !== id
+    (operacion.metodo === "PUT" && payload.data.id !== operacion.id)
   ) {
     throw new UnidadesApiError(
       response.status,
       "INVALID_RESPONSE",
-      "La API devolvió una respuesta inválida al actualizar la unidad funcional",
+      `La API devolvió una respuesta inválida al ${accion} la unidad funcional`,
     );
   }
 
