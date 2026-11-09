@@ -188,7 +188,7 @@ La fuente del contrato actual es [consorcio.types.ts](../backend/src/types/entit
 
 El modelo y los registros guardados incluyen los cinco campos. La entrada de creación omite `id`. Para `numero`, este ejemplo sigue el tipo numérico del código y de los fixtures; el [diccionario ER](diagram-docs.md#tabla-consorcios) todavía lo describe como `VARCHAR(20)`, diferencia que deberá conciliarse al definir la persistencia.
 
-El ejemplo se concentra en el contrato y la separación entre capas. Para agregar paginación, ordenamiento y filtros al listado, usar como referencia la [implementación actual de Unidades](backend.md#contrato-de-lectura-de-unidades-funcionales) y el [helper compartido](mock-api-helper.md). Las reglas de validación específicas de cada entidad deben acordarse antes de implementarlas.
+El ejemplo se concentra en el contrato y la separación entre capas. Para agregar paginación, ordenamiento y filtros al listado, usar como referencia la [implementación actual de Unidades](backend.md#contrato-de-unidades-funcionales) y el [helper compartido](mock-api-helper.md). Las reglas de validación específicas de cada entidad deben acordarse antes de implementarlas.
 
 Los archivos usan minúsculas, guiones y un sufijo de responsabilidad; las clases e interfaces mantienen PascalCase, sin prefijo `I` en las interfaces. La regla completa está en [Convenciones de nombres](../CONTRIBUTING.md#convenciones-de-nombres).
 

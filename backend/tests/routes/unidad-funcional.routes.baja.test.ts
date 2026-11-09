@@ -1,0 +1,216 @@
+import request from "supertest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { crearApp } from "../../src/app";
+import unidades from "../../src/mocks/unidad-funcional.json";
+import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/mock-unidad-funcional-referencias.repository";
+import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
+import type { UnidadFuncional } from "../../src/types/entities/unidad-funcional.types";
+import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades-http";
+
+const datosAlta = { piso_dpto: "PB D", consorcio_id: 2 };
+const primerIdNuevo = Math.max(...unidades.map((unidad) => unidad.id)) + 1;
+
+async function crearUnidadLibre(app: ReturnType<typeof crearApp>): Promise<UnidadFuncional> {
+  const response = await request(app).post("/unidades").send(datosAlta).expect(201);
+  return response.body.data;
+}
+
+describe("DELETE /unidades/:id", () => {
+  let app: ReturnType<typeof crearApp>;
+
+  beforeEach(() => { app = crearApp(); });
+  afterEach(() => vi.restoreAllMocks());
+
+  it("elimina una unidad sin vínculos sin requerir body y responde 200 con el formato unificado", async () => {
+    const creada = await crearUnidadLibre(app);
+
+    const response = await request(app)
+      .delete(`/unidades/${creada.id}`)
+      .expect(200)
+      .expect("Content-Type", /json/);
+
+    expect(response.body).toEqual({ success: true, data: creada });
+  });
+
+  it("deja de mostrar la unidad en el detalle y los filtros y actualiza los totales del listado", async () => {
+    const creada = await crearUnidadLibre(app);
+    await request(app).delete(`/unidades/${creada.id}`).expect(200);
+
+    const detalle = await request(app).get(`/unidades/${creada.id}`).expect(404);
+    const filtrado = await request(app)
+      .get("/unidades")
+      .query({ consorcio_id: creada.consorcio_id, piso_dpto: creada.piso_dpto, page: 1, limit: 1 })
+      .expect(200);
+
+    expect(detalle.body).toEqual({
+      success: false,
+      error: { code: "NOT_FOUND", message: "Unidad funcional no encontrada" },
+    });
+    expect(filtrado.body).toEqual({
+      success: true,
+      data: { data: [], meta: { page: 1, limit: 1, total: 0, totalPages: 0 } },
+    });
+    await comprobarListadoInicial(app);
+  });
+
+  it("conserva la secuencia de IDs después de una baja sin reutilizar el ID eliminado", async () => {
+    const primera = await crearUnidadLibre(app);
+    await request(app).delete(`/unidades/${primera.id}`).expect(200);
+
+    const siguiente = await crearUnidadLibre(app);
+
+    expect(siguiente.id).toBe(primera.id + 1);
+    await request(app).get(`/unidades/${primera.id}`).expect(404);
+    const detalle = await request(app).get(`/unidades/${siguiente.id}`).expect(200);
+    expect(detalle.body).toEqual({ success: true, data: siguiente });
+  });
+
+  it("interpreta numéricamente un ID con ceros iniciales al eliminar", async () => {
+    const creada = await crearUnidadLibre(app);
+
+    const response = await request(app)
+      .delete(`/unidades/${String(creada.id).padStart(3, "0")}`)
+      .expect(200);
+
+    expect(response.body).toEqual({ success: true, data: creada });
+    await comprobarListadoInicial(app);
+  });
+
+  it("devuelve 404 al repetir una baja sin eliminar otra unidad", async () => {
+    const creada = await crearUnidadLibre(app);
+    await request(app).delete(`/unidades/${creada.id}`).expect(200);
+
+    const repetida = await request(app).delete(`/unidades/${creada.id}`).expect(404);
+
+    expect(repetida.body).toEqual({
+      success: false,
+      error: { code: "NOT_FOUND", message: "Unidad funcional no encontrada" },
+    });
+    await comprobarListadoInicial(app);
+  });
+
+  it.each([
+    { id: 1, vinculos: { residentes: true, reclamos: true } },
+    { id: 2, vinculos: { residentes: true, reclamos: true } },
+    { id: 3, vinculos: { residentes: true, reclamos: false } },
+  ])("bloquea la baja de la unidad $id del fixture con 409 e informa los vínculos", async ({ id, vinculos }) => {
+    const response = await request(app)
+      .delete(`/unidades/${id}`)
+      .expect(409)
+      .expect("Content-Type", /json/);
+
+    expect(response.body).toEqual({
+      success: false,
+      error: {
+        code: "CONFLICT",
+        message: expect.stringMatching(/residentes|reclamos|vínculos/i),
+        details: vinculos,
+      },
+    });
+    await comprobarRechazoSinCambios(app);
+  });
+
+  it("también bloquea con 409 si el repositorio informa solo reclamos vinculados", async () => {
+    const vinculos = { residentes: false, reclamos: true };
+    vi.spyOn(MockUnidadFuncionalReferenciasRepository.prototype, "obtenerVinculos")
+      .mockResolvedValue(vinculos);
+
+    const response = await request(app).delete(`/unidades/${unidades[2].id}`).expect(409);
+
+    expect(response.body).toEqual({
+      success: false,
+      error: {
+        code: "CONFLICT",
+        message: expect.stringMatching(/residentes|reclamos|vínculos/i),
+        details: vinculos,
+      },
+    });
+    await comprobarRechazoSinCambios(app);
+  });
+
+  it.each(["0", "abc", "9007199254740992"])(
+    "rechaza el ID inválido '%s' con 400 sin cambiar el estado",
+    async (id) => {
+      const response = await request(app).delete(`/unidades/${id}`).expect(400);
+
+      expect(response.body).toEqual({
+        success: false,
+        error: { code: "INVALID_ID", message: expect.stringMatching(/entero.*seguro.*positivo/i) },
+      });
+      await comprobarRechazoSinCambios(app);
+    },
+  );
+
+  it.each([primerIdNuevo, Number.MAX_SAFE_INTEGER])(
+    "devuelve 404 para el ID válido inexistente %s sin alterar registros ni la secuencia",
+    async (id) => {
+      const response = await request(app).delete(`/unidades/${id}`).expect(404);
+
+      expect(response.body).toEqual({
+        success: false,
+        error: { code: "NOT_FOUND", message: "Unidad funcional no encontrada" },
+      });
+      await comprobarRechazoSinCambios(app);
+    },
+  );
+
+  it("devuelve 404 si el repositorio informa que la unidad ya no existe al eliminar", async () => {
+    const creada = await crearUnidadLibre(app);
+    vi.spyOn(MockUnidadFuncionalRepository.prototype, "delete").mockResolvedValue(null);
+
+    const response = await request(app).delete(`/unidades/${creada.id}`).expect(404);
+
+    expect(response.body).toEqual({
+      success: false,
+      error: { code: "NOT_FOUND", message: "Unidad funcional no encontrada" },
+    });
+    const detalle = await request(app).get(`/unidades/${creada.id}`).expect(200);
+    expect(detalle.body).toEqual({ success: true, data: creada });
+    const listado = await request(app).get("/unidades").expect(200);
+    expect(listado.body.data.data).toEqual([...unidades, creada]);
+  });
+
+  it.each(["vinculos", "baja"] as const)(
+    "responde 500 con un mensaje genérico ante un fallo de %s sin eliminar registros",
+    async (etapa) => {
+      const creada = await crearUnidadLibre(app);
+      const error = new Error(`Fallo privado de ${etapa}`);
+      const operaciones = {
+        vinculos: vi.spyOn(MockUnidadFuncionalReferenciasRepository.prototype, "obtenerVinculos"),
+        baja: vi.spyOn(MockUnidadFuncionalRepository.prototype, "delete"),
+      };
+      operaciones[etapa].mockRejectedValue(error);
+      vi.spyOn(console, "error").mockImplementation(() => {});
+
+      const response = await request(app).delete(`/unidades/${creada.id}`).expect(500);
+
+      expect(response.body).toEqual({
+        success: false,
+        error: { code: "INTERNAL_SERVER_ERROR", message: "Error interno del servidor" },
+      });
+      if (etapa === "vinculos") {
+        expect(operaciones.baja).not.toHaveBeenCalled();
+      }
+      const detalle = await request(app).get(`/unidades/${creada.id}`).expect(200);
+      expect(detalle.body).toEqual({ success: true, data: creada });
+      const listado = await request(app).get("/unidades").expect(200);
+      expect(listado.body.data.data).toEqual([...unidades, creada]);
+    },
+  );
+
+  it("aísla las bajas entre aplicaciones sin modificar los fixtures ni la unidad de otra instancia", async () => {
+    const originales = structuredClone(unidades);
+    const creada = await crearUnidadLibre(app);
+    const otraApp = crearApp();
+    const creadaEnOtraApp = await crearUnidadLibre(otraApp);
+
+    await request(app).delete(`/unidades/${creada.id}`).expect(200);
+
+    await comprobarListadoInicial(app);
+    const detalleEnOtraApp = await request(otraApp).get(`/unidades/${creadaEnOtraApp.id}`).expect(200);
+    expect(detalleEnOtraApp.body).toEqual({ success: true, data: creadaEnOtraApp });
+    const otroListado = await request(otraApp).get("/unidades").expect(200);
+    expect(otroListado.body.data.meta.total).toBe(unidades.length + 1);
+    expect(unidades).toEqual(originales);
+  });
+});

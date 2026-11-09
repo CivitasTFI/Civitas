@@ -13,9 +13,16 @@ const linkClassName = "text-civitas-accent underline underline-offset-4 focus-vi
 
 export default function UnidadDetailPage() {
   const { id } = useParams();
-  const { search } = useLocation();
+  const { search, state } = useLocation();
   const numeroId = Number(id);
   const idValido = id !== undefined && /^\d+$/.test(id) && Number.isSafeInteger(numeroId) && numeroId > 0;
+  const guardado: { id?: number; operacion?: string } | undefined = state?.unidadGuardada;
+  const operacionGuardado = guardado?.id === numeroId ? guardado.operacion : undefined;
+  const confirmacion = operacionGuardado === "alta"
+    ? "Unidad funcional creada correctamente."
+    : operacionGuardado === "edicion"
+      ? "Unidad funcional actualizada correctamente."
+      : undefined;
   const [detalle, setDetalle] = useState<EstadoDetalle & { id?: string }>({ id, estado: "cargando" });
   const [intento, setIntento] = useState(0);
 
@@ -52,6 +59,9 @@ export default function UnidadDetailPage() {
   return (
     <>
       <h1 className="mb-6">Detalle de unidad funcional</h1>
+      {confirmacion && (
+        <p role="status" className="m-0 mb-6 text-civitas-text-muted">{confirmacion}</p>
+      )}
       {idValido && actual.estado === "cargando" && (
         <p role="status" className="m-0 mb-6 text-civitas-text-muted">
           Cargando unidad…

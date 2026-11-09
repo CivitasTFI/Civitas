@@ -1,14 +1,19 @@
-import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/UnidadFuncional.types";
+import type { DatosUnidadFuncional, UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/UnidadFuncional.types";
 
 type RespuestaApi<T> =
   | { success: true; data: T }
-  | { success: false; error: { code: string; message: string } };
+  | { success: false; error: { code: string; message: string; details?: unknown } };
+
+type OperacionGuardado =
+  | { metodo: "POST" }
+  | { metodo: "PUT"; id: number };
 
 export class UnidadesApiError extends Error {
   constructor(
     public readonly status: number,
     public readonly code: string,
-    message: string
+    message: string,
+    public readonly details?: unknown
   ) {
     super(message);
     this.name = "UnidadesApiError";
@@ -44,27 +49,71 @@ export async function obtenerUnidad(
   );
 }
 
+export async function crearUnidad(
+  datos: DatosUnidadFuncional,
+  options: { signal?: AbortSignal } = {}
+): Promise<UnidadFuncional> {
+  return guardarUnidad({ metodo: "POST" }, datos, options);
+}
+
+export async function reemplazarUnidad(
+  id: number,
+  datos: DatosUnidadFuncional,
+  options: { signal?: AbortSignal } = {}
+): Promise<UnidadFuncional> {
+  return guardarUnidad({ metodo: "PUT", id }, datos, options);
+}
+
+async function guardarUnidad(
+  operacion: OperacionGuardado,
+  datos: DatosUnidadFuncional,
+  options: { signal?: AbortSignal }
+): Promise<UnidadFuncional> {
+  const ruta = operacion.metodo === "POST" ? "/unidades" : `/unidades/${operacion.id}`;
+  const accion = operacion.metodo === "POST" ? "crear" : "actualizar";
+  const response = await fetch(construirUrlApi(ruta), {
+    method: operacion.metodo,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ piso_dpto: datos.piso_dpto, consorcio_id: datos.consorcio_id }),
+    signal: options.signal,
+  });
+
+  const payload = await leerRespuestaApi<UnidadFuncional>(response);
+
+  if (!response.ok) {
+    const error = payload?.success === false ? payload.error : undefined;
+    throw new UnidadesApiError(
+      response.status,
+      error?.code || "HTTP_ERROR",
+      error?.message || `No se pudo ${accion} la unidad funcional`,
+      error?.details,
+    );
+  }
+
+  if (
+    payload?.success !== true ||
+    !payload.data ||
+    !Number.isSafeInteger(payload.data.id) ||
+    payload.data.id <= 0 ||
+    (operacion.metodo === "PUT" && payload.data.id !== operacion.id)
+  ) {
+    throw new UnidadesApiError(
+      response.status,
+      "INVALID_RESPONSE",
+      `La API devolvió una respuesta inválida al ${accion} la unidad funcional`,
+    );
+  }
+
+  return payload.data;
+}
+
 async function consultarUnidades<T>(
   ruta: string,
   recurso: string,
   options: { signal?: AbortSignal }
 ): Promise<T> {
-  const base = (
-    import.meta.env.VITE_API_URL?.trim() ||
-    (import.meta.env.PROD ? "/api" : "http://localhost:3000")
-  ).replace(/\/+$/, "");
-  const url = `${base}${ruta}`;
-  const response = await fetch(url, { method: "GET", signal: options.signal });
-
-  let payload: RespuestaApi<T> | null;
-  try {
-    payload = await response.json();
-  } catch (error) {
-    if (response.ok || (error instanceof Error && error.name === "AbortError")) {
-      throw error;
-    }
-    payload = null;
-  }
+  const response = await fetch(construirUrlApi(ruta), { method: "GET", signal: options.signal });
+  const payload = await leerRespuestaApi<T>(response);
 
   if (!response.ok) {
     const error = payload?.success === false ? payload.error : undefined;
@@ -84,4 +133,23 @@ async function consultarUnidades<T>(
   }
 
   return payload.data;
+}
+
+function construirUrlApi(ruta: string): string {
+  const base = (
+    import.meta.env.VITE_API_URL?.trim() ||
+    (import.meta.env.PROD ? "/api" : "http://localhost:3000")
+  ).replace(/\/+$/, "");
+  return `${base}${ruta}`;
+}
+
+async function leerRespuestaApi<T>(response: Response): Promise<RespuestaApi<T> | null> {
+  try {
+    return await response.json();
+  } catch (error) {
+    if (response.ok || (error instanceof Error && error.name === "AbortError")) {
+      throw error;
+    }
+    return null;
+  }
 }

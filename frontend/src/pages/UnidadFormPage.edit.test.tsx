@@ -5,6 +5,7 @@ import App from "../App";
 
 const unidadB = { id: 7, piso_dpto: "4° B", consorcio_id: 2 };
 const unidadC = { id: 12, piso_dpto: "PB C", consorcio_id: 3 };
+const datosEditados = { piso_dpto: "PB D", consorcio_id: 3 };
 const consulta = "?piso_dpto=B&consorcio_id=2&page=2&limit=2&sortBy=id&order=desc";
 const fetchMock = vi.fn<typeof fetch>();
 
@@ -27,8 +28,46 @@ async function campos() {
     form,
     piso: within(form).getByRole<HTMLInputElement>("textbox", { name: "Piso y departamento" }),
     consorcio: within(form).getByRole<HTMLInputElement>("spinbutton", { name: "ID de consorcio" }),
-    validar: within(form).getByRole("button", { name: "Validar datos" }),
   };
+}
+
+async function enviarFormulario(user: ReturnType<typeof userEvent.setup>) {
+  await user.click((await campos()).consorcio);
+  await user.keyboard("{Enter}");
+}
+
+async function editarCampos(user: ReturnType<typeof userEvent.setup>, consorcioId = "3") {
+  const { piso, consorcio } = await campos();
+  await user.clear(piso);
+  await user.type(piso, datosEditados.piso_dpto);
+  await user.clear(consorcio);
+  await user.type(consorcio, consorcioId);
+}
+
+function edicionesEnviadas() {
+  return fetchMock.mock.calls.filter(([, options]) => options?.method === "PUT");
+}
+
+function comprobarEdicion(id: number, valores = datosEditados, indice = 0) {
+  const [url, options] = edicionesEnviadas()[indice];
+  expect(String(url)).toBe(`http://localhost:3000/unidades/${id}`);
+  expect(JSON.parse(String(options?.body))).toEqual(valores);
+}
+
+async function comprobarBorrador(valores = datosEditados, id = 7) {
+  const { form, piso, consorcio } = await campos();
+  expect(form).toBeVisible();
+  expect(piso).toHaveValue(valores.piso_dpto);
+  expect(consorcio).toHaveValue(valores.consorcio_id);
+  expect(window.location.pathname).toBe(`/unidades/${id}/editar`);
+  expect(window.location.search).toBe(consulta);
+}
+
+async function comprobarGuardado(id = 7) {
+  await waitFor(() => expect(window.location.pathname).toBe(`/unidades/${id}`));
+  expect(screen.getByRole("heading", { name: "Detalle de unidad funcional", level: 1 })).toBeVisible();
+  expect(await screen.findByText("Unidad funcional actualizada correctamente.")).toHaveAttribute("role", "status");
+  expect(screen.queryByRole("form", { name: "Editar unidad funcional" })).not.toBeInTheDocument();
 }
 
 function comprobarLecturas(ids: number[]) {
@@ -40,7 +79,7 @@ function comprobarLecturas(ids: number[]) {
   }
 }
 
-describe("Edición navegable de Unidad Funcional", () => {
+describe("Edición de Unidad Funcional conectada a la API", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
@@ -50,10 +89,11 @@ describe("Edición navegable de Unidad Funcional", () => {
     fetchMock.mockImplementation(async (input, options) => {
       const url = new URL(String(input));
       const unidad = [unidadB, unidadC].find((item) => url.pathname === `/unidades/${item.id}`);
-      if (!unidad || (options?.method ?? "GET") !== "GET") {
-        throw new Error(`Petición no prevista en esta prueba: ${url.href}`);
+      if (unidad && (options?.method ?? "GET") === "GET") return respuestaDetalle(unidad);
+      if (unidad && options?.method === "PUT") {
+        return respuestaDetalle({ ...unidad, ...JSON.parse(String(options.body)) });
       }
-      return respuestaDetalle(unidad);
+      throw new Error(`Petición no prevista en esta prueba: ${url.href}`);
     });
     vi.stubGlobal("fetch", fetchMock);
   });
@@ -63,7 +103,7 @@ describe("Edición navegable de Unidad Funcional", () => {
     vi.unstubAllEnvs();
   });
 
-  it("muestra la carga sin permitir editar ni validar antes de recibir los datos", async () => {
+  it("muestra la carga sin permitir editar ni guardar antes de recibir los datos", async () => {
     fetchMock.mockReturnValue(new Promise<Response>(() => {}));
 
     abrirEdicion();
@@ -72,14 +112,14 @@ describe("Edición navegable de Unidad Funcional", () => {
     expect(screen.getByRole("heading", { name: "Editar unidad funcional", level: 1 })).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent(/cargando unidad/i);
     expect(screen.queryByRole("textbox", { name: "Piso y departamento" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Validar datos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Guardar cambios" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Cancelar" })).toHaveAttribute("href", `/unidades/7${consulta}`);
   });
 
-  it.each([unidadB, unidadC])("precarga los campos de la unidad $id desde la API y comunica que no guarda", async (unidad) => {
+  it.each([unidadB, unidadC])("precarga los campos de la unidad $id y habilita el guardado sin escribir de entrada", async (unidad) => {
     abrirEdicion(unidad.id);
 
-    const { form, piso, consorcio, validar } = await campos();
+    const { form, piso, consorcio } = await campos();
 
     comprobarLecturas([unidad.id]);
     expect(piso).toHaveValue(unidad.piso_dpto);
@@ -90,9 +130,8 @@ describe("Edición navegable de Unidad Funcional", () => {
     expect(consorcio).toHaveAttribute("name", "consorcio_id");
     expect(within(form).getAllByRole("textbox")).toHaveLength(1);
     expect(within(form).getAllByRole("spinbutton")).toHaveLength(1);
-    expect(validar).toBeVisible();
-    expect(screen.getByText(/guardado.*pendiente/i)).toBeVisible();
-    expect(screen.queryByRole("button", { name: /guardar/i })).not.toBeInTheDocument();
+    expect(within(form).getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
+    expect(screen.queryByText(/guardado.*pendiente/i)).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(window.location.search).toBe(consulta);
@@ -105,7 +144,7 @@ describe("Edición navegable de Unidad Funcional", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/unidad funcional no encontrada/i);
     expect(screen.queryByRole("form", { name: "Editar unidad funcional" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Validar datos" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Guardar cambios" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Volver al listado" })).toHaveAttribute("href", `/unidades${consulta}`);
   });
 
@@ -152,11 +191,11 @@ describe("Edición navegable de Unidad Funcional", () => {
   it("rechaza los campos obligatorios si se borran los datos precargados", async () => {
     const user = userEvent.setup();
     abrirEdicion();
-    const { piso, consorcio, validar } = await campos();
+    const { piso, consorcio } = await campos();
     await user.clear(piso);
     await user.clear(consorcio);
 
-    await user.click(validar);
+    await enviarFormulario(user);
 
     expect(piso).toBeInvalid();
     expect(consorcio).toBeInvalid();
@@ -167,11 +206,11 @@ describe("Edición navegable de Unidad Funcional", () => {
   it("rechaza reemplazar el piso y departamento por espacios", async () => {
     const user = userEvent.setup();
     abrirEdicion();
-    const { piso, validar } = await campos();
+    const { piso } = await campos();
     await user.clear(piso);
     await user.type(piso, "   ");
 
-    await user.click(validar);
+    await enviarFormulario(user);
 
     expect(piso).toBeInvalid();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -186,11 +225,11 @@ describe("Edición navegable de Unidad Funcional", () => {
   ])("rechaza cambiar el consorcio por un ID $caso", async ({ valor }) => {
     const user = userEvent.setup();
     abrirEdicion();
-    const { consorcio, validar } = await campos();
+    const { consorcio } = await campos();
     await user.clear(consorcio);
     await user.type(consorcio, valor);
 
-    await user.click(validar);
+    await enviarFormulario(user);
 
     expect(consorcio).toBeInvalid();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -200,18 +239,19 @@ describe("Edición navegable de Unidad Funcional", () => {
   it("limita a 20 caracteres el texto que reemplaza al piso y departamento", async () => {
     const user = userEvent.setup();
     abrirEdicion();
-    const { piso, validar } = await campos();
+    const { piso } = await campos();
     await user.clear(piso);
     await user.paste("A".repeat(21));
 
     expect(piso).toHaveValue("A".repeat(20));
     expect(piso).toHaveAttribute("maxlength", "20");
-    await user.click(validar);
-    expect(await screen.findByRole("status")).toHaveTextContent(/datos válidos/i);
-    comprobarLecturas([7]);
+    await enviarFormulario(user);
+    await waitFor(() => expect(edicionesEnviadas()).toHaveLength(1));
+    comprobarEdicion(7, { piso_dpto: "A".repeat(20), consorcio_id: 2 });
+    await comprobarGuardado();
   });
 
-  it("valida el borrador con Enter sin guardarlo y retira la confirmación si se vuelve a modificar", async () => {
+  it("guarda ambos campos con Enter y conserva la consulta del listado", async () => {
     const user = userEvent.setup();
     abrirEdicion();
     const { piso, consorcio } = await campos();
@@ -222,19 +262,10 @@ describe("Edición navegable de Unidad Funcional", () => {
 
     await user.keyboard("{Enter}");
 
-    const mensaje = await screen.findByRole("status");
-    expect(mensaje).toHaveTextContent(/datos válidos/i);
-    expect(mensaje).toHaveTextContent(/no se guard|sin guardar|guardado.*pendiente/i);
-    expect(piso).toHaveValue("PB D");
-    expect(consorcio).toHaveValue(3);
-    expect(window.location.pathname).toBe("/unidades/7/editar");
+    await waitFor(() => expect(edicionesEnviadas()).toHaveLength(1));
+    comprobarEdicion(7);
+    await comprobarGuardado();
     expect(window.location.search).toBe(consulta);
-    comprobarLecturas([7]);
-
-    await user.type(piso, " E");
-
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
-    comprobarLecturas([7]);
   });
 
   it("cancela el borrador y vuelve al detalle con los datos originales y la consulta conservada", async () => {
@@ -305,14 +336,15 @@ describe("Edición navegable de Unidad Funcional", () => {
     expect(window.location.pathname).toBe("/unidades/7/editar");
   });
 
-  it("abre el alta con campos vacíos al regresar desde la edición sin arrastrar datos ni validación", async () => {
+  it("abre el alta con campos vacíos al regresar desde la edición sin arrastrar el borrador ni su error", async () => {
     const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockRejectedValueOnce(new TypeError("Failed to fetch"));
     window.history.replaceState(null, "", `/unidades/nueva${consulta}`);
     window.history.pushState(null, "", `/unidades/7/editar${consulta}`);
     render(<App />);
-    const { validar } = await campos();
-    await user.click(validar);
-    await screen.findByRole("status");
+    await editarCampos(user);
+    await enviarFormulario(user);
+    await screen.findByRole("alert");
 
     act(() => window.history.back());
 
@@ -320,8 +352,333 @@ describe("Edición navegable de Unidad Funcional", () => {
     expect(within(alta).getByRole("textbox", { name: "Piso y departamento" })).toHaveValue("");
     expect(within(alta).getByRole("spinbutton", { name: "ID de consorcio" })).toHaveDisplayValue("");
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(window.location.pathname).toBe("/unidades/nueva");
     expect(window.location.search).toBe(consulta);
-    comprobarLecturas([7]);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(edicionesEnviadas()).toHaveLength(1);
+    comprobarEdicion(7);
+  });
+
+  it.each([unidadB, unidadC])("envía los dos campos por PUT a la unidad $id y confirma la respuesta exitosa", async (unidad) => {
+    const user = userEvent.setup();
+    abrirEdicion(unidad.id);
+    await editarCampos(user);
+
+    await enviarFormulario(user);
+
+    await waitFor(() => expect(edicionesEnviadas()).toHaveLength(1));
+    comprobarEdicion(unidad.id);
+    await comprobarGuardado(unidad.id);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(window.location.search).toBe(consulta);
+  });
+
+  it("muestra que está guardando y no confirma la edición hasta recibir la respuesta", async () => {
+    const user = userEvent.setup();
+    let resolver!: (response: Response) => void;
+    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+      .mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
+    abrirEdicion();
+    await editarCampos(user);
+
+    await enviarFormulario(user);
+
+    await waitFor(() => expect(edicionesEnviadas()).toHaveLength(1));
+    expect(screen.getByRole("status")).toHaveTextContent(/guardando/i);
+    expect(screen.queryByText(/unidad funcional actualizada correctamente/i)).not.toBeInTheDocument();
+    await comprobarBorrador();
+
+    await act(async () => { resolver(respuestaDetalle({ ...unidadB, ...datosEditados })); });
+
+    await comprobarGuardado();
+  });
+
+  it("bloquea el botón y evita otro PUT mientras el primer guardado está pendiente", async () => {
+    const user = userEvent.setup();
+    let resolver!: (response: Response) => void;
+    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+      .mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
+    abrirEdicion();
+    await editarCampos(user);
+
+    await enviarFormulario(user);
+
+    await waitFor(() => expect(edicionesEnviadas()).toHaveLength(1));
+    const guardar = screen.getByRole("button", { name: /guardar cambios|guardando/i });
+    expect(guardar).toBeDisabled();
+    await user.click(guardar);
+    await user.keyboard("{Enter}");
+    expect(edicionesEnviadas()).toHaveLength(1);
+
+    await act(async () => { resolver(respuestaDetalle({ ...unidadB, ...datosEditados })); });
+
+    await comprobarGuardado();
+    expect(edicionesEnviadas()).toHaveLength(1);
+  });
+
+  it("muestra los detalles de validación del PUT sin perder el borrador", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(Response.json({
+      success: false,
+      error: {
+        code: "VALIDATION_ERROR",
+        message: "Los datos enviados no son válidos",
+        details: [{ path: ["piso_dpto"], message: "El piso y departamento debe tener hasta 20 caracteres" }],
+      },
+    }, { status: 400 }));
+    abrirEdicion();
+    await editarCampos(user);
+
+    await enviarFormulario(user);
+
+    const error = await screen.findByRole("alert");
+    expect(error).toHaveTextContent("Los datos enviados no son válidos");
+    expect(error).toHaveTextContent("El piso y departamento debe tener hasta 20 caracteres");
+    await comprobarBorrador();
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { caso: "unidad inexistente", status: 404, code: "NOT_FOUND", message: "Unidad funcional no encontrada", consorcio: 3 },
+    { caso: "consorcio inexistente", status: 404, code: "NOT_FOUND", message: "Consorcio no encontrado", consorcio: 999 },
+    { caso: "error interno", status: 500, code: "INTERNAL_SERVER_ERROR", message: "Error interno del servidor", consorcio: 3 },
+  ])("conserva el formulario y el borrador ante $caso al guardar", async ({ status, code, message, consorcio }) => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(respuestaError(status, code, message));
+    abrirEdicion();
+    await editarCampos(user, String(consorcio));
+
+    await enviarFormulario(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    await comprobarBorrador({ ...datosEditados, consorcio_id: consorcio });
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("muestra un error de conexión en español y conserva los cambios del borrador", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    abrirEdicion();
+    await editarCampos(user);
+
+    await enviarFormulario(user);
+
+    const error = await screen.findByRole("alert");
+    expect(error).toHaveTextContent(/no se pudo (guardar|actualizar|editar)/i);
+    expect(error).not.toHaveTextContent("Failed to fetch");
+    await comprobarBorrador();
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("permite corregir el consorcio después de un 404 y guardar el borrador corregido", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+      .mockResolvedValueOnce(respuestaError(404, "NOT_FOUND", "Consorcio no encontrado"));
+    abrirEdicion();
+    await editarCampos(user, "999");
+    await enviarFormulario(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Consorcio no encontrado");
+    await comprobarBorrador({ ...datosEditados, consorcio_id: 999 });
+
+    const { consorcio } = await campos();
+    await user.clear(consorcio);
+    await user.type(consorcio, "3");
+    await enviarFormulario(user);
+
+    await comprobarGuardado();
+    expect(edicionesEnviadas()).toHaveLength(2);
+    comprobarEdicion(7, { ...datosEditados, consorcio_id: 999 });
+    comprobarEdicion(7, datosEditados, 1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("permite reintentar los mismos cambios después de un fallo de red y retira el error al guardar", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    abrirEdicion();
+    await editarCampos(user);
+    await enviarFormulario(user);
+    expect(await screen.findByRole("alert")).toBeVisible();
+    await comprobarBorrador();
+
+    await enviarFormulario(user);
+
+    await comprobarGuardado();
+    expect(edicionesEnviadas()).toHaveLength(2);
+    comprobarEdicion(7);
+    comprobarEdicion(7, datosEditados, 1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("rechaza la respuesta de otra unidad sin confirmar el guardado ni descartar el borrador", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(respuestaDetalle({ ...unidadC, ...datosEditados }));
+    abrirEdicion();
+    await editarCampos(user);
+
+    await enviarFormulario(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/respuesta inválida/i);
+    await comprobarBorrador();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("rechaza un 200 sin una unidad válida y conserva el borrador", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+      .mockResolvedValueOnce(Response.json({ success: true, data: null }, { status: 200 }));
+    abrirEdicion();
+    await editarCampos(user);
+
+    await enviarFormulario(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/respuesta inválida/i);
+    await comprobarBorrador();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("informa el error y conserva el borrador si el PUT devuelve JSON malformado con estado 200", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(new Response('{"success":true,"data":', {
+      status: 200, headers: { "Content-Type": "application/json" },
+    }));
+    abrirEdicion();
+    await editarCampos(user);
+
+    await enviarFormulario(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/no se pudo (guardar|actualizar|editar)/i);
+    await comprobarBorrador();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it.each([unidadB, unidadC])("vuelve a consultar el detalle actualizado de la unidad $id y regresa al listado con sus filtros", async (unidad) => {
+    const user = userEvent.setup();
+    let persistida = { ...unidad };
+    fetchMock.mockImplementation(async (input, options) => {
+      const url = new URL(String(input));
+      const metodo = options?.method ?? "GET";
+      if (url.pathname === `/unidades/${unidad.id}` && metodo === "GET") {
+        return respuestaDetalle(persistida);
+      }
+      if (url.pathname === `/unidades/${unidad.id}` && metodo === "PUT") {
+        persistida = { ...unidad, ...JSON.parse(String(options?.body)) };
+        return respuestaDetalle(persistida);
+      }
+      if (url.pathname === "/unidades" && metodo === "GET") {
+        return Response.json({
+          success: true,
+          data: { data: [], meta: { page: 2, limit: 2, total: 0, totalPages: 0 } },
+        });
+      }
+      throw new Error(`Petición no prevista: ${metodo} ${url.href}`);
+    });
+    abrirEdicion(unidad.id);
+    await editarCampos(user);
+
+    await enviarFormulario(user);
+
+    await comprobarGuardado(unidad.id);
+    const detalle = await screen.findByRole("region", { name: "Datos de la unidad funcional" });
+    for (const valor of [String(unidad.id), datosEditados.piso_dpto, String(datosEditados.consorcio_id)]) {
+      expect(within(detalle).getByText(valor, { exact: true })).toBeVisible();
+    }
+    expect(within(detalle).queryByText(unidad.piso_dpto, { exact: true })).not.toBeInTheDocument();
+    expect(window.location.search).toBe(consulta);
+    expect(fetchMock.mock.calls.map(([input, options]) => `${options?.method ?? "GET"} ${new URL(String(input)).pathname}`))
+      .toEqual([`GET /unidades/${unidad.id}`, `PUT /unidades/${unidad.id}`, `GET /unidades/${unidad.id}`]);
+    comprobarEdicion(unidad.id);
+    expect(screen.getByRole("link", { name: "Editar unidad" })).toHaveAttribute("href", `/unidades/${unidad.id}/editar${consulta}`);
+    const volver = screen.getByRole("link", { name: "Volver al listado" });
+    expect(volver).toHaveAttribute("href", `/unidades${consulta}`);
+
+    await user.click(volver);
+
+    expect(await screen.findByText("No hay unidades funcionales para mostrar.")).toBeVisible();
+    expect(window.location.pathname).toBe("/unidades");
+    expect(window.location.search).toBe(consulta);
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+    const [input, options] = fetchMock.mock.calls[3];
+    const url = new URL(String(input));
+    expect(url.pathname).toBe("/unidades");
+    expect(options?.method ?? "GET").toBe("GET");
+    expect(Object.fromEntries(url.searchParams)).toEqual(Object.fromEntries(new URLSearchParams(consulta)));
+    expect(screen.queryByText("Unidad funcional actualizada correctamente.")).not.toBeInTheDocument();
+    expect(edicionesEnviadas()).toHaveLength(1);
+  });
+
+  it("respeta Cancelar y no agrega una confirmación si el PUT termina después de volver al detalle", async () => {
+    const user = userEvent.setup();
+    let resolver!: (response: Response) => void;
+    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+      .mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
+    abrirEdicion();
+    await editarCampos(user);
+    await enviarFormulario(user);
+    await waitFor(() => expect(edicionesEnviadas()).toHaveLength(1));
+
+    await user.click(screen.getByRole("link", { name: "Cancelar" }));
+
+    expect(await screen.findByRole("region", { name: "Datos de la unidad funcional" })).toBeVisible();
+    expect(window.location.pathname).toBe("/unidades/7");
+    expect(window.location.search).toBe(consulta);
+    expect(screen.queryByText("Unidad funcional actualizada correctamente.")).not.toBeInTheDocument();
+
+    await act(async () => { resolver(respuestaDetalle({ ...unidadB, ...datosEditados })); });
+
+    expect(window.location.pathname).toBe("/unidades/7");
+    expect(window.location.search).toBe(consulta);
+    expect(screen.queryByText("Unidad funcional actualizada correctamente.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Editar unidad" })).toHaveAttribute("href", `/unidades/7/editar${consulta}`);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    comprobarEdicion(7);
+  });
+
+  it.each([
+    { caso: "un éxito", respuesta: () => respuestaDetalle({ ...unidadB, ...datosEditados }) },
+    { caso: "un error", respuesta: () => respuestaError(500, "INTERNAL_SERVER_ERROR", "Error interno del servidor") },
+  ])("conserva el borrador de otra unidad y permite guardarlo si el PUT anterior devuelve $caso", async ({ respuesta }) => {
+    const user = userEvent.setup();
+    let resolverAnterior!: (response: Response) => void;
+    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+      .mockReturnValueOnce(new Promise<Response>((resolve) => { resolverAnterior = resolve; }));
+    window.history.replaceState(null, "", `/unidades/12/editar${consulta}`);
+    window.history.pushState(null, "", `/unidades/7/editar${consulta}`);
+    render(<App />);
+    await editarCampos(user);
+    await enviarFormulario(user);
+    await waitFor(() => expect(edicionesEnviadas()).toHaveLength(1));
+
+    act(() => window.history.back());
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    expect(window.location.pathname).toBe("/unidades/12/editar");
+    const { piso, consorcio } = await campos();
+    await waitFor(() => expect(piso).toHaveValue(unidadC.piso_dpto));
+    const nuevoBorrador = { piso_dpto: "Otro borrador", consorcio_id: 2 };
+    await user.clear(piso);
+    await user.type(piso, nuevoBorrador.piso_dpto);
+    await user.clear(consorcio);
+    await user.type(consorcio, String(nuevoBorrador.consorcio_id));
+
+    await act(async () => { resolverAnterior(respuesta()); });
+
+    await comprobarBorrador(nuevoBorrador, 12);
+    expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    await enviarFormulario(user);
+
+    await comprobarGuardado(12);
+    expect(edicionesEnviadas()).toHaveLength(2);
+    comprobarEdicion(7);
+    comprobarEdicion(12, nuevoBorrador, 1);
   });
 });
