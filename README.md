@@ -43,7 +43,9 @@ El servidor queda disponible en `http://localhost:3000`. Todas las rutas de la A
   `GET http://localhost:3000/api/health`
   Devuelve `200 OK` con `{"success": true, "data": {"status": "Funcionando correctamente"}}`.
 
-La API también ofrece `GET /api/unidades` y `GET /api/unidades/:id` con fixtures en memoria, sin requerir PostgreSQL para su ejecución local. Consultar el [contrato de Unidades Funcionales](docs/backend.md#contrato-de-lectura-de-unidades-funcionales) para paginación, ordenamiento, filtros y ejemplos de respuestas.
+La API ofrece el CRUD mock de Unidades Funcionales: `GET /api/unidades`, `GET /api/unidades/:id`, `POST /api/unidades`, `PUT/PATCH /api/unidades/:id` y `DELETE /api/unidades/:id`. Valida los cuerpos con Zod y bloquea la baja con `409` si existen residentes o reclamos vinculados. Consultar el [contrato de Unidades Funcionales](docs/backend.md#contrato-de-unidades-funcionales) para paginación, filtros, reglas de negocio y ejemplos de peticiones y respuestas.
+
+Los datos se cargan desde fixtures JSON y los cambios se mantienen únicamente en memoria. Al reiniciar el backend se restauran los fixtures y la secuencia inicial de IDs; estos endpoints no leen ni escriben en PostgreSQL.
 
 ### Levantar únicamente el Frontend (Vite + React)
 
@@ -55,33 +57,36 @@ La aplicación queda disponible en `http://localhost:5173`.
 
 La sección `/unidades` incluye listado, búsqueda por piso/departamento, filtro por consorcio, paginación, detalle y formularios de alta y edición. Para probarla con los fixtures de la API, iniciar ambos paquetes con `pnpm dev`; no se necesita PostgreSQL en la ejecución local.
 
-Los formularios permiten completar y validar los datos. El guardado está pendiente de los endpoints de escritura del CRUD y no se simula una creación o modificación exitosa. Consultar la [guía de Unidades Funcionales](docs/frontend.md#unidades-funcionales) y la [comprobación visual](docs/frontend.md#comprobación-visual).
+Los formularios guardan mediante `POST` y `PUT`. Después de una respuesta exitosa, abren el detalle con la confirmación; ante errores, conservan el borrador para corregirlo o reintentar. Consultar la [guía de Unidades Funcionales](docs/frontend.md#unidades-funcionales) y la [comprobación visual](docs/frontend.md#comprobación-visual).
 
 Los estilos usan Tailwind CSS y un tema compartido de Civitas. Consultar la [guía de estilos del frontend](docs/frontend.md#estilos-con-tailwind-css) para reutilizar la paleta y la tipografía.
 
 Desde **Ingresar** se accede al login, registro y recuperación de contraseña simulados. Estos flujos funcionan sin backend, sin crear cuentas ni sesiones reales. Las rutas, validaciones y pasos para probarlos están en la [guía de autenticación simulada](docs/frontend.md#autenticación-simulada).
 
-## Pruebas del frontend
+## Pruebas
 
 Desde la raíz del proyecto:
 
 ```bash
 pnpm --filter @civitas/frontend test
+pnpm --filter @civitas/backend test
 ```
 
-Para ejecutar un archivo específico, agregar su ruta relativa a `frontend/`:
+Para ejecutar un archivo específico del frontend, agregar su ruta relativa a `frontend/`:
 
 ```bash
 pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
 ```
 
-Los comandos por funcionalidad están en la [guía del frontend](docs/frontend.md#pruebas).
+Los comandos por funcionalidad están en las guías del [frontend](docs/frontend.md#pruebas) y del [backend](docs/backend.md#pruebas).
 
-La revisión de Unidades dejó **188 pruebas del frontend y 147 del backend aprobadas** (335 en total), tanto localmente como dentro de Docker de desarrollo. Para ejecutar todas las pruebas del monorepo:
+Para ejecutar todas las pruebas del monorepo, sin levantar Docker:
 
 ```bash
 pnpm test
 ```
+
+El [resumen de verificación del CRUD](docs/backend.md#verificación-y-alcance) detalla las pruebas realizadas y el alcance pendiente.
 
 ## Compilación para producción
 
@@ -117,10 +122,16 @@ Consultar la [guía de Docker del frontend](docs/frontend.md#docker) para prueba
 
 La [guía de Docker del backend](docs/backend.md#docker) incluye los tests en el contenedor y la comprobación de la API directa y mediante Nginx.
 
+En producción, Nginx reenvía `/api/` al backend conservando el prefijo, incluida la consulta de salud `/api/health`, y actualiza su dirección mediante el DNS interno de Docker cuando cambia la IP del contenedor, sin requerir una recarga manual. La prueba de integración se ejecuta desde la raíz, con Docker Desktop abierto:
+
+```bash
+node --test tests/docker/nginx-backend.test.mjs
+```
+
+Esta prueba construye ambas imágenes de producción, comprueba las rutas y reemplaza el backend por otro con distinta IP. Utiliza una red y puertos temporales, sin PostgreSQL ni volúmenes, y retira sus contenedores, red e imágenes al finalizar. Se ejecuta por separado de `pnpm test`; el detalle está en la [guía de reconexión del proxy](docs/backend.md#reconexión-del-proxy-y-prueba-de-integración).
+
 ## Documentación
 
-- [Frontend: Unidades Funcionales, rutas, componentes reutilizables, pruebas y Docker](docs/frontend.md).
-- [Backend: arquitectura, API de Unidades Funcionales, pruebas y Docker](docs/backend.md).
-- [Frontend: estructura, rutas, autenticación simulada, componentes reutilizables y pruebas](docs/frontend.md).
-- [Backend: desarrollo y arquitectura](docs/backend.md).
+- [Frontend: estructura, autenticación simulada, Unidades Funcionales, pruebas y Docker](docs/frontend.md).
+- [Backend: CRUD mock de Unidades Funcionales, arquitectura, pruebas y Docker](docs/backend.md).
 - [Guía de contribución y convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).

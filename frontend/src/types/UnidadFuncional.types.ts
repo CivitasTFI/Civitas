@@ -4,6 +4,8 @@ export interface UnidadFuncional {
   consorcio_id: number;
 }
 
+export type DatosUnidadFuncional = Omit<UnidadFuncional, "id">;
+
 export interface UnidadesQuery {
   page?: number;
   limit?: number;

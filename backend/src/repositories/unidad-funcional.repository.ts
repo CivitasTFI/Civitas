@@ -13,4 +13,8 @@ export interface UnidadFuncionalQuery {
 export interface UnidadFuncionalRepository {
   findAll(query?: UnidadFuncionalQuery): Promise<PaginatedResponse<UnidadFuncional>>;
   findById(id: number): Promise<UnidadFuncional | null>;
+  nextId(): Promise<number>;
+  save(unidad: UnidadFuncional): Promise<UnidadFuncional>;
+  update(unidad: UnidadFuncional): Promise<UnidadFuncional | null>;
+  delete(id: number): Promise<UnidadFuncional | null>;
 }

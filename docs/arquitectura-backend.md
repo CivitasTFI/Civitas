@@ -96,7 +96,7 @@ El formulario enviaría `POST http://localhost:3000/api/consorcios` con:
 { "nombre": "Torre Sol", "calle": "Av. Mitre", "numero": 500, "ciudad": "Buenos Aires" }
 ```
 
-El cliente envía los cuatro campos de creación. El repositorio asigna un `id` numérico al guardar. El prefijo `/api` se define una sola vez en `backend/src/app.ts` con `app.use("/api", router)`. Las rutas por entidad se registran dentro del router principal y heredan ese prefijo. Vite y Nginx reenvían la dirección completa sin modificarla, por lo que la API usa las mismas rutas en desarrollo y producción.
+El cliente envía los cuatro campos de creación. El repositorio asigna un `id` numérico al guardar. El prefijo `/api` se define una sola vez en `backend/src/app.ts` con `app.use("/api", crearRouter())`. Las rutas por entidad se registran dentro del router principal y heredan ese prefijo. Vite y Nginx reenvían la dirección completa sin modificarla, por lo que la API usa las mismas rutas en desarrollo y producción.
 
 1. **Llegada a las Rutas (`routes/consorcio.routes.ts`):**  
    Express detecta que alguien llamó al endpoint `POST /api/consorcios`. Antes de pasárselo al controlador, lo hace pasar por el validador de Zod.
@@ -188,7 +188,7 @@ La fuente del contrato actual es [consorcio.types.ts](../backend/src/types/entit
 
 El modelo y los registros guardados incluyen los cinco campos. La entrada de creación omite `id`. Para `numero`, este ejemplo sigue el tipo numérico del código y de los fixtures; el [diccionario ER](diagram-docs.md#tabla-consorcios) todavía lo describe como `VARCHAR(20)`, diferencia que deberá conciliarse al definir la persistencia.
 
-El ejemplo se concentra en el contrato y la separación entre capas. Para agregar paginación, ordenamiento y filtros al listado, usar como referencia la [implementación actual de Unidades](backend.md#contrato-de-lectura-de-unidades-funcionales) y el [helper compartido](mock-api-helper.md). Las reglas de validación específicas de cada entidad deben acordarse antes de implementarlas.
+El ejemplo se concentra en el contrato y la separación entre capas. Para agregar paginación, ordenamiento y filtros al listado, usar como referencia la [implementación actual de Unidades](backend.md#contrato-de-unidades-funcionales) y el [helper compartido](mock-api-helper.md). Las reglas de validación específicas de cada entidad deben acordarse antes de implementarlas.
 
 Los archivos usan minúsculas, guiones y un sufijo de responsabilidad; las clases e interfaces mantienen PascalCase, sin prefijo `I` en las interfaces. La regla completa está en [Convenciones de nombres](../CONTRIBUTING.md#convenciones-de-nombres).
 
