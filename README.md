@@ -37,13 +37,13 @@ pnpm dev
 pnpm --filter @civitas/backend dev
 ```
 
-El servidor queda disponible en `http://localhost:3000`.
+El servidor queda disponible en `http://localhost:3000`. Todas las rutas de la API comienzan con `/api`, tanto al consultar el backend directamente como a través de Vite o Nginx. Las pantallas del frontend, como `/unidades`, mantienen sus rutas sin ese prefijo.
 
 - **Verificación de salud (Health check):**
-  `GET http://localhost:3000/health`  
+  `GET http://localhost:3000/api/health`
   Devuelve `200 OK` con `{"success": true, "data": {"status": "Funcionando correctamente"}}`.
 
-La API también ofrece `GET /unidades` y `GET /unidades/:id` con fixtures en memoria, sin requerir PostgreSQL para su ejecución local. Consultar el [contrato de Unidades Funcionales](docs/backend.md#contrato-de-lectura-de-unidades-funcionales) para paginación, ordenamiento, filtros y ejemplos de respuestas.
+La API también ofrece `GET /api/unidades` y `GET /api/unidades/:id` con fixtures en memoria, sin requerir PostgreSQL para su ejecución local. Consultar el [contrato de Unidades Funcionales](docs/backend.md#contrato-de-lectura-de-unidades-funcionales) para paginación, ordenamiento, filtros y ejemplos de respuestas.
 
 ### Levantar únicamente el Frontend (Vite + React)
 

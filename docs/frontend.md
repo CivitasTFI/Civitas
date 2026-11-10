@@ -154,35 +154,37 @@ El detalle consulta el ID de la ruta y muestra `id`, `piso_dpto` y `consorcio_id
 
 La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-lectura-de-unidades-funcionales). `src/services/UnidadesApi.service.ts` concentra las dos consultas; se podrá integrar posteriormente con el cliente HTTP compartido de la tarea de integración Front/Back.
 
-- `GET /unidades`: el cuerpo JSON contiene los registros en `data.data` y los metadatos en `data.meta` (`page`, `limit`, `total` y `totalPages`).
-- `GET /unidades/:id`: el cuerpo JSON contiene la unidad en `data`.
+- `GET /api/unidades`: el cuerpo JSON contiene los registros en `data.data` y los metadatos en `data.meta` (`page`, `limit`, `total` y `totalPages`).
+- `GET /api/unidades/:id`: el cuerpo JSON contiene la unidad en `data`.
 - Los errores de la API tienen `success: false` y un objeto `error` con `code` y `message`. `UnidadesApiError` conserva el estado HTTP, código y mensaje; los fallos de conexión y las cancelaciones se propagan.
 
 `listarUnidades(query, { signal })` devuelve directamente `{ data, meta }` y `obtenerUnidad(id, { signal })` devuelve la unidad, retirando el envoltorio HTTP `success`/`data`. La señal es opcional y permite cancelar las peticiones con `AbortController`.
 
 ### URL de la API
 
-El adaptador usa `VITE_API_URL` cuando tiene un valor no vacío. Si falta, usa `http://localhost:3000` en desarrollo y `/api` en producción. La base admite direcciones absolutas o relativas y quita barras finales para unir correctamente las rutas.
+El navegador consulta siempre `/api` en el mismo origen que sirve el frontend. `src/config/Api.config.ts` define esa base, compartida por Axios y el adaptador de Unidades. No se necesita `VITE_API_URL`; los valores anteriores de esa variable se pueden eliminar de los archivos `.env` locales.
 
-En desarrollo local, se puede definir una dirección distinta en `frontend/.env`, ignorado por Git:
+En desarrollo, Vite reenvía `/api/unidades` al backend conservando la dirección `/api/unidades`, incluidos sus parámetros. Su destino predeterminado es `http://localhost:3000`. Para usar otro puerto, copiar `frontend/.env.example` a `frontend/.env`, ignorado por Git, y ajustar:
 
 ```dotenv
-VITE_API_URL=http://localhost:4000
+API_PROXY_TARGET=http://localhost:4000
 ```
 
-Reiniciar Vite después de cambiarla y comprobar que el backend escuche en ese puerto. El `.env` de la raíz no se carga automáticamente en Vite, cuya raíz es `frontend/`. Docker Compose sí lee la configuración de la raíz y proporciona al frontend de desarrollo `http://localhost:${BACKEND_PORT}`.
+Reiniciar Vite después de cambiarla y comprobar que el backend escuche en ese puerto. `API_PROXY_TARGET` se lee en la configuración del servidor Vite y no se expone al navegador. Vite carga los archivos de entorno de `frontend/`, no el `.env` de la raíz. Docker Compose proporciona `http://backend:3000`, que utiliza el puerto interno del backend aunque cambie `BACKEND_PORT` en el host.
 
-En la imagen de producción incluida en el proyecto, el navegador consulta `/api/unidades` y Nginx reenvía la petición al backend interno quitando `/api`. Las variables `VITE_*` se incorporan al compilar el frontend; cambiar el entorno de un contenedor Nginx ya construido no modifica su JavaScript.
+En producción, Nginx realiza el mismo reenvío con `frontend/nginx.conf`. `proxy_pass http://backend:3000` no lleva una barra final, para conservar la ruta completa. El prefijo `/api` se agrega una sola vez en Express. La imagen se compila sin necesitar una URL del backend. Para cambiar el destino de producción, actualizar el proxy de Nginx; `API_PROXY_TARGET` solo configura Vite. El navegador mantiene `/api`, por lo que no depende del nombre interno del contenedor ni del dominio publicado.
+
+Para verificar el recorrido completo, iniciar frontend y backend y consultar `http://localhost:5173/api/health`. La suite `src/test/ApiProxy.test.ts` comprueba el reenvío real de Vite, incluidos los parámetros, las escrituras y los errores JSON. `pnpm preview` permite revisar el build local con el proxy de Vite; el despliegue utiliza Nginx.
 
 ### Alcance de los formularios
 
 Alta y edición comparten un formulario basado en `FormLayout`. `piso_dpto` es obligatorio, admite hasta 20 caracteres y no acepta solo espacios. `consorcio_id` es obligatorio y debe ser un entero seguro positivo; se ingresa como número porque esta base todavía no ofrece un endpoint de Consorcios. El ID de la unidad no se ingresa manualmente.
 
-El alta comienza con campos vacíos. La edición los precarga mediante `GET /unidades/:id` y presenta los mismos estados de carga y error que el detalle. **Cancelar** descarta el borrador y regresa al detalle con los datos originales. Cambiar de unidad o regresar al alta no arrastra el borrador ni su confirmación de validación.
+El alta comienza con campos vacíos. La edición los precarga mediante `GET /api/unidades/:id` y presenta los mismos estados de carga y error que el detalle. **Cancelar** descarta el borrador y regresa al detalle con los datos originales. Cambiar de unidad o regresar al alta no arrastra el borrador ni su confirmación de validación.
 
 La acción **Validar datos** funciona con el botón o con Enter y utiliza las restricciones nativas del formulario. Si los datos son válidos, informa **Datos válidos. No se guardaron cambios.** Al modificar un campo, retira esa confirmación. Los mensajes nativos de campos inválidos dependen del idioma del navegador.
 
-El guardado corresponde a la tarjeta CRUD Unidades del Sprint 3: actualmente no existen `POST /unidades` ni `PUT/PATCH /unidades/:id`. Los formularios informan esa limitación desde el inicio y no realizan peticiones de escritura ni simulan una creación o modificación exitosa. Esto respeta el alcance de UI Unidades del Sprint 2, que cubre navegación, lecturas y validación; la conexión del guardado y sus respuestas se completa en S3.
+El guardado corresponde a la tarjeta CRUD Unidades del Sprint 3: actualmente no existen `POST /api/unidades` ni `PUT/PATCH /api/unidades/:id`. Los formularios informan esa limitación desde el inicio y no realizan peticiones de escritura ni simulan una creación o modificación exitosa. Esto respeta el alcance de UI Unidades del Sprint 2, que cubre navegación, lecturas y validación; la conexión del guardado y sus respuestas se completa en S3.
 
 ### Comprobación visual
 
@@ -437,7 +439,7 @@ El Compose de desarrollo inicia PostgreSQL, backend y frontend. El frontend usa 
 
 Los puertos externos predeterminados son `5173` para el frontend, `3000` para el backend y `5432` para PostgreSQL. Se pueden configurar con `FRONTEND_PORT`, `BACKEND_PORT` y `POSTGRES_PORT` en el `.env` de la raíz, tomando como referencia `.env.example`.
 
-El Compose proporciona `VITE_API_URL` con la dirección pública del backend (`http://localhost:3000` por defecto). Las pantallas de Unidades consultan esa dirección desde el navegador; no deben usar el nombre interno `backend` como host público.
+El Compose proporciona `API_PROXY_TARGET=http://backend:3000` al servidor Vite. Las pantallas consultan `/api` en el mismo origen del frontend y Vite reenvía las peticiones dentro de Docker. Cambiar el puerto público del backend no altera esa comunicación interna.
 
 Para ejecutar las pruebas dentro del contenedor de desarrollo, con los servicios iniciados:
 
@@ -486,8 +488,8 @@ docker compose --env-file .env.example --project-name civitas-prod-check -f dock
 
 Con esos valores, abrir `http://localhost:5173/unidades`. El puerto público de Nginx es `5173`, aunque escucha en el puerto interno `80`. La API directa queda en `http://localhost:3000`.
 
-Nginx resuelve las rutas de la aplicación con `index.html`, por lo que abrir directamente `/unidades/1/editar` carga la aplicación y su formulario. Reenvía `/api/` al backend quitando ese prefijo: `/api/unidades/1` llega a `/unidades/1`. También ofrece `/health` directamente. Las respuestas JSON de error de la API mantienen sus estados HTTP y no se reemplazan por el HTML de la SPA.
-La revisión del shell y sus estilos incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. La verificación de autenticación simulada también pasó en ambos entornos: los 95 tests del frontend aprobaron dentro del contenedor de desarrollo, y los recorridos de registro y recuperación hasta el login y el inicio funcionaron en Chrome. En producción se comprobaron además los recursos CSS/JS compilados y el proxy de Nginx mediante `/health` y `/api/health`. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
+Nginx resuelve las rutas de la aplicación con `index.html`, por lo que abrir directamente `/unidades/1/editar` carga la aplicación y su formulario. Reenvía `/api/` al backend conservando el prefijo: `/api/unidades/1` llega a `/api/unidades/1`. La consulta de salud es `/api/health`. Las respuestas JSON de error de la API mantienen sus estados HTTP y no se reemplazan por el HTML de la SPA.
+La revisión del shell y sus estilos incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas y conexión con el endpoint de salud. La verificación de autenticación simulada también pasó en ambos entornos: los 95 tests del frontend aprobaron dentro del contenedor de desarrollo, y los recorridos de registro y recuperación hasta el login y el inicio funcionaron en Chrome. En producción se comprobaron además los recursos CSS/JS compilados y el proxy de Nginx mediante `/api/health`. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
 
 Ejemplos de consultas al proxy en PowerShell:
 
