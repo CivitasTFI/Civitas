@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import request from "supertest";
 import app from "../../src/app";
+import profesionales from "../../src/mocks/profesional.json";
 
 describe("GET /api/profesionales", () => {
   it("responde 200 con data paginada y meta", async () => {
@@ -34,6 +35,98 @@ describe("GET /api/profesionales", () => {
       nombre: expect.any(String),
       apellido: expect.any(String),
       especialidad: expect.any(String),
+    });
+  });
+
+  it.each([
+    { caso: "ambos parámetros ausentes", query: {}, page: 1, limit: 10 },
+    { caso: "solo page ausente", query: { limit: "1" }, page: 1, limit: 1 },
+    { caso: "solo limit ausente", query: { page: "2" }, page: 2, limit: 10 },
+    { caso: "ceros iniciales", query: { page: "01", limit: "010" }, page: 1, limit: 10 },
+    { caso: "el límite máximo", query: { limit: "100" }, page: 1, limit: 100 },
+  ])("acepta $caso y conserva los metadatos correctos", async ({ query, page, limit }) => {
+    const response = await request(app).get("/api/profesionales").query(query).expect(200);
+
+    expect(response.body.success).toBe(true);
+    expect(response.body.data.meta).toEqual({
+      page,
+      limit,
+      total: profesionales.length,
+      totalPages: Math.ceil(profesionales.length / limit),
+    });
+  });
+
+  it("devuelve una página vacía fuera del listado sin perder el total", async () => {
+    const response = await request(app)
+      .get("/api/profesionales")
+      .query({ page: profesionales.length + 1, limit: 1 })
+      .expect(200);
+
+    expect(response.body).toEqual({
+      success: true,
+      data: {
+        data: [],
+        meta: {
+          page: profesionales.length + 1,
+          limit: 1,
+          total: profesionales.length,
+          totalPages: profesionales.length,
+        },
+      },
+    });
+  });
+
+  describe.each(["page", "limit"] as const)("validación de %s", (parametro) => {
+    it.each(["", " ", "0", "-1", "1.5", "abc", "1e2", "0x10", "Infinity", "NaN", "9007199254740992", "+1", "1 "])(
+      "rechaza el valor inválido '%s' sin reemplazarlo por un valor predeterminado",
+      async (valor) => {
+        const response = await request(app)
+          .get("/api/profesionales")
+          .query({ [parametro]: valor })
+          .expect(400)
+          .expect("Content-Type", /json/);
+
+        expect(response.body).toEqual({
+          success: false,
+          error: {
+            code: "INVALID_QUERY",
+            message: `El parámetro ${parametro} debe ser un entero seguro positivo`,
+          },
+        });
+      },
+    );
+
+    it.each([
+      { caso: "valores repetidos", consulta: `${parametro}=1&${parametro}=2` },
+      { caso: "un array", consulta: `${parametro}[]=1` },
+      { caso: "un objeto", consulta: `${parametro}[valor]=1` },
+      { caso: "un valor válido junto a un array", consulta: `${parametro}=1&${parametro}[]=2` },
+    ])("rechaza $caso", async ({ consulta }) => {
+      const response = await request(app)
+        .get(`/api/profesionales?${consulta}`)
+        .expect(400)
+        .expect("Content-Type", /json/);
+
+      expect(response.body).toEqual({
+        success: false,
+        error: {
+          code: "INVALID_QUERY",
+          message: `El parámetro ${parametro} debe tener un único valor de texto`,
+        },
+      });
+    });
+  });
+
+  it("rechaza un límite mayor a 100 sin recortarlo silenciosamente", async () => {
+    const response = await request(app)
+      .get("/api/profesionales")
+      .query({ limit: 101 })
+      .expect(400)
+      .expect("Content-Type", /json/);
+
+    expect(response.body).toEqual({
+      success: false,
+      error: { code: "INVALID_QUERY", message: "El parámetro limit no debe superar 100" },
     });
   });
 });
