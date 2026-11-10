@@ -51,7 +51,7 @@ async function getJson(base, path) {
 }
 
 async function checkRoutes(base) {
-  for (const path of ["/api/health", "/health"]) {
+  for (const path of ["/api/health"]) {
     assert.deepEqual(await getJson(base, path), {
       success: true,
       data: { status: "Funcionando correctamente" },
@@ -142,7 +142,7 @@ test("Nginx recupera la API al cambiar la IP del backend sin recargarse", async 
   const replacementIp = ipOf(replacement);
   assert.notEqual(replacementIp, originalIp, "La prueba debe cambiar realmente la IP del backend");
   await eventually(() => docker(["exec", replacement, "node", "-e",
-    "fetch('http://127.0.0.1:3000/health').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1));",
+    "fetch('http://127.0.0.1:3000/api/health').then(r => { if (!r.ok) process.exit(1); }).catch(() => process.exit(1));",
   ]), "El backend de reemplazo no quedó disponible");
 
   docker(["rm", "--force", backend]);

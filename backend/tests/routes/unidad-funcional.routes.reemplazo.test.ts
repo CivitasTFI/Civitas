@@ -14,10 +14,10 @@ function reemplazarUnidad(
   id = unidades[0].id,
   datos: ReemplazarUnidadInput = datosEditados,
 ) {
-  return request(app).put(`/unidades/${id}`).send(datos).expect(200);
+  return request(app).put(`/api/unidades/${id}`).send(datos).expect(200);
 }
 
-describe("PUT /unidades/:id", () => {
+describe("PUT /api/unidades/:id", () => {
   let app: ReturnType<typeof crearApp>;
 
   beforeEach(() => { app = crearApp(); });
@@ -25,7 +25,7 @@ describe("PUT /unidades/:id", () => {
 
   it("reemplaza ambos campos y responde 200 conservando el ID y el formato unificado", async () => {
     const response = await request(app)
-      .put(`/unidades/${unidades[0].id}`)
+      .put(`/api/unidades/${unidades[0].id}`)
       .send(datosEditados)
       .expect(200)
       .expect("Content-Type", /json/);
@@ -36,12 +36,12 @@ describe("PUT /unidades/:id", () => {
   it("refleja el reemplazo en el detalle y el listado filtrado sin modificar las otras unidades", async () => {
     const reemplazo = await reemplazarUnidad(app);
 
-    const detalle = await request(app).get(`/unidades/${unidades[0].id}`).expect(200);
+    const detalle = await request(app).get(`/api/unidades/${unidades[0].id}`).expect(200);
     const filtrado = await request(app)
-      .get("/unidades")
+      .get("/api/unidades")
       .query({ consorcio_id: 2, piso_dpto: " pb d ", sortBy: "id", order: "desc", page: 1, limit: 1 })
       .expect(200);
-    const completo = await request(app).get("/unidades").expect(200);
+    const completo = await request(app).get("/api/unidades").expect(200);
 
     expect(detalle.body).toEqual(reemplazo.body);
     expect(filtrado.body).toEqual({
@@ -56,20 +56,20 @@ describe("PUT /unidades/:id", () => {
   });
 
   it("interpreta numéricamente un ID con ceros iniciales", async () => {
-    const response = await request(app).put("/unidades/001").send(datosEditados).expect(200);
+    const response = await request(app).put("/api/unidades/001").send(datosEditados).expect(200);
 
     expect(response.body).toEqual({ success: true, data: { id: 1, ...datosEditados } });
   });
 
   it("permite reemplazar una unidad recién creada sin agregar otro registro", async () => {
     const alta = await request(app)
-      .post("/unidades")
+      .post("/api/unidades")
       .send({ piso_dpto: "PB C", consorcio_id: 1 })
       .expect(201);
 
     const reemplazo = await reemplazarUnidad(app, alta.body.data.id);
-    const detalle = await request(app).get(`/unidades/${alta.body.data.id}`).expect(200);
-    const listado = await request(app).get("/unidades").expect(200);
+    const detalle = await request(app).get(`/api/unidades/${alta.body.data.id}`).expect(200);
+    const listado = await request(app).get("/api/unidades").expect(200);
 
     expect(reemplazo.body).toEqual({ success: true, data: { id: alta.body.data.id, ...datosEditados } });
     expect(detalle.body).toEqual(reemplazo.body);
@@ -79,12 +79,12 @@ describe("PUT /unidades/:id", () => {
   it("mantiene el resultado al repetir el mismo PUT sin duplicar registros ni consumir IDs", async () => {
     const primero = await reemplazarUnidad(app);
     const segundo = await reemplazarUnidad(app);
-    const listado = await request(app).get("/unidades").expect(200);
+    const listado = await request(app).get("/api/unidades").expect(200);
 
     expect(segundo.body).toEqual(primero.body);
     expect(listado.body.data.data).toEqual([primero.body.data, ...unidades.slice(1)]);
     expect(listado.body.data.meta.total).toBe(unidades.length);
-    const alta = await request(app).post("/unidades").send(datosEditados).expect(201);
+    const alta = await request(app).post("/api/unidades").send(datosEditados).expect(201);
     expect(alta.body.data.id).toBe(primerIdNuevo);
   });
 
@@ -101,7 +101,7 @@ describe("PUT /unidades/:id", () => {
     { caso: "con un campo desconocido", body: { ...datosEditados, activo: true }, campos: [[]] },
   ])("rechaza el body $caso con 400 sin alterar registros ni consumir IDs", async ({ body, campos }) => {
     const response = await request(app)
-      .put(`/unidades/${unidades[0].id}`)
+      .put(`/api/unidades/${unidades[0].id}`)
       .send(body)
       .expect(400)
       .expect("Content-Type", /json/);
@@ -122,7 +122,7 @@ describe("PUT /unidades/:id", () => {
   });
 
   it("rechaza una petición sin body con 400 y conserva el estado inicial", async () => {
-    const response = await request(app).put(`/unidades/${unidades[0].id}`).expect(400);
+    const response = await request(app).put(`/api/unidades/${unidades[0].id}`).expect(400);
 
     expect(response.body).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
     await comprobarRechazoSinCambios(app);
@@ -132,7 +132,7 @@ describe("PUT /unidades/:id", () => {
     "rechaza el ID inválido '%s' con 400 sin cambiar el estado",
     async (id) => {
       const response = await request(app)
-        .put(`/unidades/${encodeURIComponent(id)}`)
+        .put(`/api/unidades/${encodeURIComponent(id)}`)
         .send(datosEditados)
         .expect(400);
 
@@ -150,7 +150,7 @@ describe("PUT /unidades/:id", () => {
   it.each([primerIdNuevo, Number.MAX_SAFE_INTEGER])(
     "devuelve 404 para el ID válido inexistente %s sin crear la unidad",
     async (id) => {
-      const response = await request(app).put(`/unidades/${id}`).send(datosEditados).expect(404);
+      const response = await request(app).put(`/api/unidades/${id}`).send(datosEditados).expect(404);
 
       expect(response.body).toEqual({
         success: false,
@@ -162,7 +162,7 @@ describe("PUT /unidades/:id", () => {
 
   it("devuelve 404 si el consorcio no existe y conserva los datos anteriores", async () => {
     const response = await request(app)
-      .put(`/unidades/${unidades[0].id}`)
+      .put(`/api/unidades/${unidades[0].id}`)
       .send({ ...datosEditados, consorcio_id: 999 })
       .expect(404);
 
@@ -175,7 +175,7 @@ describe("PUT /unidades/:id", () => {
 
   it("responde 400 INVALID_JSON ante JSON malformado sin alterar el estado", async () => {
     const response = await request(app)
-      .put(`/unidades/${unidades[0].id}`)
+      .put(`/api/unidades/${unidades[0].id}`)
       .set("Content-Type", "application/json")
       .send('{"piso_dpto":')
       .expect(400);
@@ -191,7 +191,7 @@ describe("PUT /unidades/:id", () => {
     vi.spyOn(MockUnidadFuncionalRepository.prototype, "update").mockResolvedValue(null);
 
     const response = await request(app)
-      .put(`/unidades/${unidades[0].id}`)
+      .put(`/api/unidades/${unidades[0].id}`)
       .send(datosEditados)
       .expect(404);
 
@@ -208,7 +208,7 @@ describe("PUT /unidades/:id", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     const response = await request(app)
-      .put(`/unidades/${unidades[0].id}`)
+      .put(`/api/unidades/${unidades[0].id}`)
       .send(datosEditados)
       .expect(500);
 

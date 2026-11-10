@@ -42,7 +42,7 @@ function altasEnviadas() {
 
 function comprobarEnvio(valores = datos, indice = 0) {
   const [url, options] = altasEnviadas()[indice];
-  expect(String(url)).toBe("http://localhost:3000/unidades");
+  expect(String(url)).toBe("/api/unidades");
   expect(options?.method).toBe("POST");
   expect(JSON.parse(String(options?.body))).toEqual(valores);
 }
@@ -68,13 +68,12 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    vi.stubEnv("VITE_API_URL", undefined);
     fetchMock.mockReset();
     fetchMock.mockImplementation(async (input, options) => {
-      if (String(input) === "http://localhost:3000/unidades" && options?.method === "POST") {
+      if (String(input) === "/api/unidades" && options?.method === "POST") {
         return respuestaAlta();
       }
-      if (String(input) === "http://localhost:3000/unidades/7" && (options?.method ?? "GET") === "GET") {
+      if (String(input) === "/api/unidades/7" && (options?.method ?? "GET") === "GET") {
         return Response.json({ success: true, data: { id: 7, ...datos } });
       }
       throw new Error(`Petición no prevista: ${String(input)}`);
@@ -250,8 +249,8 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     await user.type(consorcio, "3");
     expect(fetchMock).not.toHaveBeenCalled();
     fetchMock.mockImplementation(async (input, options) => {
-      const url = new URL(String(input));
-      if (url.pathname !== "/unidades" || (options?.method ?? "GET") !== "GET") {
+      const url = new URL(String(input), window.location.origin);
+      if (url.pathname !== "/api/unidades" || (options?.method ?? "GET") !== "GET") {
         throw new Error(`Petición no prevista: ${url.href}`);
       }
       return Response.json({
@@ -269,8 +268,8 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     expect(window.location.search).toBe(consulta);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [input, options] = fetchMock.mock.calls[0];
-    const url = new URL(String(input));
-    expect(url.pathname).toBe("/unidades");
+    const url = new URL(String(input), window.location.origin);
+    expect(url.pathname).toBe("/api/unidades");
     expect(Object.fromEntries(url.searchParams)).toEqual(Object.fromEntries(new URLSearchParams(consulta)));
     expect(options?.method ?? "GET").toBe("GET");
   });
@@ -461,15 +460,15 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     const page = search ? 2 : 1;
     const limit = search ? 2 : 10;
     fetchMock.mockImplementation(async (input, options) => {
-      const url = new URL(String(input));
+      const url = new URL(String(input), window.location.origin);
       const metodo = options?.method ?? "GET";
-      if (url.pathname === "/unidades" && metodo === "POST") {
+      if (url.pathname === "/api/unidades" && metodo === "POST") {
         return Response.json({ success: true, data: creada }, { status: 201 });
       }
-      if (url.pathname === `/unidades/${id}` && metodo === "GET") {
+      if (url.pathname === `/api/unidades/${id}` && metodo === "GET") {
         return Response.json({ success: true, data: creada });
       }
-      if (url.pathname === "/unidades" && metodo === "GET") {
+      if (url.pathname === "/api/unidades" && metodo === "GET") {
         return Response.json({
           success: true,
           data: { data: [creada], meta: { page, limit, total: search ? 3 : 1, totalPages: page } },
@@ -488,8 +487,8 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
       expect(within(detalle).getByText(valor, { exact: true })).toBeVisible();
     }
     expect(window.location.search).toBe(search);
-    expect(fetchMock.mock.calls.map(([input, options]) => `${options?.method ?? "GET"} ${new URL(String(input)).pathname}`))
-      .toEqual(["POST /unidades", `GET /unidades/${id}`]);
+    expect(fetchMock.mock.calls.map(([input, options]) => `${options?.method ?? "GET"} ${new URL(String(input), window.location.origin).pathname}`))
+      .toEqual(["POST /api/unidades", `GET /api/unidades/${id}`]);
     comprobarEnvio();
     expect(screen.getByRole("link", { name: "Editar unidad" })).toHaveAttribute("href", `/unidades/${id}/editar${search}`);
     const volver = screen.getByRole("link", { name: "Volver al listado" });
@@ -503,8 +502,8 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     expect(window.location.search).toBe(search);
     expect(fetchMock).toHaveBeenCalledTimes(3);
     const [input, options] = fetchMock.mock.calls[2];
-    const url = new URL(String(input));
-    expect(url.pathname).toBe("/unidades");
+    const url = new URL(String(input), window.location.origin);
+    expect(url.pathname).toBe("/api/unidades");
     expect(options?.method ?? "GET").toBe("GET");
     expect(Object.fromEntries(url.searchParams)).toEqual({
       page: String(page), limit: String(limit), sortBy: "id", order: "asc",

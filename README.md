@@ -37,13 +37,13 @@ pnpm dev
 pnpm --filter @civitas/backend dev
 ```
 
-El servidor queda disponible en `http://localhost:3000`.
+El servidor queda disponible en `http://localhost:3000`. Todas las rutas de la API comienzan con `/api`, tanto al consultar el backend directamente como a través de Vite o Nginx. Las pantallas del frontend, como `/unidades`, mantienen sus rutas sin ese prefijo.
 
 - **Verificación de salud (Health check):**
-  `GET http://localhost:3000/health`  
+  `GET http://localhost:3000/api/health`
   Devuelve `200 OK` con `{"success": true, "data": {"status": "Funcionando correctamente"}}`.
 
-La API ofrece el CRUD mock de Unidades Funcionales: `GET /unidades`, `GET /unidades/:id`, `POST /unidades`, `PUT/PATCH /unidades/:id` y `DELETE /unidades/:id`. Valida los cuerpos con Zod y bloquea la baja con `409` si existen residentes o reclamos vinculados. Consultar el [contrato de Unidades Funcionales](docs/backend.md#contrato-de-unidades-funcionales) para paginación, filtros, reglas de negocio y ejemplos de peticiones y respuestas.
+La API ofrece el CRUD mock de Unidades Funcionales: `GET /api/unidades`, `GET /api/unidades/:id`, `POST /api/unidades`, `PUT/PATCH /api/unidades/:id` y `DELETE /api/unidades/:id`. Valida los cuerpos con Zod y bloquea la baja con `409` si existen residentes o reclamos vinculados. Consultar el [contrato de Unidades Funcionales](docs/backend.md#contrato-de-unidades-funcionales) para paginación, filtros, reglas de negocio y ejemplos de peticiones y respuestas.
 
 Los datos se cargan desde fixtures JSON y los cambios se mantienen únicamente en memoria. Al reiniciar el backend se restauran los fixtures y la secuencia inicial de IDs; estos endpoints no leen ni escriben en PostgreSQL.
 
@@ -122,7 +122,7 @@ Consultar la [guía de Docker del frontend](docs/frontend.md#docker) para prueba
 
 La [guía de Docker del backend](docs/backend.md#docker) incluye los tests en el contenedor y la comprobación de la API directa y mediante Nginx.
 
-En producción, Nginx reenvía `/api/` y `/health` al backend y actualiza su dirección mediante el DNS interno de Docker cuando cambia la IP del contenedor, sin requerir una recarga manual. La prueba de integración se ejecuta desde la raíz, con Docker Desktop abierto:
+En producción, Nginx reenvía `/api/` al backend conservando el prefijo, incluida la consulta de salud `/api/health`, y actualiza su dirección mediante el DNS interno de Docker cuando cambia la IP del contenedor, sin requerir una recarga manual. La prueba de integración se ejecuta desde la raíz, con Docker Desktop abierto:
 
 ```bash
 node --test tests/docker/nginx-backend.test.mjs

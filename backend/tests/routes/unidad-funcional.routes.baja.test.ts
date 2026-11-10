@@ -11,11 +11,11 @@ const datosAlta = { piso_dpto: "PB D", consorcio_id: 2 };
 const primerIdNuevo = Math.max(...unidades.map((unidad) => unidad.id)) + 1;
 
 async function crearUnidadLibre(app: ReturnType<typeof crearApp>): Promise<UnidadFuncional> {
-  const response = await request(app).post("/unidades").send(datosAlta).expect(201);
+  const response = await request(app).post("/api/unidades").send(datosAlta).expect(201);
   return response.body.data;
 }
 
-describe("DELETE /unidades/:id", () => {
+describe("DELETE /api/unidades/:id", () => {
   let app: ReturnType<typeof crearApp>;
 
   beforeEach(() => { app = crearApp(); });
@@ -25,7 +25,7 @@ describe("DELETE /unidades/:id", () => {
     const creada = await crearUnidadLibre(app);
 
     const response = await request(app)
-      .delete(`/unidades/${creada.id}`)
+      .delete(`/api/unidades/${creada.id}`)
       .expect(200)
       .expect("Content-Type", /json/);
 
@@ -34,11 +34,11 @@ describe("DELETE /unidades/:id", () => {
 
   it("deja de mostrar la unidad en el detalle y los filtros y actualiza los totales del listado", async () => {
     const creada = await crearUnidadLibre(app);
-    await request(app).delete(`/unidades/${creada.id}`).expect(200);
+    await request(app).delete(`/api/unidades/${creada.id}`).expect(200);
 
-    const detalle = await request(app).get(`/unidades/${creada.id}`).expect(404);
+    const detalle = await request(app).get(`/api/unidades/${creada.id}`).expect(404);
     const filtrado = await request(app)
-      .get("/unidades")
+      .get("/api/unidades")
       .query({ consorcio_id: creada.consorcio_id, piso_dpto: creada.piso_dpto, page: 1, limit: 1 })
       .expect(200);
 
@@ -55,13 +55,13 @@ describe("DELETE /unidades/:id", () => {
 
   it("conserva la secuencia de IDs después de una baja sin reutilizar el ID eliminado", async () => {
     const primera = await crearUnidadLibre(app);
-    await request(app).delete(`/unidades/${primera.id}`).expect(200);
+    await request(app).delete(`/api/unidades/${primera.id}`).expect(200);
 
     const siguiente = await crearUnidadLibre(app);
 
     expect(siguiente.id).toBe(primera.id + 1);
-    await request(app).get(`/unidades/${primera.id}`).expect(404);
-    const detalle = await request(app).get(`/unidades/${siguiente.id}`).expect(200);
+    await request(app).get(`/api/unidades/${primera.id}`).expect(404);
+    const detalle = await request(app).get(`/api/unidades/${siguiente.id}`).expect(200);
     expect(detalle.body).toEqual({ success: true, data: siguiente });
   });
 
@@ -69,7 +69,7 @@ describe("DELETE /unidades/:id", () => {
     const creada = await crearUnidadLibre(app);
 
     const response = await request(app)
-      .delete(`/unidades/${String(creada.id).padStart(3, "0")}`)
+      .delete(`/api/unidades/${String(creada.id).padStart(3, "0")}`)
       .expect(200);
 
     expect(response.body).toEqual({ success: true, data: creada });
@@ -78,9 +78,9 @@ describe("DELETE /unidades/:id", () => {
 
   it("devuelve 404 al repetir una baja sin eliminar otra unidad", async () => {
     const creada = await crearUnidadLibre(app);
-    await request(app).delete(`/unidades/${creada.id}`).expect(200);
+    await request(app).delete(`/api/unidades/${creada.id}`).expect(200);
 
-    const repetida = await request(app).delete(`/unidades/${creada.id}`).expect(404);
+    const repetida = await request(app).delete(`/api/unidades/${creada.id}`).expect(404);
 
     expect(repetida.body).toEqual({
       success: false,
@@ -95,7 +95,7 @@ describe("DELETE /unidades/:id", () => {
     { id: 3, vinculos: { residentes: true, reclamos: false } },
   ])("bloquea la baja de la unidad $id del fixture con 409 e informa los vínculos", async ({ id, vinculos }) => {
     const response = await request(app)
-      .delete(`/unidades/${id}`)
+      .delete(`/api/unidades/${id}`)
       .expect(409)
       .expect("Content-Type", /json/);
 
@@ -115,7 +115,7 @@ describe("DELETE /unidades/:id", () => {
     vi.spyOn(MockUnidadFuncionalReferenciasRepository.prototype, "obtenerVinculos")
       .mockResolvedValue(vinculos);
 
-    const response = await request(app).delete(`/unidades/${unidades[2].id}`).expect(409);
+    const response = await request(app).delete(`/api/unidades/${unidades[2].id}`).expect(409);
 
     expect(response.body).toEqual({
       success: false,
@@ -131,7 +131,7 @@ describe("DELETE /unidades/:id", () => {
   it.each(["0", "abc", "9007199254740992"])(
     "rechaza el ID inválido '%s' con 400 sin cambiar el estado",
     async (id) => {
-      const response = await request(app).delete(`/unidades/${id}`).expect(400);
+      const response = await request(app).delete(`/api/unidades/${id}`).expect(400);
 
       expect(response.body).toEqual({
         success: false,
@@ -144,7 +144,7 @@ describe("DELETE /unidades/:id", () => {
   it.each([primerIdNuevo, Number.MAX_SAFE_INTEGER])(
     "devuelve 404 para el ID válido inexistente %s sin alterar registros ni la secuencia",
     async (id) => {
-      const response = await request(app).delete(`/unidades/${id}`).expect(404);
+      const response = await request(app).delete(`/api/unidades/${id}`).expect(404);
 
       expect(response.body).toEqual({
         success: false,
@@ -158,15 +158,15 @@ describe("DELETE /unidades/:id", () => {
     const creada = await crearUnidadLibre(app);
     vi.spyOn(MockUnidadFuncionalRepository.prototype, "delete").mockResolvedValue(null);
 
-    const response = await request(app).delete(`/unidades/${creada.id}`).expect(404);
+    const response = await request(app).delete(`/api/unidades/${creada.id}`).expect(404);
 
     expect(response.body).toEqual({
       success: false,
       error: { code: "NOT_FOUND", message: "Unidad funcional no encontrada" },
     });
-    const detalle = await request(app).get(`/unidades/${creada.id}`).expect(200);
+    const detalle = await request(app).get(`/api/unidades/${creada.id}`).expect(200);
     expect(detalle.body).toEqual({ success: true, data: creada });
-    const listado = await request(app).get("/unidades").expect(200);
+    const listado = await request(app).get("/api/unidades").expect(200);
     expect(listado.body.data.data).toEqual([...unidades, creada]);
   });
 
@@ -182,7 +182,7 @@ describe("DELETE /unidades/:id", () => {
       operaciones[etapa].mockRejectedValue(error);
       vi.spyOn(console, "error").mockImplementation(() => {});
 
-      const response = await request(app).delete(`/unidades/${creada.id}`).expect(500);
+      const response = await request(app).delete(`/api/unidades/${creada.id}`).expect(500);
 
       expect(response.body).toEqual({
         success: false,
@@ -191,9 +191,9 @@ describe("DELETE /unidades/:id", () => {
       if (etapa === "vinculos") {
         expect(operaciones.baja).not.toHaveBeenCalled();
       }
-      const detalle = await request(app).get(`/unidades/${creada.id}`).expect(200);
+      const detalle = await request(app).get(`/api/unidades/${creada.id}`).expect(200);
       expect(detalle.body).toEqual({ success: true, data: creada });
-      const listado = await request(app).get("/unidades").expect(200);
+      const listado = await request(app).get("/api/unidades").expect(200);
       expect(listado.body.data.data).toEqual([...unidades, creada]);
     },
   );
@@ -204,12 +204,12 @@ describe("DELETE /unidades/:id", () => {
     const otraApp = crearApp();
     const creadaEnOtraApp = await crearUnidadLibre(otraApp);
 
-    await request(app).delete(`/unidades/${creada.id}`).expect(200);
+    await request(app).delete(`/api/unidades/${creada.id}`).expect(200);
 
     await comprobarListadoInicial(app);
-    const detalleEnOtraApp = await request(otraApp).get(`/unidades/${creadaEnOtraApp.id}`).expect(200);
+    const detalleEnOtraApp = await request(otraApp).get(`/api/unidades/${creadaEnOtraApp.id}`).expect(200);
     expect(detalleEnOtraApp.body).toEqual({ success: true, data: creadaEnOtraApp });
-    const otroListado = await request(otraApp).get("/unidades").expect(200);
+    const otroListado = await request(otraApp).get("/api/unidades").expect(200);
     expect(otroListado.body.data.meta.total).toBe(unidades.length + 1);
     expect(unidades).toEqual(originales);
   });

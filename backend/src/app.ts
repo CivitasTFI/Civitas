@@ -10,7 +10,7 @@ export function crearApp() {
   app.use(cors());
   app.use(express.json());
 
-  app.use(crearRouter());
+  app.use("/api", crearRouter());
 
   app.use(notFound);
   app.use(errorHandler);

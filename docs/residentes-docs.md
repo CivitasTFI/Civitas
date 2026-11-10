@@ -18,15 +18,15 @@ Esta adaptación reutiliza `successResponse`, `AppError` y el middleware de erro
 
 ## Endpoints
 
-En desarrollo local se usa `http://localhost:3000/residentes`. Nginx agrega el prefijo público `/api` al servir la aplicación completa.
+En desarrollo local se usa `http://localhost:3000/api/residentes`. El prefijo `/api` se define en Express y se conserva al consultar mediante Vite o Nginx.
 
-| Método | Ruta local | Resultado |
+| Método | Ruta de la API | Resultado |
 | --- | --- | --- |
-| GET | `/residentes` | Listado completo, 200 |
-| GET | `/residentes/:id` | Detalle, 200 |
-| POST | `/residentes` | Crea un residente, 201 |
-| PUT | `/residentes/:id` | Actualización parcial, 200 |
-| DELETE | `/residentes/:id` | Elimina un residente, 200 |
+| GET | `/api/residentes` | Listado completo, 200 |
+| GET | `/api/residentes/:id` | Detalle, 200 |
+| POST | `/api/residentes` | Crea un residente, 201 |
+| PUT | `/api/residentes/:id` | Actualización parcial, 200 |
+| DELETE | `/api/residentes/:id` | Elimina un residente, 200 |
 
 El ID debe contener solo dígitos y representar un entero seguro positivo. Se aceptan ceros iniciales. Un ID inválido devuelve 400 con `INVALID_ID`; un residente inexistente devuelve 404 con `NOT_FOUND`.
 
@@ -42,7 +42,7 @@ Para crear, enviar `nombre`, `apellido`, `dni` y `email` como textos no vacíos.
 }
 ```
 
-Se conserva el contrato HTTP introducido por este PR: el identificador de salida es `personaId`, el DNI es texto y se incluye `nombreCompleto`. Los fixtures mantienen su contrato original (`persona_id` y DNI numérico); el repositorio une residentes con personas y adapta esos datos al modelo. Esta diferencia deberá conciliarse al acordar el contrato de persistencia.
+Se conserva el formato de los datos de residentes: el identificador de salida es `personaId`, el DNI es texto y se incluye `nombreCompleto`. Los fixtures mantienen su contrato original (`persona_id` y DNI numérico); el repositorio une residentes con personas y adapta esos datos al modelo. Esta diferencia deberá conciliarse al acordar el contrato de persistencia.
 
 Los nuevos IDs se asignan después del mayor ID de todas las personas, incluidos administradores y profesionales, y no se reutilizan tras eliminar un residente. Los cambios se pierden al reiniciar el servidor.
 

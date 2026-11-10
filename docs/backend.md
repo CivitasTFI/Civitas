@@ -17,7 +17,7 @@ El servidor queda disponible en `http://localhost:3000`.
 ## Verificación de salud
 
 ```text
-GET http://localhost:3000/health
+GET http://localhost:3000/api/health
 ```
 
 La respuesta exitosa tiene estado HTTP `200` y devuelve un objeto JSON con el estado del servidor.
@@ -35,20 +35,33 @@ La compilación genera `backend/dist/` y copia los fixtures JSON a `dist/mocks/`
 
 Para consultar la especificación completa del patrón arquitectónico, el flujo de datos, la separación de responsabilidades (SRP) y los ejemplos paso a paso para cada integrante del equipo, consultar la [Guía de Arquitectura del Backend](./arquitectura-backend.md).
 
+## Listado de Profesionales
+
+`GET /api/profesionales` devuelve los profesionales mock con sus datos y metadatos de paginación dentro de `data`.
+
+| Parámetro | Valor predeterminado | Valores permitidos |
+| --- | --- | --- |
+| `page` | `1` | Entero seguro positivo. |
+| `limit` | `10` | Entero entre `1` y `100`. |
+
+Los valores predeterminados se usan únicamente cuando el parámetro no se envía. Los valores vacíos, negativos, decimales, no numéricos, repetidos o enviados como arrays u objetos responden `400` con el código `INVALID_QUERY`. Los números se escriben con dígitos decimales, sin espacios ni notación científica. Una página válida sin resultados devuelve `200` con una lista vacía y conserva el total de registros.
+
+Por ejemplo, `GET /api/profesionales?page=1&limit=20` solicita hasta 20 profesionales. El máximo de 100 evita pedir una cantidad excesiva de registros en una sola respuesta.
+
 ## Contrato de Unidades Funcionales
 
 El CRUD de Residentes también está disponible en memoria. Sus rutas, cuerpos y respuestas están documentados en [API de residentes](residentes-docs.md).
 
-Está implementado el CRUD mock completo de Unidades Funcionales. Puede probarse iniciando solo el backend, sin levantar PostgreSQL ni el frontend. Las rutas locales no llevan el prefijo `/api`; en producción, Nginx recibe `/api/unidades` y lo reenvía a `/unidades`.
+Está implementado el CRUD mock completo de Unidades Funcionales. Puede probarse iniciando solo el backend, sin levantar PostgreSQL ni el frontend. Todas las rutas públicas llevan el prefijo `/api`, tanto al consultar el backend directamente como a través de Vite o Nginx. Las páginas del frontend mantienen sus rutas sin ese prefijo.
 
 | Método y ruta | Operación | Respuesta exitosa |
 | --- | --- | --- |
-| `GET /unidades` | Listar con filtros, ordenamiento y paginación. | `200`, resultado paginado dentro de `data`. |
-| `GET /unidades/:id` | Consultar una unidad. | `200`, unidad dentro de `data`. |
-| `POST /unidades` | Crear con ID generado por el backend. | `201`, unidad creada dentro de `data`. |
-| `PUT /unidades/:id` | Reemplazar los dos campos editables. | `200`, unidad actualizada dentro de `data`. |
-| `PATCH /unidades/:id` | Actualizar uno o ambos campos editables. | `200`, unidad actualizada dentro de `data`. |
-| `DELETE /unidades/:id` | Eliminar una unidad sin vínculos. | `200`, unidad eliminada dentro de `data`. |
+| `GET /api/unidades` | Listar con filtros, ordenamiento y paginación. | `200`, resultado paginado dentro de `data`. |
+| `GET /api/unidades/:id` | Consultar una unidad. | `200`, unidad dentro de `data`. |
+| `POST /api/unidades` | Crear con ID generado por el backend. | `201`, unidad creada dentro de `data`. |
+| `PUT /api/unidades/:id` | Reemplazar los dos campos editables. | `200`, unidad actualizada dentro de `data`. |
+| `PATCH /api/unidades/:id` | Actualizar uno o ambos campos editables. | `200`, unidad actualizada dentro de `data`. |
+| `DELETE /api/unidades/:id` | Eliminar una unidad sin vínculos. | `200`, unidad eliminada dentro de `data`. |
 
 ### Entidad y arquitectura
 
@@ -79,7 +92,7 @@ Los archivos de la entidad dentro de `backend/src/` son:
 | `controllers/unidad-funcional.controller.ts` | Conversión y validación de parámetros HTTP, llamada al servicio y respuesta unificada. |
 | `routes/unidad-funcional.routes.ts` | Factoría `crearUnidadRouter`, composición de dependencias y registro de los seis endpoints y sus validadores. |
 
-El router está registrado en `src/routes/index.ts` bajo `/unidades`. El repositorio filtra antes de paginar, sin modificar los fixtures ni el helper compartido. La consulta individual convierte el ID de la URL a número antes de buscarlo, porque `findMockByKey` compara con igualdad estricta. El servicio recibe las interfaces de los repositorios por constructor y no depende de Express ni de Prisma.
+El router de la entidad está registrado en `src/routes/index.ts` bajo `/unidades`. `src/app.ts` monta el router principal con `app.use("/api", crearRouter())`, por lo que su dirección pública es `/api/unidades`. Los demás módulos heredan ese mismo prefijo. El repositorio filtra antes de paginar, sin modificar los fixtures ni el helper compartido. La consulta individual convierte el ID de la URL a número antes de buscarlo, porque `findMockByKey` compara con igualdad estricta. El servicio recibe las interfaces de los repositorios por constructor y no depende de Express ni de Prisma.
 
 ### Persistencia y aislamiento
 
@@ -107,7 +120,7 @@ Los esquemas no convierten cadenas a números ni recortan el texto almacenado. P
 
 Los cuerpos inválidos devuelven `400 VALIDATION_ERROR` con detalles `{ path, message }` en español. Un consorcio numéricamente válido que no existe devuelve `404 NOT_FOUND`, con mensaje `Consorcio no encontrado`. La validación del body se ejecuta antes del controlador; el parser JSON se ejecuta antes de esa validación.
 
-### Listado: `GET /unidades`
+### Listado: `GET /api/unidades`
 
 | Parámetro | Valor predeterminado | Comportamiento |
 | --- | --- | --- |
@@ -126,7 +139,7 @@ Los parámetros numéricos deben contener únicamente dígitos y representar ent
 
 La respuesta mantiene el envoltorio actual de `successResponse`: el resultado paginado, con sus propiedades `data` y `meta`, queda dentro del `data` de la respuesta HTTP. El cliente encuentra los registros en `data.data` y los metadatos en `data.meta`.
 
-Ejemplo de `GET /unidades?page=1&limit=2&sortBy=id&order=asc` con los fixtures actuales, estado `200`:
+Ejemplo de `GET /api/unidades?page=1&limit=2&sortBy=id&order=asc` con los fixtures actuales, estado `200`:
 
 ```json
 {
@@ -141,7 +154,7 @@ Ejemplo de `GET /unidades?page=1&limit=2&sortBy=id&order=asc` con los fixtures a
 }
 ```
 
-### Detalle: `GET /unidades/:id`
+### Detalle: `GET /api/unidades/:id`
 
 Un ID válido existente devuelve `200` con todos los campos de la entidad:
 
@@ -152,7 +165,7 @@ Un ID válido existente devuelve `200` con todos los campos de la entidad:
 }
 ```
 
-El ID usa las mismas reglas numéricas del listado. Se aceptan ceros iniciales: `/unidades/001` consulta la unidad `1`. Un ID inválido devuelve `400` con código `INVALID_ID`. Un ID válido que no existe devuelve `404` con este cuerpo:
+El ID usa las mismas reglas numéricas del listado. Se aceptan ceros iniciales: `/api/unidades/001` consulta la unidad `1`. Un ID inválido devuelve `400` con código `INVALID_ID`. Un ID válido que no existe devuelve `404` con este cuerpo:
 
 ```json
 {
@@ -164,7 +177,7 @@ El ID usa las mismas reglas numéricas del listado. Se aceptan ceros iniciales: 
 }
 ```
 
-### Alta: `POST /unidades`
+### Alta: `POST /api/unidades`
 
 Ejemplo de cuerpo:
 
@@ -186,7 +199,7 @@ El servicio comprueba el consorcio, reserva un ID, construye el modelo y lo guar
 
 La unidad creada aparece inmediatamente en el detalle y en el listado, con sus filtros y totales actualizados.
 
-### Reemplazo: `PUT /unidades/:id`
+### Reemplazo: `PUT /api/unidades/:id`
 
 PUT requiere los dos campos editables. Para reemplazar la unidad recién creada:
 
@@ -197,7 +210,7 @@ PUT requiere los dos campos editables. Para reemplazar la unidad recién creada:
 }
 ```
 
-`PUT /unidades/4` responde `200 OK`:
+`PUT /api/unidades/4` responde `200 OK`:
 
 ```json
 {
@@ -208,7 +221,7 @@ PUT requiere los dos campos editables. Para reemplazar la unidad recién creada:
 
 Se conserva el ID y la cantidad de registros. Repetir el mismo PUT mantiene el resultado; si la unidad no existe, devuelve `404` y no crea otra.
 
-### Edición parcial: `PATCH /unidades/:id`
+### Edición parcial: `PATCH /api/unidades/:id`
 
 PATCH admite uno o ambos campos editables. Por ejemplo:
 
@@ -218,7 +231,7 @@ PATCH admite uno o ambos campos editables. Por ejemplo:
 }
 ```
 
-Continuando el ejemplo anterior, `PATCH /unidades/4` responde `200 OK` y conserva el consorcio omitido:
+Continuando el ejemplo anterior, `PATCH /api/unidades/4` responde `200 OK` y conserva el consorcio omitido:
 
 ```json
 {
@@ -229,7 +242,7 @@ Continuando el ejemplo anterior, `PATCH /unidades/4` responde `200 OK` y conserv
 
 También se puede enviar únicamente `consorcio_id` o enviar ambos campos. Cada PATCH trabaja sobre la versión actual de la unidad, conserva los campos omitidos y no reserva IDs nuevos. Se comprueba el consorcio cuando se envía ese campo.
 
-### Baja: `DELETE /unidades/:id`
+### Baja: `DELETE /api/unidades/:id`
 
 DELETE no requiere body. El servicio comprueba la existencia de la unidad y consulta si tiene residentes o reclamos vinculados. Si no tiene ninguno, retira la unidad del array y responde `200 OK` con el objeto eliminado:
 
@@ -242,7 +255,7 @@ DELETE no requiere body. El servicio comprueba la existencia de la unidad y cons
 
 La unidad deja de aparecer en las consultas y se actualizan los totales. Consultarla o eliminarla otra vez devuelve `404 NOT_FOUND`; su ID no se reutiliza.
 
-Si existe al menos un residente **o** un reclamo vinculado, responde `409 Conflict` sin eliminar la unidad ni sus relaciones. Por ejemplo, `DELETE /unidades/1`:
+Si existe al menos un residente **o** un reclamo vinculado, responde `409 Conflict` sin eliminar la unidad ni sus relaciones. Por ejemplo, `DELETE /api/unidades/1`:
 
 ```json
 {
@@ -314,34 +327,34 @@ Con el backend recién iniciado, estas consultas usan los tres registros de `src
 
 | Petición | Resultado esperado |
 | --- | --- |
-| `GET /unidades` | `200`, unidades `1`, `2` y `3`; página `1`, límite `10`, total `3`. |
-| `GET /unidades?page=2&limit=2` | `200`, unidad `3`; total `3`, dos páginas. |
-| `GET /unidades?sortBy=consorcio_id&order=desc` | `200`, unidades en orden `3`, `1`, `2`. |
-| `GET /unidades?consorcio_id=1&piso_dpto=%20b%20` | `200`, unidad `2`; total filtrado `1`. |
-| `GET /unidades?consorcio_id=1&sortBy=id&order=desc&page=2&limit=1` | `200`, unidad `1`; total filtrado `2`, dos páginas. |
-| `GET /unidades?consorcio_id=999` | `200`, listado vacío, `total: 0` y `totalPages: 0`. |
-| `GET /unidades/1` | `200`, unidad `1` con sus tres campos. |
-| `GET /unidades/999` | `404`, `NOT_FOUND` y mensaje de unidad no encontrada. |
-| `GET /unidades/1abc` | `400`, `INVALID_ID`. |
-| `GET /unidades?page=0` | `400`, `INVALID_QUERY`. |
-| `GET /unidades?page=1&page=1` | `400`, `INVALID_QUERY` por parámetro repetido. |
-| `GET /unidades?page%5Bvalor%5D=1` | `400`, `INVALID_QUERY` por parámetro estructurado. |
+| `GET /api/unidades` | `200`, unidades `1`, `2` y `3`; página `1`, límite `10`, total `3`. |
+| `GET /api/unidades?page=2&limit=2` | `200`, unidad `3`; total `3`, dos páginas. |
+| `GET /api/unidades?sortBy=consorcio_id&order=desc` | `200`, unidades en orden `3`, `1`, `2`. |
+| `GET /api/unidades?consorcio_id=1&piso_dpto=%20b%20` | `200`, unidad `2`; total filtrado `1`. |
+| `GET /api/unidades?consorcio_id=1&sortBy=id&order=desc&page=2&limit=1` | `200`, unidad `1`; total filtrado `2`, dos páginas. |
+| `GET /api/unidades?consorcio_id=999` | `200`, listado vacío, `total: 0` y `totalPages: 0`. |
+| `GET /api/unidades/1` | `200`, unidad `1` con sus tres campos. |
+| `GET /api/unidades/999` | `404`, `NOT_FOUND` y mensaje de unidad no encontrada. |
+| `GET /api/unidades/1abc` | `400`, `INVALID_ID`. |
+| `GET /api/unidades?page=0` | `400`, `INVALID_QUERY`. |
+| `GET /api/unidades?page=1&page=1` | `400`, `INVALID_QUERY` por parámetro repetido. |
+| `GET /api/unidades?page%5Bvalor%5D=1` | `400`, `INVALID_QUERY` por parámetro estructurado. |
 
 Se pueden ejecutar desde Postman o, para consultas exitosas en PowerShell:
 
 ```powershell
-Invoke-RestMethod -Uri 'http://localhost:3000/unidades?consorcio_id=1&sortBy=id&order=desc&page=2&limit=1' | ConvertTo-Json -Depth 6
-Invoke-RestMethod -Uri 'http://localhost:3000/unidades/1' | ConvertTo-Json -Depth 6
+Invoke-RestMethod -Uri 'http://localhost:3000/api/unidades?consorcio_id=1&sortBy=id&order=desc&page=2&limit=1' | ConvertTo-Json -Depth 6
+Invoke-RestMethod -Uri 'http://localhost:3000/api/unidades/1' | ConvertTo-Json -Depth 6
 ```
 
-En desarrollo local, la API se consulta directamente en el puerto `3000`, sin prefijo `/api`. La pantalla `/unidades` del frontend consume estos endpoints; su adaptador, navegación y formularios se describen en la [guía de Unidades Funcionales del frontend](./frontend.md#unidades-funcionales).
+En desarrollo local, la API se consulta directamente en el puerto `3000` con el prefijo `/api`. Vite y Nginx conservan ese mismo prefijo al reenviar las consultas. Las antiguas rutas del backend sin `/api` devuelven `404`. La pantalla `/unidades` del frontend consume estos endpoints; su adaptador, navegación y formularios se describen en la [guía de Unidades Funcionales del frontend](./frontend.md#unidades-funcionales).
 
 #### Recorrido de escritura en PowerShell
 
 Con una instancia de prueba del backend iniciada, ejecutar el recorrido completo. Se usa el ID recibido para que también funcione si hubo altas anteriores:
 
 ```powershell
-$api = 'http://localhost:3000'
+$api = 'http://localhost:3000/api'
 
 $alta = Invoke-RestMethod -Method Post -Uri "$api/unidades" -ContentType 'application/json' -Body (@{ piso_dpto = 'PB D'; consorcio_id = 1 } | ConvertTo-Json)
 $unidadId = $alta.data.id
@@ -364,15 +377,15 @@ Para repetirlo mediante Nginx, usar `$api = 'http://localhost:5173/api'` con el 
 
 | Petición | Body JSON | Resultado esperado |
 | --- | --- | --- |
-| `POST /unidades` | `{"piso_dpto":"PB D"}` | `400 VALIDATION_ERROR`, falta el consorcio. |
-| `POST /unidades` | `{"piso_dpto":"PB D","consorcio_id":"1"}` | `400 VALIDATION_ERROR`, no se convierte texto a número. |
-| `POST /unidades` | `{"piso_dpto":"PB D","consorcio_id":999}` | `404 NOT_FOUND`, consorcio inexistente. |
-| `PUT /unidades/1` | `{"piso_dpto":"PB D"}` | `400 VALIDATION_ERROR`, PUT requiere ambos campos. |
-| `PATCH /unidades/1` | `{}` | `400 VALIDATION_ERROR`, se exige algún campo editable. |
-| `PATCH /unidades/1` | `{"id":99,"piso_dpto":"PB D"}` | `400 VALIDATION_ERROR`, no se admite cambiar el ID. |
-| `PATCH /unidades/999` | `{"piso_dpto":"PB D"}` | `404 NOT_FOUND`, unidad inexistente. |
-| `DELETE /unidades/1` | Sin body. | `409 CONFLICT`, conserva la unidad y sus vínculos. |
-| `DELETE /unidades/999` | Sin body. | `404 NOT_FOUND`. |
+| `POST /api/unidades` | `{"piso_dpto":"PB D"}` | `400 VALIDATION_ERROR`, falta el consorcio. |
+| `POST /api/unidades` | `{"piso_dpto":"PB D","consorcio_id":"1"}` | `400 VALIDATION_ERROR`, no se convierte texto a número. |
+| `POST /api/unidades` | `{"piso_dpto":"PB D","consorcio_id":999}` | `404 NOT_FOUND`, consorcio inexistente. |
+| `PUT /api/unidades/1` | `{"piso_dpto":"PB D"}` | `400 VALIDATION_ERROR`, PUT requiere ambos campos. |
+| `PATCH /api/unidades/1` | `{}` | `400 VALIDATION_ERROR`, se exige algún campo editable. |
+| `PATCH /api/unidades/1` | `{"id":99,"piso_dpto":"PB D"}` | `400 VALIDATION_ERROR`, no se admite cambiar el ID. |
+| `PATCH /api/unidades/999` | `{"piso_dpto":"PB D"}` | `404 NOT_FOUND`, unidad inexistente. |
+| `DELETE /api/unidades/1` | Sin body. | `409 CONFLICT`, conserva la unidad y sus vínculos. |
+| `DELETE /api/unidades/999` | Sin body. | `404 NOT_FOUND`. |
 
 Los formularios del frontend ya permiten crear y editar mediante POST y PUT. La baja y la edición parcial se pueden probar por HTTP; ver la [guía de formularios](./frontend.md#alcance-de-los-formularios).
 
@@ -463,7 +476,7 @@ Para ejecutar solo las pruebas HTTP dentro del contenedor:
 docker compose exec -T backend pnpm test tests/routes
 ```
 
-El Compose levanta PostgreSQL, backend y frontend. Tanto las consultas como las escrituras del CRUD se resuelven en memoria; estos endpoints no usan PostgreSQL aunque el contenedor esté iniciado. Los archivos locales de `backend/` se montan para el desarrollo y las dependencias se mantienen en volúmenes internos. Con los puertos predeterminados, la API está disponible en `http://localhost:3000/unidades`.
+El Compose levanta PostgreSQL, backend y frontend. Tanto las consultas como las escrituras del CRUD se resuelven en memoria; estos endpoints no usan PostgreSQL aunque el contenedor esté iniciado. Los archivos locales de `backend/` se montan para el desarrollo y las dependencias se mantienen en volúmenes internos. Con los puertos predeterminados, la API está disponible en `http://localhost:3000/api/unidades`.
 
 Para consultar los logs y retirar los contenedores conservando el volumen de PostgreSQL:
 
@@ -484,7 +497,7 @@ docker compose --env-file .env.example --project-name civitas-prod-check -f dock
 docker compose --env-file .env.example --project-name civitas-prod-check -f docker-compose.prod.yml ps
 ```
 
-Esto no modifica el `.env` de la raíz. Los comandos suponen que no hay variables de entorno de la terminal que sobrescriban los valores del ejemplo. La API directa queda en `http://localhost:3000/unidades`; Nginx queda en el puerto `5173` y reenvía `http://localhost:5173/api/unidades` al backend quitando el prefijo `/api`. Lo mismo aplica a `/api/unidades/1` y a los parámetros del listado.
+Esto no modifica el `.env` de la raíz. Los comandos suponen que no hay variables de entorno de la terminal que sobrescriban los valores del ejemplo. La API directa queda en `http://localhost:3000/api/unidades`; Nginx queda en el puerto `5173` y reenvía `http://localhost:5173/api/unidades` al backend conservando la ruta `/api/unidades`. Lo mismo aplica a `/api/unidades/1` y a los parámetros del listado.
 
 Se pueden repetir las consultas y el recorrido de escritura contra ambas direcciones. Por ejemplo, en PowerShell:
 
@@ -504,9 +517,9 @@ Los volúmenes de PostgreSQL de desarrollo y producción quedan separados y se c
 
 ### Reconexión del proxy y prueba de integración
 
-[frontend/nginx.conf](../frontend/nginx.conf) define un upstream compartido por `/api/` y `/health`. Usa `resolve`, una zona de memoria compartida y el DNS interno de Docker (`127.0.0.11`), con una vigencia de 5 segundos para las respuestas DNS. Cuando el servicio `backend` cambia de IP, Nginx actualiza el destino sin requerir un reinicio ni una recarga manual.
+[frontend/nginx.conf](../frontend/nginx.conf) define el upstream `civitas_backend` para las peticiones a `/api/`, incluida `/api/health`. Usa `resolve`, una zona de memoria compartida y el DNS interno de Docker (`127.0.0.11`), con una vigencia de 5 segundos para las respuestas DNS. Cuando el servicio `backend` cambia de IP, Nginx actualiza el destino sin requerir un reinicio ni una recarga manual.
 
-Esta configuración requiere Nginx 1.27.3 o superior; se verificó con Nginx 1.31.8 en la imagen `nginx:alpine` del Dockerfile. `/api/` conserva la eliminación del prefijo, las rutas y los parámetros de consulta; `/health` sigue llegando al endpoint de salud del backend.
+Esta configuración requiere Nginx 1.27.3 o superior; se verificó con Nginx 1.31.8 en la imagen `nginx:alpine` del Dockerfile. `proxy_pass http://civitas_backend` no lleva una barra final: conserva el prefijo `/api`, la ruta y los parámetros de consulta. La consulta de salud se realiza en `/api/health`; no hay un proxy separado para `/health`.
 
 Con Node y Docker Desktop iniciado en modo Linux, ejecutar desde la raíz:
 
@@ -516,7 +529,7 @@ node --test tests/docker/nginx-backend.test.mjs
 
 La prueba versionada usa `node:test` y se ejecuta por separado de Vitest y de `pnpm test`. Construye las imágenes de producción de backend y frontend, inicia contenedores en una red exclusiva y publica Nginx en un puerto temporal de `127.0.0.1`. No requiere un `.env`, PostgreSQL ni volúmenes.
 
-Primero verifica `/api/health`, `/health`, listado con filtros, orden y paginado, búsqueda con espacios codificados, detalle, acceso directo a una ruta SPA y un recurso JavaScript compilado. Después inicia otro backend con IP distinta, retira el original y repite las comprobaciones sin recargar Nginx. Las peticiones HTTP tienen un timeout explícito que mantiene Node activo hasta leer la respuesta completa; la reconexión se espera mediante reintentos durante 15 segundos.
+Primero verifica `/api/health`, listado con filtros, orden y paginado, búsqueda con espacios codificados, detalle, acceso directo a una ruta SPA y un recurso JavaScript compilado. Después inicia otro backend con IP distinta, retira el original y repite las comprobaciones sin recargar Nginx. Las peticiones HTTP tienen un timeout explícito que mantiene Node activo hasta leer la respuesta completa; la reconexión se espera mediante reintentos durante 15 segundos.
 
 El resultado esperado es una prueba aprobada, sin fallos ni cancelaciones. Al finalizar se retiran los contenedores, la red y las etiquetas de imágenes creadas por esa ejecución. No modifica ni detiene los servicios de Compose existentes. Esta prueba cubre la reconexión y las rutas; las validaciones y escrituras del CRUD se cubren con las suites del backend y el recorrido HTTP anterior.
 

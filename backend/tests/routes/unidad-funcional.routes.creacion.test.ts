@@ -10,10 +10,10 @@ const datosValidos = { piso_dpto: "PB D", consorcio_id: 2 };
 const primerId = Math.max(...unidades.map((unidad) => unidad.id)) + 1;
 
 function crearUnidad(app: ReturnType<typeof crearApp>, datos: CrearUnidadInput = datosValidos) {
-  return request(app).post("/unidades").send(datos).expect(201);
+  return request(app).post("/api/unidades").send(datos).expect(201);
 }
 
-describe("POST /unidades", () => {
+describe("POST /api/unidades", () => {
   let app: ReturnType<typeof crearApp>;
 
   beforeEach(() => { app = crearApp(); });
@@ -21,7 +21,7 @@ describe("POST /unidades", () => {
 
   it("crea una unidad con ID generado y responde 201 con el formato unificado", async () => {
     const response = await request(app)
-      .post("/unidades")
+      .post("/api/unidades")
       .send(datosValidos)
       .expect(201)
       .expect("Content-Type", /json/);
@@ -32,7 +32,7 @@ describe("POST /unidades", () => {
   it("permite consultar por GET la unidad recién creada", async () => {
     const alta = await crearUnidad(app);
 
-    const detalle = await request(app).get(`/unidades/${alta.body.data.id}`).expect(200);
+    const detalle = await request(app).get(`/api/unidades/${alta.body.data.id}`).expect(200);
 
     expect(detalle.body).toEqual(alta.body);
   });
@@ -42,7 +42,7 @@ describe("POST /unidades", () => {
     await crearUnidad(app, { ...datosValidos, piso_dpto: "PB E" });
 
     const listado = await request(app)
-      .get("/unidades")
+      .get("/api/unidades")
       .query({ consorcio_id: 2, piso_dpto: " pb ", sortBy: "id", order: "desc", page: 2, limit: 1 })
       .expect(200);
 
@@ -62,7 +62,7 @@ describe("POST /unidades", () => {
 
     expect(altas.map((alta) => alta.body.data.id).sort((a, b) => a - b))
       .toEqual([primerId, primerId + 1, primerId + 2]);
-    const listado = await request(app).get("/unidades").expect(200);
+    const listado = await request(app).get("/api/unidades").expect(200);
     expect(listado.body.data.meta.total).toBe(unidades.length + altas.length);
   });
 
@@ -76,7 +76,7 @@ describe("POST /unidades", () => {
     { caso: "con un campo desconocido", body: { ...datosValidos, activo: true }, campos: [[]] },
   ])("rechaza el body $caso con 400 sin alterar registros ni consumir IDs", async ({ body, campos }) => {
     const response = await request(app)
-      .post("/unidades")
+      .post("/api/unidades")
       .send(body)
       .expect(400)
       .expect("Content-Type", /json/);
@@ -97,7 +97,7 @@ describe("POST /unidades", () => {
   });
 
   it("rechaza una petición sin body con 400 y conserva el estado inicial", async () => {
-    const response = await request(app).post("/unidades").expect(400);
+    const response = await request(app).post("/api/unidades").expect(400);
 
     expect(response.body).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
     await comprobarRechazoSinCambios(app);
@@ -105,7 +105,7 @@ describe("POST /unidades", () => {
 
   it("responde 404 si el consorcio no existe sin guardar ni consumir un ID", async () => {
     const response = await request(app)
-      .post("/unidades")
+      .post("/api/unidades")
       .send({ ...datosValidos, consorcio_id: 999 })
       .expect(404);
 
@@ -118,7 +118,7 @@ describe("POST /unidades", () => {
 
   it("responde 400 INVALID_JSON ante JSON malformado y conserva el estado inicial", async () => {
     const response = await request(app)
-      .post("/unidades")
+      .post("/api/unidades")
       .set("Content-Type", "application/json")
       .send('{"piso_dpto":')
       .expect(400);
@@ -135,7 +135,7 @@ describe("POST /unidades", () => {
       .mockRejectedValue(new Error("Fallo privado de persistencia"));
     vi.spyOn(console, "error").mockImplementation(() => {});
 
-    const response = await request(app).post("/unidades").send(datosValidos).expect(500);
+    const response = await request(app).post("/api/unidades").send(datosValidos).expect(500);
 
     expect(response.body).toEqual({
       success: false,
@@ -165,7 +165,7 @@ describe("POST /unidades", () => {
     });
 
     expect(alta.body).toEqual({ success: true, data: { ...existente, id: primerId } });
-    const detalleExistente = await request(app).get(`/unidades/${existente.id}`).expect(200);
+    const detalleExistente = await request(app).get(`/api/unidades/${existente.id}`).expect(200);
     expect(detalleExistente.body).toEqual({ success: true, data: existente });
   });
 });

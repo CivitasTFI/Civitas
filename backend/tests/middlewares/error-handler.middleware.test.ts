@@ -23,7 +23,7 @@ describe("errorHandler: validación HTTP", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     const response = await request(app)
-      .post("/unidades")
+      .post("/api/unidades")
       .set("Content-Type", "application/json")
       .send(body)
       .expect(400)
@@ -83,7 +83,7 @@ describe("errorHandler: límite del cuerpo JSON", () => {
     async (metodo) => {
       vi.spyOn(console, "error").mockImplementation(() => {});
       const servidor = crearApp();
-      const ruta = metodo === "post" ? "/unidades" : "/unidades/1";
+      const ruta = metodo === "post" ? "/api/unidades" : "/api/unidades/1";
 
       const response = await request(servidor)[metodo](ruta)
         .send({ piso_dpto: "X".repeat(110000), consorcio_id: 1 })

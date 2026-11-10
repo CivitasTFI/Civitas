@@ -14,10 +14,10 @@ function actualizarUnidad(
   datos: ActualizarUnidadInput,
   id = unidades[0].id,
 ) {
-  return request(app).patch(`/unidades/${id}`).send(datos).expect(200);
+  return request(app).patch(`/api/unidades/${id}`).send(datos).expect(200);
 }
 
-describe("PATCH /unidades/:id", () => {
+describe("PATCH /api/unidades/:id", () => {
   let app: ReturnType<typeof crearApp>;
 
   beforeEach(() => { app = crearApp(); });
@@ -29,7 +29,7 @@ describe("PATCH /unidades/:id", () => {
     { caso: "ambos campos", cambios: datosEditados, esperada: { id: unidades[0].id, ...datosEditados } },
   ])("actualiza $caso y responde 200 conservando el ID y los campos omitidos", async ({ cambios, esperada }) => {
     const response = await request(app)
-      .patch(`/unidades/${unidades[0].id}`)
+      .patch(`/api/unidades/${unidades[0].id}`)
       .send(cambios)
       .expect(200)
       .expect("Content-Type", /json/);
@@ -40,12 +40,12 @@ describe("PATCH /unidades/:id", () => {
   it("refleja la edición parcial en el detalle y el listado filtrado sin alterar las otras unidades", async () => {
     const actualizacion = await actualizarUnidad(app, { piso_dpto: "PB D" });
 
-    const detalle = await request(app).get(`/unidades/${unidades[0].id}`).expect(200);
+    const detalle = await request(app).get(`/api/unidades/${unidades[0].id}`).expect(200);
     const filtrado = await request(app)
-      .get("/unidades")
+      .get("/api/unidades")
       .query({ consorcio_id: 1, piso_dpto: " pb d ", sortBy: "id", order: "desc", page: 1, limit: 1 })
       .expect(200);
-    const completo = await request(app).get("/unidades").expect(200);
+    const completo = await request(app).get("/api/unidades").expect(200);
 
     expect(detalle.body).toEqual(actualizacion.body);
     expect(filtrado.body).toEqual({
@@ -62,29 +62,29 @@ describe("PATCH /unidades/:id", () => {
   it("acumula cambios de PATCH sucesivos sin perder valores previos ni consumir IDs", async () => {
     await actualizarUnidad(app, { piso_dpto: "PB D" });
     const segunda = await actualizarUnidad(app, { consorcio_id: 2 });
-    const detalle = await request(app).get(`/unidades/${unidades[0].id}`).expect(200);
-    const listado = await request(app).get("/unidades").expect(200);
+    const detalle = await request(app).get(`/api/unidades/${unidades[0].id}`).expect(200);
+    const listado = await request(app).get("/api/unidades").expect(200);
 
     expect(segunda.body).toEqual({ success: true, data: { id: unidades[0].id, ...datosEditados } });
     expect(detalle.body).toEqual(segunda.body);
     expect(listado.body.data.meta.total).toBe(unidades.length);
-    const alta = await request(app).post("/unidades").send(datosEditados).expect(201);
+    const alta = await request(app).post("/api/unidades").send(datosEditados).expect(201);
     expect(alta.body.data.id).toBe(primerIdNuevo);
   });
 
   it("interpreta numéricamente un ID con ceros iniciales", async () => {
-    const response = await request(app).patch("/unidades/001").send({ piso_dpto: "PB D" }).expect(200);
+    const response = await request(app).patch("/api/unidades/001").send({ piso_dpto: "PB D" }).expect(200);
 
     expect(response.body).toEqual({ success: true, data: { ...unidades[0], piso_dpto: "PB D" } });
   });
 
   it("actualiza parcialmente una unidad recién creada conservando su consorcio y la cantidad de registros", async () => {
     const datosAlta = { piso_dpto: "PB C", consorcio_id: 2 };
-    const alta = await request(app).post("/unidades").send(datosAlta).expect(201);
+    const alta = await request(app).post("/api/unidades").send(datosAlta).expect(201);
 
     const actualizacion = await actualizarUnidad(app, { piso_dpto: "PB D" }, alta.body.data.id);
-    const detalle = await request(app).get(`/unidades/${alta.body.data.id}`).expect(200);
-    const listado = await request(app).get("/unidades").expect(200);
+    const detalle = await request(app).get(`/api/unidades/${alta.body.data.id}`).expect(200);
+    const listado = await request(app).get("/api/unidades").expect(200);
 
     expect(actualizacion.body).toEqual({
       success: true,
@@ -105,7 +105,7 @@ describe("PATCH /unidades/:id", () => {
     { caso: "con un campo desconocido", body: { piso_dpto: "PB D", activo: true }, campos: [[]] },
   ])("rechaza el body $caso con 400 sin alterar registros ni consumir IDs", async ({ body, campos }) => {
     const response = await request(app)
-      .patch(`/unidades/${unidades[0].id}`)
+      .patch(`/api/unidades/${unidades[0].id}`)
       .send(body)
       .expect(400)
       .expect("Content-Type", /json/);
@@ -126,7 +126,7 @@ describe("PATCH /unidades/:id", () => {
   });
 
   it("rechaza una petición sin body con 400 y conserva el estado inicial", async () => {
-    const response = await request(app).patch(`/unidades/${unidades[0].id}`).expect(400);
+    const response = await request(app).patch(`/api/unidades/${unidades[0].id}`).expect(400);
 
     expect(response.body).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
     await comprobarRechazoSinCambios(app);
@@ -135,7 +135,7 @@ describe("PATCH /unidades/:id", () => {
   it.each(["0", "abc", "9007199254740992"])(
     "rechaza el ID inválido '%s' con 400 sin cambiar el estado",
     async (id) => {
-      const response = await request(app).patch(`/unidades/${id}`).send({ piso_dpto: "PB D" }).expect(400);
+      const response = await request(app).patch(`/api/unidades/${id}`).send({ piso_dpto: "PB D" }).expect(400);
 
       expect(response.body).toEqual({
         success: false,
@@ -147,7 +147,7 @@ describe("PATCH /unidades/:id", () => {
 
   it("devuelve 404 para una unidad inexistente sin crear registros", async () => {
     const response = await request(app)
-      .patch(`/unidades/${primerIdNuevo}`)
+      .patch(`/api/unidades/${primerIdNuevo}`)
       .send({ piso_dpto: "PB D" })
       .expect(404);
 
@@ -160,7 +160,7 @@ describe("PATCH /unidades/:id", () => {
 
   it("devuelve 404 para un consorcio inexistente conservando ambos campos anteriores", async () => {
     const response = await request(app)
-      .patch(`/unidades/${unidades[0].id}`)
+      .patch(`/api/unidades/${unidades[0].id}`)
       .send({ consorcio_id: 999 })
       .expect(404);
 
@@ -173,7 +173,7 @@ describe("PATCH /unidades/:id", () => {
 
   it("responde 400 INVALID_JSON ante JSON malformado sin alterar el estado", async () => {
     const response = await request(app)
-      .patch(`/unidades/${unidades[0].id}`)
+      .patch(`/api/unidades/${unidades[0].id}`)
       .set("Content-Type", "application/json")
       .send('{"piso_dpto":')
       .expect(400);
@@ -189,7 +189,7 @@ describe("PATCH /unidades/:id", () => {
     vi.spyOn(MockUnidadFuncionalRepository.prototype, "update").mockResolvedValue(null);
 
     const response = await request(app)
-      .patch(`/unidades/${unidades[0].id}`)
+      .patch(`/api/unidades/${unidades[0].id}`)
       .send({ piso_dpto: "PB D" })
       .expect(404);
 
@@ -206,7 +206,7 @@ describe("PATCH /unidades/:id", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
 
     const response = await request(app)
-      .patch(`/unidades/${unidades[0].id}`)
+      .patch(`/api/unidades/${unidades[0].id}`)
       .send({ piso_dpto: "PB D" })
       .expect(500);
 

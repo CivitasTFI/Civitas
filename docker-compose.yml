@@ -54,7 +54,7 @@ services:
       - "${FRONTEND_PORT:-5173}:5173"
     environment:
       NODE_ENV: development
-      VITE_API_URL: http://localhost:${BACKEND_PORT:-3000}
+      API_PROXY_TARGET: http://backend:3000
       WATCHPACK_POLLING: "true"
       CHOKIDAR_USEPOLLING: "true"
     depends_on:

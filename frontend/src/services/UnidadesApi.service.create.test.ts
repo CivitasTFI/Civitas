@@ -20,27 +20,27 @@ describe("crearUnidad", () => {
     vi.unstubAllEnvs();
   });
 
-  it("envía POST /unidades con los campos editables como JSON y devuelve la unidad creada por la API", async () => {
+  it("envía POST /api/unidades con los campos editables como JSON y devuelve la unidad creada por la API", async () => {
     const resultado = await crearUnidad(datos);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, options] = fetchMock.mock.calls[0];
-    expect(String(url)).toBe("http://localhost:3000/unidades");
+    expect(String(url)).toBe("/api/unidades");
     expect(options?.method).toBe("POST");
     expect(new Headers(options?.headers).get("Content-Type")).toMatch(/^application\/json\b/i);
     expect(JSON.parse(String(options?.body))).toEqual(datos);
     expect(resultado).toEqual(unidad);
   });
 
-  it("respeta VITE_API_URL absoluta y evita duplicar la barra de la ruta", async () => {
+  it("conserva el mismo origen aunque exista una VITE_API_URL anterior", async () => {
     vi.stubEnv("VITE_API_URL", "https://api.example.com/api/");
 
     await crearUnidad(datos);
 
-    expect(String(fetchMock.mock.calls[0][0])).toBe("https://api.example.com/api/unidades");
+    expect(String(fetchMock.mock.calls[0][0])).toBe("/api/unidades");
   });
 
-  it("admite una base relativa para crear mediante el proxy de Nginx", async () => {
+  it("no duplica el prefijo aunque exista una VITE_API_URL relativa", async () => {
     vi.stubEnv("VITE_API_URL", "/api/");
 
     await crearUnidad(datos);

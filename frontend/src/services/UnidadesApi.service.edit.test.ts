@@ -20,7 +20,7 @@ describe("reemplazarUnidad", () => {
     vi.unstubAllEnvs();
   });
 
-  it.each([7, 12])("envía PUT /unidades/%s con ambos campos como JSON y devuelve la unidad actualizada", async (id) => {
+  it.each([7, 12])("envía PUT /api/unidades/%s con ambos campos como JSON y devuelve la unidad actualizada", async (id) => {
     const esperada = { ...unidad, id };
     fetchMock.mockResolvedValue(Response.json({ success: true, data: esperada }, { status: 200 }));
 
@@ -28,22 +28,22 @@ describe("reemplazarUnidad", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, options] = fetchMock.mock.calls[0];
-    expect(String(url)).toBe(`http://localhost:3000/unidades/${id}`);
+    expect(String(url)).toBe(`/api/unidades/${id}`);
     expect(options?.method).toBe("PUT");
     expect(new Headers(options?.headers).get("Content-Type")).toMatch(/^application\/json\b/i);
     expect(JSON.parse(String(options?.body))).toEqual(datos);
     expect(resultado).toEqual(esperada);
   });
 
-  it("respeta VITE_API_URL absoluta y evita duplicar la barra de la ruta", async () => {
+  it("conserva el mismo origen aunque exista una VITE_API_URL anterior", async () => {
     vi.stubEnv("VITE_API_URL", "https://api.example.com/api/");
 
     await reemplazarUnidad(7, datos);
 
-    expect(String(fetchMock.mock.calls[0][0])).toBe("https://api.example.com/api/unidades/7");
+    expect(String(fetchMock.mock.calls[0][0])).toBe("/api/unidades/7");
   });
 
-  it("admite una base relativa para editar mediante el proxy de Nginx", async () => {
+  it("no duplica el prefijo aunque exista una VITE_API_URL relativa", async () => {
     vi.stubEnv("VITE_API_URL", "/api/");
 
     await reemplazarUnidad(7, datos);

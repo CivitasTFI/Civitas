@@ -1,4 +1,5 @@
 import type { DatosUnidadFuncional, UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/UnidadFuncional.types";
+import { apiBaseUrl } from "../config/Api.config";
 
 type RespuestaApi<T> =
   | { success: true; data: T }
@@ -136,11 +137,7 @@ async function consultarUnidades<T>(
 }
 
 function construirUrlApi(ruta: string): string {
-  const base = (
-    import.meta.env.VITE_API_URL?.trim() ||
-    (import.meta.env.PROD ? "/api" : "http://localhost:3000")
-  ).replace(/\/+$/, "");
-  return `${base}${ruta}`;
+  return `${apiBaseUrl}${ruta}`;
 }
 
 async function leerRespuestaApi<T>(response: Response): Promise<RespuestaApi<T> | null> {

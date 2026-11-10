@@ -50,7 +50,7 @@ function edicionesEnviadas() {
 
 function comprobarEdicion(id: number, valores = datosEditados, indice = 0) {
   const [url, options] = edicionesEnviadas()[indice];
-  expect(String(url)).toBe(`http://localhost:3000/unidades/${id}`);
+  expect(String(url)).toBe(`/api/unidades/${id}`);
   expect(JSON.parse(String(options?.body))).toEqual(valores);
 }
 
@@ -73,7 +73,7 @@ async function comprobarGuardado(id = 7) {
 function comprobarLecturas(ids: number[]) {
   expect(fetchMock).toHaveBeenCalledTimes(ids.length);
   expect(fetchMock.mock.calls.map(([input]) => String(input)))
-    .toEqual(ids.map((id) => `http://localhost:3000/unidades/${id}`));
+    .toEqual(ids.map((id) => `/api/unidades/${id}`));
   for (const [, options] of fetchMock.mock.calls) {
     expect(options?.method ?? "GET").toBe("GET");
   }
@@ -84,11 +84,10 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    vi.stubEnv("VITE_API_URL", undefined);
     fetchMock.mockReset();
     fetchMock.mockImplementation(async (input, options) => {
-      const url = new URL(String(input));
-      const unidad = [unidadB, unidadC].find((item) => url.pathname === `/unidades/${item.id}`);
+      const url = new URL(String(input), window.location.origin);
+      const unidad = [unidadB, unidadC].find((item) => url.pathname === `/api/unidades/${item.id}`);
       if (unidad && (options?.method ?? "GET") === "GET") return respuestaDetalle(unidad);
       if (unidad && options?.method === "PUT") {
         return respuestaDetalle({ ...unidad, ...JSON.parse(String(options.body)) });
@@ -560,16 +559,16 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     const user = userEvent.setup();
     let persistida = { ...unidad };
     fetchMock.mockImplementation(async (input, options) => {
-      const url = new URL(String(input));
+      const url = new URL(String(input), window.location.origin);
       const metodo = options?.method ?? "GET";
-      if (url.pathname === `/unidades/${unidad.id}` && metodo === "GET") {
+      if (url.pathname === `/api/unidades/${unidad.id}` && metodo === "GET") {
         return respuestaDetalle(persistida);
       }
-      if (url.pathname === `/unidades/${unidad.id}` && metodo === "PUT") {
+      if (url.pathname === `/api/unidades/${unidad.id}` && metodo === "PUT") {
         persistida = { ...unidad, ...JSON.parse(String(options?.body)) };
         return respuestaDetalle(persistida);
       }
-      if (url.pathname === "/unidades" && metodo === "GET") {
+      if (url.pathname === "/api/unidades" && metodo === "GET") {
         return Response.json({
           success: true,
           data: { data: [], meta: { page: 2, limit: 2, total: 0, totalPages: 0 } },
@@ -589,8 +588,8 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     }
     expect(within(detalle).queryByText(unidad.piso_dpto, { exact: true })).not.toBeInTheDocument();
     expect(window.location.search).toBe(consulta);
-    expect(fetchMock.mock.calls.map(([input, options]) => `${options?.method ?? "GET"} ${new URL(String(input)).pathname}`))
-      .toEqual([`GET /unidades/${unidad.id}`, `PUT /unidades/${unidad.id}`, `GET /unidades/${unidad.id}`]);
+    expect(fetchMock.mock.calls.map(([input, options]) => `${options?.method ?? "GET"} ${new URL(String(input), window.location.origin).pathname}`))
+      .toEqual([`GET /api/unidades/${unidad.id}`, `PUT /api/unidades/${unidad.id}`, `GET /api/unidades/${unidad.id}`]);
     comprobarEdicion(unidad.id);
     expect(screen.getByRole("link", { name: "Editar unidad" })).toHaveAttribute("href", `/unidades/${unidad.id}/editar${consulta}`);
     const volver = screen.getByRole("link", { name: "Volver al listado" });
@@ -603,8 +602,8 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     expect(window.location.search).toBe(consulta);
     expect(fetchMock).toHaveBeenCalledTimes(4);
     const [input, options] = fetchMock.mock.calls[3];
-    const url = new URL(String(input));
-    expect(url.pathname).toBe("/unidades");
+    const url = new URL(String(input), window.location.origin);
+    expect(url.pathname).toBe("/api/unidades");
     expect(options?.method ?? "GET").toBe("GET");
     expect(Object.fromEntries(url.searchParams)).toEqual(Object.fromEntries(new URLSearchParams(consulta)));
     expect(screen.queryByText("Unidad funcional actualizada correctamente.")).not.toBeInTheDocument();
