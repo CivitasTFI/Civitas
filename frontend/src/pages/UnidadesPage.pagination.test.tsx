@@ -25,7 +25,7 @@ const fetchMock = vi.fn<typeof fetch>();
 const filtros = "piso_dpto=B&consorcio_id=2";
 
 function ultimaConsulta() {
-  return new URL(String(fetchMock.mock.calls[fetchMock.mock.calls.length - 1][0])).searchParams;
+  return new URL(String(fetchMock.mock.calls[fetchMock.mock.calls.length - 1][0]), window.location.origin).searchParams;
 }
 
 function comprobarParametros(page: string, limit: string) {
@@ -48,10 +48,9 @@ describe("Paginación de Unidades Funcionales", () => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    vi.stubEnv("VITE_API_URL", undefined);
     fetchMock.mockReset();
     fetchMock.mockImplementation(async (input) => {
-      const params = new URL(String(input)).searchParams;
+      const params = new URL(String(input), window.location.origin).searchParams;
       const key = `${params.get("page") ?? "1"}-${params.get("limit") ?? "10"}`;
       const pagina = paginas[key];
       if (!pagina) throw new Error(`Página no prevista en la prueba: ${key}`);

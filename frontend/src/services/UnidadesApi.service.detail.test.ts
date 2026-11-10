@@ -4,10 +4,6 @@ import { obtenerUnidad, UnidadesApiError } from "./UnidadesApi.service";
 const unidad = { id: 7, piso_dpto: "4° B", consorcio_id: 2 };
 const fetchMock = vi.fn<typeof fetch>();
 
-function urlSolicitada() {
-  return new URL(String(fetchMock.mock.calls[0][0]), "http://localhost:5173");
-}
-
 describe("obtenerUnidad", () => {
   beforeEach(() => {
     vi.stubEnv("DEV", true);
@@ -30,28 +26,20 @@ describe("obtenerUnidad", () => {
     const resultado = await obtenerUnidad(id);
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(urlSolicitada().href).toBe(`http://localhost:3000/unidades/${id}`);
+    expect(String(fetchMock.mock.calls[0][0])).toBe(`/api/unidades/${id}`);
     expect(fetchMock.mock.calls[0][1]?.method ?? "GET").toBe("GET");
     expect(resultado).toEqual(esperada);
   });
 
-  it("respeta una base absoluta configurada y evita duplicar la barra de la ruta", async () => {
+  it("consulta el mismo origen aunque exista la configuración anterior", async () => {
     vi.stubEnv("VITE_API_URL", "https://api.example.com/api/");
-
-    await obtenerUnidad(7);
-
-    expect(urlSolicitada().href).toBe("https://api.example.com/api/unidades/7");
-  });
-
-  it("admite una base relativa para consultar mediante el proxy", async () => {
-    vi.stubEnv("VITE_API_URL", "/api/");
 
     await obtenerUnidad(7);
 
     expect(String(fetchMock.mock.calls[0][0])).toBe("/api/unidades/7");
   });
 
-  it("usa /api por defecto en producción", async () => {
+  it("conserva /api en producción", async () => {
     vi.stubEnv("DEV", false);
     vi.stubEnv("PROD", true);
 

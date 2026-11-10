@@ -1,4 +1,5 @@
 import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/UnidadFuncional.types";
+import { apiBaseUrl } from "../config/Api.config";
 
 type RespuestaApi<T> =
   | { success: true; data: T }
@@ -49,11 +50,7 @@ async function consultarUnidades<T>(
   recurso: string,
   options: { signal?: AbortSignal }
 ): Promise<T> {
-  const base = (
-    import.meta.env.VITE_API_URL?.trim() ||
-    (import.meta.env.PROD ? "/api" : "http://localhost:3000")
-  ).replace(/\/+$/, "");
-  const url = `${base}${ruta}`;
+  const url = `${apiBaseUrl}${ruta}`;
   const response = await fetch(url, { method: "GET", signal: options.signal });
 
   let payload: RespuestaApi<T> | null;

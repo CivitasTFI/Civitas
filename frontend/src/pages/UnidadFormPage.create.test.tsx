@@ -26,7 +26,6 @@ describe("Alta navegable de Unidad Funcional", () => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    vi.stubEnv("VITE_API_URL", undefined);
     fetchMock.mockReset();
     fetchMock.mockRejectedValue(new Error("El alta todavía no debe consultar ni escribir en la API"));
     vi.stubGlobal("fetch", fetchMock);
@@ -199,8 +198,8 @@ describe("Alta navegable de Unidad Funcional", () => {
     await user.type(consorcio, "3");
     expect(fetchMock).not.toHaveBeenCalled();
     fetchMock.mockImplementation(async (input, options) => {
-      const url = new URL(String(input));
-      if (url.pathname !== "/unidades" || (options?.method ?? "GET") !== "GET") {
+      const url = new URL(String(input), window.location.origin);
+      if (url.pathname !== "/api/unidades" || (options?.method ?? "GET") !== "GET") {
         throw new Error(`Petición no prevista: ${url.href}`);
       }
       return Response.json({
@@ -218,8 +217,8 @@ describe("Alta navegable de Unidad Funcional", () => {
     expect(window.location.search).toBe(consulta);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [input, options] = fetchMock.mock.calls[0];
-    const url = new URL(String(input));
-    expect(url.pathname).toBe("/unidades");
+    const url = new URL(String(input), window.location.origin);
+    expect(url.pathname).toBe("/api/unidades");
     expect(Object.fromEntries(url.searchParams)).toEqual(Object.fromEntries(new URLSearchParams(consulta)));
     expect(options?.method ?? "GET").toBe("GET");
   });

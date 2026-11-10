@@ -1,12 +1,8 @@
 import axios from "axios";
-const baseURL = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
-
-if (!baseURL) {
-  throw new Error("VITE_API_URL no está definida. Revisá .env");
-}
+import { apiBaseUrl } from "../config/Api.config";
 
 export const httpClient = axios.create({
-  baseURL,
+  baseURL: apiBaseUrl,
   headers: { "Content-Type": "application/json" },
   timeout: 15_000,
 });

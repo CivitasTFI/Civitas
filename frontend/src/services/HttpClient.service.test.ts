@@ -3,7 +3,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 beforeEach(() => {
   vi.resetModules();
-  vi.stubEnv("VITE_API_URL", "https://api.example.com/api/");
 });
 
 afterEach(() => {
@@ -11,20 +10,22 @@ afterEach(() => {
 });
 
 describe("httpClient", () => {
-  it.each(["https://api.example.com/api/", "/api/"])(
-    "configura la base %s, el tiempo de espera y el encabezado JSON",
-    async (base) => {
-      vi.stubEnv("VITE_API_URL", base);
+  it.each([false, true])(
+    "usa /api sin configuración del navegador con PROD=%s",
+    async (production) => {
+      vi.stubEnv("PROD", production);
+      vi.stubEnv("VITE_API_URL", undefined);
       const { httpClient } = await import("./HttpClient.service");
-      expect(httpClient.defaults.baseURL).toBe(base.slice(0, -1));
+      expect(httpClient.getUri({ url: "/health" })).toBe("/api/health");
       expect(httpClient.defaults.timeout).toBe(15_000);
       expect(httpClient.defaults.headers["Content-Type"]).toBe("application/json");
     }
   );
 
-  it.each([undefined, ""])("informa la falta de VITE_API_URL=%s", async (base) => {
+  it.each(["", "https://api.example.com"])("ignora la configuración anterior VITE_API_URL=%s", async (base) => {
     vi.stubEnv("VITE_API_URL", base);
-    await expect(import("./HttpClient.service")).rejects.toThrow("VITE_API_URL no está definida");
+    const { httpClient } = await import("./HttpClient.service");
+    expect(httpClient.getUri({ url: "/health" })).toBe("/api/health");
   });
 
   it("conserva la respuesta del transporte para que el consumidor lea su contrato", async () => {

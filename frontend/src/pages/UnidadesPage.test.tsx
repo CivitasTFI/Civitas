@@ -18,7 +18,6 @@ describe("Listado de Unidades Funcionales", () => {
     window.history.replaceState(null, "", "/unidades");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    vi.stubEnv("VITE_API_URL", undefined);
     fetchMock.mockReset();
     fetchMock.mockResolvedValue(Response.json({ success: true, data: pagina }));
     vi.stubGlobal("fetch", fetchMock);
@@ -46,7 +45,7 @@ describe("Listado de Unidades Funcionales", () => {
     const table = await screen.findByRole("table", { name: "Unidades funcionales" });
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(new URL(String(fetchMock.mock.calls[0][0])).pathname).toBe("/unidades");
+    expect(new URL(String(fetchMock.mock.calls[0][0]), window.location.origin).pathname).toBe("/api/unidades");
     expect(fetchMock.mock.calls[0][1]?.method ?? "GET").toBe("GET");
     for (const nombre of ["ID", "Piso y departamento", "Consorcio"]) {
       expect(within(table).getByRole("columnheader", { name: nombre })).toBeVisible();

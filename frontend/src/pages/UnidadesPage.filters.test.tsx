@@ -19,7 +19,7 @@ function respuestaListado(data = [unidadB, unidadC]) {
 
 function ultimaConsulta() {
   const ultima = fetchMock.mock.calls[fetchMock.mock.calls.length - 1];
-  return new URL(String(ultima[0])).searchParams;
+  return new URL(String(ultima[0]), window.location.origin).searchParams;
 }
 
 async function abrirListado(ruta = "/unidades") {
@@ -33,7 +33,6 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    vi.stubEnv("VITE_API_URL", undefined);
     fetchMock.mockReset();
     fetchMock.mockImplementation(async () => respuestaListado());
     vi.stubGlobal("fetch", fetchMock);

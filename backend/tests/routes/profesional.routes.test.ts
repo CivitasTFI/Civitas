@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import request from "supertest";
 import app from "../../src/app";
 
-describe("GET /profesionales", () => {
+describe("GET /api/profesionales", () => {
   it("responde 200 con data paginada y meta", async () => {
-    const res = await request(app).get("/profesionales").query({
+    const res = await request(app).get("/api/profesionales").query({
       page: 1,
       limit: 10,
     });
@@ -23,7 +23,7 @@ describe("GET /profesionales", () => {
   });
 
   it("devuelve al menos un profesional mock con campos esperados", async () => {
-    const res = await request(app).get("/profesionales");
+    const res = await request(app).get("/api/profesionales");
 
     expect(res.status).toBe(200);
     const rows = res.body.data.data as unknown[];
@@ -38,9 +38,9 @@ describe("GET /profesionales", () => {
   });
 });
 
-describe("GET /profesionales/:id", () => {
+describe("GET /api/profesionales/:id", () => {
   it("responde 200 con un profesional existente (mock persona_id 5)", async () => {
-    const res = await request(app).get("/profesionales/5");
+    const res = await request(app).get("/api/profesionales/5");
 
     expect(res.status).toBe(200);
     expect(res.body.success).toBe(true);
@@ -51,7 +51,7 @@ describe("GET /profesionales/:id", () => {
   });
 
   it("responde 404 cuando no existe el id", async () => {
-    const res = await request(app).get("/profesionales/99999");
+    const res = await request(app).get("/api/profesionales/99999");
 
     expect(res.status).toBe(404);
     expect(res.body.success).toBe(false);

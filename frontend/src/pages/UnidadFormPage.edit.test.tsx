@@ -34,7 +34,7 @@ async function campos() {
 function comprobarLecturas(ids: number[]) {
   expect(fetchMock).toHaveBeenCalledTimes(ids.length);
   expect(fetchMock.mock.calls.map(([input]) => String(input)))
-    .toEqual(ids.map((id) => `http://localhost:3000/unidades/${id}`));
+    .toEqual(ids.map((id) => `/api/unidades/${id}`));
   for (const [, options] of fetchMock.mock.calls) {
     expect(options?.method ?? "GET").toBe("GET");
   }
@@ -45,11 +45,10 @@ describe("Edición navegable de Unidad Funcional", () => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    vi.stubEnv("VITE_API_URL", undefined);
     fetchMock.mockReset();
     fetchMock.mockImplementation(async (input, options) => {
-      const url = new URL(String(input));
-      const unidad = [unidadB, unidadC].find((item) => url.pathname === `/unidades/${item.id}`);
+      const url = new URL(String(input), window.location.origin);
+      const unidad = [unidadB, unidadC].find((item) => url.pathname === `/api/unidades/${item.id}`);
       if (!unidad || (options?.method ?? "GET") !== "GET") {
         throw new Error(`Petición no prevista en esta prueba: ${url.href}`);
       }
