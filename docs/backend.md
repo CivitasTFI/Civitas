@@ -35,6 +35,19 @@ La compilación genera `backend/dist/` y copia los fixtures JSON a `dist/mocks/`
 
 Para consultar la especificación completa del patrón arquitectónico, el flujo de datos, la separación de responsabilidades (SRP) y los ejemplos paso a paso para cada integrante del equipo, consultar la [Guía de Arquitectura del Backend](./arquitectura-backend.md).
 
+## Listado de Profesionales
+
+`GET /api/profesionales` devuelve los profesionales mock con sus datos y metadatos de paginación dentro de `data`.
+
+| Parámetro | Valor predeterminado | Valores permitidos |
+| --- | --- | --- |
+| `page` | `1` | Entero seguro positivo. |
+| `limit` | `10` | Entero entre `1` y `100`. |
+
+Los valores predeterminados se usan únicamente cuando el parámetro no se envía. Los valores vacíos, negativos, decimales, no numéricos, repetidos o enviados como arrays u objetos responden `400` con el código `INVALID_QUERY`. Los números se escriben con dígitos decimales, sin espacios ni notación científica. Una página válida sin resultados devuelve `200` con una lista vacía y conserva el total de registros.
+
+Por ejemplo, `GET /api/profesionales?page=1&limit=20` solicita hasta 20 profesionales. El máximo de 100 evita pedir una cantidad excesiva de registros en una sola respuesta.
+
 ## Contrato de Unidades Funcionales
 
 El CRUD de Residentes también está disponible en memoria. Sus rutas, cuerpos y respuestas están documentados en [API de residentes](residentes-docs.md).
