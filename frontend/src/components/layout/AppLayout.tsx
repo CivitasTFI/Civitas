@@ -1,23 +1,32 @@
-import type { ReactNode } from "react";
+import React from 'react';
+import Header from './Header';
+import Navigation from './Navigation';
 import Footer from "./Footer";
-import Header from "./Header";
-import Navigation from "./Navigation";
 
 interface AppLayoutProps {
-  children: ReactNode;
+  children: React.ReactNode;
 }
 
-export default function AppLayout({ children }: AppLayoutProps) {
+export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   return (
-    <div className="flex min-h-dvh flex-col bg-civitas-background font-sans leading-normal text-civitas-text">
+    <div className="min-h-screen bg-civitas-background flex flex-col font-sans overflow-x-hidden">
+      {/* Role: banner */}
       <Header />
-      <div className="mx-auto grid w-full max-w-[1200px] flex-1 grid-cols-[240px_minmax(0,1fr)] [@media(width<=760px)]:grid-cols-[minmax(0,1fr)] [@media(width<=760px)]:grid-rows-[auto_1fr]">
+
+      <div className="flex flex-1 w-full relative">
+        {/* Role: navigation */}
         <Navigation />
-        <main className="min-w-0 px-6 py-8 [&_h1]:mt-0 [&_h1]:text-[2em] [&_h1]:leading-[1.2] [&_h1]:font-bold [@media(width<=600px)]:px-4 [@media(width<=600px)]:py-6">
+
+        {/* Role: main */}
+        <main className="flex-1 p-6 min-w-0 bg-civitas-background transition-all duration-300">
           {children}
         </main>
       </div>
+
+      {/* Role: contentinfo */}
       <Footer />
     </div>
   );
-}
+};
+
+export default AppLayout;
