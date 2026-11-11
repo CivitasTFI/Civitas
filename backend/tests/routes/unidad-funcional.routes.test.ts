@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import app from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 
-describe("GET /unidades", () => {
+describe("GET /api/unidades", () => {
   it.each([
     {
       caso: "usa los valores predeterminados sin parámetros",
@@ -79,7 +79,7 @@ describe("GET /unidades", () => {
     },
   ])("$caso", async ({ query, datos, meta }) => {
     const response = await request(app)
-      .get("/unidades")
+      .get("/api/unidades")
       .query(query)
       .expect(200)
       .expect("Content-Type", /json/);
@@ -92,7 +92,7 @@ describe("GET /unidades", () => {
 
   async function comprobarConsultaInvalida(query: string | Record<string, string>) {
     const response = await request(app)
-      .get("/unidades")
+      .get("/api/unidades")
       .query(query)
       .expect(400)
       .expect("Content-Type", /json/);
@@ -162,12 +162,12 @@ describe("GET /unidades", () => {
   });
 });
 
-describe("GET /unidades/:id", () => {
+describe("GET /api/unidades/:id", () => {
   it.each(unidades)(
     "devuelve la unidad $id con todos sus campos y el formato unificado",
     async (unidad) => {
       const response = await request(app)
-        .get(`/unidades/${unidad.id}`)
+        .get(`/api/unidades/${unidad.id}`)
         .expect(200)
         .expect("Content-Type", /json/);
 
@@ -177,7 +177,7 @@ describe("GET /unidades/:id", () => {
 
   it("interpreta como número un ID con ceros iniciales", async () => {
     const response = await request(app)
-      .get("/unidades/001")
+      .get("/api/unidades/001")
       .expect(200)
       .expect("Content-Type", /json/);
 
@@ -189,7 +189,7 @@ describe("GET /unidades/:id", () => {
     Number.MAX_SAFE_INTEGER,
   ])("devuelve el error de entidad inexistente para el ID válido %s", async (id) => {
     const response = await request(app)
-      .get(`/unidades/${id}`)
+      .get(`/api/unidades/${id}`)
       .expect(404)
       .expect("Content-Type", /json/);
 
@@ -217,7 +217,7 @@ describe("GET /unidades/:id", () => {
     " 1 ",
   ])("rechaza el ID inválido %s con un error 400 unificado", async (id) => {
     const response = await request(app)
-      .get(`/unidades/${encodeURIComponent(id)}`)
+      .get(`/api/unidades/${encodeURIComponent(id)}`)
       .expect(400)
       .expect("Content-Type", /json/);
 

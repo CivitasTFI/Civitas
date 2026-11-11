@@ -1,10 +1,15 @@
-import { render, screen, within } from "@testing-library/react";
+import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
 
 const fetchMock = vi.fn<typeof fetch>();
 const consulta = "?piso_dpto=B&consorcio_id=2&page=2&limit=2&sortBy=id&order=desc";
+const datos = { piso_dpto: "4° B", consorcio_id: 2 };
+
+function respuestaAlta(valores = datos) {
+  return Response.json({ success: true, data: { id: 7, ...valores } }, { status: 201 });
+}
 
 function abrirAlta(search = "") {
   window.history.replaceState(null, "", `/unidades/nueva${search}`);
@@ -17,18 +22,62 @@ function campos() {
     form,
     piso: within(form).getByRole<HTMLInputElement>("textbox", { name: "Piso y departamento" }),
     consorcio: within(form).getByRole<HTMLInputElement>("spinbutton", { name: "ID de consorcio" }),
-    validar: within(form).getByRole("button", { name: "Validar datos" }),
   };
 }
 
-describe("Alta navegable de Unidad Funcional", () => {
+async function enviarFormulario(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(campos().consorcio);
+  await user.keyboard("{Enter}");
+}
+
+async function completarFormulario(user: ReturnType<typeof userEvent.setup>, consorcioId = "2") {
+  const { piso, consorcio } = campos();
+  await user.type(piso, datos.piso_dpto);
+  await user.type(consorcio, consorcioId);
+}
+
+function altasEnviadas() {
+  return fetchMock.mock.calls.filter(([, options]) => options?.method === "POST");
+}
+
+function comprobarEnvio(valores = datos, indice = 0) {
+  const [url, options] = altasEnviadas()[indice];
+  expect(String(url)).toBe("/api/unidades");
+  expect(options?.method).toBe("POST");
+  expect(JSON.parse(String(options?.body))).toEqual(valores);
+}
+
+function comprobarBorrador(consorcioId = 2) {
+  const { form, piso, consorcio } = campos();
+  expect(form).toBeVisible();
+  expect(piso).toHaveValue(datos.piso_dpto);
+  expect(consorcio).toHaveValue(consorcioId);
+  expect(window.location.pathname).toBe("/unidades/nueva");
+  expect(window.location.search).toBe(consulta);
+}
+
+async function comprobarCreacion(id = 7) {
+  await waitFor(() => expect(window.location.pathname).toBe(`/unidades/${id}`));
+  expect(screen.getByRole("heading", { name: "Detalle de unidad funcional", level: 1 })).toBeVisible();
+  expect(await screen.findByText("Unidad funcional creada correctamente.")).toHaveAttribute("role", "status");
+  expect(screen.queryByRole("form", { name: "Nueva unidad funcional" })).not.toBeInTheDocument();
+}
+
+describe("Alta de Unidad Funcional conectada a la API", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    vi.stubEnv("VITE_API_URL", undefined);
     fetchMock.mockReset();
-    fetchMock.mockRejectedValue(new Error("El alta todavía no debe consultar ni escribir en la API"));
+    fetchMock.mockImplementation(async (input, options) => {
+      if (String(input) === "/api/unidades" && options?.method === "POST") {
+        return respuestaAlta();
+      }
+      if (String(input) === "/api/unidades/7" && (options?.method ?? "GET") === "GET") {
+        return Response.json({ success: true, data: { id: 7, ...datos } });
+      }
+      throw new Error(`Petición no prevista: ${String(input)}`);
+    });
     vi.stubGlobal("fetch", fetchMock);
   });
 
@@ -40,7 +89,7 @@ describe("Alta navegable de Unidad Funcional", () => {
   it("presenta un formulario accesible con los dos campos vacíos y obligatorios, sin ingresar el ID de la unidad", () => {
     abrirAlta(consulta);
 
-    const { form, piso, consorcio, validar } = campos();
+    const { form, piso, consorcio } = campos();
     expect(form).toBeVisible();
     expect(piso).toHaveValue("");
     expect(piso).toBeRequired();
@@ -50,24 +99,26 @@ describe("Alta navegable de Unidad Funcional", () => {
     expect(consorcio).toHaveAttribute("name", "consorcio_id");
     expect(within(form).getAllByRole("textbox")).toHaveLength(1);
     expect(within(form).getAllByRole("spinbutton")).toHaveLength(1);
-    expect(validar).toBeVisible();
+    expect(within(form).getByRole("button", { name: "Guardar unidad" })).toBeEnabled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("informa desde el inicio que el guardado está pendiente y no ofrece guardar ni consulta la API", () => {
+  it("ofrece guardar sin anunciar cambios pendientes ni una creación antes de enviar", () => {
     abrirAlta();
 
-    expect(screen.getByText(/guardado.*pendiente/i)).toBeVisible();
-    expect(screen.queryByRole("button", { name: /guardar|crear unidad/i })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Guardar unidad" })).toBeVisible();
+    expect(screen.queryByText(/guardado.*pendiente/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("rechaza la validación cuando ambos campos están vacíos", async () => {
+  it("rechaza el envío cuando ambos campos están vacíos", async () => {
     const user = userEvent.setup();
     abrirAlta();
-    const { piso, consorcio, validar } = campos();
+    const { piso, consorcio } = campos();
 
-    await user.click(validar);
+    await enviarFormulario(user);
 
     expect(piso).toBeInvalid();
     expect(consorcio).toBeInvalid();
@@ -78,10 +129,10 @@ describe("Alta navegable de Unidad Funcional", () => {
   it("exige piso y departamento aunque el consorcio sea válido", async () => {
     const user = userEvent.setup();
     abrirAlta();
-    const { piso, consorcio, validar } = campos();
+    const { piso, consorcio } = campos();
     await user.type(consorcio, "2");
 
-    await user.click(validar);
+    await enviarFormulario(user);
 
     expect(piso).toBeInvalid();
     expect(consorcio).toBeValid();
@@ -92,10 +143,10 @@ describe("Alta navegable de Unidad Funcional", () => {
   it("exige el consorcio aunque piso y departamento sean válidos", async () => {
     const user = userEvent.setup();
     abrirAlta();
-    const { piso, consorcio, validar } = campos();
+    const { piso, consorcio } = campos();
     await user.type(piso, "4° B");
 
-    await user.click(validar);
+    await enviarFormulario(user);
 
     expect(piso).toBeValid();
     expect(consorcio).toBeInvalid();
@@ -106,11 +157,11 @@ describe("Alta navegable de Unidad Funcional", () => {
   it("rechaza piso y departamento compuestos solamente por espacios", async () => {
     const user = userEvent.setup();
     abrirAlta();
-    const { piso, consorcio, validar } = campos();
+    const { piso, consorcio } = campos();
     await user.type(piso, "   ");
     await user.type(consorcio, "2");
 
-    await user.click(validar);
+    await enviarFormulario(user);
 
     expect(piso).toBeInvalid();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -138,11 +189,11 @@ describe("Alta navegable de Unidad Funcional", () => {
   ])("rechaza un ID de consorcio $caso", async ({ valor }) => {
     const user = userEvent.setup();
     abrirAlta();
-    const { piso, consorcio, validar } = campos();
+    const { piso, consorcio } = campos();
     await user.type(piso, "4° B");
     await user.type(consorcio, valor);
 
-    await user.click(validar);
+    await enviarFormulario(user);
 
     expect(consorcio).toBeInvalid();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
@@ -152,43 +203,42 @@ describe("Alta navegable de Unidad Funcional", () => {
   it.each([
     { caso: "habituales", piso: "4° B", consorcio: "2" },
     { caso: "en los límites admitidos", piso: "A".repeat(20), consorcio: String(Number.MAX_SAFE_INTEGER) },
-  ])("valida datos $caso sin guardarlos ni cambiar de pantalla", async ({ piso: texto, consorcio: id }) => {
+  ])("envía datos válidos $caso y confirma la creación después de recibir la respuesta", async ({ piso: texto, consorcio: id }) => {
     const user = userEvent.setup();
+    const enviados = { piso_dpto: texto, consorcio_id: Number(id) };
+    fetchMock.mockResolvedValueOnce(respuestaAlta(enviados));
     abrirAlta(consulta);
-    const { piso, consorcio, validar } = campos();
+    const { piso, consorcio } = campos();
     await user.type(piso, texto);
     await user.type(consorcio, id);
 
-    await user.click(validar);
+    await enviarFormulario(user);
 
-    expect(piso).toBeValid();
-    expect(consorcio).toBeValid();
-    const mensaje = await screen.findByRole("status");
-    expect(mensaje).toHaveTextContent(/datos válidos/i);
-    expect(mensaje).toHaveTextContent(/no se guard|sin guardar|guardado.*pendiente/i);
-    expect(piso).toHaveValue(texto);
-    expect(consorcio).toHaveValue(Number(id));
-    expect(window.location.pathname).toBe("/unidades/nueva");
+    await waitFor(() => expect(altasEnviadas()).toHaveLength(1));
+    comprobarEnvio(enviados);
+    await comprobarCreacion();
     expect(window.location.search).toBe(consulta);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("permite corregir un piso compuesto solo por espacios y volver a validar", async () => {
+  it("permite corregir un piso compuesto solo por espacios y enviar los datos válidos", async () => {
     const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(respuestaAlta({ piso_dpto: "PB C", consorcio_id: 2 }));
     abrirAlta();
-    const { piso, consorcio, validar } = campos();
+    const { piso, consorcio } = campos();
     await user.type(piso, "   ");
     await user.type(consorcio, "2");
-    await user.click(validar);
+    await enviarFormulario(user);
     expect(piso).toBeInvalid();
+    expect(fetchMock).not.toHaveBeenCalled();
 
     await user.clear(piso);
     await user.type(piso, "PB C");
-    await user.click(validar);
+    await enviarFormulario(user);
 
-    expect(piso).toBeValid();
-    expect(await screen.findByRole("status")).toHaveTextContent(/datos válidos/i);
-    expect(fetchMock).not.toHaveBeenCalled();
+    await waitFor(() => expect(altasEnviadas()).toHaveLength(1));
+    comprobarEnvio({ piso_dpto: "PB C", consorcio_id: 2 });
+    await comprobarCreacion();
   });
 
   it("vuelve al listado con la consulta original sin guardar el borrador", async () => {
@@ -199,8 +249,8 @@ describe("Alta navegable de Unidad Funcional", () => {
     await user.type(consorcio, "3");
     expect(fetchMock).not.toHaveBeenCalled();
     fetchMock.mockImplementation(async (input, options) => {
-      const url = new URL(String(input));
-      if (url.pathname !== "/unidades" || (options?.method ?? "GET") !== "GET") {
+      const url = new URL(String(input), window.location.origin);
+      if (url.pathname !== "/api/unidades" || (options?.method ?? "GET") !== "GET") {
         throw new Error(`Petición no prevista: ${url.href}`);
       }
       return Response.json({
@@ -218,13 +268,13 @@ describe("Alta navegable de Unidad Funcional", () => {
     expect(window.location.search).toBe(consulta);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [input, options] = fetchMock.mock.calls[0];
-    const url = new URL(String(input));
-    expect(url.pathname).toBe("/unidades");
+    const url = new URL(String(input), window.location.origin);
+    expect(url.pathname).toBe("/api/unidades");
     expect(Object.fromEntries(url.searchParams)).toEqual(Object.fromEntries(new URLSearchParams(consulta)));
     expect(options?.method ?? "GET").toBe("GET");
   });
 
-  it("valida con Enter sin hacer un envío nativo ni una petición de escritura", async () => {
+  it("permite guardar con Enter y conserva la consulta del listado", async () => {
     const user = userEvent.setup();
     abrirAlta(consulta);
     const { piso, consorcio } = campos();
@@ -233,9 +283,301 @@ describe("Alta navegable de Unidad Funcional", () => {
 
     await user.keyboard("{Enter}");
 
-    expect(await screen.findByRole("status")).toHaveTextContent(/datos válidos/i);
+    await waitFor(() => expect(altasEnviadas()).toHaveLength(1));
+    comprobarEnvio();
+    await comprobarCreacion();
+    expect(window.location.search).toBe(consulta);
+  });
+
+  it("muestra que está guardando y espera la respuesta de la API antes de confirmar el éxito", async () => {
+    const user = userEvent.setup();
+    let resolver!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
+    abrirAlta(consulta);
+    await completarFormulario(user);
+
+    await enviarFormulario(user);
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    expect(screen.getByRole("status")).toHaveTextContent(/guardando/i);
+    expect(screen.queryByText(/unidad funcional creada correctamente/i)).not.toBeInTheDocument();
+    comprobarBorrador();
+
+    await act(async () => { resolver(respuestaAlta()); });
+
+    await comprobarCreacion();
+  });
+
+  it("bloquea el botón y evita otro POST mientras el primer envío sigue pendiente", async () => {
+    const user = userEvent.setup();
+    let resolver!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
+    abrirAlta();
+    await completarFormulario(user);
+
+    await enviarFormulario(user);
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    const guardar = screen.getByRole("button", { name: /guardar unidad|guardando/i });
+    expect(guardar).toBeDisabled();
+    await user.click(guardar);
+    await user.keyboard("{Enter}");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await act(async () => { resolver(respuestaAlta()); });
+
+    await comprobarCreacion();
+    expect(altasEnviadas()).toHaveLength(1);
+  });
+
+  it("muestra el mensaje y los detalles de validación de la API sin perder el borrador", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(Response.json({ success: false, error: {
+      code: "VALIDATION_ERROR",
+      message: "Los datos enviados no son válidos",
+      details: [{ path: ["consorcio_id"], message: "El ID de consorcio debe ser un entero seguro positivo" }],
+    } }, { status: 400 }));
+    abrirAlta(consulta);
+    await completarFormulario(user);
+
+    await enviarFormulario(user);
+
+    const error = await screen.findByRole("alert");
+    expect(error).toHaveTextContent("Los datos enviados no son válidos");
+    expect(error).toHaveTextContent("El ID de consorcio debe ser un entero seguro positivo");
+    comprobarBorrador();
+    expect(screen.getByRole("button", { name: "Guardar unidad" })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { status: 404, code: "NOT_FOUND", message: "Consorcio no encontrado", consorcio: "999" },
+    { status: 500, code: "INTERNAL_SERVER_ERROR", message: "Error interno del servidor", consorcio: "2" },
+  ])("muestra el error HTTP $status y conserva los datos para corregirlos o reintentar", async ({ status, code, message, consorcio }) => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(Response.json({ success: false, error: { code, message } }, { status }));
+    abrirAlta(consulta);
+    await completarFormulario(user, consorcio);
+
+    await enviarFormulario(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(message);
+    comprobarBorrador(Number(consorcio));
+    expect(screen.getByRole("button", { name: "Guardar unidad" })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("muestra un error de conexión en español y mantiene el borrador", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    abrirAlta(consulta);
+    await completarFormulario(user);
+
+    await enviarFormulario(user);
+
+    const error = await screen.findByRole("alert");
+    expect(error).toHaveTextContent(/no se pudo (crear|guardar)/i);
+    expect(error).not.toHaveTextContent("Failed to fetch");
+    comprobarBorrador();
+    expect(screen.getByRole("button", { name: "Guardar unidad" })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("permite corregir el consorcio después de un 404 y guarda los datos corregidos", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(Response.json({ success: false, error: {
+      code: "NOT_FOUND", message: "Consorcio no encontrado",
+    } }, { status: 404 }));
+    abrirAlta(consulta);
+    await completarFormulario(user, "999");
+    await enviarFormulario(user);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Consorcio no encontrado");
+    comprobarBorrador(999);
+
+    await user.clear(campos().consorcio);
+    await user.type(campos().consorcio, "2");
+    await enviarFormulario(user);
+
+    await comprobarCreacion();
+    expect(altasEnviadas()).toHaveLength(2);
+    comprobarEnvio({ ...datos, consorcio_id: 999 });
+    comprobarEnvio(datos, 1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("permite reintentar el mismo borrador tras un fallo de red y retira el error al guardar", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    abrirAlta(consulta);
+    await completarFormulario(user);
+    await enviarFormulario(user);
+    expect(await screen.findByRole("alert")).toBeVisible();
+    comprobarBorrador();
+
+    await enviarFormulario(user);
+
+    await comprobarCreacion();
+    expect(altasEnviadas()).toHaveLength(2);
+    comprobarEnvio();
+    comprobarEnvio(datos, 1);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("muestra el error y conserva el borrador si el 201 no contiene una unidad válida", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: null }, { status: 201 }));
+    abrirAlta(consulta);
+    await completarFormulario(user);
+
+    await enviarFormulario(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/respuesta inválida/i);
+    comprobarBorrador();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("informa el fallo sin perder el borrador si la respuesta 201 no es JSON válido", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockResolvedValueOnce(new Response('{"success":true,"data":', {
+      status: 201, headers: { "Content-Type": "application/json" },
+    }));
+    abrirAlta(consulta);
+    await completarFormulario(user);
+
+    await enviarFormulario(user);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/no se pudo (crear|guardar)/i);
+    comprobarBorrador();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { id: 7, search: "" },
+    { id: 42, search: consulta },
+  ])("abre el detalle del ID $id devuelto al crear y vuelve a consultar el listado conservando su URL", async ({ id, search }) => {
+    const user = userEvent.setup();
+    const creada = { id, ...datos };
+    const page = search ? 2 : 1;
+    const limit = search ? 2 : 10;
+    fetchMock.mockImplementation(async (input, options) => {
+      const url = new URL(String(input), window.location.origin);
+      const metodo = options?.method ?? "GET";
+      if (url.pathname === "/api/unidades" && metodo === "POST") {
+        return Response.json({ success: true, data: creada }, { status: 201 });
+      }
+      if (url.pathname === `/api/unidades/${id}` && metodo === "GET") {
+        return Response.json({ success: true, data: creada });
+      }
+      if (url.pathname === "/api/unidades" && metodo === "GET") {
+        return Response.json({
+          success: true,
+          data: { data: [creada], meta: { page, limit, total: search ? 3 : 1, totalPages: page } },
+        });
+      }
+      throw new Error(`Petición no prevista: ${metodo} ${url.href}`);
+    });
+    abrirAlta(search);
+    await completarFormulario(user);
+
+    await enviarFormulario(user);
+
+    await comprobarCreacion(id);
+    const detalle = await screen.findByRole("region", { name: "Datos de la unidad funcional" });
+    for (const valor of [String(id), creada.piso_dpto, String(creada.consorcio_id)]) {
+      expect(within(detalle).getByText(valor, { exact: true })).toBeVisible();
+    }
+    expect(window.location.search).toBe(search);
+    expect(fetchMock.mock.calls.map(([input, options]) => `${options?.method ?? "GET"} ${new URL(String(input), window.location.origin).pathname}`))
+      .toEqual(["POST /api/unidades", `GET /api/unidades/${id}`]);
+    comprobarEnvio();
+    expect(screen.getByRole("link", { name: "Editar unidad" })).toHaveAttribute("href", `/unidades/${id}/editar${search}`);
+    const volver = screen.getByRole("link", { name: "Volver al listado" });
+    expect(volver).toHaveAttribute("href", `/unidades${search}`);
+
+    await user.click(volver);
+
+    const tabla = await screen.findByRole("table", { name: "Unidades funcionales" });
+    expect(within(tabla).getByRole("link", { name: creada.piso_dpto })).toBeVisible();
+    expect(window.location.pathname).toBe("/unidades");
+    expect(window.location.search).toBe(search);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const [input, options] = fetchMock.mock.calls[2];
+    const url = new URL(String(input), window.location.origin);
+    expect(url.pathname).toBe("/api/unidades");
+    expect(options?.method ?? "GET").toBe("GET");
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+      page: String(page), limit: String(limit), sortBy: "id", order: "asc",
+      ...Object.fromEntries(new URLSearchParams(search)),
+    });
+    expect(screen.queryByText("Unidad funcional creada correctamente.")).not.toBeInTheDocument();
+    expect(altasEnviadas()).toHaveLength(1);
+  });
+
+  it("permanece en Inicio si el POST responde exitosamente después de abandonar el alta", async () => {
+    const user = userEvent.setup();
+    let resolver!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
+    abrirAlta(consulta);
+    await completarFormulario(user);
+    await enviarFormulario(user);
+    await waitFor(() => expect(altasEnviadas()).toHaveLength(1));
+
+    await user.click(screen.getByRole("link", { name: "Inicio" }));
+
+    expect(window.location.pathname).toBe("/");
+    expect(screen.getByRole("heading", { name: "Civitas", level: 1 })).toBeVisible();
+
+    await act(async () => { resolver(respuestaAlta()); });
+
+    expect(window.location.pathname).toBe("/");
+    expect(screen.getByRole("heading", { name: "Civitas", level: 1 })).toBeVisible();
+    expect(screen.queryByText("Unidad funcional creada correctamente.")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    comprobarEnvio();
+  });
+
+  it.each([
+    { caso: "un éxito", respuesta: () => respuestaAlta() },
+    { caso: "un error", respuesta: () => Response.json({ success: false, error: {
+      code: "INTERNAL_SERVER_ERROR", message: "Error interno del servidor",
+    } }, { status: 500 }) },
+  ])("conserva el nuevo borrador y permite guardarlo si el POST anterior devuelve $caso", async ({ respuesta }) => {
+    const user = userEvent.setup();
+    let resolverAnterior!: (response: Response) => void;
+    fetchMock.mockReturnValueOnce(new Promise<Response>((resolve) => { resolverAnterior = resolve; }));
+    abrirAlta(consulta);
+    await completarFormulario(user);
+    await enviarFormulario(user);
+    await waitFor(() => expect(altasEnviadas()).toHaveLength(1));
+    await user.click(screen.getByRole("link", { name: "Inicio" }));
+
+    act(() => window.history.back());
+
+    const form = await screen.findByRole("form", { name: "Nueva unidad funcional" });
+    const piso = within(form).getByRole("textbox", { name: "Piso y departamento" });
+    const consorcio = within(form).getByRole("spinbutton", { name: "ID de consorcio" });
+    const nuevoBorrador = { piso_dpto: "Nuevo borrador", consorcio_id: 1 };
+    await user.type(piso, nuevoBorrador.piso_dpto);
+    await user.type(consorcio, String(nuevoBorrador.consorcio_id));
+
+    await act(async () => { resolverAnterior(respuesta()); });
+
     expect(window.location.pathname).toBe("/unidades/nueva");
     expect(window.location.search).toBe(consulta);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(screen.getByRole("form", { name: "Nueva unidad funcional" })).toBeVisible();
+    expect(piso).toHaveValue(nuevoBorrador.piso_dpto);
+    expect(consorcio).toHaveValue(nuevoBorrador.consorcio_id);
+    expect(screen.getByRole("button", { name: "Guardar unidad" })).toBeEnabled();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    await enviarFormulario(user);
+
+    await comprobarCreacion();
+    expect(altasEnviadas()).toHaveLength(2);
+    comprobarEnvio();
+    comprobarEnvio(nuevoBorrador, 1);
   });
 });

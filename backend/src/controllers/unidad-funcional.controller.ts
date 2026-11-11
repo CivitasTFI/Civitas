@@ -7,6 +7,61 @@ import { successResponse } from "../utils/http-response";
 export class UnidadFuncionalController {
   constructor(private service: UnidadFuncionalService) {}
 
+  crear = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const unidad = await this.service.crear(req.body);
+      res.status(201).json(successResponse(unidad));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  reemplazar = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const id = this.leerId(req.params.id);
+      const unidad = await this.service.reemplazar(id, req.body);
+      res.status(200).json(successResponse(unidad));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  actualizar = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const id = this.leerId(req.params.id);
+      const unidad = await this.service.actualizar(id, req.body);
+      res.status(200).json(successResponse(unidad));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  eliminar = async (
+    req: Request,
+    res: Response,
+    next: NextFunction
+  ): Promise<void> => {
+    try {
+      const id = this.leerId(req.params.id);
+      const unidad = await this.service.eliminar(id);
+      res.status(200).json(successResponse(unidad));
+    } catch (error) {
+      next(error);
+    }
+  };
+
   listar = async (
     req: Request,
     res: Response,
@@ -46,24 +101,28 @@ export class UnidadFuncionalController {
     next: NextFunction
   ): Promise<void> => {
     try {
-      const rawId = req.params.id;
-      const id = Number(rawId);
-
-      if (
-        typeof rawId !== "string" ||
-        !/^\d+$/.test(rawId) ||
-        !Number.isSafeInteger(id) ||
-        id <= 0
-      ) {
-        throw new AppError(400, "INVALID_ID", "El ID debe ser un entero seguro positivo");
-      }
-
+      const id = this.leerId(req.params.id);
       const unidad = await this.service.obtenerPorId(id);
       res.status(200).json(successResponse(unidad));
     } catch (error) {
       next(error);
     }
   };
+
+  private leerId(rawId: Request["params"]["id"]): number {
+    const id = Number(rawId);
+
+    if (
+      typeof rawId !== "string" ||
+      !/^\d+$/.test(rawId) ||
+      !Number.isSafeInteger(id) ||
+      id <= 0
+    ) {
+      throw new AppError(400, "INVALID_ID", "El ID debe ser un entero seguro positivo");
+    }
+
+    return id;
+  }
 
   private leerParametro(
     query: Request["query"],

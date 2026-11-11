@@ -11,11 +11,11 @@ describe("API de residentes", () => {
   const datos = { nombre: "Lucas", apellido: "Pérez", dni: "38123456", email: "lucas@example.com" };
 
   it("expone el listado y el detalle desde el router principal", async () => {
-    const lista = await request(app).get("/residentes").expect(200);
+    const lista = await request(app).get("/api/residentes").expect(200);
     expect(lista.body.success).toBe(true);
     expect(lista.body.data).toHaveLength(residentes.length);
     const persona = personas.find(({ id }) => id === residentes[0].persona_id)!;
-    const detalle = await request(app).get(`/residentes/00${persona.id}`).expect(200);
+    const detalle = await request(app).get(`/api/residentes/00${persona.id}`).expect(200);
     const { id, dni, ...resto } = persona;
     expect(detalle.body).toEqual({
       success: true,
@@ -24,30 +24,30 @@ describe("API de residentes", () => {
   });
 
   it("crea, actualiza y elimina manteniendo el formato compartido", async () => {
-    const creado = await request(app).post("/residentes").send(datos).expect(201);
+    const creado = await request(app).post("/api/residentes").send(datos).expect(201);
     const id = creado.body.data.personaId;
     expect(id).toBeGreaterThan(Math.max(...personas.map(({ id }) => id)));
     expect(creado.body.data).toMatchObject(datos);
-    const actualizado = await request(app).put(`/residentes/${id}`).send({ telefono: "123" }).expect(200);
+    const actualizado = await request(app).put(`/api/residentes/${id}`).send({ telefono: "123" }).expect(200);
     expect(actualizado.body.data).toMatchObject({ ...datos, personaId: id, telefono: "123" });
-    const eliminado = await request(app).delete(`/residentes/${id}`).expect(200);
+    const eliminado = await request(app).delete(`/api/residentes/${id}`).expect(200);
     expect(eliminado.body).toEqual({
       success: true, data: { message: "Residente eliminado correctamente." },
     });
-    await request(app).get(`/residentes/${id}`).expect(404);
+    await request(app).get(`/api/residentes/${id}`).expect(404);
   });
 
-  describe.each(["get", "put", "delete"] as const)("%s /residentes/:id", (metodo) => {
+  describe.each(["get", "put", "delete"] as const)("%s /api/residentes/:id", (metodo) => {
     it.each(["0", "-1", "1.5", "1abc", "abc", "9007199254740992", "1e0", "0x1", "+1", " 1 "])(
       "rechaza el ID inválido %s con INVALID_ID", async (id) => {
-        const respuesta = await request(app)[metodo](`/residentes/${encodeURIComponent(id)}`).send({}).expect(400);
+        const respuesta = await request(app)[metodo](`/api/residentes/${encodeURIComponent(id)}`).send({}).expect(400);
         expect(respuesta.body).toMatchObject({ success: false, error: { code: "INVALID_ID" } });
         expect(respuesta.body).not.toHaveProperty("data");
       }
     );
 
     it("devuelve NOT_FOUND para un ID válido inexistente", async () => {
-      const respuesta = await request(app)[metodo]("/residentes/9007199254740991").send({}).expect(404);
+      const respuesta = await request(app)[metodo]("/api/residentes/9007199254740991").send({}).expect(404);
       expect(respuesta.body).toEqual({
         success: false, error: { code: "NOT_FOUND", message: "Residente no encontrado" },
       });
@@ -57,7 +57,7 @@ describe("API de residentes", () => {
   describe.each(["post", "put"] as const)("validación de %s", (metodo) => {
     it.each([[], { nombre: " " }, { dni: 123 }, { telefono: null }, { email: {} }])(
       "rechaza el cuerpo inválido %j", async (body) => {
-        const respuesta = await request(app)[metodo](metodo === "post" ? "/residentes" : "/residentes/1")
+        const respuesta = await request(app)[metodo](metodo === "post" ? "/api/residentes" : "/api/residentes/1")
           .set("Content-Type", "application/json").send(JSON.stringify(body)).expect(400);
         expect(respuesta.body).toMatchObject({ success: false, error: { code: "INVALID_BODY" } });
         expect(respuesta.body).not.toHaveProperty("data");
@@ -68,7 +68,7 @@ describe("API de residentes", () => {
   it("no expone detalles internos ante un fallo inesperado", async () => {
     vi.spyOn(ResidenteService.prototype, "obtenerTodos").mockRejectedValue(new Error("dato privado"));
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const respuesta = await request(app).get("/residentes").expect(500);
+    const respuesta = await request(app).get("/api/residentes").expect(500);
     expect(respuesta.body).toEqual({
       success: false,
       error: { code: "INTERNAL_SERVER_ERROR", message: "Error interno del servidor" },

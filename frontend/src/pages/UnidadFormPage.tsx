@@ -1,24 +1,76 @@
-import { useEffect, useState, type SubmitEventHandler } from "react";
-import { Link, useLocation, useParams } from "react-router";
+import { useEffect, useRef, useState, type SubmitEventHandler } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
-import { obtenerUnidad, UnidadesApiError } from "../services/UnidadesApi.service";
+import { crearUnidad, obtenerUnidad, reemplazarUnidad, UnidadesApiError } from "../services/UnidadesApi.service";
 import type { UnidadFuncional } from "../types/UnidadFuncional.types";
 
 const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
+type EstadoGuardado =
+  | { estado: "listo" }
+  | { estado: "guardando" }
+  | { estado: "error"; mensaje: string };
+
+function obtenerMensajeErrorGuardado(error: unknown): string {
+  if (!(error instanceof UnidadesApiError)) {
+    return "No se pudo guardar la unidad funcional. Intentá nuevamente.";
+  }
+
+  const detalles = Array.isArray(error.details)
+    ? error.details.flatMap((detalle: unknown) =>
+      detalle !== null && typeof detalle === "object" &&
+      "message" in detalle && typeof detalle.message === "string"
+        ? [detalle.message]
+        : []
+    )
+    : [];
+  return [error.message, ...detalles].join(" ");
+}
+
 function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncional }) {
+  const navigate = useNavigate();
   const [piso, setPiso] = useState(unidad?.piso_dpto ?? "");
   const [consorcio, setConsorcio] = useState(String(unidad?.consorcio_id ?? ""));
-  const [validado, setValidado] = useState(false);
+  const [guardado, setGuardado] = useState<EstadoGuardado>({ estado: "listo" });
+  const envioEnCurso = useRef(false);
+  const formularioActivo = useRef(false);
+  const guardando = guardado.estado === "guardando";
 
-  const validar: SubmitEventHandler<HTMLFormElement> = (event) => {
-    setValidado(event.currentTarget.reportValidity());
+  useEffect(() => {
+    formularioActivo.current = true;
+    return () => {
+      formularioActivo.current = false;
+    };
+  }, []);
+
+  const enviar: SubmitEventHandler<HTMLFormElement> = async (event) => {
+    const esValido = event.currentTarget.reportValidity();
+    if (!esValido || envioEnCurso.current) return;
+
+    envioEnCurso.current = true;
+    setGuardado({ estado: "guardando" });
+    try {
+      const datos = { piso_dpto: piso, consorcio_id: Number(consorcio) };
+      const confirmada = unidad
+        ? await reemplazarUnidad(unidad.id, datos)
+        : await crearUnidad(datos);
+      if (!formularioActivo.current) return;
+      navigate({ pathname: `/unidades/${confirmada.id}`, search }, {
+        replace: true,
+        state: { unidadGuardada: { id: confirmada.id, operacion: unidad ? "edicion" : "alta" } },
+      });
+    } catch (error: unknown) {
+      if (!formularioActivo.current) return;
+      setGuardado({ estado: "error", mensaje: obtenerMensajeErrorGuardado(error) });
+    } finally {
+      envioEnCurso.current = false;
+    }
   };
 
   return (
     <FormLayout
       title={unidad ? "Editar unidad funcional" : "Nueva unidad funcional"}
-      onSubmit={validar}
+      onSubmit={enviar}
       actions={
         <>
           <Link
@@ -27,12 +79,16 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
           >
             {unidad ? "Cancelar" : "Volver al listado"}
           </Link>
-          <button type="submit">Validar datos</button>
+          <button type="submit" disabled={guardando} className="disabled:cursor-wait disabled:opacity-60">
+            {guardando ? "Guardando…" : unidad ? "Guardar cambios" : "Guardar unidad"}
+          </button>
         </>
       }
     >
       <p className="m-0 text-civitas-text-muted">
-        Podés completar y validar los datos. El guardado está pendiente de una próxima actualización.
+        {unidad
+          ? "Modificá los datos para actualizar la unidad funcional."
+          : "Completá los datos para crear una unidad funcional."}
       </p>
       <label>
         Piso y departamento
@@ -44,9 +100,10 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
           pattern={".*\\S.*"}
           title="Ingresá hasta 20 caracteres y al menos uno que no sea un espacio."
           value={piso}
+          disabled={guardando}
           onChange={(event) => {
             setPiso(event.currentTarget.value);
-            setValidado(false);
+            setGuardado({ estado: "listo" });
           }}
         />
       </label>
@@ -60,16 +117,18 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
           max={Number.MAX_SAFE_INTEGER}
           step={1}
           value={consorcio}
+          disabled={guardando}
           onChange={(event) => {
             setConsorcio(event.currentTarget.value);
-            setValidado(false);
+            setGuardado({ estado: "listo" });
           }}
         />
       </label>
-      {validado && (
-        <p role="status" className="m-0 text-civitas-text-muted">
-          Datos válidos. No se guardaron cambios.
-        </p>
+      {guardado.estado === "guardando" && (
+        <p role="status" className="m-0 text-civitas-text-muted">Guardando unidad…</p>
+      )}
+      {guardado.estado === "error" && (
+        <p role="alert" className="m-0">{guardado.mensaje}</p>
       )}
     </FormLayout>
   );

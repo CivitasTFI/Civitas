@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
+import type { UnidadFuncionalReferenciasRepository } from "../../src/repositories/unidad-funcional-referencias.repository";
 import type {
   UnidadFuncionalRepository,
   UnidadFuncionalQuery,
@@ -11,9 +12,18 @@ function crearContexto() {
   const repository = {
     findAll: vi.fn<UnidadFuncionalRepository["findAll"]>(),
     findById: vi.fn<UnidadFuncionalRepository["findById"]>(),
+    nextId: vi.fn<UnidadFuncionalRepository["nextId"]>(),
+    save: vi.fn<UnidadFuncionalRepository["save"]>(),
+    update: vi.fn<UnidadFuncionalRepository["update"]>(),
+    delete: vi.fn<UnidadFuncionalRepository["delete"]>(),
   } satisfies UnidadFuncionalRepository;
 
-  return { repository, service: new UnidadFuncionalService(repository) };
+  const referencias = {
+    existeConsorcio: vi.fn<UnidadFuncionalReferenciasRepository["existeConsorcio"]>(),
+    obtenerVinculos: vi.fn<UnidadFuncionalReferenciasRepository["obtenerVinculos"]>(),
+  } satisfies UnidadFuncionalReferenciasRepository;
+
+  return { repository, service: new UnidadFuncionalService(repository, referencias) };
 }
 
 describe("UnidadFuncionalService", () => {

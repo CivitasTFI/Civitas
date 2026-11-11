@@ -93,9 +93,9 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 
 - Se implementan las capas base de la entidad: `models/consorcio.model.ts`, `repositories/consorcio.repository.ts`, `repositories/mock-consorcio.repository.ts`, `services/consorcio.service.ts`, `controllers/consorcio.controller.ts` y `routes/consorcio.routes.ts`.
 - La interfaz `ConsorcioRepository` se define en `repositories/consorcio.repository.ts`, sin prefijo `I`. `MockConsorcioRepository` utiliza los fixtures JSON y la utilidad `mock-pagination.ts` para resolver las consultas en memoria.
-- El endpoint `GET /consorcios` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
+- El endpoint `GET /api/consorcios` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
 - Los parámetros de paginación, ordenamiento y filtrado son procesados correctamente.
-- El endpoint `GET /consorcios/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
+- El endpoint `GET /api/consorcios/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Homero Colombo.
 
@@ -117,9 +117,9 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 
 - Se implementan las capas base de la entidad: `models/unidad-funcional.model.ts`, `repositories/unidad-funcional.repository.ts`, `repositories/mock-unidad-funcional.repository.ts`, `services/unidad-funcional.service.ts`, `controllers/unidad-funcional.controller.ts` y `routes/unidad-funcional.routes.ts`.
 - La interfaz `UnidadFuncionalRepository` se define en `repositories/unidad-funcional.repository.ts`, sin prefijo `I`. `MockUnidadFuncionalRepository` utiliza los fixtures JSON y la utilidad `mock-pagination.ts` para resolver las consultas en memoria.
-- El endpoint `GET /unidades` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
+- El endpoint `GET /api/unidades` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
 - Los parámetros de paginación, ordenamiento y filtrado son procesados correctamente.
-- El endpoint `GET /unidades/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
+- El endpoint `GET /api/unidades/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Martín Alcaraz.
 
@@ -165,9 +165,9 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 
 - Se implementan las capas base de la entidad: `models/profesional.model.ts`, `repositories/profesional.repository.ts`, `repositories/mock-profesional.repository.ts`, `services/profesional.service.ts`, `controllers/profesional.controller.ts` y `routes/profesional.routes.ts`.
 - La interfaz `ProfesionalRepository` se define en `repositories/profesional.repository.ts`, sin prefijo `I`. `MockProfesionalRepository` utiliza los fixtures JSON y la utilidad `mock-pagination.ts` para resolver las consultas en memoria.
-- El endpoint `GET /profesionales` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
+- El endpoint `GET /api/profesionales` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
 - Los parámetros de paginación, ordenamiento y filtrado son procesados correctamente.
-- El endpoint `GET /profesionales/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
+- El endpoint `GET /api/profesionales/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Nicolás Espulef.
 
@@ -189,9 +189,9 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 
 - Se implementan las capas base de la entidad: `models/reclamo.model.ts`, `repositories/reclamo.repository.ts`, `repositories/mock-reclamo.repository.ts`, `services/reclamo.service.ts`, `controllers/reclamo.controller.ts` y `routes/reclamo.routes.ts`.
 - La interfaz `ReclamoRepository` se define en `repositories/reclamo.repository.ts`, sin prefijo `I`. `MockReclamoRepository` utiliza los fixtures JSON y la utilidad `mock-pagination.ts` para resolver las consultas en memoria.
-- El endpoint `GET /reclamos` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
+- El endpoint `GET /api/reclamos` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
 - Los parámetros de paginación, ordenamiento y filtrado son procesados correctamente.
-- El endpoint `GET /reclamos/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
+- El endpoint `GET /api/reclamos/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Federico Heinrich.
 
@@ -277,7 +277,7 @@ Implementar la pantalla de Home con accesos rápidos, el dashboard y las tarjeta
 ### 🎫 Integración Front/Back
 
 **Descripción**
-Configurar la variable `VITE_API_URL` por entorno y el cliente HTTP base para que el frontend consuma los endpoints mock del backend.
+Configurar el cliente HTTP con la base `/api` y los proxies de Vite y Nginx para que el frontend consuma los endpoints mock del backend desde su mismo origen.
 
 **Capa:** Frontend\
 **Story Points:** 3\
@@ -289,7 +289,7 @@ Configurar la variable `VITE_API_URL` por entorno y el cliente HTTP base para qu
 **Criterios de aceptación**
 
 - El cliente HTTP compartido sigue el formato `services/HttpClient.service.ts` y los servicios por entidad, `services/UnidadesApi.service.ts`; las funciones exportadas mantienen camelCase.
-- La variable `VITE_API_URL` está configurada y se puede cambiar por entorno (desarrollo/producción).
+- El frontend utiliza `/api` en ambos entornos. El destino se configura con `API_PROXY_TARGET` en Vite y con el proxy de Nginx en producción.
 - Existe un cliente HTTP base (axios, fetch wrapper, etc.) reutilizable para todas las peticiones.
 - El frontend puede realizar peticiones al backend mock y recibir las respuestas correctamente.
 - Los errores de red se manejan de forma centralizada y muestran feedback al usuario.
@@ -334,10 +334,10 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 **Criterios de aceptación**
 
 - Las pantallas siguen el formato `pages/ConsorciosPage.tsx`, `pages/ConsorcioDetailPage.tsx` y `pages/ConsorcioFormPage.tsx`; las consultas se ubican en `services/ConsorciosApi.service.ts` y los tipos en `types/Consorcio.types.ts`.
-- El listado consume el endpoint `GET /consorcios` y renderiza los datos mock.
+- El listado consume el endpoint `GET /api/consorcios` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
-- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /consorcios/:id`.
+- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /api/consorcios/:id`.
 - Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
 - La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
 - Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
@@ -360,10 +360,10 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 **Criterios de aceptación**
 
 - Las pantallas siguen el formato `pages/UnidadesPage.tsx`, `pages/UnidadDetailPage.tsx` y `pages/UnidadFormPage.tsx`; las consultas se ubican en `services/UnidadesApi.service.ts` y los tipos en `types/UnidadFuncional.types.ts`.
-- El listado consume el endpoint `GET /unidades` y renderiza los datos mock.
+- El listado consume el endpoint `GET /api/unidades` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
-- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /unidades/:id`.
+- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /api/unidades/:id`.
 - Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
 - La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
 - Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
@@ -412,10 +412,10 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 **Criterios de aceptación**
 
 - Las pantallas siguen el formato `pages/ProfesionalesPage.tsx`, `pages/ProfesionalDetailPage.tsx` y `pages/ProfesionalFormPage.tsx`; las consultas se ubican en `services/ProfesionalesApi.service.ts` y los tipos en `types/Profesional.types.ts`.
-- El listado consume el endpoint `GET /profesionales` y renderiza los datos mock.
+- El listado consume el endpoint `GET /api/profesionales` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
-- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /profesionales/:id`.
+- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /api/profesionales/:id`.
 - Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
 - La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
 - Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
@@ -438,10 +438,10 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 **Criterios de aceptación**
 
 - Las pantallas siguen el formato `pages/ReclamosPage.tsx`, `pages/ReclamoDetailPage.tsx` y `pages/ReclamoFormPage.tsx`; las consultas se ubican en `services/ReclamosApi.service.ts` y los tipos en `types/Reclamo.types.ts`.
-- El listado consume el endpoint `GET /reclamos` y renderiza los datos mock.
+- El listado consume el endpoint `GET /api/reclamos` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
-- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /reclamos/:id`.
+- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /api/reclamos/:id`.
 - Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
 - La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
 - Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
@@ -474,9 +474,9 @@ La tarjeta también incluye conectar los formularios creados en S2 a los endpoin
 - Se definen los esquemas de validación con Zod para creación y edición en `validators/consorcio.schema.ts`.
 - `MockConsorcioRepository` implementa los métodos de persistencia en memoria (`save`, `update`, `delete`).
 - `ConsorcioService` implementa las reglas de negocio para alta, edición y baja.
-- El endpoint `POST /consorcios` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
-- El endpoint `PUT/PATCH /consorcios/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
-- El endpoint `DELETE /consorcios/:id` da de baja en el repositorio mock y responde `200 OK`.
+- El endpoint `POST /api/consorcios` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
+- El endpoint `PUT/PATCH /api/consorcios/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
+- El endpoint `DELETE /api/consorcios/:id` da de baja en el repositorio mock y responde `200 OK`.
 - Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
 - Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
 - Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
@@ -505,9 +505,9 @@ La tarjeta también incluye conectar los formularios creados en S2 a los endpoin
 - Se definen los esquemas de validación con Zod para creación y edición en `validators/unidad-funcional.schema.ts`.
 - `MockUnidadFuncionalRepository` implementa los métodos de persistencia en memoria (`save`, `update`, `delete`).
 - `UnidadFuncionalService` implementa las reglas de negocio para alta, edición y baja.
-- El endpoint `POST /unidades` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
-- El endpoint `PUT/PATCH /unidades/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
-- El endpoint `DELETE /unidades/:id` da de baja en el repositorio mock y responde `200 OK`.
+- El endpoint `POST /api/unidades` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
+- El endpoint `PUT/PATCH /api/unidades/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
+- El endpoint `DELETE /api/unidades/:id` da de baja en el repositorio mock y responde `200 OK`.
 - Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
 - Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
 - Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
@@ -567,9 +567,9 @@ La tarjeta también incluye conectar los formularios creados en S2 a los endpoin
 - Se definen los esquemas de validación con Zod para creación y edición en `validators/profesional.schema.ts`.
 - `MockProfesionalRepository` implementa los métodos de persistencia en memoria (`save`, `update`, `delete`).
 - `ProfesionalService` implementa las reglas de negocio para alta, edición y baja.
-- El endpoint `POST /profesionales` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
-- El endpoint `PUT/PATCH /profesionales/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
-- El endpoint `DELETE /profesionales/:id` da de baja en el repositorio mock y responde `200 OK`.
+- El endpoint `POST /api/profesionales` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
+- El endpoint `PUT/PATCH /api/profesionales/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
+- El endpoint `DELETE /api/profesionales/:id` da de baja en el repositorio mock y responde `200 OK`.
 - Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
 - Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
 - Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
@@ -598,9 +598,9 @@ La tarjeta también incluye conectar los formularios creados en S2 a los endpoin
 - Se definen los esquemas de validación con Zod para creación y edición en `validators/reclamo.schema.ts`.
 - `MockReclamoRepository` implementa los métodos de persistencia en memoria (`save`, `update`, `delete`).
 - `ReclamoService` implementa las reglas de negocio para alta, edición y baja.
-- El endpoint `POST /reclamos` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
-- El endpoint `PUT/PATCH /reclamos/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
-- El endpoint `DELETE /reclamos/:id` da de baja en el repositorio mock y responde `200 OK`.
+- El endpoint `POST /api/reclamos` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
+- El endpoint `PUT/PATCH /api/reclamos/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
+- El endpoint `DELETE /api/reclamos/:id` da de baja en el repositorio mock y responde `200 OK`.
 - Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
 - Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
 - Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.

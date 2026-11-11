@@ -27,11 +27,11 @@ describe("listarUnidades", () => {
     vi.unstubAllEnvs();
   });
 
-  it("consulta por GET el backend local y devuelve el resultado paginado sin el envoltorio HTTP", async () => {
+  it("consulta por GET /api y devuelve el resultado paginado sin el envoltorio HTTP", async () => {
     const resultado = await listarUnidades();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(urlSolicitada().href).toBe("http://localhost:3000/unidades");
+    expect(String(fetchMock.mock.calls[0][0])).toBe("/api/unidades");
     expect(fetchMock.mock.calls[0][1]?.method ?? "GET").toBe("GET");
     expect(resultado).toEqual(pagina);
   });
@@ -57,8 +57,8 @@ describe("listarUnidades", () => {
     });
 
     const url = urlSolicitada();
-    expect(url.origin).toBe("http://localhost:3000");
-    expect(url.pathname).toBe("/unidades");
+    expect(url.origin).toBe("http://localhost:5173");
+    expect(url.pathname).toBe("/api/unidades");
     expect(Object.fromEntries(url.searchParams)).toEqual({
       page: "2",
       limit: "2",
@@ -76,38 +76,19 @@ describe("listarUnidades", () => {
     expect(urlSolicitada().search).toBe("");
   });
 
-  it.each([
-    { base: "http://localhost:4000", destino: "http://localhost:4000/unidades" },
-    { base: "https://api.example.com/api/", destino: "https://api.example.com/api/unidades" },
-  ])("respeta VITE_API_URL=$base y une correctamente la ruta", async ({ base, destino }) => {
-    vi.stubEnv("VITE_API_URL", base);
+  it.each([undefined, "", "https://api.example.com/api/"])(
+    "mantiene el mismo origen aunque exista VITE_API_URL=%s", async (base) => {
+      vi.stubEnv("VITE_API_URL", base);
 
-    await listarUnidades();
+      await listarUnidades();
 
-    expect(urlSolicitada().href).toBe(destino);
-  });
+      expect(String(fetchMock.mock.calls[0][0])).toBe("/api/unidades");
+    }
+  );
 
-  it("admite una base relativa configurada para el proxy de Nginx", async () => {
-    vi.stubEnv("VITE_API_URL", "/api/");
-
-    await listarUnidades();
-
-    expect(urlSolicitada().pathname).toBe("/api/unidades");
-  });
-
-  it("usa /api como base predeterminada en producción", async () => {
+  it("conserva /api como base en producción", async () => {
     vi.stubEnv("DEV", false);
     vi.stubEnv("PROD", true);
-
-    await listarUnidades();
-
-    expect(String(fetchMock.mock.calls[0][0])).toBe("/api/unidades");
-  });
-
-  it("usa el valor predeterminado de producción si VITE_API_URL está vacía", async () => {
-    vi.stubEnv("DEV", false);
-    vi.stubEnv("PROD", true);
-    vi.stubEnv("VITE_API_URL", "");
 
     await listarUnidades();
 

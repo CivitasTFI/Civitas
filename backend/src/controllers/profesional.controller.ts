@@ -1,6 +1,9 @@
 import type { NextFunction, Request, Response } from "express";
 import type { ProfesionalService } from "../services/profesional.service";
+import { AppError } from "../utils/app.error";
 import { successResponse } from "../utils/http-response";
+
+const maximoPorPagina = 100;
 
 export class ProfesionalController {
     constructor(private readonly profesionalService: ProfesionalService) {}
@@ -12,8 +15,8 @@ export class ProfesionalController {
     ): Promise<void> => {
         try {
             const result = await this.profesionalService.obtenerTodos({
-                page: Number(req.query.page) || 1,
-                limit: Number(req.query.limit) || 10,
+                page: this.leerEnteroPaginacion(req.query, "page", 1),
+                limit: this.leerEnteroPaginacion(req.query, "limit", 10),
             });
             res.status(200).json(
                 successResponse({
@@ -39,4 +42,44 @@ export class ProfesionalController {
             next(error);
         }
     };
+
+    private leerEnteroPaginacion(
+        query: Request["query"],
+        nombre: "page" | "limit",
+        predeterminado: number,
+    ): number {
+        const valor = query[nombre];
+
+        if (
+            Object.keys(query).some((clave) => clave.startsWith(`${nombre}[`)) ||
+            (valor !== undefined && typeof valor !== "string")
+        ) {
+            throw new AppError(
+                400,
+                "INVALID_QUERY",
+                `El parámetro ${nombre} debe tener un único valor de texto`,
+            );
+        }
+
+        if (valor === undefined) return predeterminado;
+
+        const numero = Number(valor);
+        if (!/^\d+$/.test(valor) || !Number.isSafeInteger(numero) || numero <= 0) {
+            throw new AppError(
+                400,
+                "INVALID_QUERY",
+                `El parámetro ${nombre} debe ser un entero seguro positivo`,
+            );
+        }
+
+        if (nombre === "limit" && numero > maximoPorPagina) {
+            throw new AppError(
+                400,
+                "INVALID_QUERY",
+                `El parámetro limit no debe superar ${maximoPorPagina}`,
+            );
+        }
+
+        return numero;
+    }
 }

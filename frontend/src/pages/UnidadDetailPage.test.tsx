@@ -37,7 +37,6 @@ describe("Detalle de Unidad Funcional", () => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    vi.stubEnv("VITE_API_URL", undefined);
     fetchMock.mockReset();
     fetchMock.mockImplementation(async () => respuestaDetalle());
     vi.stubGlobal("fetch", fetchMock);
@@ -70,7 +69,7 @@ describe("Detalle de Unidad Funcional", () => {
     await screen.findByText(unidad.piso_dpto, { exact: true });
     comprobarDatos(unidad);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(String(fetchMock.mock.calls[0][0])).toBe(`http://localhost:3000/unidades/${unidad.id}`);
+    expect(String(fetchMock.mock.calls[0][0])).toBe(`/api/unidades/${unidad.id}`);
     expect(fetchMock.mock.calls[0][1]?.method ?? "GET").toBe("GET");
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
@@ -122,8 +121,8 @@ describe("Detalle de Unidad Funcional", () => {
     comprobarDatos(unidadB);
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls.map(([url]) => String(url))).toEqual([
-      "http://localhost:3000/unidades/7",
-      "http://localhost:3000/unidades/7",
+      "/api/unidades/7",
+      "/api/unidades/7",
     ]);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
@@ -145,9 +144,9 @@ describe("Detalle de Unidad Funcional", () => {
   it("regresa al listado conservando filtros, paginación y ordenamiento en la URL y la consulta HTTP", async () => {
     const user = userEvent.setup();
     fetchMock.mockImplementation(async (input) => {
-      const url = new URL(String(input));
-      if (url.pathname === "/unidades/7") return respuestaDetalle();
-      if (url.pathname === "/unidades") return Response.json({
+      const url = new URL(String(input), window.location.origin);
+      if (url.pathname === "/api/unidades/7") return respuestaDetalle();
+      if (url.pathname === "/api/unidades") return Response.json({
         success: true,
         data: { data: [], meta: { page: 2, limit: 2, total: 0, totalPages: 0 } },
       });
@@ -162,8 +161,8 @@ describe("Detalle de Unidad Funcional", () => {
     expect(window.location.pathname).toBe("/unidades");
     expect(window.location.search).toBe(consulta);
     expect(fetchMock).toHaveBeenCalledTimes(2);
-    const url = new URL(String(fetchMock.mock.calls[1][0]));
-    expect(url.pathname).toBe("/unidades");
+    const url = new URL(String(fetchMock.mock.calls[1][0]), window.location.origin);
+    expect(url.pathname).toBe("/api/unidades");
     expect(Object.fromEntries(url.searchParams)).toEqual(Object.fromEntries(new URLSearchParams(consulta)));
   });
 
@@ -213,8 +212,8 @@ describe("Detalle de Unidad Funcional", () => {
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
     expect(window.location.pathname).toBe("/unidades/7");
     expect(signalAnterior?.aborted).toBe(true);
-    expect(fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual([
-      "/unidades/12", "/unidades/7",
+    expect(fetchMock.mock.calls.map(([url]) => new URL(String(url), window.location.origin).pathname)).toEqual([
+      "/api/unidades/12", "/api/unidades/7",
     ]);
     await act(async () => resolverActual(respuestaDetalle(unidadB)));
     expect(await screen.findByText(unidadB.piso_dpto, { exact: true })).toBeVisible();
