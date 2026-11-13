@@ -38,12 +38,12 @@ Aplicar las [convenciones de nombres de la guía de contribución](../CONTRIBUTI
 **Descripción**
 Diseñar el modelo entidad-relación de las 5 entidades del prototipo (Consorcios, Unidades Funcionales, Residentes, Profesionales, Reclamos), sus relaciones y los atributos JSON que definirán la estructura de los mocks. Co-implementado por Martín y Matías.
 
-**Capa:** Backend\
-**Story Points:** 3\
-**Implementador:** Martín Alcaraz / Matías Oviedo\
-**Revisor:** Homero Colombo\
-**Prerrequisito:** Entidades propuestas definidas\
-**Plazo estimado:** 20/10 al 26/10\
+**Capa:** Backend
+**Story Points:** 3
+**Implementador:** Martín Alcaraz / Matías Oviedo
+**Revisor:** Homero Colombo
+**Prerrequisito:** Entidades propuestas definidas
+**Plazo estimado:** 20/10 al 26/10
 
 **Criterios de aceptación**
 
@@ -60,12 +60,12 @@ Diseñar el modelo entidad-relación de las 5 entidades del prototipo (Consorcio
 **Descripción**
 Crear los archivos JSON con datos de ejemplo para cada entidad en `src/mocks/` (basados en los campos del Diagrama ER) y una función/helper reutilizable de paginación y búsqueda en memoria (`src/utils/mock-pagination.ts`). Este helper será consumido por los repositorios en memoria (`Mock<Entidad>Repository`) de cada integrante para resolver los listados y búsquedas sin base de datos, según la Guía de Arquitectura (`docs/arquitectura-backend.md` y `docs/mock-api-helper.md`). Co-implementado por Matías y Martín.
 
-**Capa:** Backend\
-**Story Points:** 2\
-**Implementador:** Matías Oviedo / Martín Alcaraz\
-**Revisor:** Homero Colombo\
-**Prerrequisito:** Diagrama ER\
-**Plazo estimado:** 24/10 al 26/10\
+**Capa:** Backend
+**Story Points:** 2
+**Implementador:** Matías Oviedo / Martín Alcaraz
+**Revisor:** Homero Colombo
+**Prerrequisito:** Diagrama ER
+**Plazo estimado:** 24/10 al 26/10
 
 **Criterios de aceptación**
 
@@ -82,12 +82,12 @@ Crear los archivos JSON con datos de ejemplo para cada entidad en `src/mocks/` (
 **Descripción**
 Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Repositorio Mock, Servicio, Controlador y Rutas) y los endpoints `GET` de listado (con estructura paginada, ordenada y filtrada mock) y `GET` por ID para la entidad Consorcios, según la guía `docs/arquitectura-backend.md`.
 
-**Capa:** Backend\
-**Story Points:** 3\
-**Implementador:** Federico Heinrich\
-**Revisor:** Homero Colombo\
-**Prerrequisito:** Mock API + Diagrama ER\
-**Plazo estimado:** 26/10 al 29/10\
+**Capa:** Backend
+**Story Points:** 3
+**Implementador:** Federico Heinrich
+**Revisor:** Homero Colombo
+**Prerrequisito:** Mock API + Diagrama ER
+**Plazo estimado:** 26/10 al 29/10
 
 **Criterios de aceptación**
 
@@ -106,12 +106,12 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 **Descripción**
 Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Repositorio Mock, Servicio, Controlador y Rutas) y los endpoints `GET` de listado (con estructura paginada, ordenada y filtrada mock) y `GET` por ID para la entidad Unidades Funcionales, según la guía `docs/arquitectura-backend.md`.
 
-**Capa:** Backend\
-**Story Points:** 3\
-**Implementador:** Homero Colombo\
-**Revisor:** Martín Alcaraz\
-**Prerrequisito:** Mock API + Diagrama ER\
-**Plazo estimado:** 26/10 al 29/10\
+**Capa:** Backend
+**Story Points:** 3
+**Implementador:** Homero Colombo
+**Revisor:** Martín Alcaraz
+**Prerrequisito:** Mock API + Diagrama ER
+**Plazo estimado:** 26/10 al 29/10
 
 **Criterios de aceptación**
 
@@ -130,12 +130,12 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 **Descripción**
 Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Repositorio Mock, Servicio, Controlador y Rutas) y los endpoints `GET` de listado (con estructura paginada, ordenada y filtrada mock) y `GET` por ID para la entidad Residentes, según la guía `docs/arquitectura-backend.md`.
 
-**Capa:** Backend\
-**Story Points:** 3\
-**Implementador:** Martín Alcaraz\
-**Revisor:** Matías Oviedo\
-**Prerrequisito:** Mock API + Diagrama ER\
-**Plazo estimado:** 26/10 al 29/10\
+**Capa:** Backend
+**Story Points:** 3
+**Implementador:** Martín Alcaraz
+**Revisor:** Matías Oviedo
+**Prerrequisito:** Mock API + Diagrama ER
+**Plazo estimado:** 26/10 al 29/10
 
 **Criterios de aceptación**
 
@@ -154,12 +154,12 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 **Descripción**
 Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Repositorio Mock, Servicio, Controlador y Rutas) y los endpoints `GET` de listado (con estructura paginada, ordenada y filtrada mock) y `GET` por ID para la entidad Profesionales, según la guía `docs/arquitectura-backend.md`.
 
-**Capa:** Backend\
-**Story Points:** 3\
-**Implementador:** Matías Oviedo\
-**Revisor:** Nicolás Espulef\
-**Prerrequisito:** Mock API + Diagrama ER\
-**Plazo estimado:** 26/10 al 29/10\
+**Capa:** Backend
+**Story Points:** 3
+**Implementador:** Matías Oviedo
+**Revisor:** Nicolás Espulef
+**Prerrequisito:** Mock API + Diagrama ER
+**Plazo estimado:** 26/10 al 29/10
 
 **Criterios de aceptación**
 
@@ -178,12 +178,12 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 **Descripción**
 Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Repositorio Mock, Servicio, Controlador y Rutas) y los endpoints `GET` de listado (con estructura paginada, ordenada y filtrada mock) y `GET` por ID para la entidad Reclamos, según la guía `docs/arquitectura-backend.md`.
 
-**Capa:** Backend\
-**Story Points:** 3\
-**Implementador:** Nicolás Espulef\
-**Revisor:** Federico Heinrich\
-**Prerrequisito:** Mock API + Diagrama ER\
-**Plazo estimado:** 26/10 al 29/10\
+**Capa:** Backend
+**Story Points:** 3
+**Implementador:** Nicolás Espulef
+**Revisor:** Federico Heinrich
+**Prerrequisito:** Mock API + Diagrama ER
+**Plazo estimado:** 26/10 al 29/10
 
 **Criterios de aceptación**
 
@@ -208,12 +208,12 @@ El alcance de las tarjetas UI de este sprint incluye listados, filtros, paginaci
 **Descripción**
 Construir la estructura global del frontend: header, footer, menú de navegación, pantalla de perfil, configuración de ruteo y layout base reutilizable de tabla y formulario. Incluye el diseño del logo de Civitas.
 
-**Capa:** Frontend\
-**Story Points:** 3\
-**Implementador:** Federico Heinrich\
-**Revisor:** Homero Colombo\
-**Prerrequisito:** Ninguno (se trabaja en paralelo al Diagrama ER)\
-**Plazo estimado:** 21/10 al 25/10\
+**Capa:** Frontend
+**Story Points:** 3
+**Implementador:** Federico Heinrich
+**Revisor:** Homero Colombo
+**Prerrequisito:** Ninguno (se trabaja en paralelo al Diagrama ER)
+**Plazo estimado:** 21/10 al 25/10
 
 **Criterios de aceptación**
 
@@ -232,12 +232,12 @@ Construir la estructura global del frontend: header, footer, menú de navegació
 **Descripción**
 Crear las pantallas navegables de login, registro y recuperación de contraseña con flujo simulado (sin sesión criptográfica real).
 
-**Capa:** Frontend\
-**Story Points:** 3\
-**Implementador:** Homero Colombo\
-**Revisor:** Martín Alcaraz\
-**Prerrequisito:** Shell Frontend\
-**Plazo estimado:** 25/10 al 28/10\
+**Capa:** Frontend
+**Story Points:** 3
+**Implementador:** Homero Colombo
+**Revisor:** Martín Alcaraz
+**Prerrequisito:** Shell Frontend
+**Plazo estimado:** 25/10 al 28/10
 
 **Criterios de aceptación**
 
@@ -256,12 +256,12 @@ Crear las pantallas navegables de login, registro y recuperación de contraseña
 **Descripción**
 Implementar la pantalla de Home con accesos rápidos, el dashboard y las tarjetas de estadísticas con datos mock.
 
-**Capa:** Frontend\
-**Story Points:** 3\
-**Implementador:** Martín Alcaraz\
-**Revisor:** Matías Oviedo\
-**Prerrequisito:** Shell Frontend\
-**Plazo estimado:** 28/10 al 30/10\
+**Capa:** Frontend
+**Story Points:** 3
+**Implementador:** Martín Alcaraz
+**Revisor:** Matías Oviedo
+**Prerrequisito:** Shell Frontend
+**Plazo estimado:** 28/10 al 30/10
 
 **Criterios de aceptación**
 
@@ -279,12 +279,12 @@ Implementar la pantalla de Home con accesos rápidos, el dashboard y las tarjeta
 **Descripción**
 Configurar el cliente HTTP con la base `/api` y los proxies de Vite y Nginx para que el frontend consuma los endpoints mock del backend desde su mismo origen.
 
-**Capa:** Frontend\
-**Story Points:** 3\
-**Implementador:** Matías Oviedo\
-**Revisor:** Nicolás Espulef\
-**Prerrequisito:** Shell Frontend + APIs del Sprint 1\
-**Plazo estimado:** 28/10 al 30/10\
+**Capa:** Frontend
+**Story Points:** 3
+**Implementador:** Matías Oviedo
+**Revisor:** Nicolás Espulef
+**Prerrequisito:** Shell Frontend + APIs del Sprint 1
+**Plazo estimado:** 28/10 al 30/10
 
 **Criterios de aceptación**
 
@@ -302,12 +302,12 @@ Configurar el cliente HTTP con la base `/api` y los proxies de Vite y Nginx para
 **Descripción**
 Desplegar el frontend, configurar el linter y verificar la conexión CORS con el backend desplegado.
 
-**Capa:** Frontend\
-**Story Points:** 3\
-**Implementador:** Nicolás Espulef\
-**Revisor:** Federico Heinrich\
-**Prerrequisito:** Integración Front/Back\
-**Plazo estimado:** 30/10 al 31/10\
+**Capa:** Frontend
+**Story Points:** 3
+**Implementador:** Nicolás Espulef
+**Revisor:** Federico Heinrich
+**Prerrequisito:** Integración Front/Back
+**Plazo estimado:** 30/10 al 31/10
 
 **Criterios de aceptación**
 
@@ -324,12 +324,12 @@ Desplegar el frontend, configurar el linter y verificar la conexión CORS con el
 **Descripción**
 Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Consorcios, conectadas a los endpoints GET de la API mock. Los formularios permiten validar el borrador; el envío y guardado se integran en S3.
 
-**Capa:** Frontend\
-**Story Points:** 5\
-**Implementador:** Federico Heinrich\
-**Revisor:** Homero Colombo\
-**Prerrequisito:** API Consorcios + Shell Frontend\
-**Plazo estimado:** 31/10 al 12/11\
+**Capa:** Frontend
+**Story Points:** 5
+**Implementador:** Federico Heinrich
+**Revisor:** Homero Colombo
+**Prerrequisito:** API Consorcios + Shell Frontend
+**Plazo estimado:** 31/10 al 12/11
 
 **Criterios de aceptación**
 
@@ -350,12 +350,12 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 **Descripción**
 Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Unidades Funcionales, conectadas a los endpoints GET de la API mock. Los formularios permiten validar el borrador; el envío y guardado se integran en S3.
 
-**Capa:** Frontend\
-**Story Points:** 5\
-**Implementador:** Homero Colombo\
-**Revisor:** Martín Alcaraz\
-**Prerrequisito:** API Unidades + Shell Frontend\
-**Plazo estimado:** 31/10 al 12/11\
+**Capa:** Frontend
+**Story Points:** 5
+**Implementador:** Homero Colombo
+**Revisor:** Martín Alcaraz
+**Prerrequisito:** API Unidades + Shell Frontend
+**Plazo estimado:** 31/10 al 12/11
 
 **Criterios de aceptación**
 
@@ -376,12 +376,12 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 **Descripción**
 Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Residentes, conectadas a los endpoints GET de la API mock. Los formularios permiten validar el borrador; el envío y guardado se integran en S3.
 
-**Capa:** Frontend\
-**Story Points:** 5\
-**Implementador:** Martín Alcaraz\
-**Revisor:** Matías Oviedo\
-**Prerrequisito:** API Residentes + Shell Frontend\
-**Plazo estimado:** 31/10 al 12/11\
+**Capa:** Frontend
+**Story Points:** 5
+**Implementador:** Martín Alcaraz
+**Revisor:** Matías Oviedo
+**Prerrequisito:** API Residentes + Shell Frontend
+**Plazo estimado:** 31/10 al 12/11
 
 **Criterios de aceptación**
 
@@ -402,12 +402,12 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 **Descripción**
 Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Profesionales, conectadas a los endpoints GET de la API mock. Los formularios permiten validar el borrador; el envío y guardado se integran en S3.
 
-**Capa:** Frontend\
-**Story Points:** 5\
-**Implementador:** Matías Oviedo\
-**Revisor:** Nicolás Espulef\
-**Prerrequisito:** API Profesionales + Shell Frontend\
-**Plazo estimado:** 31/10 al 12/11\
+**Capa:** Frontend
+**Story Points:** 5
+**Implementador:** Matías Oviedo
+**Revisor:** Nicolás Espulef
+**Prerrequisito:** API Profesionales + Shell Frontend
+**Plazo estimado:** 31/10 al 12/11
 
 **Criterios de aceptación**
 
@@ -428,12 +428,12 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 **Descripción**
 Construir las pantallas de listado, búsqueda, paginado, detalle y formulario navegable de Reclamos, conectadas a los endpoints GET de la API mock. Los formularios permiten validar el borrador; el envío y guardado se integran en S3.
 
-**Capa:** Frontend\
-**Story Points:** 5\
-**Implementador:** Nicolás Espulef\
-**Revisor:** Federico Heinrich\
-**Prerrequisito:** API Reclamos + Shell Frontend\
-**Plazo estimado:** 31/10 al 12/11\
+**Capa:** Frontend
+**Story Points:** 5
+**Implementador:** Nicolás Espulef
+**Revisor:** Federico Heinrich
+**Prerrequisito:** API Reclamos + Shell Frontend
+**Plazo estimado:** 31/10 al 12/11
 
 **Criterios de aceptación**
 
@@ -462,12 +462,12 @@ Implementar los esquemas de validación Zod (`src/validators/consorcio.schema.ts
 
 La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
 
-**Capa:** Backend/Frontend\
-**Story Points:** 2\
-**Implementador:** Federico Heinrich\
-**Revisor:** Homero Colombo\
-**Prerrequisito:** API Consorcios + UI Consorcios\
-**Plazo estimado:** 13/11 al 18/11\
+**Capa:** Backend/Frontend
+**Story Points:** 2
+**Implementador:** Federico Heinrich
+**Revisor:** Homero Colombo
+**Prerrequisito:** API Consorcios + UI Consorcios
+**Plazo estimado:** 13/11 al 18/11
 
 **Criterios de aceptación**
 
@@ -493,12 +493,12 @@ Implementar los esquemas de validación Zod (`src/validators/unidad-funcional.sc
 
 La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
 
-**Capa:** Backend/Frontend\
-**Story Points:** 2\
-**Implementador:** Homero Colombo\
-**Revisor:** Martín Alcaraz\
-**Prerrequisito:** API Unidades + UI Unidades\
-**Plazo estimado:** 13/11 al 18/11\
+**Capa:** Backend/Frontend
+**Story Points:** 2
+**Implementador:** Homero Colombo
+**Revisor:** Martín Alcaraz
+**Prerrequisito:** API Unidades + UI Unidades
+**Plazo estimado:** 13/11 al 18/11
 
 **Criterios de aceptación**
 
@@ -524,12 +524,12 @@ Implementar los esquemas de validación Zod (`src/validators/residente.schema.ts
 
 La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
 
-**Capa:** Backend/Frontend\
-**Story Points:** 2\
-**Implementador:** Martín Alcaraz\
-**Revisor:** Matías Oviedo\
-**Prerrequisito:** API Residentes + UI Residentes\
-**Plazo estimado:** 13/11 al 18/11\
+**Capa:** Backend/Frontend
+**Story Points:** 2
+**Implementador:** Martín Alcaraz
+**Revisor:** Matías Oviedo
+**Prerrequisito:** API Residentes + UI Residentes
+**Plazo estimado:** 13/11 al 18/11
 
 **Criterios de aceptación**
 
@@ -555,12 +555,12 @@ Implementar los esquemas de validación Zod (`src/validators/profesional.schema.
 
 La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
 
-**Capa:** Backend/Frontend\
-**Story Points:** 2\
-**Implementador:** Matías Oviedo\
-**Revisor:** Nicolás Espulef\
-**Prerrequisito:** API Profesionales + UI Profesionales\
-**Plazo estimado:** 13/11 al 18/11\
+**Capa:** Backend/Frontend
+**Story Points:** 2
+**Implementador:** Matías Oviedo
+**Revisor:** Nicolás Espulef
+**Prerrequisito:** API Profesionales + UI Profesionales
+**Plazo estimado:** 13/11 al 18/11
 
 **Criterios de aceptación**
 
@@ -586,12 +586,12 @@ Implementar los esquemas de validación Zod (`src/validators/reclamo.schema.ts`)
 
 La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
 
-**Capa:** Backend/Frontend\
-**Story Points:** 2\
-**Implementador:** Nicolás Espulef\
-**Revisor:** Federico Heinrich\
-**Prerrequisito:** API Reclamos + UI Reclamos\
-**Plazo estimado:** 13/11 al 18/11\
+**Capa:** Backend/Frontend
+**Story Points:** 2
+**Implementador:** Nicolás Espulef
+**Revisor:** Federico Heinrich
+**Prerrequisito:** API Reclamos + UI Reclamos
+**Plazo estimado:** 13/11 al 18/11
 
 **Criterios de aceptación**
 
@@ -619,12 +619,12 @@ La tarjeta también incluye conectar los formularios creados en S2 a los endpoin
 **Descripción**
 Realizar las pruebas de navegabilidad, listado, filtros, paginado, detalle, respuestas mock CRUD e integración de la vertical completa de Consorcios.
 
-**Capa:** QA\
-**Story Points:** 2\
-**Implementador:** Federico Heinrich\
-**Revisor:** Homero Colombo\
-**Prerrequisito:** Slice completa de Consorcios\
-**Plazo estimado:** 24/11 al 27/11\
+**Capa:** QA
+**Story Points:** 2
+**Implementador:** Federico Heinrich
+**Revisor:** Homero Colombo
+**Prerrequisito:** Slice completa de Consorcios
+**Plazo estimado:** 24/11 al 27/11
 
 **Criterios de aceptación**
 
@@ -642,12 +642,12 @@ Realizar las pruebas de navegabilidad, listado, filtros, paginado, detalle, resp
 **Descripción**
 Realizar las pruebas de navegabilidad, listado, filtros, paginado, detalle, respuestas mock CRUD e integración de la vertical completa de Unidades Funcionales.
 
-**Capa:** QA\
-**Story Points:** 2\
-**Implementador:** Homero Colombo\
-**Revisor:** Martín Alcaraz\
-**Prerrequisito:** Slice completa de Unidades\
-**Plazo estimado:** 24/11 al 27/11\
+**Capa:** QA
+**Story Points:** 2
+**Implementador:** Homero Colombo
+**Revisor:** Martín Alcaraz
+**Prerrequisito:** Slice completa de Unidades
+**Plazo estimado:** 24/11 al 27/11
 
 **Criterios de aceptación**
 
@@ -665,12 +665,12 @@ Realizar las pruebas de navegabilidad, listado, filtros, paginado, detalle, resp
 **Descripción**
 Realizar las pruebas de navegabilidad, listado, filtros, paginado, detalle, respuestas mock CRUD e integración de la vertical completa de Residentes.
 
-**Capa:** QA\
-**Story Points:** 2\
-**Implementador:** Martín Alcaraz\
-**Revisor:** Matías Oviedo\
-**Prerrequisito:** Slice completa de Residentes\
-**Plazo estimado:** 24/11 al 27/11\
+**Capa:** QA
+**Story Points:** 2
+**Implementador:** Martín Alcaraz
+**Revisor:** Matías Oviedo
+**Prerrequisito:** Slice completa de Residentes
+**Plazo estimado:** 24/11 al 27/11
 
 **Criterios de aceptación**
 
@@ -688,12 +688,12 @@ Realizar las pruebas de navegabilidad, listado, filtros, paginado, detalle, resp
 **Descripción**
 Realizar las pruebas de navegabilidad, listado, filtros, paginado, detalle, respuestas mock CRUD e integración de la vertical completa de Profesionales.
 
-**Capa:** QA\
-**Story Points:** 2\
-**Implementador:** Matías Oviedo\
-**Revisor:** Nicolás Espulef\
-**Prerrequisito:** Slice completa de Profesionales\
-**Plazo estimado:** 24/11 al 27/11\
+**Capa:** QA
+**Story Points:** 2
+**Implementador:** Matías Oviedo
+**Revisor:** Nicolás Espulef
+**Prerrequisito:** Slice completa de Profesionales
+**Plazo estimado:** 24/11 al 27/11
 
 **Criterios de aceptación**
 
@@ -711,12 +711,12 @@ Realizar las pruebas de navegabilidad, listado, filtros, paginado, detalle, resp
 **Descripción**
 Realizar las pruebas de navegabilidad, listado, filtros, paginado, detalle, respuestas mock CRUD e integración de la vertical completa de Reclamos.
 
-**Capa:** QA\
-**Story Points:** 2\
-**Implementador:** Nicolás Espulef\
-**Revisor:** Federico Heinrich\
-**Prerrequisito:** Slice completa de Reclamos\
-**Plazo estimado:** 24/11 al 27/11\
+**Capa:** QA
+**Story Points:** 2
+**Implementador:** Nicolás Espulef
+**Revisor:** Federico Heinrich
+**Prerrequisito:** Slice completa de Reclamos
+**Plazo estimado:** 24/11 al 27/11
 
 **Criterios de aceptación**
 
@@ -734,12 +734,12 @@ Realizar las pruebas de navegabilidad, listado, filtros, paginado, detalle, resp
 **Descripción**
 Documentar las instrucciones de instalación y ejecución del frontend y backend, y referenciar la arquitectura limpia y mock del proyecto según `docs/arquitectura-backend.md`.
 
-**Capa:** Docs\
-**Story Points:** 2\
-**Implementador:** Federico Heinrich\
-**Revisor:** Homero Colombo\
-**Prerrequisito:** Deploy estable de Front y Back\
-**Plazo estimado:** 27/11 al 29/11\
+**Capa:** Docs
+**Story Points:** 2
+**Implementador:** Federico Heinrich
+**Revisor:** Homero Colombo
+**Prerrequisito:** Deploy estable de Front y Back
+**Plazo estimado:** 27/11 al 29/11
 
 **Criterios de aceptación**
 
@@ -757,12 +757,12 @@ Documentar las instrucciones de instalación y ejecución del frontend y backend
 **Descripción**
 Verificar las ramas, commits individuales, perfiles identificables y la trazabilidad completa en el tablero de tickets.
 
-**Capa:** QA\
-**Story Points:** 1\
-**Implementador:** Homero Colombo\
-**Revisor:** Martín Alcaraz\
-**Prerrequisito:** Trabajo individual de todos los integrantes\
-**Plazo estimado:** 27/11 al 29/11\
+**Capa:** QA
+**Story Points:** 1
+**Implementador:** Homero Colombo
+**Revisor:** Martín Alcaraz
+**Prerrequisito:** Trabajo individual de todos los integrantes
+**Plazo estimado:** 27/11 al 29/11
 
 **Criterios de aceptación**
 
@@ -780,12 +780,12 @@ Verificar las ramas, commits individuales, perfiles identificables y la trazabil
 **Descripción**
 Crear y exportar la colección completa de Postman en formato JSON con las pruebas a todos los endpoints mock de las cinco entidades.
 
-**Capa:** QA/Docs\
-**Story Points:** 2\
-**Implementador:** Martín Alcaraz\
-**Revisor:** Matías Oviedo\
-**Prerrequisito:** APIs terminadas\
-**Plazo estimado:** 27/11 al 29/11\
+**Capa:** QA/Docs
+**Story Points:** 2
+**Implementador:** Martín Alcaraz
+**Revisor:** Matías Oviedo
+**Prerrequisito:** APIs terminadas
+**Plazo estimado:** 27/11 al 29/11
 
 **Criterios de aceptación**
 
@@ -802,12 +802,12 @@ Crear y exportar la colección completa de Postman en formato JSON con las prueb
 **Descripción**
 Verificación final de deploy, tablero actualizado, variables `.env`/`.env.example`, Diagrama ER, evidencias y checklist completo de entrega.
 
-**Capa:** QA/Docs\
-**Story Points:** 2\
-**Implementador:** Nicolás Espulef\
-**Revisor:** Federico Heinrich\
-**Prerrequisito:** Todo lo anterior\
-**Plazo estimado:** 29/11 al 30/11\
+**Capa:** QA/Docs
+**Story Points:** 2
+**Implementador:** Nicolás Espulef
+**Revisor:** Federico Heinrich
+**Prerrequisito:** Todo lo anterior
+**Plazo estimado:** 29/11 al 30/11
 
 **Criterios de aceptación**
 
@@ -833,12 +833,12 @@ Verificación final de deploy, tablero actualizado, variables `.env`/`.env.examp
 **Descripción**
 Implementar el botón y la simulación de exportación PDF/XLSX mock para la entidad Consorcios.
 
-**Capa:** Frontend\
-**Story Points:** 1\
-**Implementador:** Federico Heinrich\
-**Revisor:** Homero Colombo\
-**Prerrequisito:** UI Consorcios\
-**Plazo estimado:** Fase 2 (Post-30/11)\
+**Capa:** Frontend
+**Story Points:** 1
+**Implementador:** Federico Heinrich
+**Revisor:** Homero Colombo
+**Prerrequisito:** UI Consorcios
+**Plazo estimado:** Fase 2 (Post-30/11)
 
 **Criterios de aceptación**
 
@@ -854,12 +854,12 @@ Implementar el botón y la simulación de exportación PDF/XLSX mock para la ent
 **Descripción**
 Implementar el botón y la simulación de exportación PDF/XLSX mock para la entidad Unidades Funcionales.
 
-**Capa:** Frontend\
-**Story Points:** 1\
-**Implementador:** Homero Colombo\
-**Revisor:** Martín Alcaraz\
-**Prerrequisito:** UI Unidades\
-**Plazo estimado:** Fase 2 (Post-30/11)\
+**Capa:** Frontend
+**Story Points:** 1
+**Implementador:** Homero Colombo
+**Revisor:** Martín Alcaraz
+**Prerrequisito:** UI Unidades
+**Plazo estimado:** Fase 2 (Post-30/11)
 
 **Criterios de aceptación**
 
@@ -875,12 +875,12 @@ Implementar el botón y la simulación de exportación PDF/XLSX mock para la ent
 **Descripción**
 Implementar el botón y la simulación de exportación PDF/XLSX mock para la entidad Residentes.
 
-**Capa:** Frontend\
-**Story Points:** 1\
-**Implementador:** Martín Alcaraz\
-**Revisor:** Matías Oviedo\
-**Prerrequisito:** UI Residentes\
-**Plazo estimado:** Fase 2 (Post-30/11)\
+**Capa:** Frontend
+**Story Points:** 1
+**Implementador:** Martín Alcaraz
+**Revisor:** Matías Oviedo
+**Prerrequisito:** UI Residentes
+**Plazo estimado:** Fase 2 (Post-30/11)
 
 **Criterios de aceptación**
 
@@ -896,12 +896,12 @@ Implementar el botón y la simulación de exportación PDF/XLSX mock para la ent
 **Descripción**
 Implementar el botón y la simulación de exportación PDF/XLSX mock para la entidad Profesionales.
 
-**Capa:** Frontend\
-**Story Points:** 1\
-**Implementador:** Matías Oviedo\
-**Revisor:** Nicolás Espulef\
-**Prerrequisito:** UI Profesionales\
-**Plazo estimado:** Fase 2 (Post-30/11)\
+**Capa:** Frontend
+**Story Points:** 1
+**Implementador:** Matías Oviedo
+**Revisor:** Nicolás Espulef
+**Prerrequisito:** UI Profesionales
+**Plazo estimado:** Fase 2 (Post-30/11)
 
 **Criterios de aceptación**
 
@@ -917,12 +917,12 @@ Implementar el botón y la simulación de exportación PDF/XLSX mock para la ent
 **Descripción**
 Implementar el botón y la simulación de exportación PDF/XLSX mock para la entidad Reclamos.
 
-**Capa:** Frontend\
-**Story Points:** 1\
-**Implementador:** Nicolás Espulef\
-**Revisor:** Federico Heinrich\
-**Prerrequisito:** UI Reclamos\
-**Plazo estimado:** Fase 2 (Post-30/11)\
+**Capa:** Frontend
+**Story Points:** 1
+**Implementador:** Nicolás Espulef
+**Revisor:** Federico Heinrich
+**Prerrequisito:** UI Reclamos
+**Plazo estimado:** Fase 2 (Post-30/11)
 
 **Criterios de aceptación**
 
