@@ -10,19 +10,17 @@ import {
   reemplazarUnidadSchema,
 } from "../validators/unidad-funcional.schema";
 
-export default function crearUnidadRouter() {
-  const repository = new MockUnidadFuncionalRepository();
-  const referencias = new MockUnidadFuncionalReferenciasRepository();
-  const service = new UnidadFuncionalService(repository, referencias);
-  const controller = new UnidadFuncionalController(service);
-  const router = Router();
+export const unidadFuncionalRepository = new MockUnidadFuncionalRepository();
+const referencias = new MockUnidadFuncionalReferenciasRepository();
+const service = new UnidadFuncionalService(unidadFuncionalRepository, referencias);
+const controller = new UnidadFuncionalController(service);
+const router = Router();
 
-  router.get("/", controller.listar);
-  router.get("/:id", controller.obtenerPorId);
-  router.post("/", validateBody(crearUnidadSchema), controller.crear);
-  router.put("/:id", validateBody(reemplazarUnidadSchema), controller.reemplazar);
-  router.patch("/:id", validateBody(actualizarUnidadSchema), controller.actualizar);
-  router.delete("/:id", controller.eliminar);
+router.get("/", controller.listar);
+router.get("/:id", controller.obtenerPorId);
+router.post("/", validateBody(crearUnidadSchema), controller.crear);
+router.put("/:id", validateBody(reemplazarUnidadSchema), controller.reemplazar);
+router.patch("/:id", validateBody(actualizarUnidadSchema), controller.actualizar);
+router.delete("/:id", controller.eliminar);
 
-  return router;
-}
+export default router;

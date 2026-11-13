@@ -9,10 +9,18 @@ import type {
 } from "./unidad-funcional.repository";
 
 export class MockUnidadFuncionalRepository implements UnidadFuncionalRepository {
-  private readonly items: UnidadFuncional[] = unidades.map(
-    (datos) => new UnidadFuncional(datos)
-  );
+  private readonly items: UnidadFuncional[] = [];
   private ultimoId = Math.max(0, ...this.items.map((unidad) => unidad.id));
+
+  constructor() {
+    this.reset();
+  }
+
+  reset(): void {
+    this.items.length = 0;
+    this.items.push(...unidades.map((datos) => new UnidadFuncional(datos)));
+    this.ultimoId = Math.max(0, ...this.items.map((unidad) => unidad.id));
+  }
 
   async findAll({
     page = 1,
