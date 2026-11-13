@@ -59,7 +59,7 @@ describe("API de residentes", () => {
       "rechaza el cuerpo inválido %j", async (body) => {
         const respuesta = await request(app)[metodo](metodo === "post" ? "/api/residentes" : "/api/residentes/1")
           .set("Content-Type", "application/json").send(JSON.stringify(body)).expect(400);
-        expect(respuesta.body).toMatchObject({ success: false, error: { code: "INVALID_BODY" } });
+        expect(respuesta.body).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
         expect(respuesta.body).not.toHaveProperty("data");
       }
     );
