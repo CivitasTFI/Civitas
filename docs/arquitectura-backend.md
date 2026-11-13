@@ -88,7 +88,7 @@ Petición del Frontend (JSON)
 
 ## 3. El viaje de una petición: Flujo completo paso a paso
 
-El siguiente flujo ilustra la creación de un consorcio en memoria. Actualmente la API implementa el CRUD de Unidades Funcionales, el [CRUD de Residentes](residentes-docs.md) y las rutas de consulta y alta de Consorcios.
+El siguiente flujo ilustra la creación de un consorcio en memoria. Actualmente la API implementa el CRUD de Unidades Funcionales, el [CRUD de Residentes](residentes-docs.md) y las rutas paginadas de consulta y alta de Consorcios.
 
 El formulario enviaría `POST http://localhost:3000/api/consorcios` con:
 

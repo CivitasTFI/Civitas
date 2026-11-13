@@ -104,6 +104,12 @@ Los IDs nuevos se reservan de forma creciente a partir del mayor ID del fixture;
 
 Reiniciar el proceso, recrear el contenedor o recargar el servidor con `tsx watch` restaura los registros originales y la secuencia inicial. La persistencia real queda para una etapa posterior.
 
+## Contrato de Consorcios
+
+El endpoint `GET /api/consorcios` devuelve los consorcios mock con el mismo envoltorio paginado que el resto de la API. Acepta `page`, `limit`, `sortBy` (`id` o `numero`), `order` (`asc` o `desc`) y filtros parciales por `nombre`, `calle` y `ciudad`. Los filtros se aplican antes de ordenar y paginar; las búsquedas no distinguen mayúsculas y minúsculas.
+
+`GET /api/consorcios/:id` devuelve el consorcio solicitado dentro de `data`, o `404 NOT_FOUND` si no existe. Los IDs inválidos y los parámetros de consulta no admitidos responden `400` con código `INVALID_ID` o `INVALID_QUERY`, respectivamente. El repositorio mock utiliza los fixtures y mantiene los cambios en memoria hasta reiniciar el proceso.
+
 ### Validación de los cuerpos
 
 Enviar los cuerpos de POST, PUT y PATCH como JSON con `Content-Type: application/json`.
