@@ -6,13 +6,13 @@ import { validateBody } from "../middlewares/validate-body.middleware";
 
 // 👇 FASE 1: Usamos el Mock para la entrega del 30/11
 import { MockConsorcioRepository } from "../repositories/mock-consorcio.repository";
-const repository = new MockConsorcioRepository();
+export const consorcioRepository = new MockConsorcioRepository();
 
 // 👇 FASE 2: Para conectar PostgreSQL en el futuro, SOLO cambiamos esa línea por:
 // import { PrismaConsorcioRepository } from "../repositories/prisma-consorcio.repository";
 // const repository = new PrismaConsorcioRepository();
 
-const service = new ConsorcioService(repository);
+const service = new ConsorcioService(consorcioRepository);
 const controller = new ConsorcioController(service);
 
 const router = Router();
