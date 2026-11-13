@@ -4,6 +4,7 @@ import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/mock-unidad-funcional-referencias.repository";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
+import { unidadFuncionalRepository } from "../../src/routes/unidad-funcional.routes";
 import type { UnidadFuncional } from "../../src/types/entities/unidad-funcional.types";
 import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades-http";
 
@@ -18,7 +19,10 @@ async function crearUnidadLibre(app: ReturnType<typeof crearApp>): Promise<Unida
 describe("DELETE /api/unidades/:id", () => {
   let app: ReturnType<typeof crearApp>;
 
-  beforeEach(() => { app = crearApp(); });
+  beforeEach(() => {
+    unidadFuncionalRepository.reset();
+    app = crearApp();
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it("elimina una unidad sin vínculos sin requerir body y responde 200 con el formato unificado", async () => {
@@ -198,7 +202,7 @@ describe("DELETE /api/unidades/:id", () => {
     },
   );
 
-  it("aísla las bajas entre aplicaciones sin modificar los fixtures ni la unidad de otra instancia", async () => {
+  it("comparte las bajas entre aplicaciones sin modificar los fixtures", async () => {
     const originales = structuredClone(unidades);
     const creada = await crearUnidadLibre(app);
     const otraApp = crearApp();
@@ -206,9 +210,8 @@ describe("DELETE /api/unidades/:id", () => {
 
     await request(app).delete(`/api/unidades/${creada.id}`).expect(200);
 
-    await comprobarListadoInicial(app);
-    const detalleEnOtraApp = await request(otraApp).get(`/api/unidades/${creadaEnOtraApp.id}`).expect(200);
-    expect(detalleEnOtraApp.body).toEqual({ success: true, data: creadaEnOtraApp });
+    await request(otraApp).get(`/api/unidades/${creada.id}`).expect(404);
+    await request(app).get(`/api/unidades/${creadaEnOtraApp.id}`).expect(200);
     const otroListado = await request(otraApp).get("/api/unidades").expect(200);
     expect(otroListado.body.data.meta.total).toBe(unidades.length + 1);
     expect(unidades).toEqual(originales);

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
+import { unidadFuncionalRepository } from "../../src/routes/unidad-funcional.routes";
 import type { ActualizarUnidadInput } from "../../src/validators/unidad-funcional.schema";
 import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades-http";
 
@@ -20,7 +21,10 @@ function actualizarUnidad(
 describe("PATCH /api/unidades/:id", () => {
   let app: ReturnType<typeof crearApp>;
 
-  beforeEach(() => { app = crearApp(); });
+  beforeEach(() => {
+    unidadFuncionalRepository.reset();
+    app = crearApp();
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it.each([
@@ -217,13 +221,14 @@ describe("PATCH /api/unidades/:id", () => {
     await comprobarRechazoSinCambios(app);
   });
 
-  it("mantiene las actualizaciones parciales aisladas entre aplicaciones sin modificar los fixtures", async () => {
+  it("comparte las actualizaciones parciales entre aplicaciones sin modificar los fixtures", async () => {
     const originales = structuredClone(unidades);
 
-    await actualizarUnidad(app, { piso_dpto: "PB D" });
+    const actualizada = await actualizarUnidad(app, { piso_dpto: "PB D" });
     const otraApp = crearApp();
 
-    await comprobarListadoInicial(otraApp);
+    const detalle = await request(otraApp).get(`/api/unidades/${actualizada.body.data.id}`).expect(200);
+    expect(detalle.body).toEqual(actualizada.body);
     expect(unidades).toEqual(originales);
   });
 });
