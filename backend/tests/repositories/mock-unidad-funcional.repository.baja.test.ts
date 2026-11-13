@@ -4,6 +4,7 @@ import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
 
 const ultimoId = Math.max(...unidades.map((unidad) => unidad.id));
+const datosNuevos = { piso_dpto: "PB D", consorcio_id: 2 };
 
 describe("MockUnidadFuncionalRepository: delete en memoria", () => {
   it.each(unidades)("elimina solo la unidad $id y devuelve su modelo completo", async (datos) => {
@@ -26,7 +27,8 @@ describe("MockUnidadFuncionalRepository: delete en memoria", () => {
     await expect(repository.delete(ultimoId + 100)).resolves.toBeNull();
 
     await expect(repository.findAll()).resolves.toEqual(antes);
-    await expect(repository.nextId()).resolves.toBe(ultimoId + 1);
+    const siguiente = await repository.save(datosNuevos);
+    expect(siguiente.id).toBe(ultimoId + 1);
   });
 
   it("actualiza los totales y las páginas conservando el orden de los registros restantes", async () => {
@@ -66,22 +68,18 @@ describe("MockUnidadFuncionalRepository: delete en memoria", () => {
 
   it("elimina una unidad recién creada sin reutilizar su ID en el alta siguiente", async () => {
     const repository = new MockUnidadFuncionalRepository();
-    const id = await repository.nextId();
-    const creada = new UnidadFuncional({ id, piso_dpto: "PB D", consorcio_id: 2 });
-    await repository.save(creada);
+    const creada = await repository.save({ piso_dpto: "PB D", consorcio_id: 2 });
 
-    await expect(repository.delete(id)).resolves.toEqual(creada);
+    await expect(repository.delete(creada.id)).resolves.toEqual(creada);
 
-    await expect(repository.findById(id)).resolves.toBeNull();
+    await expect(repository.findById(creada.id)).resolves.toBeNull();
     const listado = await repository.findAll();
     expect(listado.data).toEqual(unidades);
     expect(listado.meta.total).toBe(unidades.length);
-    const siguienteId = await repository.nextId();
-    expect(siguienteId).toBe(id + 1);
-    const siguiente = new UnidadFuncional({ id: siguienteId, piso_dpto: "PB E", consorcio_id: 1 });
-    await repository.save(siguiente);
-    await expect(repository.findById(siguienteId)).resolves.toEqual(siguiente);
-    await expect(repository.findById(id)).resolves.toBeNull();
+    const siguiente = await repository.save({ piso_dpto: "PB E", consorcio_id: 1 });
+    expect(siguiente.id).toBe(creada.id + 1);
+    await expect(repository.findById(siguiente.id)).resolves.toEqual(siguiente);
+    await expect(repository.findById(creada.id)).resolves.toBeNull();
   });
 
   it("devuelve la versión actualizada de la unidad al eliminarla", async () => {
@@ -108,14 +106,13 @@ describe("MockUnidadFuncionalRepository: delete en memoria", () => {
     await expect(repository.findById(id)).resolves.toBeNull();
   });
 
-  it("conserva las reservas previas de IDs al eliminar la unidad con el mayor ID existente", async () => {
+  it("conserva la secuencia de IDs al eliminar la unidad con el mayor ID existente", async () => {
     const repository = new MockUnidadFuncionalRepository();
-    const reservado = await repository.nextId();
 
     await repository.delete(ultimoId);
 
-    await expect(repository.nextId()).resolves.toBe(reservado + 1);
-    await expect(repository.findById(reservado)).resolves.toBeNull();
+    const siguiente = await repository.save(datosNuevos);
+    expect(siguiente.id).toBe(ultimoId + 1);
     await expect(repository.findById(ultimoId)).resolves.toBeNull();
   });
 
@@ -148,6 +145,7 @@ describe("MockUnidadFuncionalRepository: delete en memoria", () => {
       data: [],
       meta: { page: 1, limit: 10, total: 0, totalPages: 0 },
     });
-    await expect(repository.nextId()).resolves.toBe(ultimoId + 1);
+    const siguiente = await repository.save(datosNuevos);
+    expect(siguiente.id).toBe(ultimoId + 1);
   });
 });

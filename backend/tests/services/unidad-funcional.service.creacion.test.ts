@@ -21,8 +21,9 @@ function crearContexto() {
   const repository = {
     findAll: vi.fn<UnidadFuncionalRepository["findAll"]>(),
     findById: vi.fn<UnidadFuncionalRepository["findById"]>(),
-    nextId: vi.fn<UnidadFuncionalRepository["nextId"]>().mockResolvedValue(42),
-    save: vi.fn<UnidadFuncionalRepository["save"]>().mockImplementation(async (unidad) => unidad),
+    save: vi.fn<UnidadFuncionalRepository["save"]>().mockImplementation(async (datos) =>
+      new UnidadFuncional({ id: 42, ...datos })
+    ),
     update: vi.fn<UnidadFuncionalRepository["update"]>(),
     delete: vi.fn<UnidadFuncionalRepository["delete"]>(),
   } satisfies UnidadFuncionalRepository;
@@ -32,7 +33,7 @@ function crearContexto() {
 }
 
 describe("UnidadFuncionalService: creación", () => {
-  it.each([1, 2])("crea un modelo con el ID reservado cuando existe el consorcio %s", async (consorcio_id) => {
+  it.each([1, 2])("crea y guarda la unidad en el repositorio cuando existe el consorcio %s", async (consorcio_id) => {
     const { repository, referencias, service } = crearContexto();
     const datos = { ...datosNuevos, consorcio_id };
     const guardada = new UnidadFuncional({ id: 42, ...datos });
@@ -41,15 +42,11 @@ describe("UnidadFuncionalService: creación", () => {
     const resultado = await service.crear(datos);
 
     expect(referencias.existeConsorcio).toHaveBeenCalledExactlyOnceWith(consorcio_id);
-    expect(repository.nextId).toHaveBeenCalledExactlyOnceWith();
-    expect(repository.save).toHaveBeenCalledTimes(1);
-    const [modelo] = repository.save.mock.calls[0];
-    expect(modelo).toBeInstanceOf(UnidadFuncional);
-    expect(modelo).toEqual(guardada);
+    expect(repository.save).toHaveBeenCalledExactlyOnceWith(datos);
     expect(resultado).toBe(guardada);
   });
 
-  it("rechaza un consorcio inexistente con 404 sin reservar un ID ni guardar", async () => {
+  it("rechaza un consorcio inexistente con 404 sin guardar en el repositorio", async () => {
     const { repository, referencias, service } = crearContexto();
     referencias.existeConsorcio.mockResolvedValue(false);
 
@@ -62,18 +59,16 @@ describe("UnidadFuncionalService: creación", () => {
       message: "Consorcio no encontrado",
     });
     expect(referencias.existeConsorcio).toHaveBeenCalledExactlyOnceWith(999);
-    expect(repository.nextId).not.toHaveBeenCalled();
     expect(repository.save).not.toHaveBeenCalled();
   });
 
-  it.each(["consorcio", "reserva", "guardado"] as const)(
+  it.each(["consorcio", "guardado"] as const)(
     "propaga un fallo de %s y detiene los pasos posteriores del alta",
     async (etapa) => {
       const { repository, referencias, service } = crearContexto();
       const error = new Error(`Fallo de ${etapa}`);
       const operaciones = {
         consorcio: referencias.existeConsorcio,
-        reserva: repository.nextId,
         guardado: repository.save,
       };
       operaciones[etapa].mockRejectedValue(error);
@@ -82,9 +77,6 @@ describe("UnidadFuncionalService: creación", () => {
 
       expect(referencias.existeConsorcio).toHaveBeenCalledExactlyOnceWith(datosNuevos.consorcio_id);
       if (etapa === "consorcio") {
-        expect(repository.nextId).not.toHaveBeenCalled();
-      }
-      if (etapa !== "guardado") {
         expect(repository.save).not.toHaveBeenCalled();
       }
     },

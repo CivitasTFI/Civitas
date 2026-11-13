@@ -82,7 +82,7 @@ Los archivos de la entidad dentro de `backend/src/` son:
 | Archivo | Responsabilidad |
 | --- | --- |
 | `models/unidad-funcional.model.ts` | Modelo de dominio puro, con sus atributos y validaciones básicas. |
-| `repositories/unidad-funcional.repository.ts` | Contrato asíncrono de consulta, reserva de ID (`nextId`) y persistencia (`save`, `update`, `delete`), sin dependencias de Express. |
+| `repositories/unidad-funcional.repository.ts` | Contrato asíncrono de consulta y persistencia (`save`, `update`, `delete`), sin dependencias de Express. |
 | `repositories/mock-unidad-funcional.repository.ts` | Inicialización desde el fixture, estado y secuencia de IDs por instancia, consultas con `paginateMock` y `findMockByKey`, y escrituras en el array en memoria. |
 | `repositories/unidad-funcional-referencias.repository.ts` | Contrato de consulta de consorcios y vínculos con residentes y reclamos. |
 | `repositories/mock-unidad-funcional-referencias.repository.ts` | Consulta de solo lectura a los fixtures de consorcios, residentes-unidades y reclamos. |

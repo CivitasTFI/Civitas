@@ -4,6 +4,7 @@ import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
 
 const ultimoId = Math.max(...unidades.map((unidad) => unidad.id));
+const datosNuevos = { piso_dpto: "PB D", consorcio_id: 2 };
 const datosEditados = { piso_dpto: "PB D", consorcio_id: 2 };
 
 function crearUnidadEditada(id = unidades[0].id): UnidadFuncional {
@@ -62,19 +63,19 @@ describe("MockUnidadFuncionalRepository: update en memoria", () => {
 
   it("también actualiza una unidad creada mediante save sin agregar otro registro", async () => {
     const repository = new MockUnidadFuncionalRepository();
-    const id = await repository.nextId();
-    await repository.save(new UnidadFuncional({ id, piso_dpto: "PB C", consorcio_id: 1 }));
-    const unidad = crearUnidadEditada(id);
+    const creada = await repository.save({ piso_dpto: "PB C", consorcio_id: 1 });
+    const unidad = crearUnidadEditada(creada.id);
 
     const actualizada = await repository.update(unidad);
 
     expect(actualizada).toBeInstanceOf(UnidadFuncional);
     expect(actualizada).toEqual(unidad);
-    await expect(repository.findById(id)).resolves.toEqual(unidad);
+    await expect(repository.findById(creada.id)).resolves.toEqual(unidad);
     const listado = await repository.findAll();
-    expect(listado.data.filter((item) => item.id === id)).toEqual([unidad]);
+    expect(listado.data.filter((item) => item.id === creada.id)).toEqual([unidad]);
     expect(listado.meta.total).toBe(unidades.length + 1);
-    await expect(repository.nextId()).resolves.toBe(id + 1);
+    const siguiente = await repository.save(datosNuevos);
+    expect(siguiente.id).toBe(creada.id + 1);
   });
 
   it("devuelve null para un ID inexistente sin insertar, cambiar registros ni avanzar la secuencia", async () => {
@@ -86,17 +87,17 @@ describe("MockUnidadFuncionalRepository: update en memoria", () => {
 
     await expect(repository.findById(unidad.id)).resolves.toBeNull();
     await expect(repository.findAll()).resolves.toEqual(antes);
-    await expect(repository.nextId()).resolves.toBe(ultimoId + 1);
+    const siguiente = await repository.save(datosNuevos);
+    expect(siguiente.id).toBe(ultimoId + 1);
   });
 
-  it("conserva las reservas de IDs previas cuando actualiza una unidad existente", async () => {
+  it("conserva la secuencia de IDs cuando actualiza una unidad existente", async () => {
     const repository = new MockUnidadFuncionalRepository();
-    const reservado = await repository.nextId();
 
     await repository.update(crearUnidadEditada());
 
-    await expect(repository.nextId()).resolves.toBe(reservado + 1);
-    await expect(repository.findById(reservado)).resolves.toBeNull();
+    const siguiente = await repository.save(datosNuevos);
+    expect(siguiente.id).toBe(ultimoId + 1);
   });
 
   it("conserva intacto un modelo obtenido antes de la edición", async () => {
