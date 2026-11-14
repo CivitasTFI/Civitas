@@ -39,7 +39,7 @@ Aplicar las [convenciones de nombres de la guía de contribución](../CONTRIBUTI
 Diseñar el modelo entidad-relación de las 5 entidades del prototipo (Consorcios, Unidades Funcionales, Residentes, Profesionales, Reclamos), sus relaciones y los atributos JSON que definirán la estructura de los mocks. Co-implementado por Martín y Matías.
 
 **Capa:** Backend<br>
-**Story Points:** 3<br>
+**Story Points:** 4<br>
 **Implementador:** Martín Alcaraz / Matías Oviedo<br>
 **Revisor:** Homero Colombo<br>
 **Prerrequisito:** Entidades propuestas definidas<br>
@@ -58,11 +58,11 @@ Diseñar el modelo entidad-relación de las 5 entidades del prototipo (Consorcio
 ### 🎫 Mock API
 
 **Descripción:**
-Crear los archivos JSON con datos de ejemplo para cada entidad en `src/mocks/` (basados en los campos del Diagrama ER) y una función/helper reutilizable de paginación y búsqueda en memoria (`src/utils/mock-pagination.ts`). Este helper será consumido por los repositorios en memoria (`Mock<Entidad>Repository`) de cada integrante para resolver los listados y búsquedas sin base de datos, según la Guía de Arquitectura (`docs/arquitectura-backend.md` y `docs/mock-api-helper.md`). Co-implementado por Matías y Martín.
+Crear los archivos JSON con datos de ejemplo para cada entidad en `src/mocks/` (basados en los campos del Diagrama ER) y una función/helper reutilizable de paginación y búsqueda en memoria (`src/utils/mock-pagination.ts`). Este helper será consumido por los repositorios en memoria (`Mock<Entidad>Repository`) de cada integrante para resolver los listados y búsquedas sin base de datos, según la Guía de Arquitectura (`docs/arquitectura-backend.md` y `docs/mock-api-helper.md`). Implementado por Matías.
 
 **Capa:** Backend<br>
-**Story Points:** 2<br>
-**Implementador:** Matías Oviedo / Martín Alcaraz<br>
+**Story Points:** 3<br>
+**Implementador:** Matías Oviedo<br>
 **Revisor:** Homero Colombo<br>
 **Prerrequisito:** Diagrama ER<br>
 **Plazo estimado:** 24/10 al 26/10
@@ -206,12 +206,12 @@ El alcance de las tarjetas UI de este sprint incluye listados, filtros, paginaci
 ### 🎫 Shell Frontend
 
 **Descripción:**
-Construir la estructura global del frontend: header, footer, menú de navegación, pantalla de perfil, configuración de ruteo y layout base reutilizable de tabla y formulario. Incluye el diseño del logo de Civitas.
+Construir la estructura global del frontend: header, footer, menú de navegación, pantalla de perfil, configuración de ruteo y layout base reutilizable de tabla y formulario.
 
 **Capa:** Frontend<br>
 **Story Points:** 3<br>
-**Implementador:** Federico Heinrich<br>
-**Revisor:** Homero Colombo<br>
+**Implementador:** Homero Colombo<br>
+**Revisor:** Federico Heinrich<br>
 **Prerrequisito:** Ninguno (se trabaja en paralelo al Diagrama ER)<br>
 **Plazo estimado:** 21/10 al 25/10
 
@@ -222,7 +222,7 @@ Construir la estructura global del frontend: header, footer, menú de navegació
 - El sistema de rutas permite navegar entre las distintas secciones sin errores.
 - Existe un layout base reutilizable para listados (tabla) y formularios.
 - La pantalla de perfil del usuario está maquetada y navegable.
-- El logo de Civitas está diseñado e integrado en el header.
+- El logo de Civitas está integrado en el header.
 - La implementación fue revisada por Homero Colombo.
 
 ---
