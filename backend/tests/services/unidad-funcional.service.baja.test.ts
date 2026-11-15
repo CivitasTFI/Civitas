@@ -16,7 +16,6 @@ function crearContexto() {
   const repository = {
     findAll: vi.fn<UnidadFuncionalRepository["findAll"]>(),
     findById: vi.fn<UnidadFuncionalRepository["findById"]>().mockResolvedValue(existente),
-    nextId: vi.fn<UnidadFuncionalRepository["nextId"]>(),
     save: vi.fn<UnidadFuncionalRepository["save"]>(),
     update: vi.fn<UnidadFuncionalRepository["update"]>(),
     delete: vi.fn<UnidadFuncionalRepository["delete"]>().mockResolvedValue(existente),
@@ -62,7 +61,6 @@ describe("UnidadFuncionalService: baja", () => {
     expect(resultado).toBe(eliminada);
     expect(existente).toEqual(unidades[0]);
     expect(referencias.existeConsorcio).not.toHaveBeenCalled();
-    expect(repository.nextId).not.toHaveBeenCalled();
     expect(repository.save).not.toHaveBeenCalled();
     expect(repository.update).not.toHaveBeenCalled();
   });
@@ -91,7 +89,6 @@ describe("UnidadFuncionalService: baja", () => {
     expect(repository.findById).toHaveBeenCalledExactlyOnceWith(existente.id);
     expect(referencias.obtenerVinculos).toHaveBeenCalledExactlyOnceWith(existente.id);
     expect(repository.delete).not.toHaveBeenCalled();
-    expect(repository.nextId).not.toHaveBeenCalled();
     expect(repository.save).not.toHaveBeenCalled();
     expect(repository.update).not.toHaveBeenCalled();
     expect(existente).toEqual(unidades[0]);
@@ -128,7 +125,6 @@ describe("UnidadFuncionalService: baja", () => {
       if (etapa !== "baja") {
         expect(repository.delete).not.toHaveBeenCalled();
       }
-      expect(repository.nextId).not.toHaveBeenCalled();
       expect(repository.save).not.toHaveBeenCalled();
       expect(repository.update).not.toHaveBeenCalled();
     },
@@ -148,7 +144,8 @@ describe("UnidadFuncionalService: baja", () => {
     const listado = await repository.findAll();
     expect(listado.data).toEqual(unidades);
     expect(listado.meta.total).toBe(unidades.length);
-    await expect(repository.nextId()).resolves.toBe(creada.id + 1);
+    const siguiente = await service.crear({ piso_dpto: "PB E", consorcio_id: 1 });
+    expect(siguiente.id).toBe(creada.id + 1);
   });
 
   it.each([
@@ -165,6 +162,7 @@ describe("UnidadFuncionalService: baja", () => {
 
     await expect(repository.findAll()).resolves.toEqual(antes);
     await expect(repository.findById(id)).resolves.toEqual(unidades.find((unidad) => unidad.id === id));
-    await expect(repository.nextId()).resolves.toBe(Math.max(...unidades.map((unidad) => unidad.id)) + 1);
+    const siguiente = await repository.save({ piso_dpto: "1 A", consorcio_id: 1 });
+    expect(siguiente.id).toBe(Math.max(...unidades.map((unidad) => unidad.id)) + 1);
   });
 });

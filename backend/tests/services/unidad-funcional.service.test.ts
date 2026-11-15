@@ -12,7 +12,6 @@ function crearContexto() {
   const repository = {
     findAll: vi.fn<UnidadFuncionalRepository["findAll"]>(),
     findById: vi.fn<UnidadFuncionalRepository["findById"]>(),
-    nextId: vi.fn<UnidadFuncionalRepository["nextId"]>(),
     save: vi.fn<UnidadFuncionalRepository["save"]>(),
     update: vi.fn<UnidadFuncionalRepository["update"]>(),
     delete: vi.fn<UnidadFuncionalRepository["delete"]>(),

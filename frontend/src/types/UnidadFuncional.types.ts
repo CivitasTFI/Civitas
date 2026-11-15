@@ -1,3 +1,5 @@
+import type { Paginated } from "./Api.types";
+
 export interface UnidadFuncional {
   id: number;
   piso_dpto: string;
@@ -15,12 +17,7 @@ export interface UnidadesQuery {
   piso_dpto?: string;
 }
 
-export interface UnidadesPaginadas {
-  data: UnidadFuncional[];
-  meta: {
-    page: number;
-    limit: number;
-    total: number;
-    totalPages: number;
-  };
-}
+export type UnidadesPaginadas = Paginated<UnidadFuncional>;
+
+/** Campos editables en PATCH (al menos uno requerido por el backend). */
+export type ActualizarUnidadFuncional = Partial<DatosUnidadFuncional>;

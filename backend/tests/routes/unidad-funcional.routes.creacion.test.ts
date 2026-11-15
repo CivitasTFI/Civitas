@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
+import { unidadFuncionalRepository } from "../../src/routes/unidad-funcional.routes";
 import type { CrearUnidadInput } from "../../src/validators/unidad-funcional.schema";
 import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades-http";
 
@@ -16,7 +17,10 @@ function crearUnidad(app: ReturnType<typeof crearApp>, datos: CrearUnidadInput =
 describe("POST /api/unidades", () => {
   let app: ReturnType<typeof crearApp>;
 
-  beforeEach(() => { app = crearApp(); });
+  beforeEach(() => {
+    unidadFuncionalRepository.reset();
+    app = crearApp();
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it("crea una unidad con ID generado y responde 201 con el formato unificado", async () => {
@@ -144,15 +148,16 @@ describe("POST /api/unidades", () => {
     await comprobarListadoInicial(app);
   });
 
-  it("aísla los registros y la secuencia entre aplicaciones sin modificar los fixtures", async () => {
+  it("comparte los registros y la secuencia entre aplicaciones sin modificar los fixtures", async () => {
     const originales = structuredClone(unidades);
     await crearUnidad(app);
     const otraApp = crearApp();
 
-    await comprobarListadoInicial(otraApp);
     const altaIndependiente = await crearUnidad(otraApp);
 
-    expect(altaIndependiente.body).toEqual({ success: true, data: { id: primerId, ...datosValidos } });
+    expect(altaIndependiente.body).toEqual({ success: true, data: { id: primerId + 1, ...datosValidos } });
+    expect((await request(otraApp).get("/api/unidades").expect(200)).body.data.meta.total)
+      .toBe(unidades.length + 2);
     expect(unidades).toEqual(originales);
   });
 

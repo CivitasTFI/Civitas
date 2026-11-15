@@ -21,14 +21,7 @@ export class UnidadFuncionalService {
   async crear(datos: CrearUnidadInput): Promise<UnidadFuncional> {
     await this.validarConsorcio(datos.consorcio_id);
 
-    const id = await this.repository.nextId();
-    const unidad = new UnidadFuncional({
-      id,
-      piso_dpto: datos.piso_dpto,
-      consorcio_id: datos.consorcio_id,
-    });
-
-    return this.repository.save(unidad);
+    return this.repository.save(datos);
   }
 
   async reemplazar(id: number, datos: ReemplazarUnidadInput): Promise<UnidadFuncional> {

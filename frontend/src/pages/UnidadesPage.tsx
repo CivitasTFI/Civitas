@@ -8,7 +8,7 @@ import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types
 type EstadoListado =
   | { estado: "cargando" }
   | { estado: "listo"; resultado: UnidadesPaginadas }
-  | { estado: "error" };
+  | { estado: "error"; mensaje: string };
 
 const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 const inputClassName = "w-full min-w-0 rounded-md border border-solid border-civitas-control-border bg-white px-3 py-2.5 text-civitas-text [font:inherit] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
@@ -65,18 +65,13 @@ export default function UnidadesPage() {
         .then((resultado) => {
           if (!controller.signal.aborted) setListado({ estado: "listo", resultado });
         })
-        .catch(() => {
+        .catch((error: unknown) => {
+          if (!controller.si        .catch(() => {
           if (!controller.signal.aborted) setListado({ estado: "error" });
-        });
-    } catch {
+;
+  }, [sear    } catch {
       setListado({ estado: "error" });
-    }
-
-    return () => controller.abort();
-  }, [search, intento]);
-
-  const aplicarFiltros = (nuevoPiso: string, nuevoConsorcio: string) => {
-    const params = new URLSearchParams(search);
+ new URLSearchParams(search);
     const texto = nuevoPiso.trim();
     if (texto) params.set("piso_dpto", texto);
     else params.delete("piso_dpto");
@@ -179,14 +174,13 @@ export default function UnidadesPage() {
   ) : listado.estado === "error" ? (
     <div className="rounded-xl border border-solid border-civitas-border bg-white p-6 [@media(width<=600px)]:p-4">
       <p role="alert" className="m-0 mb-4">
-        No se pudieron cargar las unidades funcionales.
+      <button
       </p>
       <button
         type="button"
         onClick={() => setIntento((actual) => actual + 1)}
-        className={primaryButtonClassName}
-      >
-        Reintentar
+        className={primaryButtonClassName}        No se pudieron cargar las unidades funcionales.
+r
       </button>
     </div>
   ) : undefined;

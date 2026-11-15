@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
+import { unidadFuncionalRepository } from "../../src/routes/unidad-funcional.routes";
 import type { ReemplazarUnidadInput } from "../../src/validators/unidad-funcional.schema";
 import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades-http";
 
@@ -20,7 +21,10 @@ function reemplazarUnidad(
 describe("PUT /api/unidades/:id", () => {
   let app: ReturnType<typeof crearApp>;
 
-  beforeEach(() => { app = crearApp(); });
+  beforeEach(() => {
+    unidadFuncionalRepository.reset();
+    app = crearApp();
+  });
   afterEach(() => vi.restoreAllMocks());
 
   it("reemplaza ambos campos y responde 200 conservando el ID y el formato unificado", async () => {
@@ -219,13 +223,14 @@ describe("PUT /api/unidades/:id", () => {
     await comprobarRechazoSinCambios(app);
   });
 
-  it("mantiene los reemplazos aislados entre aplicaciones sin modificar los fixtures", async () => {
+  it("comparte los reemplazos entre aplicaciones sin modificar los fixtures", async () => {
     const originales = structuredClone(unidades);
 
-    await reemplazarUnidad(app);
+    const reemplazada = await reemplazarUnidad(app);
     const otraApp = crearApp();
 
-    await comprobarListadoInicial(otraApp);
+    const detalle = await request(otraApp).get(`/api/unidades/${unidades[0].id}`).expect(200);
+    expect(detalle.body).toEqual(reemplazada.body);
     expect(unidades).toEqual(originales);
   });
 });
