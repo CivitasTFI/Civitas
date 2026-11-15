@@ -1,8 +1,9 @@
 import express from "express";
 import request from "supertest";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import app, { crearApp } from "../../src/app";
 import { errorHandler } from "../../src/middlewares/error-handler.middleware";
+import { unidadFuncionalRepository } from "../../src/routes/unidad-funcional.routes";
 import { AppError } from "../../src/utils/app.error";
 import { comprobarRechazoSinCambios } from "../helpers/unidades-http";
 
@@ -76,6 +77,7 @@ describe("errorHandler: validación HTTP", () => {
 });
 
 describe("errorHandler: límite del cuerpo JSON", () => {
+  beforeEach(() => unidadFuncionalRepository.reset());
   afterEach(() => vi.restoreAllMocks());
 
   it.each(["post", "put", "patch"] as const)(

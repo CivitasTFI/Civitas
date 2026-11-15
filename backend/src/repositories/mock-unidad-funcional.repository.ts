@@ -5,13 +5,22 @@ import { findMockByKey, paginateMock } from "../utils/mock-pagination";
 import type {
   UnidadFuncionalRepository,
   UnidadFuncionalQuery,
+  CrearUnidadData,
 } from "./unidad-funcional.repository";
 
 export class MockUnidadFuncionalRepository implements UnidadFuncionalRepository {
-  private readonly items: UnidadFuncional[] = unidades.map(
-    (datos) => new UnidadFuncional(datos)
-  );
+  private readonly items: UnidadFuncional[] = [];
   private ultimoId = Math.max(0, ...this.items.map((unidad) => unidad.id));
+
+  constructor() {
+    this.reset();
+  }
+
+  reset(): void {
+    this.items.length = 0;
+    this.items.push(...unidades.map((datos) => new UnidadFuncional(datos)));
+    this.ultimoId = Math.max(0, ...this.items.map((unidad) => unidad.id));
+  }
 
   async findAll({
     page = 1,
@@ -35,22 +44,19 @@ export class MockUnidadFuncionalRepository implements UnidadFuncionalRepository 
     return findMockByKey(this.items, "id", id) ?? null;
   }
 
-  async nextId(): Promise<number> {
+  async save(data: CrearUnidadData): Promise<UnidadFuncional> {
     if (this.ultimoId === Number.MAX_SAFE_INTEGER) {
       throw new Error("No hay IDs seguros disponibles para nuevas unidades funcionales");
     }
 
     this.ultimoId += 1;
-    return this.ultimoId;
-  }
-
-  async save(unidad: UnidadFuncional): Promise<UnidadFuncional> {
-    if (findMockByKey(this.items, "id", unidad.id)) {
-      throw new Error("El ID de la unidad funcional ya existe");
-    }
+    const unidad = new UnidadFuncional({
+      id: this.ultimoId,
+      piso_dpto: data.piso_dpto,
+      consorcio_id: data.consorcio_id,
+    });
 
     this.items.push(unidad);
-    this.ultimoId = Math.max(this.ultimoId, unidad.id);
     return unidad;
   }
 

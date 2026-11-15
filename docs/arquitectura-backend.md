@@ -88,7 +88,7 @@ Petición del Frontend (JSON)
 
 ## 3. El viaje de una petición: Flujo completo paso a paso
 
-El siguiente flujo ilustra la futura creación de un consorcio en memoria. Actualmente la API implementa las rutas de lectura de Unidades y el [CRUD de Residentes](residentes-docs.md); los endpoints de Consorcios de este ejemplo todavía no están implementados.
+El siguiente flujo ilustra la creación de un consorcio en memoria. Actualmente la API implementa el CRUD de Unidades Funcionales, el [CRUD de Residentes](residentes-docs.md) y las rutas paginadas de consulta y alta de Consorcios.
 
 El formulario enviaría `POST http://localhost:3000/api/consorcios` con:
 
@@ -172,9 +172,9 @@ backend/
 
 ---
 
-## 6. Ejemplo de referencia para implementar Consorcio
+## 6. Implementación de Consorcios
 
-A continuación se muestra cómo conectar las capas de Consorcio. Es una guía para la implementación futura: actualmente existen sus tipos y fixtures, mientras que los archivos de modelo, repositorio y servicio de Consorcio están vacíos. Zod y la persistencia con Prisma también quedan pendientes de implementación.
+A continuación se muestra cómo están conectadas las capas de Consorcios. La implementación actual usa un repositorio mock en memoria para el prototipo; la persistencia con Prisma queda pendiente para la Fase 2.
 
 La fuente del contrato actual es [consorcio.types.ts](../backend/src/types/entities/consorcio.types.ts), junto con los [fixtures de Consorcio](../backend/src/mocks/consorcio.json):
 
@@ -462,7 +462,7 @@ import { Router } from "express";
 import { ConsorcioController } from "../controllers/consorcio.controller";
 import { ConsorcioService } from "../services/consorcio.service";
 import { crearConsorcioSchema } from "../validators/consorcio.schema";
-import { AppError } from "../utils/app.error";
+import { validateBody } from "../middlewares/validate-body.middleware";
 
 // 👇 FASE 1: Usamos el Mock para la entrega del 30/11
 import { MockConsorcioRepository } from "../repositories/mock-consorcio.repository";
@@ -479,22 +479,12 @@ const router = Router();
 
 router.get("/", controller.listar);
 router.get("/:id", controller.obtenerPorId);
-router.post("/", (req, _res, next) => {
-  const resultado = crearConsorcioSchema.safeParse(req.body);
-
-  if (!resultado.success) {
-    next(new AppError(400, "INVALID_BODY", "Datos de consorcio inválidos", resultado.error.issues));
-    return;
-  }
-
-  req.body = resultado.data;
-  next();
-}, controller.crear);
+router.post("/", validateBody(crearConsorcioSchema), controller.crear);
 
 export default router;
 ```
 
-Al implementar estas capas, registrar el router en `backend/src/routes/index.ts`, junto a los routers existentes:
+El router está registrado en `backend/src/routes/index.ts`, junto a los demás routers:
 
 ```typescript
 import consorcioRouter from "./consorcio.routes";

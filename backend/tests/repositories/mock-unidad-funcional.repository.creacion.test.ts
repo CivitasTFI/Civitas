@@ -6,71 +6,64 @@ import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unida
 const ultimoId = Math.max(...unidades.map((unidad) => unidad.id));
 const datosNuevos = { piso_dpto: "PB D", consorcio_id: 2 };
 
-function crearUnidad(id = ultimoId + 1): UnidadFuncional {
-  return new UnidadFuncional({ id, ...datosNuevos });
-}
-
 describe("MockUnidadFuncionalRepository: creación en memoria", () => {
-  describe("nextId", () => {
-    it("reserva un entero seguro positivo posterior al mayor ID del fixture", async () => {
+  describe("save", () => {
+    it("asigna un entero seguro positivo posterior al mayor ID del fixture al guardar", async () => {
       const repository = new MockUnidadFuncionalRepository();
 
-      const id = await repository.nextId();
+      const guardada = await repository.save(datosNuevos);
 
-      expect(id).toBe(ultimoId + 1);
-      expect(Number.isSafeInteger(id)).toBe(true);
-      expect(id).toBeGreaterThan(0);
+      expect(guardada.id).toBe(ultimoId + 1);
+      expect(Number.isSafeInteger(guardada.id)).toBe(true);
+      expect(guardada.id).toBeGreaterThan(0);
+      expect(guardada).toBeInstanceOf(UnidadFuncional);
+      expect(guardada.piso_dpto).toBe(datosNuevos.piso_dpto);
+      expect(guardada.consorcio_id).toBe(datosNuevos.consorcio_id);
     });
 
-    it("reserva IDs consecutivos sin repetirlos ni crear registros antes del guardado", async () => {
+    it("asigna IDs consecutivos sin repetirlos ante llamadas sucesivas a save", async () => {
       const repository = new MockUnidadFuncionalRepository();
 
-      const primero = await repository.nextId();
-      const segundo = await repository.nextId();
+      const primero = await repository.save(datosNuevos);
+      const segundo = await repository.save({ ...datosNuevos, piso_dpto: "PB E" });
       const listado = await repository.findAll();
 
-      expect([primero, segundo]).toEqual([ultimoId + 1, ultimoId + 2]);
-      expect(listado.data).toEqual(unidades);
-      expect(listado.meta.total).toBe(unidades.length);
-      await expect(repository.findById(primero)).resolves.toBeNull();
-      await expect(repository.findById(segundo)).resolves.toBeNull();
+      expect([primero.id, segundo.id]).toEqual([ultimoId + 1, ultimoId + 2]);
+      expect(listado.meta.total).toBe(unidades.length + 2);
+      await expect(repository.findById(primero.id)).resolves.toEqual(primero);
+      await expect(repository.findById(segundo.id)).resolves.toEqual(segundo);
     });
 
-    it("reserva IDs distintos ante solicitudes concurrentes en la misma instancia", async () => {
+    it("asigna IDs distintos ante solicitudes concurrentes en la misma instancia", async () => {
       const repository = new MockUnidadFuncionalRepository();
 
-      const ids = await Promise.all([
-        repository.nextId(),
-        repository.nextId(),
-        repository.nextId(),
+      const creadas = await Promise.all([
+        repository.save({ ...datosNuevos, piso_dpto: "1 A" }),
+        repository.save({ ...datosNuevos, piso_dpto: "1 B" }),
+        repository.save({ ...datosNuevos, piso_dpto: "1 C" }),
       ]);
 
-      expect([...ids].sort((a, b) => a - b)).toEqual([
+      expect(creadas.map((u) => u.id).sort((a, b) => a - b)).toEqual([
         ultimoId + 1,
         ultimoId + 2,
         ultimoId + 3,
       ]);
     });
-  });
 
-  describe("save", () => {
-    it("guarda un modelo completo y permite recuperarlo por su ID", async () => {
+    it("guarda los datos de creación y permite recuperarlos por su ID", async () => {
       const repository = new MockUnidadFuncionalRepository();
-      const unidad = crearUnidad();
 
-      const guardada = await repository.save(unidad);
-      const encontrada = await repository.findById(unidad.id);
+      const guardada = await repository.save(datosNuevos);
+      const encontrada = await repository.findById(guardada.id);
 
       expect(guardada).toBeInstanceOf(UnidadFuncional);
-      expect(guardada).toEqual(unidad);
       expect(encontrada).toBeInstanceOf(UnidadFuncional);
-      expect(encontrada).toEqual(unidad);
+      expect(encontrada).toEqual(guardada);
     });
 
     it("incluye la nueva unidad en el listado ordenado y actualiza la paginación", async () => {
       const repository = new MockUnidadFuncionalRepository();
-      const unidad = crearUnidad();
-      await repository.save(unidad);
+      const unidad = await repository.save(datosNuevos);
 
       const descendente = await repository.findAll({ sortBy: "id", order: "desc", limit: 1 });
       const ultimaPagina = await repository.findAll({ page: 2, limit: unidades.length });
@@ -87,8 +80,7 @@ describe("MockUnidadFuncionalRepository: creación en memoria", () => {
 
     it("aplica los filtros de piso y consorcio a las unidades recién guardadas", async () => {
       const repository = new MockUnidadFuncionalRepository();
-      const unidad = crearUnidad();
-      await repository.save(unidad);
+      const unidad = await repository.save(datosNuevos);
 
       const coincidencia = await repository.findAll({ piso_dpto: " pb d ", consorcio_id: 2 });
       const otroConsorcio = await repository.findAll({ piso_dpto: "pb d", consorcio_id: 1 });
@@ -99,54 +91,19 @@ describe("MockUnidadFuncionalRepository: creación en memoria", () => {
       expect(otroConsorcio.meta.total).toBe(0);
     });
 
-    it.each([
-      { caso: "del fixture", existente: unidades[0] },
-      { caso: "de una unidad creada", existente: { id: ultimoId + 1, ...datosNuevos } },
-    ])("rechaza un ID duplicado $caso sin sobrescribir ni agregar registros", async ({ existente }) => {
+    it("falla si no hay IDs seguros disponibles para nuevas unidades funcionales", async () => {
       const repository = new MockUnidadFuncionalRepository();
-      if (existente.id > ultimoId) {
-        await repository.save(new UnidadFuncional(existente));
-      }
-      const antes = await repository.findAll();
-      const duplicada = new UnidadFuncional({ id: existente.id, piso_dpto: "PB X", consorcio_id: 1 });
+      (repository as unknown as { ultimoId: number }).ultimoId = Number.MAX_SAFE_INTEGER;
 
-      await expect(repository.save(duplicada)).rejects.toThrow(/id.*(existe|duplicad)/i);
-
-      await expect(repository.findById(existente.id)).resolves.toEqual(existente);
-      await expect(repository.findAll()).resolves.toEqual(antes);
-    });
-
-    it("conserva el ID recibido y reserva el siguiente por encima de los IDs guardados", async () => {
-      const repository = new MockUnidadFuncionalRepository();
-      const unidad = crearUnidad(ultimoId + 10);
-
-      const guardada = await repository.save(unidad);
-
-      expect(guardada.id).toBe(unidad.id);
-      await expect(repository.findById(unidad.id)).resolves.toEqual(unidad);
-      await expect(repository.nextId()).resolves.toBe(unidad.id + 1);
-    });
-
-    it("no retrocede la secuencia al guardar IDs reservados en orden inverso", async () => {
-      const repository = new MockUnidadFuncionalRepository();
-      const primero = await repository.nextId();
-      const segundo = await repository.nextId();
-      const primeraUnidad = crearUnidad(primero);
-      const segundaUnidad = new UnidadFuncional({ id: segundo, piso_dpto: "PB E", consorcio_id: 1 });
-
-      await repository.save(segundaUnidad);
-      await repository.save(primeraUnidad);
-
-      await expect(repository.findById(primero)).resolves.toEqual(primeraUnidad);
-      await expect(repository.findById(segundo)).resolves.toEqual(segundaUnidad);
-      await expect(repository.nextId()).resolves.toBe(segundo + 1);
+      await expect(repository.save(datosNuevos)).rejects.toThrow(
+        "No hay IDs seguros disponibles para nuevas unidades funcionales"
+      );
     });
 
     it("mantiene las altas y la secuencia aisladas sin modificar los fixtures compartidos", async () => {
       const originales = structuredClone(unidades);
       const repository = new MockUnidadFuncionalRepository();
-      const unidad = crearUnidad(await repository.nextId());
-      await repository.save(unidad);
+      const unidad = await repository.save(datosNuevos);
       const otraInstancia = new MockUnidadFuncionalRepository();
 
       expect(unidades).toEqual(originales);
@@ -155,7 +112,8 @@ describe("MockUnidadFuncionalRepository: creación en memoria", () => {
       await expect(otraInstancia.findAll()).resolves.toMatchObject({
         data: originales, meta: { total: originales.length },
       });
-      await expect(otraInstancia.nextId()).resolves.toBe(ultimoId + 1);
+      const siguiente = await otraInstancia.save(datosNuevos);
+      expect(siguiente.id).toBe(ultimoId + 1);
     });
   });
 });

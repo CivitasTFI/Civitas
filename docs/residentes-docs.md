@@ -12,9 +12,9 @@ El módulo usa las capas de rutas, controlador, servicio, modelo y repositorio d
 - `src/controllers/residente.controller.ts`: respuestas con `successResponse` y delegación de errores al middleware.
 - `src/routes/residente.routes.ts`: endpoints registrados en el router principal.
 
-Las rutas validan los cuerpos antes de llamar al controlador. Zod sigue pendiente en el proyecto: este módulo valida los tipos mediante funciones sin dependencias adicionales. El modelo protege también las escrituras internas para evitar guardar datos inválidos.
+Las rutas validan los cuerpos mediante el middleware `validateBody` y esquemas de Zod antes de llamar al controlador. El modelo protege también las escrituras internas para evitar guardar datos inválidos.
 
-Esta adaptación reutiliza `successResponse`, `AppError` y el middleware de errores existentes. No modifica el cliente HTTP del frontend del [PR #16](https://github.com/CivitasTFI/Civitas/pull/16), ni incorpora el validador genérico o los cambios globales del [PR #19](https://github.com/CivitasTFI/Civitas/pull/19). Cuando se integre ese validador, las reglas propias de residentes podrán conectarse a él. El CRUD de residentes ya formaba parte del PR original.
+Esta adaptación reutiliza `successResponse`, `AppError` y el middleware de errores existentes. Integra el validador genérico `validateBody` unificando las respuestas de error en `VALIDATION_ERROR`. El CRUD de residentes ya formaba parte del PR original.
 
 ## Endpoints
 
@@ -30,7 +30,7 @@ En desarrollo local se usa `http://localhost:3000/api/residentes`. El prefijo `/
 
 El ID debe contener solo dígitos y representar un entero seguro positivo. Se aceptan ceros iniciales. Un ID inválido devuelve 400 con `INVALID_ID`; un residente inexistente devuelve 404 con `NOT_FOUND`.
 
-Para crear, enviar `nombre`, `apellido`, `dni` y `email` como textos no vacíos. `telefono` es un texto opcional. La actualización acepta esos mismos campos de forma parcial; el teléfono puede vaciarse con `""`. Los campos desconocidos se ignoran y un cuerpo inválido devuelve 400 con `INVALID_BODY`. No se agregan reglas nuevas de formato de DNI, email o teléfono.
+Para crear, enviar `nombre`, `apellido`, `dni` y `email` como textos no vacíos. `telefono` es un texto opcional. La actualización acepta esos mismos campos de forma parcial; el teléfono puede vaciarse con `""`. Los campos desconocidos se ignoran y un cuerpo inválido devuelve 400 con `VALIDATION_ERROR`. No se agregan reglas nuevas de formato de DNI, email o teléfono.
 
 ```json
 {

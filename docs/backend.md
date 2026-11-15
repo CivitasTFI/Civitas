@@ -82,27 +82,33 @@ Los archivos de la entidad dentro de `backend/src/` son:
 | Archivo | Responsabilidad |
 | --- | --- |
 | `models/unidad-funcional.model.ts` | Modelo de dominio puro, con sus atributos y validaciones básicas. |
-| `repositories/unidad-funcional.repository.ts` | Contrato asíncrono de consulta, reserva de ID (`nextId`) y persistencia (`save`, `update`, `delete`), sin dependencias de Express. |
-| `repositories/mock-unidad-funcional.repository.ts` | Inicialización desde el fixture, estado y secuencia de IDs por instancia, consultas con `paginateMock` y `findMockByKey`, y escrituras en el array en memoria. |
+| `repositories/unidad-funcional.repository.ts` | Contrato asíncrono de consulta y persistencia (`save`, `update`, `delete`), sin dependencias de Express. |
+| `repositories/mock-unidad-funcional.repository.ts` | Inicialización desde el fixture, estado y secuencia de IDs del singleton, consultas con `paginateMock` y `findMockByKey`, y escrituras en el array en memoria. |
 | `repositories/unidad-funcional-referencias.repository.ts` | Contrato de consulta de consorcios y vínculos con residentes y reclamos. |
 | `repositories/mock-unidad-funcional-referencias.repository.ts` | Consulta de solo lectura a los fixtures de consorcios, residentes-unidades y reclamos. |
 | `validators/unidad-funcional.schema.ts` | Esquemas Zod estrictos de creación, reemplazo y actualización parcial, junto a sus tipos de entrada. |
 | `middlewares/validate-body.middleware.ts` | Valida el cuerpo con el esquema recibido y entrega sus errores al manejador HTTP. |
 | `services/unidad-funcional.service.ts` | Casos de uso del CRUD, existencia del consorcio y bloqueo de bajas con vínculos, mediante las interfaces recibidas por constructor. |
 | `controllers/unidad-funcional.controller.ts` | Conversión y validación de parámetros HTTP, llamada al servicio y respuesta unificada. |
-| `routes/unidad-funcional.routes.ts` | Factoría `crearUnidadRouter`, composición de dependencias y registro de los seis endpoints y sus validadores. |
+| `routes/unidad-funcional.routes.ts` | Router singleton, composición de dependencias y registro de los seis endpoints y sus validadores. |
 
 El router de la entidad está registrado en `src/routes/index.ts` bajo `/unidades`. `src/app.ts` monta el router principal con `app.use("/api", crearRouter())`, por lo que su dirección pública es `/api/unidades`. Los demás módulos heredan ese mismo prefijo. El repositorio filtra antes de paginar, sin modificar los fixtures ni el helper compartido. La consulta individual convierte el ID de la URL a número antes de buscarlo, porque `findMockByKey` compara con igualdad estricta. El servicio recibe las interfaces de los repositorios por constructor y no depende de Express ni de Prisma.
 
 ### Persistencia y aislamiento
 
-`crearApp()` construye una aplicación Express con su propio router, repositorio y secuencia de IDs. Las peticiones a una misma instancia comparten los cambios; dos aplicaciones creadas por separado no comparten estado. El servidor mantiene una instancia durante su ejecución.
+`crearApp()` construye una aplicación Express con su propio router principal, mientras que las dependencias de Unidades Funcionales se crean una sola vez en el módulo de rutas. Por eso, las peticiones comparten el estado del repositorio singleton aunque se creen varias aplicaciones dentro del mismo proceso. El servidor mantiene ese estado durante su ejecución.
 
 Los fixtures se usan para inicializar el estado. `save`, `update` y `delete` modifican únicamente el array del repositorio: no reescriben los JSON de `src/mocks/` ni los de `dist/mocks/`, y no usan PostgreSQL, Prisma ni migraciones. Las consultas de consorcios y vínculos también se resuelven desde fixtures.
 
 Los IDs nuevos se reservan de forma creciente a partir del mayor ID del fixture; con los datos actuales, el primero es `4`. No se reutilizan IDs eliminados y las altas concurrentes reciben IDs distintos. Los rechazos por validación o consorcio inexistente no consumen un ID.
 
 Reiniciar el proceso, recrear el contenedor o recargar el servidor con `tsx watch` restaura los registros originales y la secuencia inicial. La persistencia real queda para una etapa posterior.
+
+## Contrato de Consorcios
+
+El endpoint `GET /api/consorcios` devuelve los consorcios mock con el mismo envoltorio paginado que el resto de la API. Acepta `page`, `limit`, `sortBy` (`id` o `numero`), `order` (`asc` o `desc`) y filtros parciales por `nombre`, `calle` y `ciudad`. Los filtros se aplican antes de ordenar y paginar; las búsquedas no distinguen mayúsculas y minúsculas.
+
+`GET /api/consorcios/:id` devuelve el consorcio solicitado dentro de `data`, o `404 NOT_FOUND` si no existe. Los IDs inválidos y los parámetros de consulta no admitidos responden `400` con código `INVALID_ID` o `INVALID_QUERY`, respectivamente. El repositorio mock utiliza los fixtures y mantiene los cambios en memoria hasta reiniciar el proceso.
 
 ### Validación de los cuerpos
 
