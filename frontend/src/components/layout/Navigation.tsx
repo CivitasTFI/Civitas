@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { NavLink, useMatch } from "react-router";
+import { useRole } from "../../context/RoleContext";
 
-const navigationItems = [
+// Items para la vista de Administrador
+const adminNavigationItems = [
   { label: "Inicio", path: "/", icon: "📊" },
   { label: "Consorcios", path: "/consorcios", icon: "🏢" },
   { label: "Unidades funcionales", path: "/unidades", icon: "🏠" },
@@ -11,13 +13,27 @@ const navigationItems = [
   { label: "Perfil", path: "/perfil", icon: "👤" },
 ];
 
+// Items para la vista de Residente
+const residenteNavigationItems = [
+  { label: "Mi Panel", path: "/portal-residente", icon: "🏠" },
+  { label: "Mis Expensas", path: "/mis-expensas", icon: "🧾" },
+  { label: "Reclamos", path: "/reclamos", icon: "⚠️" },
+  { label: "Reservas", path: "/reservas", icon: "📅" },
+  { label: "Perfil", path: "/perfil", icon: "👤" },
+];
+
 export default function Navigation() {
+  const { role, setRole } = useRole();
+
   const unidadDetailMatch = useMatch("/unidades/:id");
   const unidadEditMatch = useMatch("/unidades/:id/editar");
   const isUnidadSubroute = Boolean(unidadDetailMatch || unidadEditMatch);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
+
+  // Lista dinámica según el rol activo
+  const navigationItems = role === "admin" ? adminNavigationItems : residenteNavigationItems;
 
   return (
     <>
@@ -123,18 +139,37 @@ export default function Navigation() {
           </nav>
         </div>
 
-        {/* Footer Widget */}
+        {/* Footer Widget de Usuario con Selector de Rol para Demo */}
         <div className="pt-3 border-t border-civitas-border w-full">
-          <div className="flex items-center gap-3 p-0.5 rounded-xl hover:bg-civitas-hover transition-colors cursor-pointer">
-            <div
-              aria-hidden="true"
-              className="w-9 h-9 bg-civitas-secondary text-white rounded-full flex items-center justify-center font-bold text-xs shrink-0 shadow-sm"
-            >
-              MA
+          <div className="flex flex-col gap-2 p-1">
+            <div className="flex items-center gap-3">
+              <div
+                aria-hidden="true"
+                className="w-9 h-9 bg-civitas-secondary text-white rounded-full flex items-center justify-center font-bold text-xs shrink-0 shadow-sm"
+              >
+                AM
+              </div>
+              <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 overflow-hidden whitespace-nowrap">
+                <p className="text-xs font-bold text-civitas-text truncate">
+                  Alex Martínez
+                </p>
+                <span className="text-[10px] font-semibold text-civitas-primary bg-civitas-primary/15 px-2 py-0.5 rounded-full inline-block">
+                  {role === "admin" ? "Administrador" : "Residente"}
+                </span>
+              </div>
             </div>
-            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 overflow-hidden whitespace-nowrap">
-              <p className="text-xs font-bold text-civitas-text truncate">Martín Alcaraz</p>
-              <p className="text-[10px] text-civitas-text-muted truncate">Administrador</p>
+
+            {/* Selector de Rol para Demo */}
+            <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 pt-1">
+              <select
+                aria-label="Seleccionar modo de vista"
+                value={role}
+                onChange={(e) => setRole(e.target.value as "admin" | "residente")}
+                className="w-full text-xs bg-civitas-background text-civitas-text border border-civitas-control-border rounded-lg p-1.5 font-medium outline-none hover:bg-civitas-hover transition-colors cursor-pointer"
+              >
+                <option value="admin">Modo: Administrador</option>
+                <option value="residente">Modo: Residente</option>
+              </select>
             </div>
           </div>
         </div>
