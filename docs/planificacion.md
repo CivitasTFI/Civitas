@@ -88,7 +88,7 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 | S1 | API Unidades | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Homero | Martín | Mock API + ER | 29/10 (✅ Listo) |
 | S1 | API Residentes | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Martín | Matías | Mock API + ER | 29/10 (✅ Listo) |
 | S1 | API Profesionales | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Matías | Nicolás | Mock API + ER | 29/10 (✅ Listo) |
-| S1 | API Reclamos | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Nicolás | Federico | Mock API + ER | 29/10 (🔄 En curso) |
+| S1 | API Reclamos | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Nicolás | Federico | Mock API + ER | 29/10 (✅ Listo) |
 | S1 | Diseño del logo de Civitas | Diseñar el logo y definir la identidad visual inicial del proyecto | Diseño | 1 | Martín | Matías | Definición de identidad visual | 29/10 (🔄 En curso) |
 
 *Resultado de S1:* Diagrama ER definido, backend desplegado y cuatro entidades respondiendo consultas `GET` paginadas y filtradas en memoria; 
@@ -109,7 +109,7 @@ Las tarjetas de UI de este sprint consumen los endpoints de lectura para listado
 | S2 | Deploy Frontend | Deploy del frontend, linter y verificación CORS con backend | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 |
 | S2 | UI Consorcios | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (Tope común) |
 | S2 | UI Unidades | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Homero | Martín | API Unidades + Shell | 12/11 (✅ Listo) |
-| S2 | UI Residentes | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Martín | Matías | API Residentes + Shell | 12/11 (Tope común) |
+| S2 | UI Residentes | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Martín | Matías | API Residentes + Shell | 12/11 (🔄 En curso) |
 | S2 | UI Profesionales | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Matías | Nicolás | API Profesionales + Shell | 12/11 (Tope común) |
 | S2 | UI Reclamos | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Nicolás | Federico | API Reclamos + Shell | 12/11 (Tope común) |
 
@@ -128,7 +128,7 @@ Cada tarjeta CRUD incluye los endpoints `POST`, `PUT/PATCH` y `DELETE` en memori
 | S3 | CRUD Unidades | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Homero | Martín | API + UI Unidades | 18/11 (✅ Listo) |
 | S3 | CRUD Residentes | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Martín | Matías | API + UI Residentes | 18/11 (✅ Listo) |
 | S3 | CRUD Profesionales | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Matías | Nicolás | API + UI Profesionales | 18/11 (Tope común) |
-| S3 | CRUD Reclamos | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Nicolás | Federico | API + UI Reclamos | 18/11 (Tope común) |
+| S3 | CRUD Reclamos | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Nicolás | Federico | API + UI Reclamos | 18/11 (🔄 En curso) |
 
 *Resultado de S3:* Las 5 entidades cuentan con endpoints CRUD simulados en memoria y sus formularios de alta y edición envían los datos, muestran los errores o confirman el guardado y permiten consultar los cambios. El desarrollo queda completo antes del período de parciales.
 
@@ -162,10 +162,10 @@ Cada tarjeta CRUD incluye los endpoints `POST`, `PUT/PATCH` y `DELETE` en memori
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Federico Heinrich** | 13 | 6 | 4 | 0 | **23 SP** | **12 SP listos** (`Servidor Express`, `Configuración backend`, `Deploy backend`, `API Consorcios`) |
 | **Homero Colombo** | 7 | 12 | 5 | 0 | **24 SP** | **21 SP listos** (`Git`, `Respuestas HTTP`, `API Unidades`, `Shell Frontend`, `Autenticación mock`, `UI Unidades`, `CRUD Unidades`) |
-| **Martín Alcaraz** | 7 | 9 | 4 | 1 | **21 SP** | **10 SP listos** (`Diagrama ER`, `API Residentes`, `CRUD Residentes`) |
+| **Martín Alcaraz** | 7 | 9 | 4 | 1 | **21 SP** | **7 SP listos** (`Diagrama ER`, `API Residentes`, `CRUD Residentes`) |
 | **Matías Oviedo** | 9 | 9 | 2 | 0 | **20 SP** | **11 SP listos** (`Diagrama ER`, `Mock API`, `API Profesionales`, `Integración Front/Back`) |
-| **Nicolás Espulef** | 4 | 9 | 4 | 0 | **17 SP** | **0 SP listos** |
-| **TOTAL** | **39** | **45** | **19** | **1** | **104 SP** | **55 SP listos / 49 SP pendientes o sin confirmar** |
+| **Nicolás Espulef** | 4 | 9 | 4 | 0 | **17 SP** | **3 SP listos** (`API Reclamos`) |
+| **TOTAL** | **39** | **45** | **19** | **1** | **104 SP** | **54 SP listos / 50 SP pendientes o sin confirmar** |
 
 ### Métricas de Control
 * **Diferencia de carga planificada entre integrantes:** 7 SP (41,2% de diferencia entre la mayor y la menor carga; supera el límite permitido del 10% → **⚠️ Revisar**).
