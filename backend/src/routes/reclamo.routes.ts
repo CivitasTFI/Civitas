@@ -1,6 +1,6 @@
 import { Router } from "express";
-import { ReclamosController } from "../controllers/reclamos.controller";
-import { ReclamoService } from "../services/reclamos.service";
+import { ReclamosController } from "../controllers/reclamo.controller";
+import { ReclamoService } from "../services/reclamo.service";
 import { crearReclamoSchema } from "../validators/reclamos.schema";
 import { validateBody } from "../middlewares/validate-body.middleware";
 
