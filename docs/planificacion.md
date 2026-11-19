@@ -107,7 +107,7 @@ Las tarjetas de UI de este sprint consumen los endpoints de lectura para listado
 | S2 | Home/Dashboard | Home, accesos rápidos y dashboard de estadísticas mock | Frontend | 3 | Martín | Matías | Shell Frontend | 30/10 (🔄 En curso) |
 | S2 | Integración Front/Back | Cliente HTTP base y configuración de `API_URL` por entorno | Frontend | 3 | Matías | Federico | Shell + API S1 | 30/10 (✅ Listo) |
 | S2 | Deploy Frontend | Deploy del frontend, linter y verificación CORS con backend | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 |
-| S2 | UI Consorcios | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (Tope común) |
+| S2 | UI Consorcios | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (🔄 En curso) |
 | S2 | UI Unidades | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Homero | Martín | API Unidades + Shell | 12/11 (✅ Listo) |
 | S2 | UI Residentes | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Martín | Matías | API Residentes + Shell | 12/11 (🔄 En curso) |
 | S2 | UI Profesionales | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Matías | Nicolás | API Profesionales + Shell | 12/11 (Tope común) |
@@ -124,7 +124,7 @@ Cada tarjeta CRUD incluye los endpoints `POST`, `PUT/PATCH` y `DELETE` en memori
 
 | Sprint | Feature | Descripción | Capa | Puntos | Implementador | Revisor | Prerrequisito | Plazo |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| S3 | CRUD Consorcios | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Federico | Homero | API + UI Consorcios | 18/11 (Tope común) |
+| S3 | CRUD Consorcios | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Federico | Homero | API + UI Consorcios | 18/11 (🔄 En curso) |
 | S3 | CRUD Unidades | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Homero | Martín | API + UI Unidades | 18/11 (✅ Listo) |
 | S3 | CRUD Residentes | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Martín | Matías | API + UI Residentes | 18/11 (✅ Listo) |
 | S3 | CRUD Profesionales | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Matías | Nicolás | API + UI Profesionales | 18/11 (Tope común) |
