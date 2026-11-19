@@ -1,5 +1,5 @@
 import axios from "axios";
-import { apiBaseUrl } from "../config/Api.config";
+import { apiBaseUrl } from "../config/api.config";
 
 export const httpClient = axios.create({
   baseURL: apiBaseUrl,

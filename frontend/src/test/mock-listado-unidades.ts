@@ -1,6 +1,6 @@
 import { vi } from "vitest";
-import { instalarMockHttpClient, type PeticionHttpSimulada } from "./MockHttpClient";
-import type { UnidadFuncional } from "../types/UnidadFuncional.types";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "./mock-http-client";
+import type { UnidadFuncional } from "../types/unidad-funcional.types";
 
 export function mockListadoUnidadesVacio(detalles: UnidadFuncional[] = []) {
   const httpMock = vi.fn<PeticionHttpSimulada>().mockImplementation(async (input, options) => {

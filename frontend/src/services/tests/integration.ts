@@ -1,6 +1,6 @@
-import { apiService } from "../ApiService";
-import { apiBaseUrl } from "../../config/Api.config";
-import { httpClient } from "../HttpClient.service";
+import { apiService } from "../api.service";
+import { apiBaseUrl } from "../../config/api.config";
+import { httpClient } from "../http-client.service";
 
 const MENSAJE_BACKEND =
   "Integración: levantá el backend (pnpm --filter @civitas/backend dev) o configurá CIVITAS_TEST_API_ORIGIN para usar otro servidor de prueba";

@@ -1,20 +1,20 @@
 import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
-import type { DeleteMessage, HealthStatus } from "../types/Api.types";
-import type { Profesional, ProfesionalesPaginados, ProfesionalesQuery } from "../types/Profesional.type";
+import type { DeleteMessage, HealthStatus } from "../types/api.types";
+import type { Profesional, ProfesionalesPaginados, ProfesionalesQuery } from "../types/profesional.types";
 import type {
   ActualizarResidenteInput,
   CrearResidenteInput,
   Residente,
   ResidentesList,
-} from "../types/Residente.types";
+} from "../types/residente.types";
 import type {
   ActualizarUnidadFuncional,
   DatosUnidadFuncional,
   UnidadFuncional,
   UnidadesPaginadas,
   UnidadesQuery,
-} from "../types/UnidadFuncional.types";
-import { ApiError, type ApiSuccess, getErrorMessage, httpClient, isApiErrorBody } from "./HttpClient.service";
+} from "../types/unidad-funcional.types";
+import { ApiError, type ApiSuccess, getErrorMessage, httpClient, isApiErrorBody } from "./http-client.service";
 
 type OpcionesPeticion = Pick<AxiosRequestConfig, "signal">;
 

@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders, type AxiosResponse } from "axios";
 import { afterEach } from "vitest";
-import { httpClient } from "../services/HttpClient.service";
+import { httpClient } from "../services/http-client.service";
 
 export type PeticionHttpSimulada = (url: string, opciones?: RequestInit) => Promise<Response>;
 

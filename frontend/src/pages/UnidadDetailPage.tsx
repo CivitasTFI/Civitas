@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
-import { apiService } from "../services/ApiService";
-import { ApiError } from "../services/HttpClient.service";
-import type { UnidadFuncional } from "../types/UnidadFuncional.types";
+import { apiService } from "../services/api.service";
+import { ApiError } from "../services/http-client.service";
+import type { UnidadFuncional } from "../types/unidad-funcional.types";
 
 type EstadoDetalle =
   | { estado: "cargando" }

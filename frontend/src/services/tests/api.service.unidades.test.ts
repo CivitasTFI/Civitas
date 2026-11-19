@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
-import { apiService } from "../ApiService";
+import { apiService } from "../api.service";
 import { requiereBackend } from "./integration";
 
 describe("apiService — unidades funcionales", () => {
