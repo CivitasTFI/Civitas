@@ -80,8 +80,8 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 | S1 | Git/Tracking inicial | Crear `main`, `develop`, commits convencionales y trazabilidad | QA/Docs | 2 | Homero | Martín | — | 08/10 (✅ Listo) |
 | S1 | Servidor Express | Configuración inicial del backend, dependencias y estructura | Backend | 3 | Federico | Homero | — | 09/10 (✅ Listo) |
 | S1 | Respuestas HTTP | Estandarizar respuestas 2xx/4xx/5xx y estructura de rutas | Backend | 3 | Homero | Martín | Servidor Express | 10/10 (✅ Listo) |
-| S1 | Configuración backend | Variables de entorno, CORS, configuración por ambiente y .env.example | Backend | 3 | Federico | Matías | Servidor Express | 12/10 (✅ Listo) |
-| S1 | Deploy backend | Deploy del servidor y configuración del linter backend | Backend | 3 | Federico | Nicolás | Servidor Express | 14/10 (✅ Listo) |
+| S1 | Configuración backend | Variables de entorno, CORS, linter, configuración por ambiente y .env.example | Backend | 3 | Federico | Matías | Servidor Express | 12/10 (✅ Listo) |
+| S1 | Deploy backend | Deploy del servidor y verificación en producción | Backend | 3 | Federico | Nicolás | Configuración backend | 14/10 (✅ Listo) |
 | S1 | Diagrama ER | Diseño de las 5 entidades, relaciones y atributos JSON | Backend | 4 | Martín / Matías | Homero | Entidades propuestas | 26/10 (✅ Listo) |
 | S1 | Mock API | Fixtures JSON y helper de paginación/búsqueda en memoria (`utils/mock-pagination.ts`) | Backend | 3 | Matías | Homero | Diagrama ER | 26/10 (✅ Listo) |
 | S1 | API Consorcios | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Federico | Homero | Mock API + ER | 29/10 (✅ Listo) |

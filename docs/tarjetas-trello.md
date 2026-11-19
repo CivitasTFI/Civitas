@@ -33,6 +33,50 @@ Aplicar las [convenciones de nombres de la guía de contribución](../CONTRIBUTI
 
 ---
 
+### 🎫 Configuración backend
+
+**Descripción:**
+Configurar las variables de entorno, la gestión de entornos mediante `.env.example`, la política de CORS y el linter del backend con sus scripts de ejecución en `package.json`.
+
+**Capa:** Backend<br>
+**Story Points:** 3<br>
+**Implementador:** Federico Heinrich<br>
+**Revisor:** Matías Oviedo<br>
+**Prerrequisito:** Servidor Express<br>
+**Plazo estimado:** 10/10 al 12/10
+
+**Criterios de aceptación**
+
+- Las variables de entorno necesarias para la aplicación están estructuradas y documentadas en `.env.example`.
+- La configuración de CORS está implementada y permite peticiones desde los orígenes habilitados.
+- El linter del backend está configurado y funcional mediante scripts en el `package.json`.
+- El código del backend cumple con las reglas de estilo y análisis estático sin arrojar errores.
+- La implementación fue revisada por Matías Oviedo.
+
+---
+
+### 🎫 Deploy backend
+
+**Descripción:**
+Desplegar el servidor Express en la nube y verificar la accesibilidad del endpoint de salud (`GET /api/health`) en el entorno de producción.
+
+**Capa:** Backend<br>
+**Story Points:** 3<br>
+**Implementador:** Federico Heinrich<br>
+**Revisor:** Nicolás Espulef<br>
+**Prerrequisito:** Configuración backend<br>
+**Plazo estimado:** 12/10 al 14/10
+
+**Criterios de aceptación**
+
+- El backend está desplegado y accesible desde una URL pública.
+- El endpoint de salud (`GET /api/health`) responde `200 OK` en el entorno desplegado.
+- Las variables de entorno necesarias para producción están documentadas y configuradas.
+- La configuración de CORS permite peticiones desde los orígenes habilitados.
+- La implementación fue revisada por Nicolás Espulef.
+
+---
+
 ### 🎫 Diagrama ER
 
 **Descripción:**
