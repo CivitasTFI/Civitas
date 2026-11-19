@@ -9,10 +9,10 @@ Aplicar las [convenciones de nombres de la guía de contribución](../CONTRIBUTI
 | Alcance | Regla | Ejemplos |
 | --- | --- | --- |
 | Archivos del backend | Nombre base en minúsculas con guiones; responsabilidad después de un punto. | `consorcio.model.ts`, `unidad-funcional.service.ts`, `consorcio.repository.ts`, `mock-consorcio.repository.ts` |
-| Módulos del frontend | Kebab-case, igual que en el backend; responsabilidad después de un punto. | `api.service.ts`, `http-client.service.ts`, `unidad-funcional.types.ts`, `mock-listado-unidades.ts` |
+| Módulos del frontend | Kebab-case, igual que en el backend; responsabilidad después de un punto. | `unidades-api.service.ts`, `http-client.service.ts`, `unidad-funcional.types.ts`, `mock-listado-unidades.ts` |
 | Componentes, páginas y layouts | Archivo en PascalCase, igual que el componente exportado. | `FormLayout.tsx`, `LoginPage.tsx`, `AppRoutes.tsx` |
 | Declaraciones dentro del código | Clases, interfaces, tipos y componentes en PascalCase; funciones, métodos y variables en camelCase. | `ConsorcioRepository`, `MockConsorcioRepository`, `ConsorcioService`, `listarUnidades` |
-| Pruebas | Nombre completo del módulo o componente más `.test`; escenarios adicionales en minúsculas. | `unidad-funcional.service.test.ts`, `api.service.unidades.test.ts`, `UnidadFormPage.edit.test.tsx`, `auth.routes.test.tsx` |
+| Pruebas | Nombre completo del módulo o componente más `.test`; escenarios adicionales en minúsculas. | `unidad-funcional.service.test.ts`, `unidades-api.service.test.ts`, `UnidadFormPage.edit.test.tsx`, `auth.routes.test.tsx` |
 
 - Las interfaces se nombran sin el prefijo `I`: `ConsorcioRepository` se declara en `consorcio.repository.ts`.
 - Las carpetas, fixtures y documentos propios usan minúsculas y guiones: `entities-relations/`, `residentes-unidades.json` y `diagram-docs.md`.

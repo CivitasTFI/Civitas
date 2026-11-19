@@ -36,7 +36,7 @@ Comprueba TypeScript y genera los archivos estáticos de producción en `fronten
 
 ## Estructura
 
-Los módulos del frontend usan kebab-case, igual que los del backend: `api.service.ts`, `http-client.service.ts`, `unidad-funcional.types.ts` y `mock-listado-unidades.ts`. Los archivos que definen componentes React usan PascalCase y coinciden con el componente exportado: `App.tsx`, `FormLayout.tsx`, `LoginPage.tsx` y `AppRoutes.tsx`, sin sufijos `.component` o `.page`. Las pruebas conservan el nombre del módulo o componente: `LoginPage.test.tsx` y `api.service.unidades.test.ts`. Las suites de rutas que no definen componentes se nombran en kebab-case: `auth.routes.test.tsx` y `unidades.routes.test.tsx`. Dentro del código, las clases e interfaces mantienen PascalCase y las funciones y variables, camelCase. Se conservan los archivos de entrada, estilos e integración con herramientas, como `main.tsx`, `global.css`, `setup.ts`, `vitest.d.ts` y `vite-env.d.ts`. Ver [Convenciones de nombres](../CONTRIBUTING.md#convenciones-de-nombres).
+Los módulos del frontend usan kebab-case, igual que los del backend: `unidades-api.service.ts`, `http-client.service.ts`, `unidad-funcional.types.ts` y `mock-listado-unidades.ts`. Los archivos que definen componentes React usan PascalCase y coinciden con el componente exportado: `App.tsx`, `FormLayout.tsx`, `LoginPage.tsx` y `AppRoutes.tsx`, sin sufijos `.component` o `.page`. Las pruebas conservan el nombre del módulo o componente: `LoginPage.test.tsx` y `unidades-api.service.test.ts`. Las suites de rutas que no definen componentes se nombran en kebab-case: `auth.routes.test.tsx` y `unidades.routes.test.tsx`. Dentro del código, las clases e interfaces mantienen PascalCase y las funciones y variables, camelCase. Se conservan los archivos de entrada, estilos e integración con herramientas, como `main.tsx`, `global.css`, `setup.ts`, `vitest.d.ts` y `vite-env.d.ts`. Ver [Convenciones de nombres](../CONTRIBUTING.md#convenciones-de-nombres).
 
 Las rutas de esta tabla son relativas a `frontend/`:
 
@@ -54,8 +54,13 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/pages/UnidadDetailPage.tsx` | Consulta una unidad por ID y permite volver al listado o abrir edición. |
 | `src/pages/UnidadFormPage.tsx` | Comparte los campos, validaciones y guardado de alta y edición; precarga la edición desde la API. |
 | `src/components/unidades/UnidadesPagination.tsx` | Muestra el rango de registros, la página y los controles de paginación. |
-| `src/services/api.service.ts` | Exporta la clase `ApiService` y la instancia `apiService`, con las operaciones de la API. |
-| `src/services/http-client.service.ts` | Configura Axios y define `ApiError`, que conserva el estado HTTP y los detalles de validación. |
+| `src/services/http-client.service.ts` | Configura `httpClient` con Axios y centraliza la lectura de respuestas y los errores mediante `solicitar` y `ApiError`. |
+| `src/services/unidades-api.service.ts` | Exporta las funciones de consulta, alta, reemplazo, edición parcial y baja de Unidades. |
+| `src/services/consorcios-api.service.ts` | Exporta las funciones de consulta y CRUD de Consorcios. |
+| `src/services/residentes-api.service.ts` | Exporta las funciones de consulta, alta, edición y baja de Residentes. |
+| `src/services/profesionales-api.service.ts` | Exporta las consultas de listado y detalle de Profesionales. |
+| `src/services/reclamos-api.service.ts` | Exporta las consultas de listado y detalle de Reclamos. |
+| `src/services/health-api.service.ts` | Consulta el estado de la API. |
 | `src/config/api.config.ts` | Define `/api` como base de las peticiones. |
 | `src/types/unidad-funcional.types.ts` | Define la unidad, la consulta del listado y el resultado paginado. |
 | `src/pages/LoginPage.tsx` | Simula el ingreso y redirige al inicio. |
@@ -67,7 +72,15 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `vite.config.ts` | Configura React, el plugin de Tailwind y el servidor de desarrollo. |
 | `vitest.config.ts` | Integra la configuración de Vite con Vitest y el entorno jsdom. |
 
-Los componentes definen sus estilos mediante clases de Tailwind en `className`. Se eliminaron `ProfilePage.css`, `ListLayout.css` y `FormLayout.css`; el único archivo CSS propio es `src/styles/global.css`. Las pruebas se ubican junto al archivo que verifican, con extensión `.test.ts` o `.test.tsx`.
+Los componentes definen sus estilos mediante clases de Tailwind en `className`. Se eliminaron `ProfilePage.css`, `ListLayout.css` y `FormLayout.css`; el único archivo CSS propio es `src/styles/global.css`. Las pruebas de componentes se ubican junto al archivo que verifican; las de integración de servicios, en `src/services/tests/`. Usan la extensión `.test.ts` o `.test.tsx` según corresponda.
+
+### Servicios de API por entidad
+
+Cada servicio define las rutas y los datos de su entidad y exporta funciones en camelCase, como `listarConsorcios`, `crearUnidad` u `obtenerResidente`. Todas usan la misma instancia `httpClient` y el helper `solicitar`, que retira el envoltorio `success`/`data`, conserva los errores HTTP y sus detalles y propaga las cancelaciones. Las opciones de cada función permiten pasar una señal de `AbortController`.
+
+Las validaciones específicas de una respuesta, como comprobar el ID devuelto al guardar una unidad, permanecen en el servicio de esa entidad. Las reglas de negocio se ejecutan en el backend. Profesionales y Reclamos ofrecen consultas GET porque son las operaciones que sus routers exponen actualmente. Los tipos JSON se definen en `src/types/`; por ejemplo, `fecha_creacion` de un reclamo es un texto ISO en el frontend.
+
+Las pantallas de Unidades ya consumen su servicio. Los clientes de las demás entidades están disponibles para sus interfaces, que mantienen el alcance indicado en la tabla de rutas.
 
 ## Estilos con Tailwind CSS
 
@@ -125,7 +138,7 @@ Las URLs con barra final se normalizan: `/perfil/` pasa a `/perfil`. Se conserva
 
 ## Unidades Funcionales
 
-La interfaz consulta y guarda Unidades mediante `apiService`, que utiliza el cliente Axios compartido. No importa fixtures del backend en el código de las pantallas y no requiere autenticación. La baja está disponible mediante la API, sin un botón de eliminación en estas pantallas.
+La interfaz consulta y guarda Unidades mediante las funciones de `unidades-api.service.ts`, que utilizan el cliente Axios compartido. No importa fixtures del backend en el código de las pantallas y no requiere autenticación. La baja está disponible mediante la API, sin un botón de eliminación en estas pantallas.
 
 ### Listado, filtros y paginación
 
@@ -154,7 +167,7 @@ El detalle consulta el ID de la ruta y muestra `id`, `piso_dpto` y `consorcio_id
 
 ### Contrato de datos y consultas
 
-La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-unidades-funcionales). `src/services/api.service.ts` concentra las consultas y el guardado mediante el cliente compartido de `src/services/http-client.service.ts`.
+La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-unidades-funcionales). `src/services/unidades-api.service.ts` define sus consultas y escrituras mediante el cliente compartido de `src/services/http-client.service.ts`.
 
 - `GET /api/unidades`: el cuerpo JSON contiene los registros en `data.data` y los metadatos en `data.meta` (`page`, `limit`, `total` y `totalPages`).
 - `GET /api/unidades/:id`: el cuerpo JSON contiene la unidad en `data`.
@@ -162,9 +175,9 @@ La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la A
 - `PUT /api/unidades/:id`: envía ambos campos editables; recibe la unidad actualizada en `data` y estado `200`.
 - Los errores tienen `success: false` y un objeto `error`. `ApiError` conserva el estado HTTP, código, mensaje y los detalles de validación. Las cancelaciones se propagan y las pantallas ignoran las respuestas de consultas canceladas.
 
-`apiService.getUnidades(query, { signal })` devuelve directamente `{ data, meta }` y `apiService.getUnidad(id, { signal })` devuelve la unidad, retirando el envoltorio HTTP `success`/`data`. La señal es opcional y permite cancelar las peticiones con `AbortController`.
+`listarUnidades(query, { signal })` devuelve directamente `{ data, meta }` y `obtenerUnidad(id, { signal })` devuelve la unidad, retirando el envoltorio HTTP `success`/`data`. La señal es opcional y permite cancelar las peticiones con `AbortController`.
 
-`apiService.createUnidad(datos)` y `apiService.replaceUnidad(id, datos)` devuelven la unidad confirmada por la API.
+`crearUnidad(datos)` y `reemplazarUnidad(id, datos)` devuelven la unidad confirmada por la API.
 
 ### URL de la API
 
@@ -184,7 +197,7 @@ Para verificar el recorrido completo, iniciar frontend y backend y consultar `ht
 
 ### Alcance de los formularios
 
-Alta y edición comparten un formulario basado en `FormLayout`. `piso_dpto` es obligatorio, admite hasta 20 caracteres y no acepta solo espacios. `consorcio_id` es obligatorio y debe ser un entero seguro positivo; se ingresa como número porque esta base todavía no ofrece un endpoint de Consorcios. El ID de la unidad no se ingresa manualmente.
+Alta y edición comparten un formulario basado en `FormLayout`. `piso_dpto` es obligatorio, admite hasta 20 caracteres y no acepta solo espacios. `consorcio_id` es obligatorio, se ingresa como número y debe ser un entero seguro positivo. El backend comprueba que el consorcio exista. El ID de la unidad no se ingresa manualmente.
 
 El alta comienza con campos vacíos. La edición los precarga mediante `GET /api/unidades/:id`. **Cancelar**, antes de guardar, descarta el borrador y regresa al detalle. Cambiar de unidad o regresar al alta no arrastra el borrador ni los errores anteriores.
 
@@ -219,7 +232,7 @@ La pestaña Network permite comprobar los parámetros de las consultas y los cue
 
 ### Verificación y alcance pendiente
 
-La integración dejó **295 pruebas del frontend aprobadas**, tanto localmente como en Docker, y la compilación correcta. El [resumen de verificación del CRUD](./backend.md#verificación-y-alcance) reúne los resultados de ambos paquetes.
+La verificación local de los servicios por entidad aprobó **250 pruebas del frontend y 615 del backend**, junto con la compilación de ambos paquetes. Los resultados históricos de Docker y del CRUD están en el [resumen de verificación](./backend.md#verificación-y-alcance).
 
 La revisión con Chrome y la API real incluyó **40 comprobaciones locales** de navegación, guardado, errores, reintentos y respuestas tardías, en anchos de 1280, 375 y 320 px. La revisión Docker se detalla [más abajo](#revisión-realizada-con-docker).
 
@@ -388,7 +401,7 @@ Las pruebas específicas de Unidades se separan por incremento:
 
 | Archivo relativo a `frontend/` | Casos | Cobertura |
 | --- | --- | --- |
-| `src/services/tests/api.service.unidades.test.ts` | 3 | Integración con el backend: listado, detalle, alta, PATCH y baja. |
+| `src/services/tests/unidades-api.service.test.ts` | 3 | Integración con el backend: listado, detalle, alta, PATCH y baja. |
 | `src/routes/unidades.routes.test.tsx` | 16 | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
 | `src/pages/UnidadesPage.test.tsx` | 8 | Listado conectado, carga, vacío, error, reintento y apertura del detalle. |
 | `src/pages/UnidadesPage.filters.test.tsx` | 13 | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
@@ -400,7 +413,7 @@ Las pruebas específicas de Unidades se separan por incremento:
 Comandos para ejecutar cada fracción:
 
 ```bash
-pnpm --filter @civitas/frontend test src/services/tests/api.service.unidades.test.ts
+pnpm --filter @civitas/frontend test src/services/tests/unidades-api.service.test.ts
 pnpm --filter @civitas/frontend test src/routes/unidades.routes.test.tsx
 pnpm --filter @civitas/frontend test src/pages/UnidadesPage.test.tsx
 pnpm --filter @civitas/frontend test src/pages/UnidadesPage.filters.test.tsx
@@ -433,7 +446,7 @@ Para mantener Vitest abierto y volver a ejecutar las pruebas al editar:
 pnpm --filter @civitas/frontend test:watch
 ```
 
-Las demás suites de integración son `api.service.health.test.ts`, `api.service.profesionales.test.ts` y `api.service.residentes.test.ts`, dentro de `src/services/tests/`.
+Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `src/services/tests/`. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores; la de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes. Para ejecutar todas las suites de servicios: `pnpm --filter @civitas/frontend test src/services/tests`.
 
 Los comandos con `test` deben finalizar sin fallos cuando la funcionalidad esté en verde. El comando raíz `pnpm test` también ejecuta las pruebas del backend y necesita que esté iniciado el servidor para las suites de integración del frontend; para corroborar solo esta capa, usar los comandos filtrados anteriores.
 

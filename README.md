@@ -134,7 +134,7 @@ Esta prueba construye ambas imágenes de producción, comprueba las rutas y reem
 
 ## Documentación
 
-Los módulos del backend y del frontend usan kebab-case (`consorcio.model.ts`, `api.service.ts` y `unidad-funcional.types.ts`). Los componentes React y sus archivos usan PascalCase (`ConsorcioForm.tsx`). Las clases mantienen PascalCase y las variables y funciones, camelCase. La regla completa está en [Convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).
+Los módulos del backend y del frontend usan kebab-case (`consorcio.model.ts`, `unidades-api.service.ts` y `unidad-funcional.types.ts`). Los servicios del frontend se separan por entidad y usan `httpClient`, configurado en `http-client.service.ts`. Los componentes React y sus archivos usan PascalCase (`ConsorcioForm.tsx`). Las clases mantienen PascalCase y las variables y funciones, camelCase. La regla completa está en [Convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).
 
 - [Frontend: estructura, autenticación simulada, Unidades Funcionales, pruebas y Docker](docs/frontend.md).
 - [Backend: CRUD mock de Unidades Funcionales, arquitectura, pruebas y Docker](docs/backend.md).
