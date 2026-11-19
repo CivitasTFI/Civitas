@@ -1,8 +1,8 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { ReclamoService } from "../../src/services/reclamos.service";
+import { ReclamoService } from "../../src/services/reclamo.service";
 import type { ReclamosRepository } from "../../src/repositories/reclamo.repository";
-import type { Reclamos } from "../../src/models/reclamos.model";
+import type { Reclamos } from "../../src/models/reclamo.model";
 import type { PaginatedResponse } from "../../src/types/pagination.types";
 
 describe("ReclamoService", () => {

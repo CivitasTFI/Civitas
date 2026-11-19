@@ -3,7 +3,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import app from "../../src/app";
 import reclamos from "../../src/mocks/reclamo.json";
-import { reclamoRepository } from "../../src/routes/reclamos.routes";
+import { reclamoRepository } from "../../src/routes/reclamo.routes";
 
 describe("GET /api/reclamos", () => {
     beforeEach(() => reclamoRepository.reset());
