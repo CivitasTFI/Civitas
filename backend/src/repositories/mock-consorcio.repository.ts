@@ -2,6 +2,7 @@ import { Consorcio } from "../models/consorcio.model";
 import consorciosData from "../mocks/consorcio.json";
 import { paginateMock } from "../utils/mock-pagination";
 import type {
+  ActualizarConsorcioData,
   ConsorcioQuery,
   ConsorcioRepository,
   CrearConsorcioData,
@@ -58,5 +59,26 @@ export class MockConsorcioRepository implements ConsorcioRepository {
     this.consorcios.push(nuevo);
     this.siguienteId += 1;
     return nuevo;
+  }
+
+  async update(id: number, data: ActualizarConsorcioData): Promise<Consorcio | null> {
+    const indice = this.consorcios.findIndex((consorcio) => consorcio.id === id);
+    if (indice === -1) return null;
+
+    const actualizado = new Consorcio({
+      ...this.consorcios[indice],
+      ...data,
+      id,
+    });
+    this.consorcios[indice] = actualizado;
+    return actualizado;
+  }
+
+  async delete(id: number): Promise<boolean> {
+    const indice = this.consorcios.findIndex((consorcio) => consorcio.id === id);
+    if (indice === -1) return false;
+
+    this.consorcios.splice(indice, 1);
+    return true;
   }
 }
