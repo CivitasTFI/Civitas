@@ -166,7 +166,7 @@ Los SP listos contabilizan tarjetas completas. Los avances parciales, como el ba
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Federico Heinrich** | 13 | 6 | 4 | 0 | **23 SP** | **12 SP listos** (`Servidor Express`, `Configuración backend`, `Deploy backend`, `API Consorcios`) |
 | **Homero Colombo** | 7 | 12 | 5 | 0 | **24 SP** | **21 SP listos** (`Git`, `Respuestas HTTP`, `API Unidades`, `Shell Frontend`, `Autenticación mock`, `UI Unidades`, `CRUD Unidades`) |
-| **Martín Alcaraz** | 7 | 9 | 4 | 1 | **21 SP** | **5 SP listos** (`Diagrama ER`, `API Residentes`); `CRUD Residentes` en curso |
+| **Martín Alcaraz** | 6 | 9 | 4 | 1 | **20 SP** | **5 SP listos** (`Diagrama ER`, `API Residentes`); `CRUD Residentes` en curso |
 | **Matías Oviedo** | 9 | 9 | 2 | 0 | **20 SP** | **11 SP listos** (`Diagrama ER`, `Mock API`, `API Profesionales`, `Integración Front/Back`) |
 | **Nicolás Espulef** | 4 | 9 | 4 | 0 | **17 SP** | **3 SP listos** (`API Reclamos`) |
 | **TOTAL** | **39** | **45** | **19** | **1** | **104 SP** | **52 SP listos / 52 SP pendientes o sin confirmar** |
