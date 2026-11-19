@@ -457,10 +457,12 @@ El Compose proporciona `API_PROXY_TARGET=http://backend:3000` al servidor Vite. 
 Para ejecutar las pruebas dentro del contenedor de desarrollo, con los servicios iniciados:
 
 ```bash
-docker compose exec -T frontend pnpm test
-docker compose exec -T frontend pnpm test src/pages/UnidadFormPage.edit.test.tsx
+docker compose exec -T -e CIVITAS_TEST_API_ORIGIN=http://backend:3000 frontend pnpm test
+docker compose exec -T -e CIVITAS_TEST_API_ORIGIN=http://backend:3000 frontend pnpm test src/pages/UnidadFormPage.edit.test.tsx
 docker compose exec -T backend pnpm test
 ```
+
+`CIVITAS_TEST_API_ORIGIN` configura el destino de las pruebas de integración ejecutadas en Node. Dentro del contenedor frontend, `localhost` apunta al propio contenedor; el backend se alcanza mediante el nombre del servicio `backend` y su puerto interno `3000`, aunque cambie `BACKEND_PORT` en el host. El override se aplica solo al comando de pruebas; las pantallas siguen utilizando `/api` y el proxy de Vite.
 
 Para comprobar el build optimizado dentro del contenedor de desarrollo:
 
