@@ -642,4 +642,10 @@ La revisión de la integración del 8 de noviembre de 2026 incluyó:
 
 Los recorridos HTTP y de navegador fueron comprobaciones puntuales; la prueba versionada de Docker es la indicada arriba. Los entornos de revisión se cerraron conservando los volúmenes de PostgreSQL; los recursos temporales de la prueba de reconexión se retiraron.
 
-El CRUD mock y los formularios de alta y edición están integrados. La baja se ofrece mediante la API. La persistencia real con Prisma y la autenticación real quedan fuera de esta tarea. La revisión por **Martín Alcaraz sigue pendiente**.
+El CRUD mock de Unidades y sus formularios de alta y edición están integrados. La baja se ofrece mediante la API. La persistencia real con Prisma y la autenticación real quedan fuera de esta tarea. La revisión por **Martín Alcaraz sigue pendiente**.
+
+### Revisión del 19 de noviembre de 2026
+
+La última comprobación aprobó las **615 pruebas del backend**, la compilación de ambos paquetes y la prueba versionada de producción `node --test tests/docker/nginx-backend.test.mjs`. También verificó las seis rutas de salud y listados de entidades mediante el proxy de Vite.
+
+La suite completa del frontend mostró fallos intermitentes: **248 de 250** pruebas aprobadas en la primera ejecución y **249 de 250** en la segunda. Los archivos de alta y edición de Unidades pasaron completos por separado, pero queda pendiente revisar la sincronización de sus comprobaciones de navegación. El [detalle de la última verificación del frontend](frontend.md#verificación-y-alcance-pendiente) registra esos resultados y la comprobación visual pendiente. Los resultados del 8 de noviembre se conservan como antecedentes de esa fecha.

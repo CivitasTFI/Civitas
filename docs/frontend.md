@@ -232,9 +232,27 @@ La pestaña Network permite comprobar los parámetros de las consultas y los cue
 
 ### Verificación y alcance pendiente
 
-La verificación local de los servicios por entidad aprobó **250 pruebas del frontend y 615 del backend**, junto con la compilación de ambos paquetes. Los resultados históricos de Docker y del CRUD están en el [resumen de verificación](./backend.md#verificación-y-alcance).
+La verificación previa de los servicios por entidad aprobó **250 pruebas del frontend y 615 del backend**, junto con la compilación de ambos paquetes. Los resultados históricos de Docker y del CRUD están en el [resumen de verificación](./backend.md#verificación-y-alcance).
 
-La revisión con Chrome y la API real incluyó **40 comprobaciones locales** de navegación, guardado, errores, reintentos y respuestas tardías, en anchos de 1280, 375 y 320 px. La revisión Docker se detalla [más abajo](#revisión-realizada-con-docker).
+La revisión histórica con Chrome y la API real incluyó **40 comprobaciones locales** de navegación, guardado, errores, reintentos y respuestas tardías, en anchos de 1280, 375 y 320 px. La revisión Docker se detalla [más abajo](#revisión-realizada-con-docker).
+
+La comprobación más reciente, realizada el **19 de noviembre de 2026**, obtuvo estos resultados:
+
+| Verificación | Resultado |
+| --- | --- |
+| `pnpm build` | Backend y frontend compilaron correctamente. |
+| Backend, mediante `pnpm test` | 615 de 615 pruebas aprobadas. |
+| Frontend, primera ejecución completa mediante `pnpm test` | 248 de 250 aprobadas; fallaron dos casos del archivo de edición. |
+| Frontend, segunda ejecución completa mediante `pnpm --filter @civitas/frontend test` | 249 de 250 aprobadas; falló un caso del archivo de alta. |
+| Archivos de edición y alta ejecutados por separado | 41 de 41 y 31 de 31 aprobadas, respectivamente. |
+| API mediante el proxy de Vite | Salud y listados de las cinco entidades respondieron 200 con el formato esperado. |
+| `node --test tests/docker/nginx-backend.test.mjs` | Prueba aprobada: rutas, entrada SPA, assets y recuperación de Nginx tras cambiar la IP del backend. |
+
+Los fallos intermitentes aparecen en `comprobarCreacion`, de [UnidadFormPage.create.test.tsx](../frontend/src/pages/UnidadFormPage.create.test.tsx), y `comprobarGuardado`, de [UnidadFormPage.edit.test.tsx](../frontend/src/pages/UnidadFormPage.edit.test.tsx). Ambos helpers esperan el cambio de URL y buscan inmediatamente el título del detalle mediante `getByRole`. El resultado apunta a una espera insuficiente del renderizado; queda pendiente revisar esa sincronización y volver a ejecutar la suite completa. Que los archivos pasen por separado no permite considerar estable toda la suite.
+
+Las pruebas de integración usaron un backend aislado en el puerto 3041, configurado con `CIVITAS_TEST_API_ORIGIN=http://127.0.0.1:3041`. Las comprobaciones del proxy usaron Vite en el puerto 5174. Los servidores y recursos temporales de Docker se retiraron al finalizar.
+
+La comprobación visual de esta última revisión quedó pendiente: la herramienta de navegador detuvo el acceso porque no pudo identificar con certeza la URL de Edge. Los recorridos históricos de Chrome mencionados arriba no se repitieron en esta fecha.
 
 La persistencia real queda fuera de esta tarea. La revisión de esta interfaz por **Martín Alcaraz queda pendiente**.
 
