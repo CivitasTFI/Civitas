@@ -1,4 +1,4 @@
-import { apiService } from "../api.service";
+import { obtenerEstadoApi } from "../health-api.service";
 import { apiBaseUrl } from "../../config/api.config";
 import { httpClient } from "../http-client.service";
 
@@ -14,7 +14,7 @@ export async function requiereBackend(): Promise<void> {
   ).href;
 
   try {
-    await apiService.healthCheck();
+    await obtenerEstadoApi();
   } catch {
     throw new Error(MENSAJE_BACKEND);
   }

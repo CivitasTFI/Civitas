@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
-import { apiService } from "../services/api.service";
+import { crearUnidad, obtenerUnidad, reemplazarUnidad } from "../services/unidades-api.service";
 import { ApiError } from "../services/http-client.service";
 import type { UnidadFuncional } from "../types/unidad-funcional.types";
 
@@ -53,8 +53,8 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
     try {
       const datos = { piso_dpto: piso, consorcio_id: Number(consorcio) };
       const confirmada = unidad
-        ? await apiService.replaceUnidad(unidad.id, datos)
-        : await apiService.createUnidad(datos);
+        ? await reemplazarUnidad(unidad.id, datos)
+        : await crearUnidad(datos);
       if (!formularioActivo.current) return;
       navigate({ pathname: `/unidades/${confirmada.id}`, search }, {
         replace: true,
@@ -152,7 +152,7 @@ function EditarUnidadForm({ id, search }: { id: string; search: string }) {
 
     const controller = new AbortController();
     setDetalle({ estado: "cargando" });
-    apiService.getUnidad(numeroId, { signal: controller.signal })
+    obtenerUnidad(numeroId, { signal: controller.signal })
       .then((unidad) => {
         if (!controller.signal.aborted) setDetalle({ estado: "listo", unidad });
       })

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
-import { apiService } from "../services/api.service";
+import { obtenerUnidad } from "../services/unidades-api.service";
 import { ApiError } from "../services/http-client.service";
 import type { UnidadFuncional } from "../types/unidad-funcional.types";
 
@@ -32,7 +32,7 @@ export default function UnidadDetailPage() {
 
     const controller = new AbortController();
     setDetalle({ id, estado: "cargando" });
-    apiService.getUnidad(numeroId, { signal: controller.signal })
+    obtenerUnidad(numeroId, { signal: controller.signal })
       .then((unidad) => {
         if (!controller.signal.aborted) setDetalle({ id, estado: "listo", unidad });
       })

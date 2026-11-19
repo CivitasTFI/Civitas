@@ -2,7 +2,7 @@ import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
 import UnidadesPagination from "../components/unidades/UnidadesPagination";
-import { apiService } from "../services/api.service";
+import { listarUnidades } from "../services/unidades-api.service";
 import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/unidad-funcional.types";
 
 type EstadoListado =
@@ -61,7 +61,7 @@ export default function UnidadesPage() {
     setListado({ estado: "cargando" });
 
     try {
-      apiService.getUnidades(leerConsulta(search), { signal: controller.signal })
+      listarUnidades(leerConsulta(search), { signal: controller.signal })
         .then((resultado) => {
           if (!controller.signal.aborted) setListado({ estado: "listo", resultado });
         })

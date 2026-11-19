@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
-import { apiService } from "../api.service";
+import { actualizarResidente, crearResidente, eliminarResidente, listarResidentes, obtenerResidente } from "../residentes-api.service";
 import { requiereBackend } from "./integration";
 
-describe("apiService — residentes", () => {
+describe("API — residentes", () => {
   beforeAll(requiereBackend);
 
   it("lista residentes", async () => {
-    const lista = await apiService.getResidentes();
+    const lista = await listarResidentes();
 
     expect(lista.length).toBeGreaterThanOrEqual(3);
     expect(lista[0]).toMatchObject({
@@ -20,7 +20,7 @@ describe("apiService — residentes", () => {
   });
 
   it("obtiene un residente por personaId", async () => {
-    const residente = await apiService.getResidente(1);
+    const residente = await obtenerResidente(1);
 
     expect(residente.personaId).toBe(1);
     expect(residente.nombre).toBe("María");
@@ -30,7 +30,7 @@ describe("apiService — residentes", () => {
 
   it("crea, actualiza y elimina un residente", async () => {
     const suffix = String(Date.now()).slice(-8);
-    const creado = await apiService.createResidente({
+    const creado = await crearResidente({
       nombre: "Test",
       apellido: "Integración",
       dni: `38${suffix}`,
@@ -41,14 +41,14 @@ describe("apiService — residentes", () => {
     expect(creado.personaId).toBeGreaterThan(5);
     expect(creado.nombreCompleto).toBe("Test Integración");
 
-    const actualizado = await apiService.updateResidente(creado.personaId, {
+    const actualizado = await actualizarResidente(creado.personaId, {
       telefono: "",
     });
     expect(actualizado.telefono).toBe("");
 
-    const baja = await apiService.deleteResidente(creado.personaId);
+    const baja = await eliminarResidente(creado.personaId);
     expect(baja.message).toMatch(/eliminado/i);
 
-    await expect(apiService.getResidente(creado.personaId)).rejects.toThrow();
+    await expect(obtenerResidente(creado.personaId)).rejects.toThrow();
   });
 });
