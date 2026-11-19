@@ -65,6 +65,8 @@ Desde **Ingresar** se accede al login, registro y recuperación de contraseña s
 
 ## Pruebas
 
+Las pruebas de integración del frontend necesitan el backend mock iniciado. Ejecutar `pnpm --filter @civitas/backend dev` en otra terminal, o definir `CIVITAS_TEST_API_ORIGIN` si se utiliza otro origen para el servidor de prueba. Las pruebas de las pantallas usan un transporte HTTP simulado.
+
 Desde la raíz del proyecto:
 
 ```bash
@@ -131,6 +133,8 @@ node --test tests/docker/nginx-backend.test.mjs
 Esta prueba construye ambas imágenes de producción, comprueba las rutas y reemplaza el backend por otro con distinta IP. Utiliza una red y puertos temporales, sin PostgreSQL ni volúmenes, y retira sus contenedores, red e imágenes al finalizar. Se ejecuta por separado de `pnpm test`; el detalle está en la [guía de reconexión del proxy](docs/backend.md#reconexión-del-proxy-y-prueba-de-integración).
 
 ## Documentación
+
+Los módulos del backend y del frontend usan kebab-case (`consorcio.model.ts`, `api.service.ts` y `unidad-funcional.types.ts`). Los componentes React y sus archivos usan PascalCase (`ConsorcioForm.tsx`). Las clases mantienen PascalCase y las variables y funciones, camelCase. La regla completa está en [Convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).
 
 - [Frontend: estructura, autenticación simulada, Unidades Funcionales, pruebas y Docker](docs/frontend.md).
 - [Backend: CRUD mock de Unidades Funcionales, arquitectura, pruebas y Docker](docs/backend.md).
