@@ -2,13 +2,13 @@ import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
 import UnidadesPagination from "../components/unidades/UnidadesPagination";
-import { listarUnidades } from "../services/UnidadesApi.service";
+import { apiService } from "../services/ApiService";
 import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/UnidadFuncional.types";
 
 type EstadoListado =
   | { estado: "cargando" }
   | { estado: "listo"; resultado: UnidadesPaginadas }
-  | { estado: "error"; mensaje: string };
+  | { estado: "error" };
 
 const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 const inputClassName = "w-full min-w-0 rounded-md border border-solid border-civitas-control-border bg-white px-3 py-2.5 text-civitas-text [font:inherit] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
@@ -61,17 +61,22 @@ export default function UnidadesPage() {
     setListado({ estado: "cargando" });
 
     try {
-      listarUnidades(leerConsulta(search), { signal: controller.signal })
+      apiService.getUnidades(leerConsulta(search), { signal: controller.signal })
         .then((resultado) => {
           if (!controller.signal.aborted) setListado({ estado: "listo", resultado });
         })
-        .catch((error: unknown) => {
-          if (!controller.si        .catch(() => {
+        .catch(() => {
           if (!controller.signal.aborted) setListado({ estado: "error" });
-;
-  }, [sear    } catch {
+        });
+    } catch {
       setListado({ estado: "error" });
- new URLSearchParams(search);
+    }
+
+    return () => controller.abort();
+  }, [search, intento]);
+
+  const aplicarFiltros = (nuevoPiso: string, nuevoConsorcio: string) => {
+    const params = new URLSearchParams(search);
     const texto = nuevoPiso.trim();
     if (texto) params.set("piso_dpto", texto);
     else params.delete("piso_dpto");
@@ -174,13 +179,14 @@ export default function UnidadesPage() {
   ) : listado.estado === "error" ? (
     <div className="rounded-xl border border-solid border-civitas-border bg-white p-6 [@media(width<=600px)]:p-4">
       <p role="alert" className="m-0 mb-4">
-      <button
+        No se pudieron cargar las unidades funcionales.
       </p>
       <button
         type="button"
         onClick={() => setIntento((actual) => actual + 1)}
-        className={primaryButtonClassName}        No se pudieron cargar las unidades funcionales.
-r
+        className={primaryButtonClassName}
+      >
+        Reintentar
       </button>
     </div>
   ) : undefined;

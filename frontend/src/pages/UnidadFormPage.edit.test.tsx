@@ -2,12 +2,13 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "../test/MockHttpClient";
 
 const unidadB = { id: 7, piso_dpto: "4° B", consorcio_id: 2 };
 const unidadC = { id: 12, piso_dpto: "PB C", consorcio_id: 3 };
 const datosEditados = { piso_dpto: "PB D", consorcio_id: 3 };
 const consulta = "?piso_dpto=B&consorcio_id=2&page=2&limit=2&sortBy=id&order=desc";
-const fetchMock = vi.fn<typeof fetch>();
+const httpMock = vi.fn<PeticionHttpSimulada>();
 
 function respuestaDetalle(unidad = unidadB) {
   return Response.json({ success: true, data: unidad });
@@ -45,7 +46,7 @@ async function editarCampos(user: ReturnType<typeof userEvent.setup>, consorcioI
 }
 
 function edicionesEnviadas() {
-  return fetchMock.mock.calls.filter(([, options]) => options?.method === "PUT");
+  return httpMock.mock.calls.filter(([, options]) => options?.method === "PUT");
 }
 
 function comprobarEdicion(id: number, valores = datosEditados, indice = 0) {
@@ -71,10 +72,10 @@ async function comprobarGuardado(id = 7) {
 }
 
 function comprobarLecturas(ids: number[]) {
-  expect(fetchMock).toHaveBeenCalledTimes(ids.length);
-  expect(fetchMock.mock.calls.map(([input]) => String(input)))
+  expect(httpMock).toHaveBeenCalledTimes(ids.length);
+  expect(httpMock.mock.calls.map(([input]) => String(input)))
     .toEqual(ids.map((id) => `/api/unidades/${id}`));
-  for (const [, options] of fetchMock.mock.calls) {
+  for (const [, options] of httpMock.mock.calls) {
     expect(options?.method ?? "GET").toBe("GET");
   }
 }
@@ -84,8 +85,8 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    fetchMock.mockReset();
-    fetchMock.mockImplementation(async (input, options) => {
+    httpMock.mockReset();
+    httpMock.mockImplementation(async (input, options) => {
       const url = new URL(String(input), window.location.origin);
       const unidad = [unidadB, unidadC].find((item) => url.pathname === `/api/unidades/${item.id}`);
       if (unidad && (options?.method ?? "GET") === "GET") return respuestaDetalle(unidad);
@@ -94,7 +95,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
       }
       throw new Error(`Petición no prevista en esta prueba: ${url.href}`);
     });
-    vi.stubGlobal("fetch", fetchMock);
+    instalarMockHttpClient(httpMock);
   });
 
   afterEach(() => {
@@ -103,11 +104,11 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
   });
 
   it("muestra la carga sin permitir editar ni guardar antes de recibir los datos", async () => {
-    fetchMock.mockReturnValue(new Promise<Response>(() => {}));
+    httpMock.mockReturnValue(new Promise<Response>(() => {}));
 
     abrirEdicion();
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(1));
     expect(screen.getByRole("heading", { name: "Editar unidad funcional", level: 1 })).toBeVisible();
     expect(screen.getByRole("status")).toHaveTextContent(/cargando unidad/i);
     expect(screen.queryByRole("textbox", { name: "Piso y departamento" })).not.toBeInTheDocument();
@@ -137,7 +138,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
   });
 
   it("informa que la unidad no existe y no muestra un formulario vacío para editar", async () => {
-    fetchMock.mockImplementation(async () => respuestaError(404, "NOT_FOUND", "Unidad funcional no encontrada"));
+    httpMock.mockImplementation(async () => respuestaError(404, "NOT_FOUND", "Unidad funcional no encontrada"));
 
     abrirEdicion(999);
 
@@ -151,7 +152,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     { caso: "un error HTTP", respuesta: () => Promise.resolve(respuestaError(500, "INTERNAL_SERVER_ERROR", "Error interno del servidor")) },
     { caso: "un fallo de conexión", respuesta: () => Promise.reject(new TypeError("Failed to fetch")) },
   ])("ofrece reintentar ante $caso sin habilitar la edición", async ({ respuesta }) => {
-    fetchMock.mockImplementation(respuesta);
+    httpMock.mockImplementation(respuesta);
 
     abrirEdicion();
 
@@ -163,7 +164,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
   it("reintenta el mismo ID y precarga el formulario al recuperarse la consulta", async () => {
     const user = userEvent.setup();
-    fetchMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    httpMock.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     abrirEdicion();
     await screen.findByRole("alert");
 
@@ -181,7 +182,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     abrirEdicion(id);
 
     expect(await screen.findByRole("alert")).toHaveTextContent(/id de unidad funcional inválido/i);
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(httpMock).not.toHaveBeenCalled();
     expect(screen.queryByRole("form", { name: "Editar unidad funcional" })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Volver al listado" })).toHaveAttribute("href", `/unidades${consulta}`);
@@ -290,10 +291,10 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
   it("cancela la consulta pendiente cuando se abandona la edición", async () => {
     const user = userEvent.setup();
-    fetchMock.mockReturnValue(new Promise<Response>(() => {}));
+    httpMock.mockReturnValue(new Promise<Response>(() => {}));
     abrirEdicion();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const signal = fetchMock.mock.calls[0][1]?.signal;
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(1));
+    const signal = httpMock.mock.calls[0][1]?.signal;
     expect(signal?.aborted).toBe(false);
 
     await user.click(screen.getByRole("link", { name: "Inicio" }));
@@ -307,18 +308,18 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     const user = userEvent.setup();
     let resolverAnterior!: (response: Response) => void;
     let resolverActual!: (response: Response) => void;
-    fetchMock
+    httpMock
       .mockReturnValueOnce(new Promise<Response>((resolve) => { resolverAnterior = resolve; }))
       .mockReturnValueOnce(new Promise<Response>((resolve) => { resolverActual = resolve; }));
     window.history.replaceState(null, "", `/unidades/7/editar${consulta}`);
     window.history.pushState(null, "", `/unidades/12/editar${consulta}`);
     render(<App />);
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));
-    const signalAnterior = fetchMock.mock.calls[0][1]?.signal;
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(1));
+    const signalAnterior = httpMock.mock.calls[0][1]?.signal;
 
     act(() => window.history.back());
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(2));
     expect(signalAnterior?.aborted).toBe(true);
     comprobarLecturas([12, 7]);
     await act(async () => resolverActual(respuestaDetalle(unidadB)));
@@ -337,7 +338,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
   it("abre el alta con campos vacíos al regresar desde la edición sin arrastrar el borrador ni su error", async () => {
     const user = userEvent.setup();
-    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    httpMock.mockResolvedValueOnce(respuestaDetalle()).mockRejectedValueOnce(new TypeError("Failed to fetch"));
     window.history.replaceState(null, "", `/unidades/nueva${consulta}`);
     window.history.pushState(null, "", `/unidades/7/editar${consulta}`);
     render(<App />);
@@ -354,7 +355,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(window.location.pathname).toBe("/unidades/nueva");
     expect(window.location.search).toBe(consulta);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(httpMock).toHaveBeenCalledTimes(2);
     expect(edicionesEnviadas()).toHaveLength(1);
     comprobarEdicion(7);
   });
@@ -376,7 +377,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
   it("muestra que está guardando y no confirma la edición hasta recibir la respuesta", async () => {
     const user = userEvent.setup();
     let resolver!: (response: Response) => void;
-    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+    httpMock.mockResolvedValueOnce(respuestaDetalle())
       .mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
     abrirEdicion();
     await editarCampos(user);
@@ -396,7 +397,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
   it("bloquea el botón y evita otro PUT mientras el primer guardado está pendiente", async () => {
     const user = userEvent.setup();
     let resolver!: (response: Response) => void;
-    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+    httpMock.mockResolvedValueOnce(respuestaDetalle())
       .mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
     abrirEdicion();
     await editarCampos(user);
@@ -418,7 +419,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
   it("muestra los detalles de validación del PUT sin perder el borrador", async () => {
     const user = userEvent.setup();
-    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(Response.json({
+    httpMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(Response.json({
       success: false,
       error: {
         code: "VALIDATION_ERROR",
@@ -445,7 +446,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     { caso: "error interno", status: 500, code: "INTERNAL_SERVER_ERROR", message: "Error interno del servidor", consorcio: 3 },
   ])("conserva el formulario y el borrador ante $caso al guardar", async ({ status, code, message, consorcio }) => {
     const user = userEvent.setup();
-    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(respuestaError(status, code, message));
+    httpMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(respuestaError(status, code, message));
     abrirEdicion();
     await editarCampos(user, String(consorcio));
 
@@ -459,7 +460,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
   it("muestra un error de conexión en español y conserva los cambios del borrador", async () => {
     const user = userEvent.setup();
-    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    httpMock.mockResolvedValueOnce(respuestaDetalle()).mockRejectedValueOnce(new TypeError("Failed to fetch"));
     abrirEdicion();
     await editarCampos(user);
 
@@ -475,7 +476,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
   it("permite corregir el consorcio después de un 404 y guardar el borrador corregido", async () => {
     const user = userEvent.setup();
-    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+    httpMock.mockResolvedValueOnce(respuestaDetalle())
       .mockResolvedValueOnce(respuestaError(404, "NOT_FOUND", "Consorcio no encontrado"));
     abrirEdicion();
     await editarCampos(user, "999");
@@ -497,7 +498,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
   it("permite reintentar los mismos cambios después de un fallo de red y retira el error al guardar", async () => {
     const user = userEvent.setup();
-    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    httpMock.mockResolvedValueOnce(respuestaDetalle()).mockRejectedValueOnce(new TypeError("Failed to fetch"));
     abrirEdicion();
     await editarCampos(user);
     await enviarFormulario(user);
@@ -515,7 +516,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
   it("rechaza la respuesta de otra unidad sin confirmar el guardado ni descartar el borrador", async () => {
     const user = userEvent.setup();
-    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(respuestaDetalle({ ...unidadC, ...datosEditados }));
+    httpMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(respuestaDetalle({ ...unidadC, ...datosEditados }));
     abrirEdicion();
     await editarCampos(user);
 
@@ -528,7 +529,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
   it("rechaza un 200 sin una unidad válida y conserva el borrador", async () => {
     const user = userEvent.setup();
-    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+    httpMock.mockResolvedValueOnce(respuestaDetalle())
       .mockResolvedValueOnce(Response.json({ success: true, data: null }, { status: 200 }));
     abrirEdicion();
     await editarCampos(user);
@@ -542,7 +543,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
   it("informa el error y conserva el borrador si el PUT devuelve JSON malformado con estado 200", async () => {
     const user = userEvent.setup();
-    fetchMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(new Response('{"success":true,"data":', {
+    httpMock.mockResolvedValueOnce(respuestaDetalle()).mockResolvedValueOnce(new Response('{"success":true,"data":', {
       status: 200, headers: { "Content-Type": "application/json" },
     }));
     abrirEdicion();
@@ -558,7 +559,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
   it.each([unidadB, unidadC])("vuelve a consultar el detalle actualizado de la unidad $id y regresa al listado con sus filtros", async (unidad) => {
     const user = userEvent.setup();
     let persistida = { ...unidad };
-    fetchMock.mockImplementation(async (input, options) => {
+    httpMock.mockImplementation(async (input, options) => {
       const url = new URL(String(input), window.location.origin);
       const metodo = options?.method ?? "GET";
       if (url.pathname === `/api/unidades/${unidad.id}` && metodo === "GET") {
@@ -588,7 +589,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     }
     expect(within(detalle).queryByText(unidad.piso_dpto, { exact: true })).not.toBeInTheDocument();
     expect(window.location.search).toBe(consulta);
-    expect(fetchMock.mock.calls.map(([input, options]) => `${options?.method ?? "GET"} ${new URL(String(input), window.location.origin).pathname}`))
+    expect(httpMock.mock.calls.map(([input, options]) => `${options?.method ?? "GET"} ${new URL(String(input), window.location.origin).pathname}`))
       .toEqual([`GET /api/unidades/${unidad.id}`, `PUT /api/unidades/${unidad.id}`, `GET /api/unidades/${unidad.id}`]);
     comprobarEdicion(unidad.id);
     expect(screen.getByRole("link", { name: "Editar unidad" })).toHaveAttribute("href", `/unidades/${unidad.id}/editar${consulta}`);
@@ -600,8 +601,8 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     expect(await screen.findByText("No hay unidades funcionales para mostrar.")).toBeVisible();
     expect(window.location.pathname).toBe("/unidades");
     expect(window.location.search).toBe(consulta);
-    expect(fetchMock).toHaveBeenCalledTimes(4);
-    const [input, options] = fetchMock.mock.calls[3];
+    expect(httpMock).toHaveBeenCalledTimes(4);
+    const [input, options] = httpMock.mock.calls[3];
     const url = new URL(String(input), window.location.origin);
     expect(url.pathname).toBe("/api/unidades");
     expect(options?.method ?? "GET").toBe("GET");
@@ -613,7 +614,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
   it("respeta Cancelar y no agrega una confirmación si el PUT termina después de volver al detalle", async () => {
     const user = userEvent.setup();
     let resolver!: (response: Response) => void;
-    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+    httpMock.mockResolvedValueOnce(respuestaDetalle())
       .mockReturnValueOnce(new Promise<Response>((resolve) => { resolver = resolve; }));
     abrirEdicion();
     await editarCampos(user);
@@ -634,7 +635,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     expect(screen.queryByText("Unidad funcional actualizada correctamente.")).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Editar unidad" })).toHaveAttribute("href", `/unidades/7/editar${consulta}`);
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(httpMock).toHaveBeenCalledTimes(3);
     comprobarEdicion(7);
   });
 
@@ -644,7 +645,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
   ])("conserva el borrador de otra unidad y permite guardarlo si el PUT anterior devuelve $caso", async ({ respuesta }) => {
     const user = userEvent.setup();
     let resolverAnterior!: (response: Response) => void;
-    fetchMock.mockResolvedValueOnce(respuestaDetalle())
+    httpMock.mockResolvedValueOnce(respuestaDetalle())
       .mockReturnValueOnce(new Promise<Response>((resolve) => { resolverAnterior = resolve; }));
     window.history.replaceState(null, "", `/unidades/12/editar${consulta}`);
     window.history.pushState(null, "", `/unidades/7/editar${consulta}`);
@@ -655,7 +656,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
     act(() => window.history.back());
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(3));
     expect(window.location.pathname).toBe("/unidades/12/editar");
     const { piso, consorcio } = await campos();
     await waitFor(() => expect(piso).toHaveValue(unidadC.piso_dpto));
@@ -671,7 +672,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     expect(screen.getByRole("button", { name: "Guardar cambios" })).toBeEnabled();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
-    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(httpMock).toHaveBeenCalledTimes(3);
 
     await enviarFormulario(user);
 

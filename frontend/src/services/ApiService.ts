@@ -1,4 +1,4 @@
-import type { AxiosResponse } from "axios";
+import axios, { type AxiosRequestConfig, type AxiosResponse } from "axios";
 import type { DeleteMessage, HealthStatus } from "../types/Api.types";
 import type { Profesional, ProfesionalesPaginados, ProfesionalesQuery } from "../types/Profesional.type";
 import type {
@@ -14,7 +14,9 @@ import type {
   UnidadesPaginadas,
   UnidadesQuery,
 } from "../types/UnidadFuncional.types";
-import { type ApiSuccess, getErrorMessage, httpClient } from "./HttpClient.service";
+import { ApiError, type ApiSuccess, getErrorMessage, httpClient, isApiErrorBody } from "./HttpClient.service";
+
+type OpcionesPeticion = Pick<AxiosRequestConfig, "signal">;
 
 function esRespuestaExitosa<T>(body: unknown): body is ApiSuccess<T> {
   return (
@@ -27,19 +29,43 @@ function esRespuestaExitosa<T>(body: unknown): body is ApiSuccess<T> {
 }
 
 function extraerData<T>(response: AxiosResponse<unknown>): T {
+  if (typeof response.data === "string") {
+    throw new Error("La API devolvió una respuesta que no es JSON válido");
+  }
   if (esRespuestaExitosa<T>(response.data)) {
     return response.data.data;
   }
-  throw new Error("La API devolvió una respuesta inválida");
+  throw new ApiError(response.status, "INVALID_RESPONSE", "La API devolvió una respuesta inválida");
 }
 
-async function solicitar<T>(accion: () => Promise<AxiosResponse<unknown>>): Promise<T> {
+async function solicitar<T>(
+  accion: () => Promise<AxiosResponse<unknown>>,
+  validar?: (data: T) => boolean,
+): Promise<T> {
   try {
     const response = await accion();
-    return extraerData<T>(response);
+    const data = extraerData<T>(response);
+    if (validar && !validar(data)) {
+      throw new ApiError(response.status, "INVALID_RESPONSE", "La API devolvió una respuesta inválida al guardar la unidad funcional");
+    }
+    return data;
   } catch (error) {
+    if (error instanceof ApiError || axios.isCancel(error)) throw error;
+    if (axios.isAxiosError(error) && error.response) {
+      const detalle = isApiErrorBody(error.response.data) ? error.response.data.error : undefined;
+      throw new ApiError(
+        error.response.status,
+        detalle?.code || "HTTP_ERROR",
+        getErrorMessage(error),
+        detalle?.details,
+      );
+    }
     throw new Error(getErrorMessage(error));
   }
+}
+
+function tieneIdValido(unidad: UnidadFuncional): boolean {
+  return unidad !== null && typeof unidad === "object" && Number.isSafeInteger(unidad.id) && unidad.id > 0;
 }
 
 function paramsDesdeQuery(query: Record<string, string | number | undefined>): Record<string, string | number> {
@@ -55,22 +81,31 @@ export class ApiService {
     return solicitar<HealthStatus>(() => httpClient.get("/health"));
   }
 
-  public getUnidades(query: UnidadesQuery = {}): Promise<UnidadesPaginadas> {
+  public getUnidades(query: UnidadesQuery = {}, opciones: OpcionesPeticion = {}): Promise<UnidadesPaginadas> {
     return solicitar<UnidadesPaginadas>(() =>
-      httpClient.get("/unidades", { params: paramsDesdeQuery(query as Record<string, string | number | undefined>) }),
+      httpClient.get("/unidades", {
+        ...opciones,
+        params: paramsDesdeQuery(query as Record<string, string | number | undefined>),
+      }),
     );
   }
 
-  public getUnidad(id: number): Promise<UnidadFuncional> {
-    return solicitar<UnidadFuncional>(() => httpClient.get(`/unidades/${id}`));
+  public getUnidad(id: number, opciones: OpcionesPeticion = {}): Promise<UnidadFuncional> {
+    return solicitar<UnidadFuncional>(() => httpClient.get(`/unidades/${id}`, opciones));
   }
 
-  public createUnidad(datos: DatosUnidadFuncional): Promise<UnidadFuncional> {
-    return solicitar<UnidadFuncional>(() => httpClient.post("/unidades", datos));
+  public createUnidad(datos: DatosUnidadFuncional, opciones: OpcionesPeticion = {}): Promise<UnidadFuncional> {
+    return solicitar<UnidadFuncional>(
+      () => httpClient.post("/unidades", datos, opciones),
+      tieneIdValido,
+    );
   }
 
-  public replaceUnidad(id: number, datos: DatosUnidadFuncional): Promise<UnidadFuncional> {
-    return solicitar<UnidadFuncional>(() => httpClient.put(`/unidades/${id}`, datos));
+  public replaceUnidad(id: number, datos: DatosUnidadFuncional, opciones: OpcionesPeticion = {}): Promise<UnidadFuncional> {
+    return solicitar<UnidadFuncional>(
+      () => httpClient.put(`/unidades/${id}`, datos, opciones),
+      (unidad) => tieneIdValido(unidad) && unidad.id === id,
+    );
   }
 
   public patchUnidad(id: number, datos: ActualizarUnidadFuncional): Promise<UnidadFuncional> {

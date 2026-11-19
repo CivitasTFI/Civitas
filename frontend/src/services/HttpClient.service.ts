@@ -18,6 +18,18 @@ export interface ApiErrorBody {
   error: { code: string; message: string; details?: unknown };
 }
 
+export class ApiError extends Error {
+  constructor(
+    public readonly status: number,
+    public readonly code: string,
+    message: string,
+    public readonly details?: unknown,
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 export function isApiErrorBody(x: unknown): x is ApiErrorBody {
   if (
     typeof x !== "object" ||

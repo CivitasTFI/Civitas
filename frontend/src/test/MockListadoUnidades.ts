@@ -1,8 +1,9 @@
 import { vi } from "vitest";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "./MockHttpClient";
 import type { UnidadFuncional } from "../types/UnidadFuncional.types";
 
 export function mockListadoUnidadesVacio(detalles: UnidadFuncional[] = []) {
-  const fetchMock = vi.fn<typeof fetch>().mockImplementation(async (input, options) => {
+  const httpMock = vi.fn<PeticionHttpSimulada>().mockImplementation(async (input, options) => {
     const url = new URL(String(input), "http://localhost:5173");
     const unidad = detalles.find((detalle) => url.pathname.endsWith(`/unidades/${detalle.id}`));
     if ((options?.method ?? "GET") !== "GET" || (!url.pathname.endsWith("/unidades") && !unidad)) {
@@ -17,5 +18,5 @@ export function mockListadoUnidadesVacio(detalles: UnidadFuncional[] = []) {
     });
   });
 
-  vi.stubGlobal("fetch", fetchMock);
+  instalarMockHttpClient(httpMock);
 }
