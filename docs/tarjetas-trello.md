@@ -191,6 +191,8 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 - La interfaz `ReclamoRepository` se define en `repositories/reclamo.repository.ts`, sin prefijo `I`. `MockReclamoRepository` utiliza los fixtures JSON y la utilidad `mock-pagination.ts` para resolver las consultas en memoria.
 - El endpoint `GET /api/reclamos` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
 - Los parámetros de paginación, ordenamiento y filtrado son procesados correctamente.
+- El filtro `fecha_desde` incluye reclamos desde las `00:00:00.000` de la fecha indicada.
+- El filtro `fecha_hasta` incluye todo el día indicado hasta las `23:59:59.999`, sin modificar la fecha y hora originales de los reclamos.
 - El endpoint `GET /api/reclamos/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Federico Heinrich.
