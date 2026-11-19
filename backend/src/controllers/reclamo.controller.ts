@@ -1,6 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
 import type { ReclamosQuery } from "../repositories/reclamo.repository";
-import type { ReclamoService } from "../services/reclamos.service";
+import type { ReclamoService } from "../services/reclamo.service";
 import { AppError } from "../utils/app.error";
 import { successResponse } from "../utils/http-response";
 
