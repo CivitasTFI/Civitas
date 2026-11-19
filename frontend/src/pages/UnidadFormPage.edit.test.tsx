@@ -65,8 +65,8 @@ async function comprobarBorrador(valores = datosEditados, id = 7) {
 }
 
 async function comprobarGuardado(id = 7) {
+  expect(await screen.findByRole("heading", { name: "Detalle de unidad funcional", level: 1 })).toBeVisible();
   await waitFor(() => expect(window.location.pathname).toBe(`/unidades/${id}`));
-  expect(screen.getByRole("heading", { name: "Detalle de unidad funcional", level: 1 })).toBeVisible();
   expect(await screen.findByText("Unidad funcional actualizada correctamente.")).toHaveAttribute("role", "status");
   expect(screen.queryByRole("form", { name: "Editar unidad funcional" })).not.toBeInTheDocument();
 }
