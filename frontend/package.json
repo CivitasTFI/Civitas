@@ -7,7 +7,9 @@
 		"build": "tsc -b && vite build",
 		"preview": "vite preview",
 		"test": "vitest run",
-		"test:watch": "vitest"
+		"test:watch": "vitest",
+		"lint": "eslint src -c ../eslint.config.mjs",
+		"lint:fix": "eslint src -c ../eslint.config.mjs --fix"
 	},
 	"devDependencies": {
 		"@tailwindcss/vite": "^4.3.3",
