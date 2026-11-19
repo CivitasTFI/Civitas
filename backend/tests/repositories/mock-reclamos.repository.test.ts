@@ -89,20 +89,14 @@ describe("MockReclamoRepository", () => {
     });
 
     it("filtra reclamos dentro de un rango de fechas", async () => {
-        const desde = new Date("2025-01-01");
-        const hasta = new Date("2025-12-31");
+        const desde = new Date("2026-10-15");
+        const hasta = new Date("2026-10-20");
 
         const resultado = await repository.findAll({
             fecha_desde: desde,
             fecha_hasta: hasta,
         });
 
-        expect(
-            resultado.data.every(
-                (reclamo) =>
-                    reclamo.fecha_creacion >= desde &&
-                    reclamo.fecha_creacion <= hasta
-            )
-        ).toBe(true);
+        expect(resultado.data.map((reclamo) => reclamo.id)).toEqual([1, 2]);
     });
 });

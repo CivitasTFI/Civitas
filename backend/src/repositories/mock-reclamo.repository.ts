@@ -1,5 +1,5 @@
 import reclamos from "../mocks/reclamo.json";
-import { Reclamos } from "../models/reclamos.model";
+import { Reclamos } from "../models/reclamo.model";
 import type { PaginatedResponse } from "../types/pagination.types";
 import { findMockByKey, paginateMock } from "../utils/mock-pagination";
 import type { CrearReclamoData, ReclamosQuery, ReclamosRepository } from "./reclamo.repository";
@@ -40,13 +40,18 @@ export class MockReclamoRepository implements ReclamosRepository {
     }: ReclamosQuery = {}): Promise<PaginatedResponse<Reclamos>>{
 
         const busqueda = titulo.trim().toLowerCase();
+        const fechaHastaInclusiva = fecha_hasta === undefined
+            ? undefined
+            : new Date(fecha_hasta);
+
+        fechaHastaInclusiva?.setUTCHours(23, 59, 59, 999);
 
         const filtrados = this.items.filter(
             (reclamo) => 
                 reclamo.titulo.toLowerCase().includes(busqueda) &&
                 (estado === undefined || reclamo.estado === estado) &&
                 (fecha_desde === undefined || reclamo.fecha_creacion >= fecha_desde) &&
-                (fecha_hasta === undefined || reclamo.fecha_creacion  < fecha_hasta) &&
+                (fechaHastaInclusiva === undefined || reclamo.fecha_creacion <= fechaHastaInclusiva) &&
                 (unidad_funcional_id === undefined || reclamo.unidad_funcional_id === unidad_funcional_id) &&
                 (tipo_reclamo === undefined || reclamo.tipo_reclamo === tipo_reclamo)
         );
