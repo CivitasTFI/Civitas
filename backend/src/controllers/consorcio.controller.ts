@@ -7,6 +7,7 @@ import { AppError } from "../utils/app.error";
 export class ConsorcioController {
   constructor(private service: ConsorcioService) {}
 
+  // POST /api/consorcios
   crear = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const resultado = await this.service.crear(req.body);
@@ -16,6 +17,7 @@ export class ConsorcioController {
     }
   };
 
+  // GET /api/consorcios
   listar = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const query = req.query;
@@ -45,12 +47,37 @@ export class ConsorcioController {
     }
   };
 
+  // GET /api/consorcios/:id
   obtenerPorId = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const id = this.leerId(req.params.id);
 
       const resultado = await this.service.obtenerPorId(id);
       res.status(200).json(successResponse(resultado));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  // PUT/PATCH /api/consorcios/:id
+  actualizar = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const id = this.leerId(req.params.id);
+
+      const resultado = await this.service.actualizar(id, req.body);
+      res.status(200).json(successResponse(resultado));
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  // DELETE /api/consorcios/:id
+  eliminar = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const id = this.leerId(req.params.id);
+
+      await this.service.eliminar(id);
+      res.status(200).json(successResponse({ mensaje: "Consorcio eliminado" }));
     } catch (error) {
       next(error);
     }
