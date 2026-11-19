@@ -105,7 +105,7 @@ Las tarjetas de UI de este sprint consumen los endpoints de lectura para listado
 | S2 | Shell Frontend | Header, footer, menú, perfil, ruteo y layout base reutilizable | Frontend | 3 | Homero | Federico | — (Paralelo a ER) | 25/10 Adelanto (✅ Listo) |
 | S2 | Autenticación mock | Pantallas navegables de Login, registro, recuperación y perfil | Frontend | 3 | Homero | Martín | Shell Frontend | 28/10 Adelanto (✅ Listo) |
 | S2 | Home/Dashboard | Home, accesos rápidos y dashboard de estadísticas mock | Frontend | 3 | Martín | Matías | Shell Frontend | 30/10 (🔄 En curso) |
-| S2 | Integración Front/Back | Cliente HTTP base y configuración de `API_URL` por entorno | Frontend | 3 | Matías | Federico | Shell + API S1 | 30/10 (✅ Listo) |
+| S2 | Integración Front/Back | Cliente HTTP compartido con base `/api`, proxy de Vite configurable mediante `API_PROXY_TARGET` y proxy de Nginx en producción | Frontend | 3 | Matías | Nicolás | Shell + API S1 | 30/10 (✅ Listo) |
 | S2 | Deploy Frontend | Deploy del frontend, linter y verificación CORS con backend | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 |
 | S2 | UI Consorcios | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (🔄 En curso) |
 | S2 | UI Unidades | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Homero | Martín | API Unidades + Shell | 12/11 (✅ Listo) |
@@ -126,9 +126,11 @@ Cada tarjeta CRUD incluye los endpoints `POST`, `PUT/PATCH` y `DELETE` en memori
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | S3 | CRUD Consorcios | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Federico | Homero | API + UI Consorcios | 18/11 (🔄 En curso) |
 | S3 | CRUD Unidades | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Homero | Martín | API + UI Unidades | 18/11 (✅ Listo) |
-| S3 | CRUD Residentes | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Martín | Matías | API + UI Residentes | 18/11 (✅ Listo) |
+| S3 | CRUD Residentes | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Martín | Matías | API + UI Residentes | 18/11 (🔄 En curso: backend listo; frontend pendiente) |
 | S3 | CRUD Profesionales | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Matías | Nicolás | API + UI Profesionales | 18/11 (Tope común) |
 | S3 | CRUD Reclamos | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Nicolás | Federico | API + UI Reclamos | 18/11 (🔄 En curso) |
+
+Al 19/11, CRUD Residentes tiene implementados los endpoints en memoria, pero `/residentes` todavía muestra una pantalla temporal. La tarjeta sigue en curso hasta que estén conectados los formularios de alta y edición y cumplan los criterios de [CRUD Residentes](tarjetas-trello.md#-crud-residentes).
 
 *Resultado de S3:* Las 5 entidades cuentan con endpoints CRUD simulados en memoria y sus formularios de alta y edición envían los datos, muestran los errores o confirman el guardado y permiten consultar los cambios. El desarrollo queda completo antes del período de parciales.
 
@@ -158,14 +160,16 @@ Cada tarjeta CRUD incluye los endpoints `POST`, `PUT/PATCH` y `DELETE` en memori
 ### Distribución planificada de Puntos por Integrante (104 SP Totales)
 *Nota sobre reparto:* El `Diagrama ER` (4 SP) se reparte en partes iguales entre Martín y Matías, por lo que cada uno recibe 2 SP. La `Mock API` (3 SP) corresponde íntegramente a Matías. Las tareas `Backend/Frontend` de 2 SP se distribuyen en partes iguales entre ambas capas.
 
-| Integrante | Backend | Frontend | QA/Docs | Diseño | Total | Estado al 15/11 |
+Los SP listos contabilizan tarjetas completas. Los avances parciales, como el backend de CRUD Residentes, se reflejan en su estado y no se suman hasta completar la tarjeta.
+
+| Integrante | Backend | Frontend | QA/Docs | Diseño | Total | Estado registrado al 19/11 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Federico Heinrich** | 13 | 6 | 4 | 0 | **23 SP** | **12 SP listos** (`Servidor Express`, `Configuración backend`, `Deploy backend`, `API Consorcios`) |
 | **Homero Colombo** | 7 | 12 | 5 | 0 | **24 SP** | **21 SP listos** (`Git`, `Respuestas HTTP`, `API Unidades`, `Shell Frontend`, `Autenticación mock`, `UI Unidades`, `CRUD Unidades`) |
-| **Martín Alcaraz** | 7 | 9 | 4 | 1 | **21 SP** | **7 SP listos** (`Diagrama ER`, `API Residentes`, `CRUD Residentes`) |
+| **Martín Alcaraz** | 7 | 9 | 4 | 1 | **21 SP** | **5 SP listos** (`Diagrama ER`, `API Residentes`); `CRUD Residentes` en curso |
 | **Matías Oviedo** | 9 | 9 | 2 | 0 | **20 SP** | **11 SP listos** (`Diagrama ER`, `Mock API`, `API Profesionales`, `Integración Front/Back`) |
 | **Nicolás Espulef** | 4 | 9 | 4 | 0 | **17 SP** | **3 SP listos** (`API Reclamos`) |
-| **TOTAL** | **39** | **45** | **19** | **1** | **104 SP** | **54 SP listos / 50 SP pendientes o sin confirmar** |
+| **TOTAL** | **39** | **45** | **19** | **1** | **104 SP** | **52 SP listos / 52 SP pendientes o sin confirmar** |
 
 ### Métricas de Control
 * **Diferencia de carga planificada entre integrantes:** 7 SP (41,2% de diferencia entre la mayor y la menor carga; supera el límite permitido del 10% → **⚠️ Revisar**).
