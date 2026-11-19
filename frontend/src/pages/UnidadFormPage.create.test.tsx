@@ -424,9 +424,12 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
-  it("muestra el error y conserva el borrador si el 201 no contiene una unidad válida", async () => {
+  it.each([
+    { caso: "nulo", data: null },
+    { caso: "con solo el ID", data: { id: 7 } },
+  ])("conserva el borrador y permite reintentar tras un 201 $caso", async ({ data }) => {
     const user = userEvent.setup();
-    httpMock.mockResolvedValueOnce(Response.json({ success: true, data: null }, { status: 201 }));
+    httpMock.mockResolvedValueOnce(Response.json({ success: true, data }, { status: 201 }));
     abrirAlta(consulta);
     await completarFormulario(user);
 
@@ -435,6 +438,12 @@ describe("Alta de Unidad Funcional conectada a la API", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/respuesta inválida/i);
     comprobarBorrador();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    await enviarFormulario(user);
+
+    await comprobarCreacion();
+    expect(altasEnviadas()).toHaveLength(2);
+    comprobarEnvio(datos, 1);
   });
 
   it("informa el fallo sin perder el borrador si la respuesta 201 no es JSON válido", async () => {
