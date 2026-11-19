@@ -1,4 +1,4 @@
-import { apiService } from "../apiService";
+import { apiService } from "../ApiService";
 
 const MENSAJE_BACKEND =
   "Integración: levantá el backend (pnpm --filter @civitas/backend dev) y asegurate de que Api.config apunte a http://localhost:3000/api";
