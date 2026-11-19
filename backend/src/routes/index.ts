@@ -4,7 +4,7 @@ import unidadRouter from "./unidad-funcional.routes";
 import profesionalRouter from "./profesional.routes";
 import residenteRouter from "./residente.routes";
 import consorcioRouter from "./consorcio.routes";
-import reclamosRouter from "./reclamos.routes";
+import reclamosRouter from "./reclamo.routes";
 
 export default function crearRouter() {
   const router = Router();

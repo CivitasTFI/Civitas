@@ -1,4 +1,4 @@
-import type { Reclamos } from "../models/reclamos.model";
+import type { Reclamos } from "../models/reclamo.model";
 import type {Reclamo as ReclamoData} from "../types/entities/reclamo.types";
 import type { PaginatedResponse } from "../types/pagination.types";
 
