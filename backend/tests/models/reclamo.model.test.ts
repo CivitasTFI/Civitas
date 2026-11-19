@@ -1,5 +1,5 @@
 import {describe, expect, it} from "vitest";
-import {Reclamos} from "../../src/models/reclamos.model.ts";
+import {Reclamos} from "../../src/models/reclamo.model.ts";
 import {Reclamo as ReclamoData} from "../../src/types/entities/reclamo.types.ts";
 
 const datosValidos:ReclamoData =  {
