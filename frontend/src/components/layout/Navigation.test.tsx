@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App";
-import { mockListadoUnidadesVacio } from "../../test/MockListadoUnidades";
+import { mockListadoUnidadesVacio } from "../../test/mock-listado-unidades";
 
 const enlaces = [
   { nombre: "Inicio", ruta: "/", titulo: "Civitas" },

@@ -9,10 +9,10 @@ Aplicar las [convenciones de nombres de la guía de contribución](../CONTRIBUTI
 | Alcance | Regla | Ejemplos |
 | --- | --- | --- |
 | Archivos del backend | Nombre base en minúsculas con guiones; responsabilidad después de un punto. | `consorcio.model.ts`, `unidad-funcional.service.ts`, `consorcio.repository.ts`, `mock-consorcio.repository.ts` |
-| Módulos del frontend | Nombre base en PascalCase; sufijos de responsabilidad en minúsculas. | `UnidadesApi.service.ts`, `UnidadFuncional.types.ts`, `MockListadoUnidades.ts` |
+| Módulos del frontend | Kebab-case, igual que en el backend; responsabilidad después de un punto. | `unidades-api.service.ts`, `http-client.service.ts`, `unidad-funcional.types.ts`, `mock-listado-unidades.ts` |
 | Componentes, páginas y layouts | Archivo en PascalCase, igual que el componente exportado. | `FormLayout.tsx`, `LoginPage.tsx`, `AppRoutes.tsx` |
 | Declaraciones dentro del código | Clases, interfaces, tipos y componentes en PascalCase; funciones, métodos y variables en camelCase. | `ConsorcioRepository`, `MockConsorcioRepository`, `ConsorcioService`, `listarUnidades` |
-| Pruebas | Nombre completo del módulo más `.test`; escenarios adicionales en minúsculas. | `unidad-funcional.service.test.ts`, `UnidadesApi.service.detail.test.ts`, `UnidadFormPage.edit.test.tsx` |
+| Pruebas | Nombre completo del módulo o componente más `.test`; escenarios adicionales en minúsculas. | `unidad-funcional.service.test.ts`, `unidades-api.service.test.ts`, `UnidadFormPage.edit.test.tsx`, `auth.routes.test.tsx` |
 
 - Las interfaces se nombran sin el prefijo `I`: `ConsorcioRepository` se declara en `consorcio.repository.ts`.
 - Las carpetas, fixtures y documentos propios usan minúsculas y guiones: `entities-relations/`, `residentes-unidades.json` y `diagram-docs.md`.
@@ -290,7 +290,7 @@ Configurar el cliente HTTP con la base `/api` y los proxies de Vite y Nginx para
 
 **Criterios de aceptación**
 
-- El cliente HTTP compartido sigue el formato `services/HttpClient.service.ts` y los servicios por entidad, `services/UnidadesApi.service.ts`; las funciones exportadas mantienen camelCase.
+- El cliente HTTP compartido sigue el formato `services/http-client.service.ts` y los servicios por entidad, `services/unidades-api.service.ts`; las funciones exportadas mantienen camelCase.
 - El frontend utiliza `/api` en ambos entornos. El destino se configura con `API_PROXY_TARGET` en Vite y con el proxy de Nginx en producción.
 - Existe un cliente HTTP base (axios, fetch wrapper, etc.) reutilizable para todas las peticiones.
 - El frontend puede realizar peticiones al backend mock y recibir las respuestas correctamente.
@@ -335,7 +335,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 
 **Criterios de aceptación**
 
-- Las pantallas siguen el formato `pages/ConsorciosPage.tsx`, `pages/ConsorcioDetailPage.tsx` y `pages/ConsorcioFormPage.tsx`; las consultas se ubican en `services/ConsorciosApi.service.ts` y los tipos en `types/Consorcio.types.ts`.
+- Las pantallas siguen el formato `pages/ConsorciosPage.tsx`, `pages/ConsorcioDetailPage.tsx` y `pages/ConsorcioFormPage.tsx`; las consultas se ubican en `services/consorcios-api.service.ts` y los tipos en `types/consorcio.types.ts`.
 - El listado consume el endpoint `GET /api/consorcios` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
@@ -361,7 +361,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 
 **Criterios de aceptación**
 
-- Las pantallas siguen el formato `pages/UnidadesPage.tsx`, `pages/UnidadDetailPage.tsx` y `pages/UnidadFormPage.tsx`; las consultas se ubican en `services/UnidadesApi.service.ts` y los tipos en `types/UnidadFuncional.types.ts`.
+- Las pantallas siguen el formato `pages/UnidadesPage.tsx`, `pages/UnidadDetailPage.tsx` y `pages/UnidadFormPage.tsx`; las consultas se ubican en `services/unidades-api.service.ts` y los tipos en `types/unidad-funcional.types.ts`.
 - El listado consume el endpoint `GET /api/unidades` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
@@ -387,7 +387,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 
 **Criterios de aceptación**
 
-- Las pantallas siguen el formato `pages/ResidentesPage.tsx`, `pages/ResidenteDetailPage.tsx` y `pages/ResidenteFormPage.tsx`; las consultas se ubican en `services/ResidentesApi.service.ts` y los tipos en `types/Residente.types.ts`.
+- Las pantallas siguen el formato `pages/ResidentesPage.tsx`, `pages/ResidenteDetailPage.tsx` y `pages/ResidenteFormPage.tsx`; las consultas se ubican en `services/residentes-api.service.ts` y los tipos en `types/residente.types.ts`.
 - El listado consume el endpoint `GET /personas` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
@@ -413,7 +413,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 
 **Criterios de aceptación**
 
-- Las pantallas siguen el formato `pages/ProfesionalesPage.tsx`, `pages/ProfesionalDetailPage.tsx` y `pages/ProfesionalFormPage.tsx`; las consultas se ubican en `services/ProfesionalesApi.service.ts` y los tipos en `types/Profesional.types.ts`.
+- Las pantallas siguen el formato `pages/ProfesionalesPage.tsx`, `pages/ProfesionalDetailPage.tsx` y `pages/ProfesionalFormPage.tsx`; las consultas se ubican en `services/profesionales-api.service.ts` y los tipos en `types/profesional.types.ts`.
 - El listado consume el endpoint `GET /api/profesionales` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
@@ -439,7 +439,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 
 **Criterios de aceptación**
 
-- Las pantallas siguen el formato `pages/ReclamosPage.tsx`, `pages/ReclamoDetailPage.tsx` y `pages/ReclamoFormPage.tsx`; las consultas se ubican en `services/ReclamosApi.service.ts` y los tipos en `types/Reclamo.types.ts`.
+- Las pantallas siguen el formato `pages/ReclamosPage.tsx`, `pages/ReclamoDetailPage.tsx` y `pages/ReclamoFormPage.tsx`; las consultas se ubican en `services/reclamos-api.service.ts` y los tipos en `types/reclamo.types.ts`.
 - El listado consume el endpoint `GET /api/reclamos` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
@@ -745,7 +745,7 @@ Documentar las instrucciones de instalación y ejecución del frontend y backend
 
 **Criterios de aceptación**
 
-- El README enlaza las convenciones de `CONTRIBUTING.md` y los ejemplos de archivos distinguen backend en minúsculas de frontend con nombre base en PascalCase y sufijos en minúsculas.
+- El README enlaza las convenciones de `CONTRIBUTING.md`: los módulos del backend y del frontend usan kebab-case, los archivos de componentes React usan PascalCase y los sufijos de responsabilidad se escriben en minúsculas.
 - El README explica cómo instalar las dependencias del frontend y del backend.
 - Los comandos de ejecución para desarrollo y producción están documentados.
 - La arquitectura en capas (Clean Layered Architecture) y la capa mock del proyecto están explicadas y referenciadas a `docs/arquitectura-backend.md`.

@@ -2,13 +2,13 @@
 
 ## Convenciones de nombres
 
-Estas reglas se aplican al backend, al frontend y a sus pruebas. El backend usa nombres base en minúsculas con guiones; los módulos del frontend usan PascalCase. En ambos casos, los sufijos de responsabilidad y de pruebas se escriben en minúsculas después de un punto.
+Estas reglas se aplican al backend, al frontend y a sus pruebas. Los módulos de ambas capas usan nombres en minúsculas con guiones (`kebab-case`). Los archivos que definen componentes React usan `PascalCase`. Los sufijos de responsabilidad y de pruebas se escriben en minúsculas después de un punto.
 
 ### Archivos y carpetas
 
-En el **backend**, usar **minúsculas y guiones para separar palabras** (`kebab-case`). En los módulos con una responsabilidad definida, agregarla después de un punto: `<nombre-en-kebab-case>.<responsabilidad>.ts`.
+En el **backend y en los módulos del frontend**, usar **minúsculas y guiones para separar palabras** (`kebab-case`). En los módulos con una responsabilidad definida, agregarla después de un punto: `<nombre-en-kebab-case>.<responsabilidad>.ts`.
 
-En el **frontend**, usar **PascalCase para el nombre base** de los módulos, incluidos servicios, tipos y helpers. Los sufijos se mantienen en minúsculas: `<NombreEnPascalCase>.<responsabilidad>.ts`. Por ejemplo: `UnidadesApi.service.ts`, `UnidadFuncional.types.ts` y `MockListadoUnidades.ts`. Esta regla se refiere al archivo; las funciones que exporta siguen en camelCase, como `listarUnidades` y `mockListadoUnidadesVacio`.
+Esta regla incluye servicios, tipos, modelos, configuración, helpers y hooks: `unidades-api.service.ts`, `http-client.service.ts`, `unidad-funcional.types.ts`, `api.config.ts`, `mock-listado-unidades.ts` y `use-consorcios.ts`. Se aplica al archivo; sus clases e interfaces mantienen PascalCase y las funciones y variables, camelCase. Por ejemplo, `unidades-api.service.ts` exporta `listarUnidades` y `http-client.service.ts` exporta `httpClient`.
 
 Los **componentes de React**, incluidas páginas, layouts y el componente de rutas, usan **PascalCase** en el archivo y en la declaración exportada: `FormLayout.tsx`, `LoginPage.tsx`, `AppLayout.tsx`, `AppRoutes.tsx` y `App.tsx`. No agregar los sufijos `.component`, `.page` ni `.routes` a estos archivos: el nombre debe coincidir con el componente.
 
@@ -27,13 +27,14 @@ Los **componentes de React**, incluidas páginas, layouts y el componente de rut
 | Componente de React | `FormLayout.tsx` | `function FormLayout` |
 | Página de React | `LoginPage.tsx` | `function LoginPage` |
 | Rutas de React | `AppRoutes.tsx` | `function AppRoutes` |
-| Servicio del frontend | `UnidadesApi.service.ts` | `function listarUnidades` |
-| Tipos del frontend | `UnidadFuncional.types.ts` | `interface UnidadFuncional` |
-| Helper del frontend | `MockListadoUnidades.ts` | `function mockListadoUnidadesVacio` |
+| Servicio del frontend | `unidades-api.service.ts` | `function listarUnidades` |
+| Cliente HTTP del frontend | `http-client.service.ts` | `const httpClient` |
+| Tipos del frontend | `unidad-funcional.types.ts` | `interface UnidadFuncional` |
+| Helper del frontend | `mock-listado-unidades.ts` | `function mockListadoUnidadesVacio` |
 
-- Los prefijos de implementaciones van al principio. En el backend se separan con un guion: `mock-consorcio.repository.ts`, `prisma-consorcio.repository.ts`. En el frontend forman parte del nombre en PascalCase: `MockListadoUnidades.ts`.
-- Usar `.types.ts` en plural para los módulos de tipos y `.routes.ts` para los routers del backend. Los servicios del frontend siguen el formato `UnidadesApi.service.ts`; sus tipos, `UnidadFuncional.types.ts`.
-- Los helpers pueden llevar un nombre descriptivo sin sufijo de responsabilidad: `mock-pagination.ts` y `http-response.ts` en el backend; `MockListadoUnidades.ts` en el frontend.
+- Los prefijos de implementaciones van al principio y se separan con un guion: `mock-consorcio.repository.ts`, `prisma-consorcio.repository.ts` y `mock-listado-unidades.ts`.
+- Usar `.types.ts` en plural para los módulos de tipos y `.routes.ts` para los routers del backend. Los servicios mantienen el sufijo `.service.ts` en ambas capas: `consorcio.service.ts` y `consorcios-api.service.ts`.
+- Los helpers pueden llevar un nombre descriptivo sin sufijo de responsabilidad: `mock-pagination.ts`, `http-response.ts` y `mock-listado-unidades.ts`.
 - Las carpetas, los fixtures JSON, las imágenes y los documentos propios también usan minúsculas y guiones: `entities-relations/`, `residentes-unidades.json`, `diagrama-base-datos-civitas.png`, `diagram-docs.md`.
 - Se conservan los nombres de configuración, integración y entrada ya establecidos: `package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `vite-env.d.ts`, `vitest.d.ts`, `setup.ts`, `main.tsx`, `global.css`, `app.ts`, `server.ts` e `index.ts`. También los nombres convencionales del repositorio: `Dockerfile`, `README.md`, `CONTRIBUTING.md`, `LICENSE` y los archivos ocultos como `.env.example` y `.gitkeep`.
 - El nombre del archivo debe coincidir exactamente con sus imports, incluidas las mayúsculas y minúsculas. Al renombrarlo, actualizar también mocks de módulos, pruebas, comandos y enlaces de la documentación.
@@ -63,9 +64,11 @@ export class ConsorcioService {
 
 ### Pruebas
 
-Conservar el nombre completo del módulo y agregar `.test` antes de la extensión: `unidad-funcional.service.test.ts`, `mock-unidad-funcional.repository.test.ts`, `LoginPage.test.tsx` y `UnidadesApi.service.test.ts`. Si se divide una suite por comportamiento, agregar el escenario en minúsculas antes de `.test`: `UnidadFormPage.edit.test.tsx` o `UnidadesApi.service.detail.test.ts`.
+Conservar el nombre completo del módulo y agregar `.test` antes de la extensión: `unidad-funcional.service.test.ts`, `mock-unidad-funcional.repository.test.ts`, `LoginPage.test.tsx` y `unidades-api.service.test.ts`. Si se divide una suite por comportamiento, agregar el escenario en minúsculas antes de `.test`: `UnidadFormPage.edit.test.tsx` o `unidades-api.service.detail.test.ts`.
 
-Las pruebas del backend se ubican en `backend/tests/`, reflejando la carpeta de la capa probada. Las del frontend se ubican junto al módulo; las suites de navegación pueden agruparse en `src/routes/`, por ejemplo `Auth.routes.test.tsx`.
+Las pruebas de componentes conservan PascalCase en el nombre base. Las suites que no prueban un componente concreto usan kebab-case, aunque necesiten JSX: `auth.routes.test.tsx`, `unidades.routes.test.tsx` y `api-proxy.test.ts`.
+
+Las pruebas del backend se ubican en `backend/tests/`, reflejando la carpeta de la capa probada. Las del frontend se ubican junto al módulo o en una subcarpeta `tests/` de su capa, como `src/services/tests/`. Las suites de navegación pueden agruparse en `src/routes/`, por ejemplo `auth.routes.test.tsx`.
 
 Antes de abrir un Pull Request, comprobar que los archivos nuevos respeten estas reglas, que las referencias y la documentación estén actualizadas, y ejecutar desde la raíz:
 

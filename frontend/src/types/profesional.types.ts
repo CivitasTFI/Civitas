@@ -1,4 +1,4 @@
-import type { Paginated } from "./Api.types";
+import type { Paginated } from "./api.types";
 
 /** Forma JSON de `GET /api/profesionales` y `GET /api/profesionales/:id`. */
 export interface Profesional {

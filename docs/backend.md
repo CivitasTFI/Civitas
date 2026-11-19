@@ -104,12 +104,6 @@ Los IDs nuevos se reservan de forma creciente a partir del mayor ID del fixture;
 
 Reiniciar el proceso, recrear el contenedor o recargar el servidor con `tsx watch` restaura los registros originales y la secuencia inicial. La persistencia real queda para una etapa posterior.
 
-## Contrato de Consorcios
-
-El endpoint `GET /api/consorcios` devuelve los consorcios mock con el mismo envoltorio paginado que el resto de la API. Acepta `page`, `limit`, `sortBy` (`id` o `numero`), `order` (`asc` o `desc`) y filtros parciales por `nombre`, `calle` y `ciudad`. Los filtros se aplican antes de ordenar y paginar; las búsquedas no distinguen mayúsculas y minúsculas.
-
-`GET /api/consorcios/:id` devuelve el consorcio solicitado dentro de `data`, o `404 NOT_FOUND` si no existe. Los IDs inválidos y los parámetros de consulta no admitidos responden `400` con código `INVALID_ID` o `INVALID_QUERY`, respectivamente. El repositorio mock utiliza los fixtures y mantiene los cambios en memoria hasta reiniciar el proceso.
-
 ### Validación de los cuerpos
 
 Enviar los cuerpos de POST, PUT y PATCH como JSON con `Content-Type: application/json`.
@@ -395,6 +389,103 @@ Para repetirlo mediante Nginx, usar `$api = 'http://localhost:5173/api'` con el 
 
 Los formularios del frontend ya permiten crear y editar mediante POST y PUT. La baja y la edición parcial se pueden probar por HTTP; ver la [guía de formularios](./frontend.md#alcance-de-los-formularios).
 
+## Contrato de Consorcios
+
+Consorcios tiene un CRUD en memoria. Cada registro contiene `id`, `nombre`, `calle`, `numero` y `ciudad`. El repositorio asigna IDs crecientes a partir del mayor ID del fixture, sin reutilizar los eliminados. Con los fixtures iniciales, la primera alta recibe el ID `3`. Reiniciar el backend restaura los datos y la secuencia originales.
+
+| Método y ruta | Operación | Respuesta exitosa |
+| --- | --- | --- |
+| `GET /api/consorcios` | Listar con filtros, ordenamiento y paginación. | `200`, resultado paginado dentro de `data`. |
+| `GET /api/consorcios/:id` | Consultar un consorcio. | `200`, consorcio dentro de `data`. |
+| `POST /api/consorcios` | Crear con ID generado por el backend. | `201`, consorcio creado dentro de `data`. |
+| `PUT /api/consorcios/:id` | Reemplazar los cuatro campos editables. | `200`, consorcio actualizado dentro de `data`. |
+| `PATCH /api/consorcios/:id` | Actualizar uno o más campos editables. | `200`, consorcio actualizado dentro de `data`. |
+| `DELETE /api/consorcios/:id` | Eliminar el registro. | `200`, `data: { "mensaje": "Consorcio eliminado" }`. |
+
+### Consultas de Consorcios
+
+| Parámetro | Valor predeterminado | Comportamiento |
+| --- | --- | --- |
+| `page` | `1` | Entero seguro positivo. |
+| `limit` | `10` | Entero seguro positivo, sin un máximo adicional configurado. |
+| `sortBy` | `id` | Campo numérico: `id` o `numero`. |
+| `order` | `asc` | Dirección: `asc` o `desc`. |
+| `nombre`, `calle`, `ciudad` | Sin filtro | Coincidencia parcial sin distinguir mayúsculas; se recortan los extremos de la búsqueda. |
+
+Los filtros se combinan antes de ordenar y paginar. Un filtro de texto vacío equivale a no filtrar. El resultado tiene el formato `{ "success": true, "data": { "data": [], "meta": { "page": 1, "limit": 10, "total": 0, "totalPages": 0 } } }`; los metadatos reflejan los registros filtrados. Una página posterior a la última devuelve una lista vacía.
+
+Los parámetros reconocidos deben tener un único valor de texto. Los valores inválidos, repetidos o enviados como arrays u objetos responden `400 INVALID_QUERY`. Las claves de consulta desconocidas se ignoran. Por ejemplo: `GET /api/consorcios?ciudad=Buenos%20Aires&sortBy=numero&order=desc&page=1&limit=10`.
+
+### Escrituras de Consorcios
+
+Enviar JSON con `Content-Type: application/json`:
+
+| Campo | POST y PUT | PATCH | Regla |
+| --- | --- | --- | --- |
+| `nombre`, `calle`, `ciudad` | Obligatorios. | Opcionales. | Textos no vacíos; se recortan sus espacios exteriores antes de guardar. |
+| `numero` | Obligatorio. | Opcional. | Número finito; no se convierte desde texto ni se exige que sea entero o positivo. |
+| `id` y otros campos desconocidos | POST los ignora; PUT los rechaza. | Rechazados. | El ID lo administra el backend. |
+
+`crearConsorcioSchema` valida POST. `reemplazarConsorcioSchema` exige los cuatro campos y rechaza claves desconocidas en PUT. `actualizarConsorcioSchema` permite omitir campos en PATCH, pero exige al menos uno: `{}` no es válido. Ambos métodos de edición conservan el ID y comparten el caso de uso `ConsorcioService.actualizar`; sus diferencias se validan en las rutas.
+
+Ejemplo de cuerpo para POST o PUT:
+
+```json
+{ "nombre": "Torre Sol", "calle": "Av. Mitre", "numero": 500, "ciudad": "Buenos Aires" }
+```
+
+La respuesta de creación es `{ "success": true, "data": { "id": 3, "nombre": "Torre Sol", "calle": "Av. Mitre", "numero": 500, "ciudad": "Buenos Aires" } }` si no hubo altas previas. Para una edición parcial puede enviarse únicamente `{ "nombre": "Torre Sol renovada" }` mediante PATCH.
+
+Los IDs de la URL deben contener solo dígitos y representar enteros seguros positivos; se aceptan ceros iniciales. Un ID inválido devuelve `400 INVALID_ID`. Consultar, editar o eliminar un registro inexistente devuelve `404 NOT_FOUND`, con mensaje `Consorcio no encontrado`. Los cuerpos inválidos responden `400 VALIDATION_ERROR` con detalles `{ path, message }`.
+
+La baja elimina el registro del array de Consorcios. Actualmente no comprueba relaciones ni elimina unidades vinculadas. Las consultas de existencia de consorcios del módulo de Unidades siguen usando el fixture, como se describe en su apartado de persistencia.
+
+## Contrato de Reclamos
+
+La API de Reclamos expone consultas en memoria mediante `GET /api/reclamos` y `GET /api/reclamos/:id`. Aunque el repositorio tiene métodos de escritura, su router todavía no publica POST, PUT, PATCH ni DELETE.
+
+### Consultas de Reclamos
+
+| Parámetro | Valor predeterminado | Comportamiento |
+| --- | --- | --- |
+| `page`, `limit` | `1`, `10` | Enteros seguros positivos, sin un máximo adicional configurado para `limit`. |
+| `sortBy` | `id` | Campo numérico: `id` o `unidad_funcional_id`. |
+| `order` | `asc` | Dirección: `asc` o `desc`. |
+| `titulo` | Sin filtro | Coincidencia parcial sin distinguir mayúsculas; se recortan los extremos de la búsqueda. |
+| `estado` | Sin filtro | Uno de los estados exactos enumerados debajo. |
+| `tipo_reclamo` | Sin filtro | `Mantenimiento` o `Convivencia`. |
+| `unidad_funcional_id` | Sin filtro | Coincidencia exacta con un entero seguro positivo. |
+| `fecha_desde` | Sin filtro | Fecha mínima incluida, interpretada con `new Date(valor)`. |
+| `fecha_hasta` | Sin filtro | Incluye hasta las 23:59:59.999 UTC del día indicado. |
+
+Los estados admitidos son `Abierto`, `En Licitacion`, `Adjudicado`, `En Tramite Admin`, `Resuelto` y `Cancelado`, con esa escritura exacta. Para las fechas, usar un formato ISO, por ejemplo `2026-10-01`; el controlador rechaza los valores que no puede convertir a una fecha válida. No valida que `fecha_desde` sea anterior a `fecha_hasta`.
+
+Los filtros se combinan antes de ordenar y paginar. La respuesta de listado usa el envoltorio `{ "success": true, "data": { "data": [...], "meta": { "page": 1, "limit": 10, "total": 2, "totalPages": 1 } } }`. Los parámetros reconocidos repetidos, estructurados o con valores inválidos devuelven `400 INVALID_QUERY`; las claves desconocidas se ignoran.
+
+Ejemplo: `GET /api/reclamos?estado=Abierto&tipo_reclamo=Mantenimiento&fecha_desde=2026-10-01&fecha_hasta=2026-10-31&page=1&limit=10`.
+
+### Detalle y errores de Reclamos
+
+`GET /api/reclamos/1` devuelve `200` con esta representación del fixture:
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "titulo": "Filtración en baño",
+    "descripcion": "Humedad en techo del baño principal, posible rotura de cañería del piso superior.",
+    "estado": "En Licitacion",
+    "fecha_creacion": "2026-10-15T10:30:00.000Z",
+    "unidad_funcional_id": 1,
+    "presupuesto_id": 1,
+    "tipo_reclamo": "Mantenimiento"
+  }
+}
+```
+
+`fecha_creacion` es un `Date` en el backend y se serializa como texto ISO en JSON. `presupuesto_id` puede ser un número, `null` o estar ausente. Los IDs de la URL deben contener solo dígitos y representar enteros seguros positivos; un ID inválido devuelve `400 INVALID_ID` y uno inexistente devuelve `404 NOT_FOUND`, con mensaje `Reclamo no encontrado`.
+
 ## Pruebas
 
 Se utiliza Vitest para modelo, esquemas, repositorios y servicio, y Supertest para comprobar los endpoints a través de la aplicación Express y sus middlewares reales. Las pruebas están en `backend/tests/`, fuera de `src/`, y no se incluyen en el build de producción. La implementación se desarrolló con ciclos RED y GREEN por funcionalidad y refactores cuando aportaban una mejora concreta. Los tests usan repositorios mock y no necesitan PostgreSQL.
@@ -551,4 +642,10 @@ La revisión de la integración del 8 de noviembre de 2026 incluyó:
 
 Los recorridos HTTP y de navegador fueron comprobaciones puntuales; la prueba versionada de Docker es la indicada arriba. Los entornos de revisión se cerraron conservando los volúmenes de PostgreSQL; los recursos temporales de la prueba de reconexión se retiraron.
 
-El CRUD mock y los formularios de alta y edición están integrados. La baja se ofrece mediante la API. La persistencia real con Prisma y la autenticación real quedan fuera de esta tarea. La revisión por **Martín Alcaraz sigue pendiente**.
+El CRUD mock de Unidades y sus formularios de alta y edición están integrados. La baja se ofrece mediante la API. La persistencia real con Prisma y la autenticación real quedan fuera de esta tarea. La revisión por **Martín Alcaraz sigue pendiente**.
+
+### Revisión del 19 de noviembre de 2026
+
+La última comprobación aprobó las **615 pruebas del backend**, la compilación de ambos paquetes y la prueba versionada de producción `node --test tests/docker/nginx-backend.test.mjs`. También verificó las seis rutas de salud y listados de entidades mediante el proxy de Vite.
+
+La suite completa del frontend mostró fallos intermitentes: **248 de 250** pruebas aprobadas en la primera ejecución y **249 de 250** en la segunda. Los archivos de alta y edición de Unidades pasaron completos por separado, pero queda pendiente revisar la sincronización de sus comprobaciones de navegación. El [detalle de la última verificación del frontend](frontend.md#verificación-y-alcance-pendiente) registra esos resultados y la comprobación visual pendiente. Los resultados del 8 de noviembre se conservan como antecedentes de esa fecha.

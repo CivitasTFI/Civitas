@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
-import { crearUnidad, obtenerUnidad, reemplazarUnidad, UnidadesApiError } from "../services/UnidadesApi.service";
-import type { UnidadFuncional } from "../types/UnidadFuncional.types";
+import { crearUnidad, obtenerUnidad, reemplazarUnidad } from "../services/unidades-api.service";
+import { ApiError } from "../services/http-client.service";
+import type { UnidadFuncional } from "../types/unidad-funcional.types";
 
 const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
@@ -12,7 +13,7 @@ type EstadoGuardado =
   | { estado: "error"; mensaje: string };
 
 function obtenerMensajeErrorGuardado(error: unknown): string {
-  if (!(error instanceof UnidadesApiError)) {
+  if (!(error instanceof ApiError)) {
     return "No se pudo guardar la unidad funcional. Intentá nuevamente.";
   }
 
@@ -157,7 +158,7 @@ function EditarUnidadForm({ id, search }: { id: string; search: string }) {
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
-        const estado = error instanceof UnidadesApiError && error.status === 404
+        const estado = error instanceof ApiError && error.status === 404
           ? "no-encontrada"
           : "error";
         setDetalle({ estado });
