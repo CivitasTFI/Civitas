@@ -2,6 +2,13 @@
 
 Monorepo de desarrollo para Civitas (Trabajo Final Integrador).
 
+## API publicada
+
+- API en Render: [civitas-api-75xq.onrender.com](https://civitas-api-75xq.onrender.com/).
+- Salud del servidor: [/api/health](https://civitas-api-75xq.onrender.com/api/health).
+
+El prototipo se despliega desde `develop` y usa datos de prueba en memoria. La publicación del frontend y su conexión desde Vercel están pendientes de Deploy Frontend. La configuración y los resultados de las pruebas están en [Despliegue en Render](docs/backend.md#despliegue-en-render).
+
 ## Requisitos previos
 
 - [Node.js](https://nodejs.org/): usar la rama 22, versión `22.22.0` o superior. Entorno verificado con `22.23.4`.
@@ -29,7 +36,7 @@ pnpm install
 | --- | --- | --- |
 | pnpm local | `backend/.env` | `PORT=3000`: Express escucha en ese puerto de tu computadora. |
 | Docker Compose | `.env` de raíz y `docker-compose.yml` | `BACKEND_PORT` elige el puerto de entrada desde tu computadora. Compose lo reenvía a Express, que recibe `PORT=3000` dentro del contenedor. |
-| Render con Docker (previsto) | Panel Environment de Render | `PORT=10000`: puerto donde escucha Express. No usa `BACKEND_PORT`. |
+| Render con Docker | Panel Environment de Render | `PORT=10000`: puerto donde escucha Express. No usa `BACKEND_PORT`. |
 
 Para ejecutar con pnpm, copiar `backend/.env.example` a `backend/.env` si este último no existe. Para personalizar los puertos de Compose, copiar `.env.example` de raíz a `.env` si no existe. Los `.env` privados están ignorados por Git; los ejemplos contienen valores locales de prueba. `DATABASE_URL` queda reservada para la Fase 2: la API mock no la utiliza ni necesita conectarse a PostgreSQL o Supabase.
 

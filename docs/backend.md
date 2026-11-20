@@ -20,7 +20,7 @@ El servidor queda disponible en `http://localhost:3000`.
 
 - **Con pnpm:** se configura en `backend/.env`. Con `PORT=3000`, la API está en `http://localhost:3000/api`.
 - **Con Docker Compose:** Express escucha en el puerto `3000` del contenedor. `BACKEND_PORT`, en el `.env` de raíz, elige por qué puerto de tu computadora accedés a él. Docker conecta ambos puertos.
-- **En Render, cuando se publique:** se configurará `PORT=10000` en el panel de Render. La dirección pública será la URL HTTPS del servicio, sin agregar ese puerto. Allí no se usa `BACKEND_PORT`.
+- **En Render:** se usa `PORT=10000`. Se accede mediante la URL HTTPS pública del servicio, sin agregar ese puerto. Allí no se usa `BACKEND_PORT`.
 
 Por ejemplo, con `BACKEND_PORT=4000`, Docker recibe la consulta en `http://localhost:4000/api/health` y la envía a Express en el puerto `3000` del contenedor. No hay que cambiar `PORT` para cambiar el puerto de entrada de Docker.
 
@@ -62,6 +62,38 @@ GET http://localhost:3000/api/health
 ```
 
 La respuesta exitosa tiene estado HTTP `200` y devuelve un objeto JSON con el estado del servidor.
+
+## Despliegue en Render
+
+**Verificado el 20/11/2026.** API pública: [https://civitas-api-75xq.onrender.com](https://civitas-api-75xq.onrender.com/). Salud: [/api/health](https://civitas-api-75xq.onrender.com/api/health).
+
+Configuración usada para publicar el prototipo:
+
+| Opción | Valor |
+| --- | --- |
+| Repositorio y rama | `CivitasTFI/Civitas`, rama `develop`. |
+| Construcción | Docker, con `backend/Dockerfile` y contexto `.` (raíz del repositorio). Root Directory vacío. |
+| Arranque | Docker Command vacío: se usa `node dist/server.js`, definido en el Dockerfile. |
+| Variables | `NODE_ENV=production` y `PORT=10000`. No se necesitan credenciales de Supabase ni `DATABASE_URL` para esta API mock. |
+| Salud | Health Check Path: `/api/health`. |
+| Publicación automática | `On Commit`, desde la rama `develop`. |
+
+**Despliegue confirmado en Render:** 20/11/2026, commit [`54512f0`](https://github.com/CivitasTFI/Civitas/commit/54512f00061f1298067c9f3795edb5d503f7cb9b) (`docs: documenta la respuesta de bienvenida de la api`), marcado como **Live** en `develop`. El evento indica que se publicó automáticamente al recibir el commit.
+
+Resultados de las consultas a la URL pública:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `GET /` | `200`, JSON con `success: true` y bienvenida de Civitas API. |
+| `GET /api/health` | `200`, JSON con `success: true` y estado `Funcionando correctamente`. |
+| `GET /api/consorcios`, `/api/unidades`, `/api/residentes`, `/api/profesionales` y `/api/reclamos` | Los cinco listados respondieron `200`, con JSON y `success: true`. |
+| `GET /api/no-existe` | `404`, JSON con `success: false` y código `NOT_FOUND`. |
+
+También se probó el frontend local con el proxy de Vite apuntando a Render mediante `API_PROXY_TARGET=https://civitas-api-75xq.onrender.com`. Se abrió el listado y un detalle de Unidades; desde los formularios se creó la unidad `4`, del consorcio `1`, con `piso_dpto: "Prueba Render 1747"`, y se cambió a `"Render 1747 editada"`. Ambas acciones mostraron confirmación. Las consultas posteriores desde Vite y directamente a Render devolvieron la misma unidad actualizada con estado `200`. Esto confirma que el guardado llegó al backend publicado. Al terminar se detuvo Vite.
+
+La API guarda los cambios en memoria: la unidad de prueba puede desaparecer al reiniciar o volver a desplegar el servicio. Supabase todavía no participa en este recorrido. En el plan Free, Render suspende el servicio después de 15 minutos sin tráfico y puede tardar alrededor de un minuto en reactivarlo. Si la primera consulta del frontend agota su tiempo de espera, esperar a que responda la salud y reintentar. [Límites del plan Free](https://render.com/docs/free).
+
+**Pendiente de Deploy Frontend:** publicar el frontend en Vercel, configurar su reenvío de `/api` a esta URL de Render y comprobarlo desde la página pública. Esta comprobación no bloquea el registro del despliegue del backend. La aprobación de Nicolás Espulef debe quedar registrada antes de cerrar la revisión; no fue comprobada en esta verificación.
 
 ## Build y ejecución
 
