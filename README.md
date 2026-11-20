@@ -55,7 +55,7 @@ pnpm dev
 pnpm --filter @civitas/backend dev
 ```
 
-El servidor queda disponible en `http://localhost:3000`. Todas las rutas de la API comienzan con `/api`, tanto al consultar el backend directamente como a través de Vite o Nginx. Las pantallas del frontend, como `/unidades`, mantienen sus rutas sin ese prefijo.
+El servidor queda disponible en `http://localhost:3000`. Al abrir esa dirección, `GET /` devuelve una bienvenida en JSON con el nombre de la API y la ruta de salud `/api/health`. Las rutas de datos y salud comienzan con `/api`, tanto al consultar el backend directamente como a través de Vite o Nginx. Las pantallas del frontend, como `/unidades`, mantienen sus rutas sin ese prefijo.
 
 - **Verificación de salud (Health check):**
   `GET http://localhost:3000/api/health`

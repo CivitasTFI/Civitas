@@ -38,6 +38,23 @@ Así, el navegador consulta la API en la misma dirección desde la que abrió el
 
 La API usa datos de prueba en memoria y los cambios se pierden al reiniciarla. Todavía no se conecta a PostgreSQL ni a Supabase. `DATABASE_URL` es un ejemplo reservado para la Fase 2; completar esa variable por sí solo no conecta la aplicación a una base de datos.
 
+## Bienvenida de la API
+
+`GET /` responde `200` con una bienvenida en JSON:
+
+```json
+{
+  "success": true,
+  "data": {
+    "servicio": "Civitas API",
+    "mensaje": "El servidor está en ejecución",
+    "health": "/api/health"
+  }
+}
+```
+
+Esta respuesta identifica al servicio al abrir su URL principal. Render sigue usando `/api/health` para comprobar su salud.
+
 ## Verificación de salud
 
 ```text
