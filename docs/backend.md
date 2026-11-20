@@ -14,17 +14,29 @@ pnpm --filter @civitas/backend dev
 
 El servidor queda disponible en `http://localhost:3000`.
 
-## Configuración por entorno y acceso desde el frontend
+## Puertos del backend
 
-Express lee `PORT` y usa `3000` si no está definido. Con pnpm toma la configuración de `backend/.env`. En Docker, Compose le entrega `PORT=3000` y publica ese puerto mediante `BACKEND_PORT`, definido en el `.env` de raíz. Por ejemplo, `BACKEND_PORT=4000` permite consultar `localhost:4000/api/health` sin cambiar el puerto interno de Express. La [tabla de entornos del README](../README.md#variables-de-entorno-y-acceso-a-la-api) incluye los archivos de ejemplo y la configuración prevista para Render.
+`PORT` indica en qué puerto escucha Express. Si no se configura, usa `3000`.
 
-El cliente del frontend mantiene la base `/api`. Vite reenvía las consultas al destino `API_PROXY_TARGET`, o a `http://localhost:3000` si no se configura. En Docker de producción, Nginx reenvía `/api/` a `backend:3000`, conservando el prefijo.
+- **Con pnpm:** se configura en `backend/.env`. Con `PORT=3000`, la API está en `http://localhost:3000/api`.
+- **Con Docker Compose:** Express escucha en el puerto `3000` del contenedor. `BACKEND_PORT`, en el `.env` de raíz, elige por qué puerto de tu computadora accedés a él. Docker conecta ambos puertos.
+- **En Render, cuando se publique:** se configurará `PORT=10000` en el panel de Render. La dirección pública será la URL HTTPS del servicio, sin agregar ese puerto. Allí no se usa `BACKEND_PORT`.
 
-Para el despliegue en Vercel falta configurar el reenvío de `/api/...` a Render. Esa configuración y su prueba pública corresponden a Deploy Frontend; no se consideran completadas por tener Nginx en el repositorio.
+Por ejemplo, con `BACKEND_PORT=4000`, Docker recibe la consulta en `http://localhost:4000/api/health` y la envía a Express en el puerto `3000` del contenedor. No hay que cambiar `PORT` para cambiar el puerto de entrada de Docker.
 
-La comunicación mediante estos proxies bajo el mismo origen no necesita permisos CORS. El middleware `cors()` sigue habilitado: no se retira en esta tarea de documentación. Si una página consulta directamente la API desde otro origen, necesitará CORS configurado para permitirlo.
+## Cómo llega una consulta del frontend al backend
 
-La API actual trabaja en memoria. `DATABASE_URL` está preparada como ejemplo para la Fase 2 y no activa una conexión a PostgreSQL o Supabase.
+El frontend consulta rutas que empiezan con `/api`, como `/api/unidades`. El servidor que entrega la página recibe esas consultas y las reenvía al backend. Ese reenvío se llama **proxy**.
+
+- **En desarrollo, Vite ya hace el reenvío.** Una consulta a `http://localhost:5173/api/unidades` llega al backend en `http://localhost:3000/api/unidades`. Para cambiar el backend de destino, se configura `API_PROXY_TARGET` antes de iniciar Vite.
+- **En Docker de producción, Nginx ya hace el reenvío** al servicio `backend:3000`, manteniendo la ruta `/api/unidades`.
+- **En Vercel falta configurarlo.** En la tarea Deploy Frontend se debe agregar una regla que reenvíe `/api/...` a la URL de Render y comprobar las consultas desde el frontend publicado. Vercel necesita su propia regla: no usa el archivo de Nginx del proyecto.
+
+Así, el navegador consulta la API en la misma dirección desde la que abrió el frontend y no necesita permisos CORS para ese recorrido. CORS sigue habilitado en el backend; su retiro está pendiente. Si el frontend consulta directamente otra dirección, como la URL de Render, sí necesita que el backend permita ese origen mediante CORS.
+
+## Base de datos
+
+La API usa datos de prueba en memoria y los cambios se pierden al reiniciarla. Todavía no se conecta a PostgreSQL ni a Supabase. `DATABASE_URL` es un ejemplo reservado para la Fase 2; completar esa variable por sí solo no conecta la aplicación a una base de datos.
 
 ## Verificación de salud
 
