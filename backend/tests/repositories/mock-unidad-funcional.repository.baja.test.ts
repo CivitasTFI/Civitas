@@ -85,7 +85,9 @@ describe("MockUnidadFuncionalRepository: delete en memoria", () => {
   it("devuelve la versión actualizada de la unidad al eliminarla", async () => {
     const repository = new MockUnidadFuncionalRepository();
     const editada = new UnidadFuncional({ id: unidades[0].id, piso_dpto: "PB D", consorcio_id: 2 });
-    await repository.update(editada);
+    await repository.update(editada.id, {
+      piso_dpto: editada.piso_dpto, consorcio_id: editada.consorcio_id,
+    });
 
     const eliminada = await repository.delete(editada.id);
 

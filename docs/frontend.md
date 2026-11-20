@@ -10,9 +10,9 @@ Unidades Funcionales incluye listado, búsqueda, filtro por consorcio, paginaci�
 
 La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios, residentes, profesionales y reclamos mantienen pantallas temporales. Unidades reutiliza `ListLayout` y `FormLayout`, disponibles para las demás secciones.
 
-Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La interfaz no requiere sesión. La autenticación real, la edición del perfil y la persistencia real quedan pendientes de sus respectivas tareas.
+Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La interfaz funciona sin sesión.
 
-El header utiliza una marca provisional con la letra **C** y el nombre **Civitas**. Cuando esté disponible el logo oficial, se podrá integrar en `Brand.tsx` y ajustar sus clases de Tailwind. Los colores compartidos se configuran en el tema de `global.css`.
+El header muestra la marca provisional de `Brand.tsx`, con la letra **C** y el nombre **Civitas**. Los colores compartidos se configuran en el tema de `global.css`.
 
 ## Desarrollo y compilación
 
@@ -71,8 +71,9 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/test/vitest.d.ts` | Extiende los tipos de `Matchers<R, T>` de Vitest con los matchers de jest-dom. |
 | `vite.config.ts` | Configura React, el plugin de Tailwind y el servidor de desarrollo. |
 | `vitest.config.ts` | Integra la configuración de Vite con Vitest y el entorno jsdom. |
+| `vitest.integration.config.ts` | Ejecuta las suites HTTP en Node con un backend mock iniciado por `vitest.integration.setup.mjs`. |
 
-Los componentes definen sus estilos mediante clases de Tailwind en `className`. Se eliminaron `ProfilePage.css`, `ListLayout.css` y `FormLayout.css`; el único archivo CSS propio es `src/styles/global.css`. Las pruebas de componentes se ubican junto al archivo que verifican; las de integración de servicios, en `src/services/tests/`. Usan la extensión `.test.ts` o `.test.tsx` según corresponda.
+Los componentes definen sus estilos mediante clases de Tailwind en `className`. El único archivo CSS propio es `src/styles/global.css`. Las pruebas de componentes se ubican junto al archivo que verifican. Las de integración de servicios están en `src/services/tests/`. Usan la extensión `.test.ts` o `.test.tsx` según corresponda.
 
 ### Servicios de API por entidad
 
@@ -80,7 +81,7 @@ Cada servicio define las rutas y los datos de su entidad y exporta funciones en 
 
 Las validaciones específicas de una respuesta, como comprobar el ID devuelto al guardar una unidad, permanecen en el servicio de esa entidad. Las reglas de negocio se ejecutan en el backend. Profesionales y Reclamos ofrecen consultas GET porque son las operaciones que sus routers exponen actualmente. Los tipos JSON se definen en `src/types/`; por ejemplo, `fecha_creacion` de un reclamo es un texto ISO en el frontend.
 
-Las pantallas de Unidades ya consumen su servicio. Los clientes de las demás entidades están disponibles para sus interfaces, que mantienen el alcance indicado en la tabla de rutas.
+Las pantallas de Unidades usan su servicio. Los clientes de las demás entidades están disponibles para sus interfaces, según la tabla de rutas.
 
 ## Estilos con Tailwind CSS
 
@@ -153,7 +154,7 @@ El listado usa `ListLayout` para mostrar ID, piso/departamento y consorcio. El e
 | `sortBy` | `id` | Ordenamiento por `id` o `consorcio_id`. |
 | `order` | `asc` | Orden ascendente o descendente. |
 
-Los filtros aplicados, la página, el límite y el ordenamiento se leen de la URL. El ordenamiento no tiene un control visual en esta tarea, pero puede indicarse en la URL y se conserva al navegar. La API filtra, ordena y pagina; el frontend muestra los registros y metadatos recibidos.
+Los filtros aplicados, la página, el límite y el ordenamiento se leen de la URL. El ordenamiento se configura mediante `sortBy` y `order` y se conserva al navegar. La API filtra, ordena y pagina los resultados. El frontend muestra los registros y metadatos recibidos.
 
 Buscar, limpiar filtros o cambiar el límite reinicia la página a `1`. Los controles **Anterior** y **Siguiente** respetan los límites de las páginas. El indicador muestra el rango de registros y el total filtrado. Si no hay coincidencias, informa el listado vacío y **Sin páginas**; una página posterior a la última conserva el total y permite regresar a una página válida.
 
@@ -169,11 +170,14 @@ El detalle consulta el ID de la ruta y muestra `id`, `piso_dpto` y `consorcio_id
 
 La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la API de Unidades](./backend.md#contrato-de-unidades-funcionales). `src/services/unidades-api.service.ts` define sus consultas y escrituras mediante el cliente compartido de `src/services/http-client.service.ts`.
 
-- `GET /api/unidades`: el cuerpo JSON contiene los registros en `data.data` y los metadatos en `data.meta` (`page`, `limit`, `total` y `totalPages`).
-- `GET /api/unidades/:id`: el cuerpo JSON contiene la unidad en `data`.
-- `POST /api/unidades`: envía `piso_dpto` y `consorcio_id`; recibe la unidad creada con su ID en `data` y estado `201`.
-- `PUT /api/unidades/:id`: envía ambos campos editables; recibe la unidad actualizada en `data` y estado `200`.
+- `GET /api/unidades` devuelve los registros en `data.data` y los metadatos en `data.meta` (`page`, `limit`, `total` y `totalPages`).
+- `GET /api/unidades/:id` devuelve la unidad en `data`.
+- `POST /api/unidades` recibe `piso_dpto` y `consorcio_id` y devuelve la unidad creada en `data` con estado `201`.
+- `PUT /api/unidades/:id` recibe ambos campos editables. `PATCH /api/unidades/:id` recibe uno o ambos. Los dos devuelven la unidad actualizada en `data` con estado `200`.
+- `DELETE /api/unidades/:id` devuelve la unidad eliminada en `data` con estado `200`.
 - Los errores tienen `success: false` y un objeto `error`. `ApiError` conserva el estado HTTP, código, mensaje y los detalles de validación. Las cancelaciones se propagan y las pantallas ignoran las respuestas de consultas canceladas.
+
+El servicio comprueba los campos de cada unidad y la coherencia de las filas con los metadatos de paginación. En las operaciones por ID, verifica que la unidad devuelta corresponda al ID solicitado. Un JSON exitoso con datos inválidos produce un `ApiError` con código `INVALID_RESPONSE`.
 
 `listarUnidades(query, { signal })` devuelve directamente `{ data, meta }` y `obtenerUnidad(id, { signal })` devuelve la unidad, retirando el envoltorio HTTP `success`/`data`. La señal es opcional y permite cancelar las peticiones con `AbortController`.
 
@@ -181,7 +185,7 @@ La entidad conserva `id`, `piso_dpto` y `consorcio_id`, según la [guía de la A
 
 ### URL de la API
 
-El navegador consulta siempre `/api` en el mismo origen que sirve el frontend. `src/config/api.config.ts` define esa base, utilizada por el cliente Axios compartido. No se necesita `VITE_API_URL`; los valores anteriores de esa variable se pueden eliminar de los archivos `.env` locales.
+El navegador consulta `/api` en el mismo origen que sirve el frontend. `src/config/api.config.ts` define esa base, utilizada por el cliente Axios compartido.
 
 En desarrollo, Vite reenvía `/api/unidades` al backend conservando la dirección `/api/unidades`, incluidos sus parámetros. Su destino predeterminado es `http://localhost:3000`. Para usar otro puerto, copiar `frontend/.env.example` a `frontend/.env`, ignorado por Git, y ajustar:
 
@@ -203,7 +207,7 @@ El alta comienza con campos vacíos. La edición los precarga mediante `GET /api
 
 **Guardar unidad** envía el alta por POST y **Guardar cambios** envía la edición por PUT. Se puede enviar con el botón o con Enter. Mientras guarda, se bloquean los campos y el botón para evitar envíos duplicados. Los mensajes nativos de campos inválidos dependen del idioma del navegador.
 
-El éxito se confirma únicamente después de la respuesta de la API. Se abre el detalle del ID devuelto, se consultan sus datos y se mantienen los parámetros del listado. Ante errores, se informa el problema y se conserva el borrador para corregirlo o reintentar.
+El guardado se confirma cuando la API devuelve una unidad válida. Se abre el detalle del ID devuelto, se consultan sus datos y se mantienen los parámetros del listado. Ante errores, se informa el problema y se conserva el borrador para corregirlo o reintentar.
 
 Al abandonar el formulario, sus respuestas tardías no redirigen ni alteran otro borrador. Una petición ya enviada puede completar el guardado en el backend. Los cambios se mantienen en memoria y se pierden al reiniciarlo.
 
@@ -230,32 +234,6 @@ Ejecutar `pnpm dev` y abrir `http://localhost:5173/unidades`. Con el backend rec
 
 La pestaña Network permite comprobar los parámetros de las consultas y los cuerpos de POST y PUT. Los formularios inválidos no deben enviar escrituras. Para detener los servidores locales, pulsar `Ctrl+C`.
 
-### Verificación y alcance pendiente
-
-La verificación previa de los servicios por entidad aprobó **250 pruebas del frontend y 615 del backend**, junto con la compilación de ambos paquetes. Los resultados históricos de Docker y del CRUD están en el [resumen de verificación](./backend.md#verificación-y-alcance).
-
-La revisión histórica con Chrome y la API real incluyó **40 comprobaciones locales** de navegación, guardado, errores, reintentos y respuestas tardías, en anchos de 1280, 375 y 320 px. La revisión Docker se detalla [más abajo](#revisión-realizada-con-docker).
-
-La comprobación más reciente, realizada el **19 de noviembre de 2026**, obtuvo estos resultados:
-
-| Verificación | Resultado |
-| --- | --- |
-| `pnpm build` | Backend y frontend compilaron correctamente. |
-| Backend, mediante `pnpm test` | 615 de 615 pruebas aprobadas. |
-| Frontend, primera ejecución completa mediante `pnpm test` | 248 de 250 aprobadas; fallaron dos casos del archivo de edición. |
-| Frontend, segunda ejecución completa mediante `pnpm --filter @civitas/frontend test` | 249 de 250 aprobadas; falló un caso del archivo de alta. |
-| Archivos de edición y alta ejecutados por separado | 41 de 41 y 31 de 31 aprobadas, respectivamente. |
-| API mediante el proxy de Vite | Salud y listados de las cinco entidades respondieron 200 con el formato esperado. |
-| `node --test tests/docker/nginx-backend.test.mjs` | Prueba aprobada: rutas, entrada SPA, assets y recuperación de Nginx tras cambiar la IP del backend. |
-
-Los fallos intermitentes aparecen en `comprobarCreacion`, de [UnidadFormPage.create.test.tsx](../frontend/src/pages/UnidadFormPage.create.test.tsx), y `comprobarGuardado`, de [UnidadFormPage.edit.test.tsx](../frontend/src/pages/UnidadFormPage.edit.test.tsx). Ambos helpers esperan el cambio de URL y buscan inmediatamente el título del detalle mediante `getByRole`. El resultado apunta a una espera insuficiente del renderizado; queda pendiente revisar esa sincronización y volver a ejecutar la suite completa. Que los archivos pasen por separado no permite considerar estable toda la suite.
-
-Las pruebas de integración usaron un backend aislado en el puerto 3041, configurado con `CIVITAS_TEST_API_ORIGIN=http://127.0.0.1:3041`. Las comprobaciones del proxy usaron Vite en el puerto 5174. Los servidores y recursos temporales de Docker se retiraron al finalizar.
-
-La comprobación visual de esta última revisión quedó pendiente: la herramienta de navegador detuvo el acceso porque no pudo identificar con certeza la URL de Edge. Los recorridos históricos de Chrome mencionados arriba no se repitieron en esta fecha.
-
-La persistencia real queda fuera de esta tarea. La revisión de esta interfaz por **Martín Alcaraz queda pendiente**.
-
 ## Autenticación simulada
 
 El enlace **Ingresar** del header lleva a `/login`. Desde allí se puede acceder a **Crear cuenta** y **Olvidé mi contraseña**; ambas pantallas permiten volver al login. Las tres conservan el header, el footer y el menú compartidos, y sus estilos usan `FormLayout` y las clases del tema de Tailwind.
@@ -272,7 +250,7 @@ En el registro, las contraseñas deben coincidir. Si son distintas, se muestra *
 
 El login acepta cualquier correo con formato válido y una contraseña no vacía, sin exigir un registro previo. No se crean cuentas ni sesiones reales, no se almacenan credenciales en `localStorage` o `sessionStorage`, y no se realizan llamadas a la API ni envíos de correo. Las confirmaciones son estado local de la pantalla: al recargar o salir y volver a entrar se muestra nuevamente el formulario.
 
-Las rutas internas siguen siendo accesibles sin iniciar sesión y el perfil conserva sus datos ficticios; los datos ingresados en estos formularios no lo actualizan. El destino del login es el inicio existente; el desarrollo del Home/Dashboard corresponde a su propia tarea. La revisión de esta implementación por Martín Alcaraz queda pendiente.
+Las rutas internas son accesibles sin iniciar sesión. El login redirige a la pantalla de inicio. El perfil muestra datos ficticios de solo lectura.
 
 ### Comprobación en el navegador
 
@@ -290,8 +268,6 @@ Abrir `http://localhost:5173` y recorrer estos casos con datos ficticios, por ej
 4. Recorrer los controles con `Tab` y comprobar el foco visible. Enviar login y recuperación con `Enter` desde el último campo.
 5. Abrir directamente y recargar `/login`, `/registro` y `/recuperar-contrasena`. Probar también `/login/?origen=prueba#formulario`: debe normalizarse a `/login?origen=prueba#formulario`.
 6. Repetir en un ancho de escritorio y uno móvil, comprobando que los campos, botones y enlaces sean utilizables y que no haya desplazamiento horizontal.
-
-La revisión en Chrome, tanto con Vite local como con Docker en desarrollo y producción, cubrió ambos recorridos completos, validaciones, corrección de contraseñas, teclado, acceso directo, recarga y normalización de rutas. Se comprobaron anchos entre 320 y 1280 píxeles, sin desbordamientos, errores JavaScript ni solicitudes a la API desde los flujos simulados.
 
 ## Layout reutilizable de listados
 
@@ -394,11 +370,11 @@ El botón de cancelar usa `type="button"` para evitar que envíe el formulario. 
 
 Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil, ambos layouts reutilizables, la interfaz de Unidades y los flujos de autenticación simulada. Las pruebas de las pantallas simulan el transporte de Axios con `src/test/mock-http-client.ts` y no requieren un backend iniciado.
 
-Las pruebas de integración de `src/services/tests/` se ejecutan en Node y necesitan el backend mock. Iniciarlo en otra terminal con `pnpm --filter @civitas/backend dev` antes de ejecutar toda la suite. Por defecto consultan `http://localhost:3000`; para usar un servidor de prueba separado, definir `CIVITAS_TEST_API_ORIGIN` con su origen, por ejemplo `http://localhost:3041`. Ninguna de estas pruebas requiere PostgreSQL.
+Las suites de `src/services/tests/` se ejecutan por separado con `pnpm --filter @civitas/frontend test:integration`. Con las dependencias de ambos paquetes instaladas, Vitest inicia un backend mock en un puerto temporal de `127.0.0.1` y lo cierra al finalizar.
 
 `src/test/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `src/test/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. Este archivo está incluido mediante `src` en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
 
-Ejecutar toda la suite del frontend:
+Para ejecutar las pruebas habituales del frontend, usá `test`.
 
 ```bash
 pnpm --filter @civitas/frontend test
@@ -415,23 +391,25 @@ pnpm --filter @civitas/frontend test src/components/common/ListLayout.test.tsx
 pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
 ```
 
-Las pruebas específicas de Unidades se separan por incremento:
+Las suites de Unidades cubren el contrato HTTP y los flujos de pantalla.
 
-| Archivo relativo a `frontend/` | Casos | Cobertura |
-| --- | --- | --- |
-| `src/services/tests/unidades-api.service.test.ts` | 3 | Integración con el backend: listado, detalle, alta, PATCH y baja. |
-| `src/routes/unidades.routes.test.tsx` | 16 | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
-| `src/pages/UnidadesPage.test.tsx` | 8 | Listado conectado, carga, vacío, error, reintento y apertura del detalle. |
-| `src/pages/UnidadesPage.filters.test.tsx` | 13 | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
-| `src/pages/UnidadesPage.pagination.test.tsx` | 11 | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
-| `src/pages/UnidadDetailPage.test.tsx` | 16 | Datos, ID inválido, 404, errores recuperables, reintento y navegación. |
-| `src/pages/UnidadFormPage.create.test.tsx` | 31 | Validaciones, guardado, errores, borrador, navegación y respuestas tardías. |
-| `src/pages/UnidadFormPage.edit.test.tsx` | 41 | Precarga, validaciones, guardado, errores, borrador, navegación y respuestas tardías. |
+| Archivo relativo a `frontend/` | Cobertura |
+| --- | --- |
+| `src/services/tests/unidades-api.service.test.ts` | Listado, detalle y CRUD con lecturas posteriores. La baja verifica `404 NOT_FOUND`. |
+| `src/services/unidades-api.service.validacion.test.ts` | Respuestas completas e inválidas, coincidencia de ID y metadatos de paginación. |
+| `src/routes/unidades.routes.test.tsx` | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
+| `src/pages/UnidadesPage.test.tsx` | Listado, carga, vacío, error ante respuestas inválidas, reintento y apertura del detalle. |
+| `src/pages/UnidadesPage.filters.test.tsx` | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
+| `src/pages/UnidadesPage.pagination.test.tsx` | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
+| `src/pages/UnidadDetailPage.test.tsx` | Datos, ID inválido, 404, respuestas inválidas, reintento y navegación. |
+| `src/pages/UnidadFormPage.create.test.tsx` | Validación, confirmación de alta, borrador ante errores, reintento y respuestas tardías. |
+| `src/pages/UnidadFormPage.edit.test.tsx` | Precarga, validación, confirmación de edición, borrador ante errores, reintento y respuestas tardías. |
 
-Comandos para ejecutar cada fracción:
+Para ejecutar cada suite por separado, usá el archivo correspondiente.
 
 ```bash
-pnpm --filter @civitas/frontend test src/services/tests/unidades-api.service.test.ts
+pnpm --filter @civitas/frontend test:integration src/services/tests/unidades-api.service.test.ts
+pnpm --filter @civitas/frontend test src/services/unidades-api.service.validacion.test.ts
 pnpm --filter @civitas/frontend test src/routes/unidades.routes.test.tsx
 pnpm --filter @civitas/frontend test src/pages/UnidadesPage.test.tsx
 pnpm --filter @civitas/frontend test src/pages/UnidadesPage.filters.test.tsx
@@ -464,9 +442,9 @@ Para mantener Vitest abierto y volver a ejecutar las pruebas al editar:
 pnpm --filter @civitas/frontend test:watch
 ```
 
-Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `src/services/tests/`. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores; la de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes. Para ejecutar todas las suites de servicios: `pnpm --filter @civitas/frontend test src/services/tests`.
+Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `src/services/tests/`. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores. La de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes.
 
-Los comandos con `test` deben finalizar sin fallos cuando la funcionalidad esté en verde. El comando raíz `pnpm test` también ejecuta las pruebas del backend y necesita que esté iniciado el servidor para las suites de integración del frontend; para corroborar solo esta capa, usar los comandos filtrados anteriores.
+El comando raíz `pnpm test` ejecuta las pruebas habituales del frontend y las del backend. Las suites HTTP del frontend se ejecutan con `test:integration`.
 
 ## Docker
 
@@ -488,12 +466,12 @@ El Compose proporciona `API_PROXY_TARGET=http://backend:3000` al servidor Vite. 
 Para ejecutar las pruebas dentro del contenedor de desarrollo, con los servicios iniciados:
 
 ```bash
-docker compose exec -T -e CIVITAS_TEST_API_ORIGIN=http://backend:3000 frontend pnpm test
-docker compose exec -T -e CIVITAS_TEST_API_ORIGIN=http://backend:3000 frontend pnpm test src/pages/UnidadFormPage.edit.test.tsx
+docker compose exec -T frontend pnpm test
+docker compose exec -T frontend pnpm test src/pages/UnidadFormPage.edit.test.tsx
 docker compose exec -T backend pnpm test
 ```
 
-`CIVITAS_TEST_API_ORIGIN` configura el destino de las pruebas de integración ejecutadas en Node. Dentro del contenedor frontend, `localhost` apunta al propio contenedor; el backend se alcanza mediante el nombre del servicio `backend` y su puerto interno `3000`, aunque cambie `BACKEND_PORT` en el host. El override se aplica solo al comando de pruebas; las pantallas siguen utilizando `/api` y el proxy de Vite.
+Ejecutá las suites de integración del frontend desde la raíz del repositorio con `pnpm --filter @civitas/frontend test:integration` para que Vitest use su propio backend mock.
 
 Para comprobar el build optimizado dentro del contenedor de desarrollo:
 
@@ -538,7 +516,7 @@ Nginx resuelve las rutas de la aplicación con `index.html`, por lo que abrir di
 
 El proxy utiliza la resolución dinámica del servicio `backend` para `/api/`, incluida `/api/health`, de modo que recupera la conexión cuando cambia la IP del contenedor sin requerir una recarga manual de Nginx. La configuración y el comando para comprobarlo están en la [prueba Docker de reconexión](./backend.md#reconexión-del-proxy-y-prueba-de-integración).
 
-La revisión del shell, la autenticación simulada y los estilos incluyó desarrollo y producción: navegación, acceso directo y recarga de rutas, URLs con barra final, pantallas pequeñas, flujos de registro y recuperación hasta el login y el inicio, y conexión con el endpoint de salud. En producción se comprobaron además los recursos CSS/JS compilados. Para comprobar los estilos, verificar en el navegador que se apliquen la paleta de Civitas, la tipografía, el enlace activo y el foco. La suite puede ejecutarse en el contenedor de desarrollo con los comandos anteriores.
+Con la aplicación abierta en Nginx, verificá que carguen los recursos CSS y JavaScript y que la navegación, los estilos y el foco se vean correctamente en pantallas pequeñas. Los casos de la [comprobación visual de Unidades](#comprobación-visual) también se pueden recorrer en este entorno.
 
 Ejemplos de consultas al proxy en PowerShell:
 
@@ -555,16 +533,3 @@ docker compose --env-file .env.example --project-name civitas-prod-check -f dock
 ```
 
 Después se puede volver a desarrollo con `docker compose up --detach --wait`. Los volúmenes de PostgreSQL de ambos proyectos se conservan por separado al usar `down` sin `-v`.
-
-### Revisión realizada con Docker
-
-La revisión de la interfaz junto con el CRUD del backend incluyó:
-
-- Compilación optimizada del frontend y construcción de ambas imágenes de producción. El backend de producción ejecuta el código compilado con usuario `node`, incluye los fixtures y no monta el código local; el frontend sirve el build estático con Nginx.
-- **41 comprobaciones de navegador en desarrollo y 40 en producción:** consultas, altas, ediciones, validaciones, errores, reintentos y respuestas tardías, a 1280, 375 y 320 px. No hubo errores JavaScript de la aplicación.
-- Comprobación de salud, rutas SPA, archivos CSS/JS compilados y conservación de las respuestas JSON de error de la API a través de Nginx.
-- Prueba automatizada de reconexión tras cambiar la IP del backend, que también comprueba navegación directa y recursos estáticos.
-
-Los resultados de las suites y del CRUD se reúnen en el [resumen de verificación del backend](./backend.md#verificación-y-alcance). Las comprobaciones de navegador fueron una revisión puntual y complementan los tests de Vitest y la prueba de integración Docker; no agregan una suite E2E de navegador versionada.
-
-El guardado también funcionó con PostgreSQL detenido y los fixtures quedaron intactos. Los entornos de revisión se cerraron conservando sus volúmenes.

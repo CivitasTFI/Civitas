@@ -100,6 +100,20 @@ describe("Detalle de Unidad Funcional", () => {
     expect(screen.queryByText(/unidad funcional no encontrada/i)).not.toBeInTheDocument();
   });
 
+  it.each([
+    { caso: "nula", data: null },
+    { caso: "de otra unidad", data: unidadC },
+  ])("muestra un error recuperable ante una respuesta de detalle $caso", async ({ data }) => {
+    httpMock.mockResolvedValueOnce(Response.json({ success: true, data }));
+
+    abrirDetalle();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/no se pudo cargar la unidad funcional/i);
+    expect(screen.getByRole("button", { name: "Reintentar" })).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Datos de la unidad funcional" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Editar unidad" })).not.toBeInTheDocument();
+  });
+
   it("muestra un error recuperable en español cuando falla la conexión", async () => {
     httpMock.mockRejectedValue(new TypeError("Failed to fetch"));
 

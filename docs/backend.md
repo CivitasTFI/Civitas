@@ -100,9 +100,11 @@ El router de la entidad está registrado en `src/routes/index.ts` bajo `/unidade
 
 Los fixtures se usan para inicializar el estado. `save`, `update` y `delete` modifican únicamente el array del repositorio: no reescriben los JSON de `src/mocks/` ni los de `dist/mocks/`, y no usan PostgreSQL, Prisma ni migraciones. Las consultas de consorcios y vínculos también se resuelven desde fixtures.
 
+Al actualizar una unidad, el repositorio aplica los campos recibidos sobre el registro vigente y conserva su ID.
+
 Los IDs nuevos se reservan de forma creciente a partir del mayor ID del fixture; con los datos actuales, el primero es `4`. No se reutilizan IDs eliminados y las altas concurrentes reciben IDs distintos. Los rechazos por validación o consorcio inexistente no consumen un ID.
 
-Reiniciar el proceso, recrear el contenedor o recargar el servidor con `tsx watch` restaura los registros originales y la secuencia inicial. La persistencia real queda para una etapa posterior.
+Reiniciar el proceso, recrear el contenedor o recargar el servidor con `tsx watch` restaura los registros originales y la secuencia inicial.
 
 ### Validación de los cuerpos
 
@@ -347,7 +349,7 @@ Invoke-RestMethod -Uri 'http://localhost:3000/api/unidades?consorcio_id=1&sortBy
 Invoke-RestMethod -Uri 'http://localhost:3000/api/unidades/1' | ConvertTo-Json -Depth 6
 ```
 
-En desarrollo local, la API se consulta directamente en el puerto `3000` con el prefijo `/api`. Vite y Nginx conservan ese mismo prefijo al reenviar las consultas. Las antiguas rutas del backend sin `/api` devuelven `404`. La pantalla `/unidades` del frontend consume estos endpoints; su adaptador, navegación y formularios se describen en la [guía de Unidades Funcionales del frontend](./frontend.md#unidades-funcionales).
+En desarrollo local, la API se consulta directamente en el puerto `3000` con el prefijo `/api`. Vite y Nginx conservan ese prefijo al reenviar las consultas. Las peticiones al backend sin `/api` reciben `404`. La pantalla `/unidades` consume estos endpoints. Su navegación y sus formularios se describen en la [guía de Unidades Funcionales del frontend](./frontend.md#unidades-funcionales).
 
 #### Recorrido de escritura en PowerShell
 
@@ -488,7 +490,7 @@ Ejemplo: `GET /api/reclamos?estado=Abierto&tipo_reclamo=Mantenimiento&fecha_desd
 
 ## Pruebas
 
-Se utiliza Vitest para modelo, esquemas, repositorios y servicio, y Supertest para comprobar los endpoints a través de la aplicación Express y sus middlewares reales. Las pruebas están en `backend/tests/`, fuera de `src/`, y no se incluyen en el build de producción. La implementación se desarrolló con ciclos RED y GREEN por funcionalidad y refactores cuando aportaban una mejora concreta. Los tests usan repositorios mock y no necesitan PostgreSQL.
+Se utiliza Vitest para modelo, esquemas, repositorios y servicio, y Supertest para comprobar los endpoints a través de la aplicación Express y sus middlewares reales. Las pruebas están en `backend/tests/`, fuera del build de producción. Los tests usan repositorios mock y se ejecutan sin PostgreSQL.
 
 Para ejecutar un archivo específico:
 
@@ -629,23 +631,3 @@ La prueba versionada usa `node:test` y se ejecuta por separado de Vitest y de `p
 Primero verifica `/api/health`, listado con filtros, orden y paginado, búsqueda con espacios codificados, detalle, acceso directo a una ruta SPA y un recurso JavaScript compilado. Después inicia otro backend con IP distinta, retira el original y repite las comprobaciones sin recargar Nginx. Las peticiones HTTP tienen un timeout explícito que mantiene Node activo hasta leer la respuesta completa; la reconexión se espera mediante reintentos durante 15 segundos.
 
 El resultado esperado es una prueba aprobada, sin fallos ni cancelaciones. Al finalizar se retiran los contenedores, la red y las etiquetas de imágenes creadas por esa ejecución. No modifica ni detiene los servicios de Compose existentes. Esta prueba cubre la reconexión y las rutas; las validaciones y escrituras del CRUD se cubren con las suites del backend y el recorrido HTTP anterior.
-
-## Verificación y alcance
-
-La revisión de la integración del 8 de noviembre de 2026 incluyó:
-
-- **463 pruebas del backend y 295 del frontend aprobadas**, localmente y dentro de Docker.
-- Compilación de ambos paquetes, construcción de las imágenes de desarrollo y producción, `nginx -t` y prueba de reconexión del proxy aprobados.
-- Recorridos HTTP locales y en Docker, directos y mediante Nginx, también con PostgreSQL detenido. Cada recorrido verificó 154 peticiones y 901 comprobaciones del CRUD, consultas y errores.
-- **40 comprobaciones de navegador locales, 41 en Docker de desarrollo y 40 en producción**, incluyendo guardado, reintentos y respuestas tardías, sin errores JavaScript.
-- Fixtures intactos y cero tablas públicas en las bases de revisión antes y después de las pruebas.
-
-Los recorridos HTTP y de navegador fueron comprobaciones puntuales; la prueba versionada de Docker es la indicada arriba. Los entornos de revisión se cerraron conservando los volúmenes de PostgreSQL; los recursos temporales de la prueba de reconexión se retiraron.
-
-El CRUD mock de Unidades y sus formularios de alta y edición están integrados. La baja se ofrece mediante la API. La persistencia real con Prisma y la autenticación real quedan fuera de esta tarea. La revisión por **Martín Alcaraz sigue pendiente**.
-
-### Revisión del 19 de noviembre de 2026
-
-La última comprobación aprobó las **615 pruebas del backend**, la compilación de ambos paquetes y la prueba versionada de producción `node --test tests/docker/nginx-backend.test.mjs`. También verificó las seis rutas de salud y listados de entidades mediante el proxy de Vite.
-
-La suite completa del frontend mostró fallos intermitentes: **248 de 250** pruebas aprobadas en la primera ejecución y **249 de 250** en la segunda. Los archivos de alta y edición de Unidades pasaron completos por separado, pero queda pendiente revisar la sincronización de sus comprobaciones de navegación. El [detalle de la última verificación del frontend](frontend.md#verificación-y-alcance-pendiente) registra esos resultados y la comprobación visual pendiente. Los resultados del 8 de noviembre se conservan como antecedentes de esa fecha.

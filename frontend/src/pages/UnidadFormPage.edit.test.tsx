@@ -65,8 +65,8 @@ async function comprobarBorrador(valores = datosEditados, id = 7) {
 }
 
 async function comprobarGuardado(id = 7) {
+  expect(await screen.findByRole("heading", { name: "Detalle de unidad funcional", level: 1 })).toBeVisible();
   await waitFor(() => expect(window.location.pathname).toBe(`/unidades/${id}`));
-  expect(screen.getByRole("heading", { name: "Detalle de unidad funcional", level: 1 })).toBeVisible();
   expect(await screen.findByText("Unidad funcional actualizada correctamente.")).toHaveAttribute("role", "status");
   expect(screen.queryByRole("form", { name: "Editar unidad funcional" })).not.toBeInTheDocument();
 }
@@ -176,6 +176,28 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     comprobarLecturas([7, 7]);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Reintentar" })).not.toBeInTheDocument();
+  });
+
+  it.each([
+    { caso: "nula", data: null },
+    { caso: "de otra unidad", data: unidadC },
+  ])("impide editar y permite recuperar la unidad ante una precarga $caso", async ({ data }) => {
+    const user = userEvent.setup();
+    httpMock.mockResolvedValueOnce(Response.json({ success: true, data }));
+
+    abrirEdicion();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/no se pudo cargar la unidad funcional/i);
+    expect(screen.queryByRole("form")).not.toBeInTheDocument();
+    comprobarLecturas([7]);
+
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
+
+    const { piso, consorcio } = await campos();
+    expect(piso).toHaveValue(unidadB.piso_dpto);
+    expect(consorcio).toHaveValue(unidadB.consorcio_id);
+    comprobarLecturas([7, 7]);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it.each(["abc", "0", "9007199254740992"])("rechaza el ID de unidad inválido %s sin consultar ni habilitar un formulario", async (id) => {
@@ -527,10 +549,13 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
-  it("rechaza un 200 sin una unidad válida y conserva el borrador", async () => {
+  it.each([
+    { caso: "nulo", data: null },
+    { caso: "con solo el ID", data: { id: unidadB.id } },
+  ])("conserva el borrador y permite reintentar tras un 200 $caso", async ({ data }) => {
     const user = userEvent.setup();
     httpMock.mockResolvedValueOnce(respuestaDetalle())
-      .mockResolvedValueOnce(Response.json({ success: true, data: null }, { status: 200 }));
+      .mockResolvedValueOnce(Response.json({ success: true, data }, { status: 200 }));
     abrirEdicion();
     await editarCampos(user);
 
@@ -539,6 +564,12 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(/respuesta inválida/i);
     await comprobarBorrador();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+
+    await enviarFormulario(user);
+
+    await comprobarGuardado();
+    expect(edicionesEnviadas()).toHaveLength(2);
+    comprobarEdicion(7, datosEditados, 1);
   });
 
   it("informa el error y conserva el borrador si el PUT devuelve JSON malformado con estado 200", async () => {

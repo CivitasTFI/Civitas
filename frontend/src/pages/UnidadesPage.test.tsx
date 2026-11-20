@@ -118,6 +118,27 @@ describe("Listado de Unidades Funcionales", () => {
     expect(screen.queryByText(/cargando unidades/i)).not.toBeInTheDocument();
   });
 
+  it("muestra un error recuperable si el listado no contiene un arreglo de unidades", async () => {
+    const user = userEvent.setup();
+    httpMock.mockResolvedValueOnce(Response.json({
+      success: true,
+      data: { ...pagina, data: null },
+    }));
+
+    render(<App />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/no se pudieron cargar las unidades funcionales/i);
+    expect(screen.queryByRole("table", { name: "Unidades funcionales" })).not.toBeInTheDocument();
+    expect(screen.queryByText(/no hay unidades funcionales para mostrar/i)).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
+
+    const table = await screen.findByRole("table", { name: "Unidades funcionales" });
+    expect(within(table).getByRole("cell", { name: "4° B" })).toBeVisible();
+    expect(httpMock).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("permite abrir el detalle de una unidad conservando la consulta del listado", async () => {
     const user = userEvent.setup();
     const consulta = "?piso_dpto=B&consorcio_id=2&page=1&limit=10";

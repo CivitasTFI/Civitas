@@ -1,21 +1,26 @@
+import { inject } from "vitest";
 import { obtenerEstadoApi } from "../health-api.service";
 import { apiBaseUrl } from "../../config/api.config";
 import { httpClient } from "../http-client.service";
 
-const MENSAJE_BACKEND =
-  "Integración: levantá el backend (pnpm --filter @civitas/backend dev) o configurá CIVITAS_TEST_API_ORIGIN para usar otro servidor de prueba";
+declare module "vitest" {
+  interface ProvidedContext {
+    civitasApiOrigin?: string;
+  }
+}
 
-/** Falla el suite si la API no responde en la base configurada. */
 export async function requiereBackend(): Promise<void> {
-  // Las pruebas en Node necesitan un origen; el navegador utiliza su propio proxy.
-  httpClient.defaults.baseURL = new URL(
-    apiBaseUrl,
-    process.env.CIVITAS_TEST_API_ORIGIN || "http://localhost:3000",
-  ).href;
+  const origen = inject("civitasApiOrigin");
+  if (!origen) {
+    throw new Error("Ejecutá la integración con pnpm --filter @civitas/frontend test:integration.");
+  }
+
+  httpClient.defaults.baseURL = new URL(apiBaseUrl, origen).href;
+  httpClient.defaults.proxy = false;
 
   try {
     await obtenerEstadoApi();
-  } catch {
-    throw new Error(MENSAJE_BACKEND);
+  } catch (error) {
+    throw new Error("El backend aislado no respondió a la comprobación de salud.", { cause: error });
   }
 }

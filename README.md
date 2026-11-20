@@ -65,13 +65,19 @@ Desde **Ingresar** se accede al login, registro y recuperación de contraseña s
 
 ## Pruebas
 
-Las pruebas de integración del frontend necesitan el backend mock iniciado. Ejecutar `pnpm --filter @civitas/backend dev` en otra terminal, o definir `CIVITAS_TEST_API_ORIGIN` si se utiliza otro origen para el servidor de prueba. Las pruebas de las pantallas usan un transporte HTTP simulado.
+Las pruebas habituales del frontend simulan el transporte HTTP y se ejecutan sin iniciar el backend.
 
 Desde la raíz del proyecto:
 
 ```bash
 pnpm --filter @civitas/frontend test
 pnpm --filter @civitas/backend test
+```
+
+Con las dependencias de ambos paquetes instaladas, podés probar los servicios del frontend contra un backend mock aislado desde la raíz.
+
+```bash
+pnpm --filter @civitas/frontend test:integration
 ```
 
 Para ejecutar un archivo específico del frontend, agregar su ruta relativa a `frontend/`:
@@ -82,13 +88,13 @@ pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
 
 Los comandos por funcionalidad están en las guías del [frontend](docs/frontend.md#pruebas) y del [backend](docs/backend.md#pruebas).
 
-Para ejecutar todas las pruebas del monorepo, sin levantar Docker:
+Para ejecutar las pruebas habituales de ambos paquetes, usá el comando de la raíz.
 
 ```bash
 pnpm test
 ```
 
-El [resumen de verificación del CRUD](docs/backend.md#verificación-y-alcance) detalla las pruebas realizadas y el alcance pendiente.
+Para comprobar el alta, la edición y la baja de Unidades desde la terminal, usá el [recorrido HTTP en PowerShell](docs/backend.md#recorrido-de-escritura-en-powershell).
 
 ## Compilación para producción
 
