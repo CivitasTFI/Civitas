@@ -81,7 +81,7 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 | S1 | Servidor Express | Configuración inicial del backend, dependencias y estructura | Backend | 3 | Federico | Homero | — | 09/10 (✅ Listo) |
 | S1 | Respuestas HTTP | Estandarizar respuestas 2xx/4xx/5xx y estructura de rutas | Backend | 3 | Homero | Martín | Servidor Express | 10/10 (✅ Listo) |
 | S1 | Configuración backend | Variables de entorno, puertos, linter, .env.example y documentación de `/api` con proxy; CORS se conserva | Backend | 3 | Federico | Matías | Servidor Express | 12/10 (🔄 En curso: documentación actualizada; verificación y revisión pendientes) |
-| S1 | Deploy backend | Publicación en Render, URL pública y salud en `/api/health`; destino del proxy del frontend documentado | Backend | 3 | Federico | Nicolás | Configuración backend | 14/10 (Sin verificación pública registrada) |
+| S1 | Deploy backend | Publicación en Render, URL pública y salud en `/api/health`; destino del proxy del frontend documentado | Backend | 3 | Federico | Nicolás | Configuración backend | 14/10 (✅ Listo) |
 | S1 | Diagrama ER | Diseño de las 5 entidades, relaciones y atributos JSON | Backend | 4 | Martín / Matías | Homero | Entidades propuestas | 26/10 (✅ Listo) |
 | S1 | Mock API | Fixtures JSON y helper de paginación/búsqueda en memoria (`utils/mock-pagination.ts`) | Backend | 3 | Matías | Homero | Diagrama ER | 26/10 (✅ Listo) |
 | S1 | API Consorcios | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Federico | Homero | Mock API + ER | 29/10 (✅ Listo) |
@@ -106,7 +106,7 @@ Las tarjetas de UI de este sprint consumen los endpoints de lectura para listado
 | S2 | Autenticación mock | Pantallas navegables de Login, registro, recuperación y perfil | Frontend | 3 | Homero | Martín | Shell Frontend | 28/10 Adelanto (✅ Listo) |
 | S2 | Home/Dashboard | Home, accesos rápidos y dashboard de estadísticas mock | Frontend | 3 | Martín | Matías | Shell Frontend | 30/10 (🔄 En curso) |
 | S2 | Integración Front/Back | Cliente HTTP con base `/api`, proxy de Vite mediante `API_PROXY_TARGET`, Nginx en Docker y reenvío previsto de Vercel documentado | Frontend | 3 | Matías | Nicolás | Shell + API S1 | 30/10 (✅ Listo) |
-| S2 | Deploy Frontend | Publicación en Vercel, linter y configuración y prueba del reenvío de `/api` hacia Render | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 (Reenvío y comprobación pública pendientes) |
+| S2 | Deploy Frontend | Publicación en Vercel, linter y configuración y prueba del reenvío de `/api` hacia Render | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 |
 | S2 | UI Consorcios | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (🔄 En curso) |
 | S2 | UI Unidades | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Homero | Martín | API Unidades + Shell | 12/11 (✅ Listo) |
 | S2 | UI Residentes | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Martín | Matías | API Residentes + Shell | 12/11 (🔄 En curso) |
@@ -160,22 +160,22 @@ Al 19/11, CRUD Residentes tiene implementados los endpoints en memoria, pero `/r
 ### Distribución planificada de Puntos por Integrante (104 SP Totales)
 *Nota sobre reparto:* El `Diagrama ER` (4 SP) se reparte en partes iguales entre Martín y Matías, por lo que cada uno recibe 2 SP. La `Mock API` (3 SP) corresponde íntegramente a Matías. Las tareas `Backend/Frontend` de 2 SP se distribuyen en partes iguales entre ambas capas.
 
-Los SP listos contabilizan tarjetas completas. Los avances parciales, como el backend de CRUD Residentes, se reflejan en su estado y no se suman hasta completar la tarjeta.
+**Actualizado al 20/11/2026 según los estados del backlog de este documento.** Solo se suman como listos los puntos de tareas marcadas `✅ Listo`. Las tareas en curso, sin estado o con fecha tope cuentan como pendientes, sin sumar avances parciales. Este cálculo no verifica el código ni el tablero de Trello.
 
-La tabla siguiente conserva el registro histórico del 19/11. El 20/11 se actualizaron la documentación y los criterios de configuración y despliegue; Configuración backend y Deploy backend siguen pendientes de verificación o revisión según el backlog. Este cambio documental no acredita nuevas pruebas, despliegues ni cierres en Trello.
-
-| Integrante | Backend | Frontend | QA/Docs | Diseño | Total | Estado registrado al 19/11 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Federico Heinrich** | 13 | 6 | 4 | 0 | **23 SP** | **12 SP listos** (`Servidor Express`, `Configuración backend`, `Deploy backend`, `API Consorcios`) |
-| **Homero Colombo** | 7 | 12 | 5 | 0 | **24 SP** | **21 SP listos** (`Git`, `Respuestas HTTP`, `API Unidades`, `Shell Frontend`, `Autenticación mock`, `UI Unidades`, `CRUD Unidades`) |
-| **Martín Alcaraz** | 6 | 9 | 4 | 1 | **20 SP** | **5 SP listos** (`Diagrama ER`, `API Residentes`); `CRUD Residentes` en curso |
-| **Matías Oviedo** | 9 | 9 | 2 | 0 | **20 SP** | **11 SP listos** (`Diagrama ER`, `Mock API`, `API Profesionales`, `Integración Front/Back`) |
-| **Nicolás Espulef** | 4 | 9 | 4 | 0 | **17 SP** | **3 SP listos** (`API Reclamos`) |
-| **TOTAL** | **39** | **45** | **19** | **1** | **104 SP** | **52 SP listos / 52 SP pendientes o sin confirmar** |
+| Integrante | Backend | Frontend | QA/Docs | Diseño | Total SP | SP listos | SP pendientes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Federico Heinrich** | 13 | 6 | 4 | 0 | **23** | **9** | **14** |
+| **Homero Colombo** | 7 | 12 | 5 | 0 | **24** | **21** | **3** |
+| **Martín Alcaraz** | 6 | 9 | 4 | 1 | **20** | **5** | **15** |
+| **Matías Oviedo** | 9 | 9 | 2 | 0 | **20** | **11** | **9** |
+| **Nicolás Espulef** | 4 | 9 | 4 | 0 | **17** | **3** | **14** |
+| **TOTAL** | **39** | **45** | **19** | **1** | **104** | **49** | **55** |
 
 ### Métricas de Control
-* **Diferencia de carga planificada entre integrantes:** 7 SP (41,2% de diferencia entre la mayor y la menor carga; supera el límite permitido del 10% → **⚠️ Revisar**).
-* **Distribución promedio:** 37,5% Backend / 43,3% Frontend / 18,3% QA y Documentación / 1% Diseño.
+* **Avance por puntos:** 49 de 104 SP listos (**47,1%**); quedan 55 SP pendientes (**52,9%**).
+* **Avance por tareas:** 16 de 37 tareas marcadas como listas; quedan 21 sin completar.
+* **Diferencia de carga planificada:** 7 SP entre Homero (24) y Nicolás (17). Es un 41,2% respecto de la carga menor (`7 / 17 × 100`); supera el límite indicado del 10% → **⚠️ Revisar**.
+* **Distribución por capa:** 37,5% Backend / 43,3% Frontend / 18,3% QA y Documentación / 1,0% Diseño. Los porcentajes se redondean a un decimal.
 * **Trazabilidad:** Cada alumno es responsable y evaluable por su propia vertical slice más una tarea transversal de infraestructura o documentación.
 
 ---
