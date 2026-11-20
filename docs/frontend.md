@@ -394,11 +394,11 @@ El botón de cancelar usa `type="button"` para evitar que envíe el formulario. 
 
 Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil, ambos layouts reutilizables, la interfaz de Unidades y los flujos de autenticación simulada. Las pruebas de las pantallas simulan el transporte de Axios con `src/test/mock-http-client.ts` y no requieren un backend iniciado.
 
-Las pruebas de integración de `src/services/tests/` se ejecutan en Node y necesitan el backend mock. Iniciarlo en otra terminal con `pnpm --filter @civitas/backend dev` antes de ejecutar toda la suite. Por defecto consultan `http://localhost:3000`; para usar un servidor de prueba separado, definir `CIVITAS_TEST_API_ORIGIN` con su origen, por ejemplo `http://localhost:3041`. Ninguna de estas pruebas requiere PostgreSQL.
+Las suites de `src/services/tests/` se ejecutan por separado con `pnpm --filter @civitas/frontend test:integration`. Con las dependencias de ambos paquetes instaladas, Vitest inicia un backend mock en un puerto temporal de `127.0.0.1` y lo cierra al finalizar.
 
 `src/test/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `src/test/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. Este archivo está incluido mediante `src` en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
 
-Ejecutar toda la suite del frontend:
+Para ejecutar las pruebas habituales del frontend, usá `test`.
 
 ```bash
 pnpm --filter @civitas/frontend test
@@ -419,7 +419,7 @@ Las pruebas específicas de Unidades se separan por incremento:
 
 | Archivo relativo a `frontend/` | Casos | Cobertura |
 | --- | --- | --- |
-| `src/services/tests/unidades-api.service.test.ts` | 3 | Integración con el backend: listado, detalle, alta, PATCH y baja. |
+| `src/services/tests/unidades-api.service.test.ts` | 3 | Listado, detalle y CRUD con lecturas posteriores. La baja verifica `404 NOT_FOUND`. |
 | `src/routes/unidades.routes.test.tsx` | 16 | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
 | `src/pages/UnidadesPage.test.tsx` | 8 | Listado conectado, carga, vacío, error, reintento y apertura del detalle. |
 | `src/pages/UnidadesPage.filters.test.tsx` | 13 | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
@@ -431,7 +431,7 @@ Las pruebas específicas de Unidades se separan por incremento:
 Comandos para ejecutar cada fracción:
 
 ```bash
-pnpm --filter @civitas/frontend test src/services/tests/unidades-api.service.test.ts
+pnpm --filter @civitas/frontend test:integration src/services/tests/unidades-api.service.test.ts
 pnpm --filter @civitas/frontend test src/routes/unidades.routes.test.tsx
 pnpm --filter @civitas/frontend test src/pages/UnidadesPage.test.tsx
 pnpm --filter @civitas/frontend test src/pages/UnidadesPage.filters.test.tsx
@@ -464,9 +464,9 @@ Para mantener Vitest abierto y volver a ejecutar las pruebas al editar:
 pnpm --filter @civitas/frontend test:watch
 ```
 
-Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `src/services/tests/`. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores; la de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes. Para ejecutar todas las suites de servicios: `pnpm --filter @civitas/frontend test src/services/tests`.
+Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `src/services/tests/`. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores. La de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes.
 
-Los comandos con `test` deben finalizar sin fallos cuando la funcionalidad esté en verde. El comando raíz `pnpm test` también ejecuta las pruebas del backend y necesita que esté iniciado el servidor para las suites de integración del frontend; para corroborar solo esta capa, usar los comandos filtrados anteriores.
+El comando raíz `pnpm test` ejecuta las pruebas habituales del frontend y las del backend. Las suites HTTP del frontend se ejecutan con `test:integration`.
 
 ## Docker
 
@@ -488,12 +488,12 @@ El Compose proporciona `API_PROXY_TARGET=http://backend:3000` al servidor Vite. 
 Para ejecutar las pruebas dentro del contenedor de desarrollo, con los servicios iniciados:
 
 ```bash
-docker compose exec -T -e CIVITAS_TEST_API_ORIGIN=http://backend:3000 frontend pnpm test
-docker compose exec -T -e CIVITAS_TEST_API_ORIGIN=http://backend:3000 frontend pnpm test src/pages/UnidadFormPage.edit.test.tsx
+docker compose exec -T frontend pnpm test
+docker compose exec -T frontend pnpm test src/pages/UnidadFormPage.edit.test.tsx
 docker compose exec -T backend pnpm test
 ```
 
-`CIVITAS_TEST_API_ORIGIN` configura el destino de las pruebas de integración ejecutadas en Node. Dentro del contenedor frontend, `localhost` apunta al propio contenedor; el backend se alcanza mediante el nombre del servicio `backend` y su puerto interno `3000`, aunque cambie `BACKEND_PORT` en el host. El override se aplica solo al comando de pruebas; las pantallas siguen utilizando `/api` y el proxy de Vite.
+Ejecutá las suites de integración del frontend desde la raíz del repositorio con `pnpm --filter @civitas/frontend test:integration` para que Vitest use su propio backend mock.
 
 Para comprobar el build optimizado dentro del contenedor de desarrollo:
 

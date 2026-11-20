@@ -1,6 +1,14 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
-import { actualizarUnidad, crearUnidad, eliminarUnidad, listarUnidades, obtenerUnidad } from "../unidades-api.service";
+import { ApiError } from "../http-client.service";
+import {
+  actualizarUnidad,
+  crearUnidad,
+  eliminarUnidad,
+  listarUnidades,
+  obtenerUnidad,
+  reemplazarUnidad,
+} from "../unidades-api.service";
 import { requiereBackend } from "./integration";
 
 describe("API — unidades funcionales", () => {
@@ -9,8 +17,11 @@ describe("API — unidades funcionales", () => {
   it("lista unidades con paginación por defecto", async () => {
     const resultado = await listarUnidades();
 
-    expect(resultado.meta).toMatchObject({ page: 1, limit: 10, total: 3, totalPages: 1 });
-    expect(resultado.data).toHaveLength(3);
+    const { meta, data } = resultado;
+    expect(meta).toMatchObject({ page: 1, limit: 10 });
+    expect(meta.total).toBeGreaterThan(0);
+    expect(meta.totalPages).toBe(Math.ceil(meta.total / meta.limit));
+    expect(data).toHaveLength(Math.min(meta.total, meta.limit));
     expect(resultado.data[0]).toMatchObject({
       id: expect.any(Number),
       piso_dpto: expect.any(String),
@@ -18,26 +29,50 @@ describe("API — unidades funcionales", () => {
     });
   });
 
-  it("obtiene una unidad existente por id", async () => {
-    const unidad = await obtenerUnidad(1);
+  it("obtiene por ID una unidad del listado", async () => {
+    const { data } = await listarUnidades({ limit: 1 });
+    expect(data).toHaveLength(1);
+    const [unidad] = data;
 
-    expect(unidad).toEqual({ id: 1, piso_dpto: "3° A", consorcio_id: 1 });
+    await expect(obtenerUnidad(unidad.id)).resolves.toEqual(unidad);
   });
 
-  it("crea, actualiza parcialmente y elimina una unidad sin vínculos", async () => {
-    const datos = { piso_dpto: "TEST 9° Z", consorcio_id: 2 };
+  it("confirma alta, reemplazo, edición parcial y baja mediante consultas posteriores", async ({ onTestFinished }) => {
+    const datos = { piso_dpto: "TEST 9° Z", consorcio_id: 1 };
     const creada = await crearUnidad(datos);
+    let bajaConfirmada = false;
+    onTestFinished(async () => {
+      if (bajaConfirmada) return;
+      try {
+        await eliminarUnidad(creada.id);
+      } catch (error) {
+        if (!(error instanceof ApiError && error.status === 404 && error.code === "NOT_FOUND")) {
+          throw error;
+        }
+      }
+    });
 
-    expect(creada).toMatchObject(datos);
-    expect(creada.id).toBeGreaterThan(3);
+    const { id } = creada;
+    expect(creada).toEqual({ id, ...datos });
+    await expect(obtenerUnidad(id)).resolves.toEqual(creada);
 
-    const actualizada = await actualizarUnidad(creada.id, { piso_dpto: "TEST 9° Z edit" });
-    expect(actualizada.piso_dpto).toBe("TEST 9° Z edit");
-    expect(actualizada.consorcio_id).toBe(2);
+    const reemplazo = { piso_dpto: "TEST PB D", consorcio_id: 2 };
+    await expect(reemplazarUnidad(id, reemplazo)).resolves.toEqual({ id, ...reemplazo });
+    await expect(obtenerUnidad(id)).resolves.toEqual({ id, ...reemplazo });
 
-    const eliminada = await eliminarUnidad(creada.id);
-    expect(eliminada.id).toBe(creada.id);
+    const cambios = { piso_dpto: "TEST PB E" };
+    const actualizada = { id, ...reemplazo, ...cambios };
+    await expect(actualizarUnidad(id, cambios)).resolves.toEqual(actualizada);
+    await expect(obtenerUnidad(id)).resolves.toEqual(actualizada);
 
-    await expect(obtenerUnidad(creada.id)).rejects.toThrow();
+    await expect(eliminarUnidad(id)).resolves.toEqual(actualizada);
+    const consulta = obtenerUnidad(id);
+    await expect(consulta).rejects.toBeInstanceOf(ApiError);
+    await expect(consulta).rejects.toMatchObject({
+      status: 404,
+      code: "NOT_FOUND",
+      message: "Unidad funcional no encontrada",
+    });
+    bajaConfirmada = true;
   });
 });
