@@ -14,6 +14,18 @@ pnpm --filter @civitas/backend dev
 
 El servidor queda disponible en `http://localhost:3000`.
 
+## Configuración por entorno y acceso desde el frontend
+
+Express lee `PORT` y usa `3000` si no está definido. Con pnpm toma la configuración de `backend/.env`. En Docker, Compose le entrega `PORT=3000` y publica ese puerto mediante `BACKEND_PORT`, definido en el `.env` de raíz. Por ejemplo, `BACKEND_PORT=4000` permite consultar `localhost:4000/api/health` sin cambiar el puerto interno de Express. La [tabla de entornos del README](../README.md#variables-de-entorno-y-acceso-a-la-api) incluye los archivos de ejemplo y la configuración prevista para Render.
+
+El cliente del frontend mantiene la base `/api`. Vite reenvía las consultas al destino `API_PROXY_TARGET`, o a `http://localhost:3000` si no se configura. En Docker de producción, Nginx reenvía `/api/` a `backend:3000`, conservando el prefijo.
+
+Para el despliegue en Vercel falta configurar el reenvío de `/api/...` a Render. Esa configuración y su prueba pública corresponden a Deploy Frontend; no se consideran completadas por tener Nginx en el repositorio.
+
+La comunicación mediante estos proxies bajo el mismo origen no necesita permisos CORS. El middleware `cors()` sigue habilitado: no se retira en esta tarea de documentación. Si una página consulta directamente la API desde otro origen, necesitará CORS configurado para permitirlo.
+
+La API actual trabaja en memoria. `DATABASE_URL` está preparada como ejemplo para la Fase 2 y no activa una conexión a PostgreSQL o Supabase.
+
 ## Verificación de salud
 
 ```text

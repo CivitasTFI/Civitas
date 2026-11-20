@@ -23,6 +23,24 @@ Desde la raíz del proyecto:
 pnpm install
 ```
 
+## Variables de entorno y acceso a la API
+
+| Entorno | Dónde se configura | Puerto |
+| --- | --- | --- |
+| pnpm local | `backend/.env` | `PORT=3000`: Express escucha en ese puerto de tu computadora. |
+| Docker Compose | `.env` de raíz y `docker-compose.yml` | `BACKEND_PORT` elige el puerto de entrada desde tu computadora. Compose lo reenvía a Express, que recibe `PORT=3000` dentro del contenedor. |
+| Render con Docker (previsto) | Panel Environment de Render | `PORT=10000`: puerto donde escucha Express. No usa `BACKEND_PORT`. |
+
+Para ejecutar con pnpm, copiar `backend/.env.example` a `backend/.env` si este último no existe. Para personalizar los puertos de Compose, copiar `.env.example` de raíz a `.env` si no existe. Los `.env` privados están ignorados por Git; los ejemplos contienen valores locales de prueba. `DATABASE_URL` queda reservada para la Fase 2: la API mock no la utiliza ni necesita conectarse a PostgreSQL o Supabase.
+
+El frontend consulta `/api` desde su propia dirección. Un proxy recibe esas consultas y las reenvía al backend:
+
+- **Desarrollo con Vite:** el destino predeterminado es `http://localhost:3000`; se puede cambiar con `API_PROXY_TARGET`.
+- **Docker de producción:** Nginx reenvía `/api/` al backend y conserva ese prefijo.
+- **Despliegue previsto en Vercel:** falta configurar el reenvío de `/api/...` a la API en Render y comprobarlo en la tarea Deploy Frontend. La configuración de Nginx no se aplica automáticamente en Vercel.
+
+Con ese recorrido bajo el mismo origen no hace falta CORS. Por ahora se conserva `app.use(cors())`; su retiro queda pendiente de evaluación. Las consultas directas desde una página de otro origen sí requieren una política CORS que las permita.
+
 ## Ejecución en desarrollo
 
 ### Levantar todo el monorepo (Backend + Frontend)
@@ -130,7 +148,7 @@ Consultar la [guía de Docker del frontend](docs/frontend.md#docker) para prueba
 
 La [guía de Docker del backend](docs/backend.md#docker) incluye los tests en el contenedor y la comprobación de la API directa y mediante Nginx.
 
-En producción, Nginx reenvía `/api/` al backend conservando el prefijo, incluida la consulta de salud `/api/health`, y actualiza su dirección mediante el DNS interno de Docker cuando cambia la IP del contenedor, sin requerir una recarga manual. La prueba de integración se ejecuta desde la raíz, con Docker Desktop abierto:
+En producción con Docker, Nginx reenvía `/api/` al backend conservando el prefijo, incluida la consulta de salud `/api/health`, y actualiza su dirección mediante el DNS interno de Docker cuando cambia la IP del contenedor, sin requerir una recarga manual. La prueba de integración se ejecuta desde la raíz, con Docker Desktop abierto:
 
 ```bash
 node --test tests/docker/nginx-backend.test.mjs

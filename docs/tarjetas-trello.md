@@ -36,7 +36,7 @@ Aplicar las [convenciones de nombres de la guía de contribución](../CONTRIBUTI
 ### 🎫 Configuración backend
 
 **Descripción:**
-Configurar las variables de entorno, la gestión de entornos mediante `.env.example`, la política de CORS y el linter del backend con sus scripts de ejecución en `package.json`.
+Configurar las variables de entorno, documentar la ejecución local, con Docker y en Render mediante `.env.example`, y mantener el linter del backend con sus scripts en `package.json`. Documentar el acceso del frontend mediante `/api` y el proxy de cada entorno.
 
 **Capa:** Backend<br>
 **Story Points:** 3<br>
@@ -48,7 +48,8 @@ Configurar las variables de entorno, la gestión de entornos mediante `.env.exam
 **Criterios de aceptación**
 
 - Las variables de entorno necesarias para la aplicación están estructuradas y documentadas en `.env.example`.
-- La configuración de CORS está implementada y permite peticiones desde los orígenes habilitados.
+- El README explica `PORT` para Express y `BACKEND_PORT` para el acceso desde la computadora con Docker, sin confundir sus funciones.
+- Las consultas del frontend funcionan mediante `/api` y el proxy del entorno; la configuración está documentada. CORS se conserva por ahora y su retiro no es un requisito para cerrar esta tarjeta.
 - El linter del backend está configurado y funcional mediante scripts en el `package.json`.
 - El código del backend cumple con las reglas de estilo y análisis estático sin arrojar errores.
 - La implementación fue revisada por Matías Oviedo.
@@ -58,7 +59,7 @@ Configurar las variables de entorno, la gestión de entornos mediante `.env.exam
 ### 🎫 Deploy backend
 
 **Descripción:**
-Desplegar el servidor Express en la nube y verificar la accesibilidad del endpoint de salud (`GET /api/health`) en el entorno de producción.
+Desplegar el servidor Express en Render y verificar la accesibilidad del endpoint de salud (`GET /api/health`). Documentar la URL que usará el proxy de Vercel.
 
 **Capa:** Backend<br>
 **Story Points:** 3<br>
@@ -72,7 +73,7 @@ Desplegar el servidor Express en la nube y verificar la accesibilidad del endpoi
 - El backend está desplegado y accesible desde una URL pública.
 - El endpoint de salud (`GET /api/health`) responde `200 OK` en el entorno desplegado.
 - Las variables de entorno necesarias para producción están documentadas y configuradas.
-- La configuración de CORS permite peticiones desde los orígenes habilitados.
+- La API conserva el prefijo `/api`, responde en la URL pública y se documenta como destino del proxy del frontend. CORS se conserva por ahora; su retiro no es un requisito de despliegue.
 - La implementación fue revisada por Nicolás Espulef.
 
 ---
@@ -323,7 +324,7 @@ Implementar la pantalla de Home con accesos rápidos, el dashboard y las tarjeta
 ### 🎫 Integración Front/Back
 
 **Descripción:**
-Configurar el cliente HTTP con la base `/api` y los proxies de Vite y Nginx para que el frontend consuma los endpoints mock del backend desde su mismo origen.
+Configurar el cliente HTTP con la base `/api` y los proxies de Vite en desarrollo y Nginx en Docker para consumir la API desde el mismo origen. Documentar el reenvío de Vercel a Render, cuya configuración y comprobación pública corresponden a Deploy Frontend.
 
 **Capa:** Frontend<br>
 **Story Points:** 3<br>
@@ -335,7 +336,8 @@ Configurar el cliente HTTP con la base `/api` y los proxies de Vite y Nginx para
 **Criterios de aceptación**
 
 - El cliente HTTP compartido sigue el formato `services/http-client.service.ts` y los servicios por entidad, `services/unidades-api.service.ts`; las funciones exportadas mantienen camelCase.
-- El frontend utiliza `/api` en ambos entornos. El destino se configura con `API_PROXY_TARGET` en Vite y con el proxy de Nginx en producción.
+- El frontend utiliza `/api` en todos los entornos. El destino se configura con `API_PROXY_TARGET` en Vite y con el proxy de Nginx en Docker de producción.
+- Está documentado que Vercel necesita su propia regla de reenvío hacia Render, conservando `/api`; Nginx no se aplica automáticamente allí. La publicación y verificación de esa regla se cierran en Deploy Frontend.
 - Existe un cliente HTTP base (axios, fetch wrapper, etc.) reutilizable para todas las peticiones.
 - El frontend puede realizar peticiones al backend mock y recibir las respuestas correctamente.
 - Los errores de red se manejan de forma centralizada y muestran feedback al usuario.
@@ -346,7 +348,7 @@ Configurar el cliente HTTP con la base `/api` y los proxies de Vite y Nginx para
 ### 🎫 Deploy Frontend
 
 **Descripción:**
-Desplegar el frontend, configurar el linter y verificar la conexión CORS con el backend desplegado.
+Desplegar el frontend en Vercel, configurar el linter y comprobar el reenvío de `/api` hacia el backend desplegado en Render.
 
 **Capa:** Frontend<br>
 **Story Points:** 3<br>
@@ -359,7 +361,9 @@ Desplegar el frontend, configurar el linter y verificar la conexión CORS con el
 
 - El frontend está desplegado y accesible desde una URL pública.
 - El linter frontend está configurado y funcional.
-- Las peticiones desde el frontend desplegado hacia el backend desplegado funcionan sin errores de CORS.
+- Vercel reenvía `/api/...` a la URL pública de Render conservando el prefijo `/api`. Esa regla se aplica antes que la de las páginas de React.
+- Desde la URL pública de Vercel funcionan `/api/health`, las consultas y las escrituras disponibles. En Red/Network se comprueba que el navegador consulta `/api` desde el origen del frontend.
+- Abrir y recargar una ruta de React, como `/unidades/1`, funciona sin devolver HTML en las consultas de la API.
 - La navegación completa es funcional en el entorno de producción.
 - La implementación fue revisada por Federico Heinrich.
 

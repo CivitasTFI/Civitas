@@ -42,8 +42,8 @@ Cada integrante implementa para su entidad:
 
 #### C. Infraestructura y Entregables Formales
 * **Control de versiones:** Ramas `main` (producción), `develop` (desarrollo) y ramas individuales con commits trazables.
-* **Configuración:** `.env` ignorado en Git, `.env.example` documentado y CORS habilitado.
-* **Despliegue:** Frontend y Backend desplegados en la nube y comunicados entre sí.
+* **Configuración:** `.env` ignorado en Git, `.env.example` documentado por entorno y acceso a la API mediante `/api` y proxy. CORS se conserva por ahora; retirarlo no es requisito de cierre.
+* **Despliegue:** Frontend en Vercel y backend en Render, comunicados mediante el reenvío de `/api`. La regla de Vercel y su comprobación pública quedan pendientes de Deploy Frontend.
 * **Modelado:** Diagrama Entidad-Relación (acotado a las 5 entidades y Usuarios) que fija los atributos exactos de los JSON mock.
 * **Calidad y Entrega:** Linter configurado, Colección de Postman exportada en JSON, README técnico completo y Tablero de tickets actualizado.
 
@@ -80,8 +80,8 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 | S1 | Git/Tracking inicial | Crear `main`, `develop`, commits convencionales y trazabilidad | QA/Docs | 2 | Homero | Martín | — | 08/10 (✅ Listo) |
 | S1 | Servidor Express | Configuración inicial del backend, dependencias y estructura | Backend | 3 | Federico | Homero | — | 09/10 (✅ Listo) |
 | S1 | Respuestas HTTP | Estandarizar respuestas 2xx/4xx/5xx y estructura de rutas | Backend | 3 | Homero | Martín | Servidor Express | 10/10 (✅ Listo) |
-| S1 | Configuración backend | Variables de entorno, CORS, linter, configuración por ambiente y .env.example | Backend | 3 | Federico | Matías | Servidor Express | 12/10 (✅ Listo) |
-| S1 | Deploy backend | Deploy del servidor y verificación en producción | Backend | 3 | Federico | Nicolás | Configuración backend | 14/10 (✅ Listo) |
+| S1 | Configuración backend | Variables de entorno, puertos, linter, .env.example y documentación de `/api` con proxy; CORS se conserva | Backend | 3 | Federico | Matías | Servidor Express | 12/10 (🔄 En curso: documentación actualizada; verificación y revisión pendientes) |
+| S1 | Deploy backend | Publicación en Render, URL pública y salud en `/api/health`; destino del proxy del frontend documentado | Backend | 3 | Federico | Nicolás | Configuración backend | 14/10 (Sin verificación pública registrada) |
 | S1 | Diagrama ER | Diseño de las 5 entidades, relaciones y atributos JSON | Backend | 4 | Martín / Matías | Homero | Entidades propuestas | 26/10 (✅ Listo) |
 | S1 | Mock API | Fixtures JSON y helper de paginación/búsqueda en memoria (`utils/mock-pagination.ts`) | Backend | 3 | Matías | Homero | Diagrama ER | 26/10 (✅ Listo) |
 | S1 | API Consorcios | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Federico | Homero | Mock API + ER | 29/10 (✅ Listo) |
@@ -105,8 +105,8 @@ Las tarjetas de UI de este sprint consumen los endpoints de lectura para listado
 | S2 | Shell Frontend | Header, footer, menú, perfil, ruteo y layout base reutilizable | Frontend | 3 | Homero | Federico | — (Paralelo a ER) | 25/10 Adelanto (✅ Listo) |
 | S2 | Autenticación mock | Pantallas navegables de Login, registro, recuperación y perfil | Frontend | 3 | Homero | Martín | Shell Frontend | 28/10 Adelanto (✅ Listo) |
 | S2 | Home/Dashboard | Home, accesos rápidos y dashboard de estadísticas mock | Frontend | 3 | Martín | Matías | Shell Frontend | 30/10 (🔄 En curso) |
-| S2 | Integración Front/Back | Cliente HTTP compartido con base `/api`, proxy de Vite configurable mediante `API_PROXY_TARGET` y proxy de Nginx en producción | Frontend | 3 | Matías | Nicolás | Shell + API S1 | 30/10 (✅ Listo) |
-| S2 | Deploy Frontend | Deploy del frontend, linter y verificación CORS con backend | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 |
+| S2 | Integración Front/Back | Cliente HTTP con base `/api`, proxy de Vite mediante `API_PROXY_TARGET`, Nginx en Docker y reenvío previsto de Vercel documentado | Frontend | 3 | Matías | Nicolás | Shell + API S1 | 30/10 (✅ Listo) |
+| S2 | Deploy Frontend | Publicación en Vercel, linter y configuración y prueba del reenvío de `/api` hacia Render | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 (Reenvío y comprobación pública pendientes) |
 | S2 | UI Consorcios | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (🔄 En curso) |
 | S2 | UI Unidades | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Homero | Martín | API Unidades + Shell | 12/11 (✅ Listo) |
 | S2 | UI Residentes | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Martín | Matías | API Residentes + Shell | 12/11 (🔄 En curso) |
@@ -162,6 +162,8 @@ Al 19/11, CRUD Residentes tiene implementados los endpoints en memoria, pero `/r
 
 Los SP listos contabilizan tarjetas completas. Los avances parciales, como el backend de CRUD Residentes, se reflejan en su estado y no se suman hasta completar la tarjeta.
 
+La tabla siguiente conserva el registro histórico del 19/11. El 20/11 se actualizaron la documentación y los criterios de configuración y despliegue; Configuración backend y Deploy backend siguen pendientes de verificación o revisión según el backlog. Este cambio documental no acredita nuevas pruebas, despliegues ni cierres en Trello.
+
 | Integrante | Backend | Frontend | QA/Docs | Diseño | Total | Estado registrado al 19/11 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
 | **Federico Heinrich** | 13 | 6 | 4 | 0 | **23 SP** | **12 SP listos** (`Servidor Express`, `Configuración backend`, `Deploy backend`, `API Consorcios`) |
@@ -184,7 +186,7 @@ Los SP listos contabilizan tarjetas completas. Los avances parciales, como el ba
 A partir del **24 de Noviembre queda bloqueado el ingreso de nuevas funcionalidades**. El equipo se enfoca exclusivamente en:
 1. Validar que la navegación entre vistas sea fluida y sin errores de consola.
 2. Confirmar que el frontend consuma efectivamente los endpoints de la API desplegada (y no datos hardcodeados en los componentes).
-3. Verificar que la comunicación Front-Back desplegada funcione sin bloqueos de CORS.
+3. Verificar desde la URL pública de Vercel que `/api` llega a Render y que las consultas y escrituras funcionan mediante el proxy.
 4. Auditar la trazabilidad individual de commits y ramas en Git.
 5. Exportar la colección de Postman y verificar el instructivo del README.
 
