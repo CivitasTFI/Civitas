@@ -80,7 +80,7 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 | S1 | Git/Tracking inicial | Crear `main`, `develop`, commits convencionales y trazabilidad | QA/Docs | 2 | Homero | Martín | — | 08/10 (✅ Listo) |
 | S1 | Servidor Express | Configuración inicial del backend, dependencias y estructura | Backend | 3 | Federico | Homero | — | 09/10 (✅ Listo) |
 | S1 | Respuestas HTTP | Estandarizar respuestas 2xx/4xx/5xx y estructura de rutas | Backend | 3 | Homero | Martín | Servidor Express | 10/10 (✅ Listo) |
-| S1 | Configuración backend | Variables de entorno, puertos, linter, .env.example y documentación de `/api` con proxy; CORS se conserva | Backend | 3 | Federico | Matías | Servidor Express | 12/10 (🔄 En curso: documentación actualizada; verificación y revisión pendientes) |
+| S1 | Configuración backend | Variables de entorno, puertos, linter, .env.example y documentación de `/api` con proxy; CORS se conserva | Backend | 3 | Federico | Matías | Servidor Express | 12/10 (✅ Listo)  |
 | S1 | Deploy backend | Publicación en Render, URL pública y salud en `/api/health`; destino del proxy del frontend documentado | Backend | 3 | Federico | Nicolás | Configuración backend | 14/10 (✅ Listo) |
 | S1 | Diagrama ER | Diseño de las 5 entidades, relaciones y atributos JSON | Backend | 4 | Martín / Matías | Homero | Entidades propuestas | 26/10 (✅ Listo) |
 | S1 | Mock API | Fixtures JSON y helper de paginación/búsqueda en memoria (`utils/mock-pagination.ts`) | Backend | 3 | Matías | Homero | Diagrama ER | 26/10 (✅ Listo) |
@@ -164,16 +164,16 @@ Al 19/11, CRUD Residentes tiene implementados los endpoints en memoria, pero `/r
 
 | Integrante | Backend | Frontend | QA/Docs | Diseño | Total SP | SP listos | SP pendientes |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Federico Heinrich** | 13 | 6 | 4 | 0 | **23** | **9** | **14** |
+| **Federico Heinrich** | 13 | 6 | 4 | 0 | **23** | **12** | **11** |
 | **Homero Colombo** | 7 | 12 | 5 | 0 | **24** | **21** | **3** |
 | **Martín Alcaraz** | 6 | 9 | 4 | 1 | **20** | **5** | **15** |
 | **Matías Oviedo** | 9 | 9 | 2 | 0 | **20** | **11** | **9** |
 | **Nicolás Espulef** | 4 | 9 | 4 | 0 | **17** | **3** | **14** |
-| **TOTAL** | **39** | **45** | **19** | **1** | **104** | **49** | **55** |
+| **TOTAL** | **39** | **45** | **19** | **1** | **104** | **52** | **52** |
 
 ### Métricas de Control
-* **Avance por puntos:** 49 de 104 SP listos (**47,1%**); quedan 55 SP pendientes (**52,9%**).
-* **Avance por tareas:** 16 de 37 tareas marcadas como listas; quedan 21 sin completar.
+* **Avance por puntos:** 52 de 104 SP listos (**50%**); quedan 52 SP pendientes (**50%**).
+* **Avance por tareas:** 17 de 37 tareas marcadas como listas; quedan 20 sin completar.
 * **Diferencia de carga planificada:** 7 SP entre Homero (24) y Nicolás (17). Es un 41,2% respecto de la carga menor (`7 / 17 × 100`); supera el límite indicado del 10% → **⚠️ Revisar**.
 * **Distribución por capa:** 37,5% Backend / 43,3% Frontend / 18,3% QA y Documentación / 1,0% Diseño. Los porcentajes se redondean a un decimal.
 * **Trazabilidad:** Cada alumno es responsable y evaluable por su propia vertical slice más una tarea transversal de infraestructura o documentación.
