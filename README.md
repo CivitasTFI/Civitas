@@ -94,7 +94,7 @@ Para ejecutar las pruebas habituales de ambos paquetes, usá el comando de la ra
 pnpm test
 ```
 
-El [resumen de verificación del CRUD](docs/backend.md#verificación-y-alcance) detalla las pruebas realizadas y el alcance pendiente.
+Para comprobar el alta, la edición y la baja de Unidades desde la terminal, usá el [recorrido HTTP en PowerShell](docs/backend.md#recorrido-de-escritura-en-powershell).
 
 ## Compilación para producción
 
