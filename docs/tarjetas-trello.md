@@ -186,9 +186,9 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 
 - Se implementan las capas base de la entidad: `models/residente.model.ts`, `repositories/residente.repository.ts`, `repositories/mock-residente.repository.ts`, `services/residente.service.ts`, `controllers/residente.controller.ts` y `routes/residente.routes.ts`.
 - La interfaz `ResidenteRepository` se define en `repositories/residente.repository.ts`, sin prefijo `I`. `MockResidenteRepository` utiliza los fixtures JSON y la utilidad `mock-pagination.ts` para resolver las consultas en memoria.
-- El endpoint `GET /personas` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
+- El endpoint `GET /api/residentes` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
 - Los parámetros de paginación, ordenamiento y filtrado son procesados correctamente.
-- El endpoint `GET /personas/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
+- El endpoint `GET /api/residentes/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Matías Oviedo.
 
@@ -436,10 +436,10 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 **Criterios de aceptación**
 
 - Las pantallas siguen el formato `pages/ResidentesPage.tsx`, `pages/ResidenteDetailPage.tsx` y `pages/ResidenteFormPage.tsx`; las consultas se ubican en `services/residentes-api.service.ts` y los tipos en `types/residente.types.ts`.
-- El listado consume el endpoint `GET /personas` y renderiza los datos mock.
+- El listado consume el endpoint `GET /api/residentes` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
-- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /personas/:id`.
+- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /api/residentes/:id`.
 - Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
 - La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
 - Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
@@ -586,9 +586,9 @@ La tarjeta también incluye conectar los formularios creados en S2 a los endpoin
 - Se definen los esquemas de validación con Zod para creación y edición en `validators/residente.schema.ts`.
 - `MockResidenteRepository` implementa los métodos de persistencia en memoria (`save`, `update`, `delete`).
 - `ResidenteService` implementa las reglas de negocio para alta, edición y baja.
-- El endpoint `POST /personas` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
-- El endpoint `PUT/PATCH /personas/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
-- El endpoint `DELETE /personas/:id` da de baja en el repositorio mock y responde `200 OK`.
+- El endpoint `POST /api/residentes` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
+- El endpoint `PUT/PATCH /api/residentes/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
+- El endpoint `DELETE /api/residentes/:id` da de baja en el repositorio mock y responde `200 OK`.
 - Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
 - Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
 - Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
