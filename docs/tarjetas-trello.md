@@ -270,7 +270,7 @@ Construir la estructura global del frontend: header, footer, menú de navegació
 - Existe un layout base reutilizable para listados (tabla) y formularios.
 - La pantalla de perfil del usuario está maquetada y navegable.
 - El logo de Civitas está integrado en el header.
-- La implementación fue revisada por Homero Colombo.
+- La implementación fue revisada por Federico Heinrich.
 
 ---
 
