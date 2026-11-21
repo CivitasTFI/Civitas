@@ -1,7 +1,11 @@
 import { Router } from "express";
 import { ConsorcioController } from "../controllers/consorcio.controller";
 import { ConsorcioService } from "../services/consorcio.service";
-import { crearConsorcioSchema } from "../validators/consorcio.schema";
+import {
+  actualizarConsorcioSchema,
+  crearConsorcioSchema,
+  reemplazarConsorcioSchema,
+} from "../validators/consorcio.schema";
 import { validateBody } from "../middlewares/validate-body.middleware";
 
 // 👇 FASE 1: Usamos el Mock para la entrega del 30/11
@@ -20,5 +24,8 @@ const router = Router();
 router.get("/", controller.listar);
 router.get("/:id", controller.obtenerPorId);
 router.post("/", validateBody(crearConsorcioSchema), controller.crear);
+router.put("/:id", validateBody(reemplazarConsorcioSchema), controller.actualizar);
+router.patch("/:id", validateBody(actualizarConsorcioSchema), controller.actualizar);
+router.delete("/:id", controller.eliminar);
 
 export default router;

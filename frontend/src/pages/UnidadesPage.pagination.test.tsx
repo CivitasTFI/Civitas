@@ -2,7 +2,8 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
-import type { UnidadesPaginadas } from "../types/UnidadFuncional.types";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "../test/mock-http-client";
+import type { UnidadesPaginadas } from "../types/unidad-funcional.types";
 
 const unidades = [
   { id: 7, piso_dpto: "4° B", consorcio_id: 2 },
@@ -21,11 +22,11 @@ const paginas: Record<string, UnidadesPaginadas> = {
   "1-10": { data: unidades, meta: { page: 1, limit: 10, total: 5, totalPages: 1 } },
 };
 
-const fetchMock = vi.fn<typeof fetch>();
+const httpMock = vi.fn<PeticionHttpSimulada>();
 const filtros = "piso_dpto=B&consorcio_id=2";
 
 function ultimaConsulta() {
-  return new URL(String(fetchMock.mock.calls[fetchMock.mock.calls.length - 1][0]), window.location.origin).searchParams;
+  return new URL(String(httpMock.mock.calls[httpMock.mock.calls.length - 1][0]), window.location.origin).searchParams;
 }
 
 function comprobarParametros(page: string, limit: string) {
@@ -48,15 +49,15 @@ describe("Paginación de Unidades Funcionales", () => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    fetchMock.mockReset();
-    fetchMock.mockImplementation(async (input) => {
+    httpMock.mockReset();
+    httpMock.mockImplementation(async (input) => {
       const params = new URL(String(input), window.location.origin).searchParams;
       const key = `${params.get("page") ?? "1"}-${params.get("limit") ?? "10"}`;
       const pagina = paginas[key];
       if (!pagina) throw new Error(`Página no prevista en la prueba: ${key}`);
       return Response.json({ success: true, data: pagina });
     });
-    vi.stubGlobal("fetch", fetchMock);
+    instalarMockHttpClient(httpMock);
   });
 
   afterEach(() => {
@@ -94,7 +95,7 @@ describe("Paginación de Unidades Funcionales", () => {
     expect(await screen.findByText("Mostrando 3–4 de 5 unidades")).toBeVisible();
     expect(screen.getByText("Página 2 de 3")).toBeVisible();
     comprobarParametros("2", "2");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(httpMock).toHaveBeenCalledTimes(2);
     expect(screen.getByRole("link", { name: "6° B" })).toBeVisible();
     expect(screen.queryByRole("link", { name: "4° B" })).not.toBeInTheDocument();
   });
@@ -107,7 +108,7 @@ describe("Paginación de Unidades Funcionales", () => {
 
     expect(await screen.findByText("Mostrando 1–2 de 5 unidades")).toBeVisible();
     comprobarParametros("1", "2");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(httpMock).toHaveBeenCalledTimes(2);
     expect(screen.getByRole("link", { name: "4° B" })).toBeVisible();
   });
 
@@ -123,7 +124,7 @@ describe("Paginación de Unidades Funcionales", () => {
 
     await user.click(siguiente);
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(httpMock).toHaveBeenCalledTimes(1);
     comprobarParametros("3", "2");
   });
 
@@ -139,11 +140,11 @@ describe("Paginación de Unidades Funcionales", () => {
     expect(await screen.findByText(indicador)).toBeVisible();
     comprobarParametros("1", limiteNuevo);
     expect(screen.getByRole("combobox", { name: "Unidades por página" })).toHaveValue(limiteNuevo);
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(httpMock).toHaveBeenCalledTimes(2);
   });
 
   it("muestra cero registros y deshabilita ambos botones cuando no hay resultados", async () => {
-    fetchMock.mockImplementation(async () => Response.json({
+    httpMock.mockImplementation(async () => Response.json({
       success: true,
       data: { data: [], meta: { page: 1, limit: 2, total: 0, totalPages: 0 } },
     }));
@@ -168,7 +169,7 @@ describe("Paginación de Unidades Funcionales", () => {
 
     expect(await screen.findByText("Mostrando 5–5 de 5 unidades")).toBeVisible();
     comprobarParametros("3", "2");
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(httpMock).toHaveBeenCalledTimes(2);
   });
 
   it("restaura la página y su consulta al retroceder en el historial", async () => {
@@ -180,7 +181,7 @@ describe("Paginación de Unidades Funcionales", () => {
     act(() => window.history.back());
 
     expect(await screen.findByText("Mostrando 1–2 de 5 unidades")).toBeVisible();
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(3));
     comprobarParametros("1", "2");
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
   });
@@ -191,7 +192,7 @@ describe("Paginación de Unidades Funcionales", () => {
     const table = await abrirListado(`/unidades${consulta}`);
     const link = within(table).getByRole("link", { name: "6° B" });
     expect(link).toHaveAttribute("href", `/unidades/21${consulta}`);
-    fetchMock.mockResolvedValueOnce(Response.json({ success: true, data: unidades[2] }));
+    httpMock.mockResolvedValueOnce(Response.json({ success: true, data: unidades[2] }));
 
     await user.click(link);
 

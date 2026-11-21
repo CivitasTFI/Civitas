@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "./App";
-import { mockListadoUnidadesVacio } from "./test/MockListadoUnidades";
+import { mockListadoUnidadesVacio } from "./test/mock-listado-unidades";
 
 describe("App", () => {
   beforeEach(() => {

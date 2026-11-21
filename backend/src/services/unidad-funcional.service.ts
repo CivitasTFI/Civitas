@@ -1,4 +1,4 @@
-import { UnidadFuncional } from "../models/unidad-funcional.model";
+import type { UnidadFuncional } from "../models/unidad-funcional.model";
 import type { UnidadFuncionalReferenciasRepository } from "../repositories/unidad-funcional-referencias.repository";
 import type {
   UnidadFuncionalRepository,
@@ -29,18 +29,13 @@ export class UnidadFuncionalService {
   }
 
   async actualizar(id: number, datos: ActualizarUnidadInput): Promise<UnidadFuncional> {
-    const existente = await this.obtenerPorId(id);
+    await this.obtenerPorId(id);
 
     if (datos.consorcio_id !== undefined) {
       await this.validarConsorcio(datos.consorcio_id);
     }
 
-    const unidad = new UnidadFuncional({
-      id: existente.id,
-      piso_dpto: datos.piso_dpto ?? existente.piso_dpto,
-      consorcio_id: datos.consorcio_id ?? existente.consorcio_id,
-    });
-    const actualizada = await this.repository.update(unidad);
+    const actualizada = await this.repository.update(id, datos);
 
     return this.exigirUnidad(actualizada);
   }

@@ -9,10 +9,10 @@ Aplicar las [convenciones de nombres de la guía de contribución](../CONTRIBUTI
 | Alcance | Regla | Ejemplos |
 | --- | --- | --- |
 | Archivos del backend | Nombre base en minúsculas con guiones; responsabilidad después de un punto. | `consorcio.model.ts`, `unidad-funcional.service.ts`, `consorcio.repository.ts`, `mock-consorcio.repository.ts` |
-| Módulos del frontend | Nombre base en PascalCase; sufijos de responsabilidad en minúsculas. | `UnidadesApi.service.ts`, `UnidadFuncional.types.ts`, `MockListadoUnidades.ts` |
+| Módulos del frontend | Kebab-case, igual que en el backend; responsabilidad después de un punto. | `unidades-api.service.ts`, `http-client.service.ts`, `unidad-funcional.types.ts`, `mock-listado-unidades.ts` |
 | Componentes, páginas y layouts | Archivo en PascalCase, igual que el componente exportado. | `FormLayout.tsx`, `LoginPage.tsx`, `AppRoutes.tsx` |
 | Declaraciones dentro del código | Clases, interfaces, tipos y componentes en PascalCase; funciones, métodos y variables en camelCase. | `ConsorcioRepository`, `MockConsorcioRepository`, `ConsorcioService`, `listarUnidades` |
-| Pruebas | Nombre completo del módulo más `.test`; escenarios adicionales en minúsculas. | `unidad-funcional.service.test.ts`, `UnidadesApi.service.detail.test.ts`, `UnidadFormPage.edit.test.tsx` |
+| Pruebas | Nombre completo del módulo o componente más `.test`; escenarios adicionales en minúsculas. | `unidad-funcional.service.test.ts`, `unidades-api.service.test.ts`, `UnidadFormPage.edit.test.tsx`, `auth.routes.test.tsx` |
 
 - Las interfaces se nombran sin el prefijo `I`: `ConsorcioRepository` se declara en `consorcio.repository.ts`.
 - Las carpetas, fixtures y documentos propios usan minúsculas y guiones: `entities-relations/`, `residentes-unidades.json` y `diagram-docs.md`.
@@ -30,6 +30,51 @@ Aplicar las [convenciones de nombres de la guía de contribución](../CONTRIBUTI
 ---
 
 ## Sprint 1 — Fundamentos, Diseño ER y Contratos GET Mock
+
+---
+
+### 🎫 Configuración backend
+
+**Descripción:**
+Configurar las variables de entorno, documentar la ejecución local, con Docker y en Render mediante `.env.example`, y mantener el linter del backend con sus scripts en `package.json`. Documentar el acceso del frontend mediante `/api` y el proxy de cada entorno.
+
+**Capa:** Backend<br>
+**Story Points:** 3<br>
+**Implementador:** Federico Heinrich<br>
+**Revisor:** Matías Oviedo<br>
+**Prerrequisito:** Servidor Express<br>
+**Plazo estimado:** 10/10 al 12/10
+
+**Criterios de aceptación**
+
+- Las variables de entorno necesarias para la aplicación están estructuradas y documentadas en `.env.example`.
+- El README explica `PORT` para Express y `BACKEND_PORT` para el acceso desde la computadora con Docker, sin confundir sus funciones.
+- Las consultas del frontend funcionan mediante `/api` y el proxy del entorno; la configuración está documentada. CORS se conserva por ahora y su retiro no es un requisito para cerrar esta tarjeta.
+- El linter del backend está configurado y funcional mediante scripts en el `package.json`.
+- El código del backend cumple con las reglas de estilo y análisis estático sin arrojar errores.
+- La implementación fue revisada por Matías Oviedo.
+
+---
+
+### 🎫 Deploy backend
+
+**Descripción:**
+Desplegar el servidor Express en Render y verificar la accesibilidad del endpoint de salud (`GET /api/health`). Documentar la URL que usará el proxy de Vercel.
+
+**Capa:** Backend<br>
+**Story Points:** 3<br>
+**Implementador:** Federico Heinrich<br>
+**Revisor:** Nicolás Espulef<br>
+**Prerrequisito:** Configuración backend<br>
+**Plazo estimado:** 12/10 al 14/10
+
+**Criterios de aceptación**
+
+- El backend está desplegado y accesible desde una URL pública.
+- El endpoint de salud (`GET /api/health`) responde `200 OK` en el entorno desplegado.
+- Las variables de entorno necesarias para producción están documentadas y configuradas.
+- La API conserva el prefijo `/api`, responde en la URL pública y se documenta como destino del proxy del frontend. CORS se conserva por ahora; su retiro no es un requisito de despliegue.
+- La implementación fue revisada por Nicolás Espulef.
 
 ---
 
@@ -141,9 +186,9 @@ Implementar la arquitectura limpia base (Modelo, Interfaz de Repositorio, Reposi
 
 - Se implementan las capas base de la entidad: `models/residente.model.ts`, `repositories/residente.repository.ts`, `repositories/mock-residente.repository.ts`, `services/residente.service.ts`, `controllers/residente.controller.ts` y `routes/residente.routes.ts`.
 - La interfaz `ResidenteRepository` se define en `repositories/residente.repository.ts`, sin prefijo `I`. `MockResidenteRepository` utiliza los fixtures JSON y la utilidad `mock-pagination.ts` para resolver las consultas en memoria.
-- El endpoint `GET /personas` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
+- El endpoint `GET /api/residentes` devuelve un listado con la estructura JSON paginada estandarizada (`data` y `meta`).
 - Los parámetros de paginación, ordenamiento y filtrado son procesados correctamente.
-- El endpoint `GET /personas/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
+- El endpoint `GET /api/residentes/:id` devuelve el objeto mock correspondiente con todos los campos del ER (o error 404 si no existe).
 - Las respuestas respetan el formato HTTP unificado del proyecto (`successResponse` y `errorResponse` de `utils/http-response.ts`).
 - La implementación fue revisada por Matías Oviedo.
 
@@ -225,7 +270,7 @@ Construir la estructura global del frontend: header, footer, menú de navegació
 - Existe un layout base reutilizable para listados (tabla) y formularios.
 - La pantalla de perfil del usuario está maquetada y navegable.
 - El logo de Civitas está integrado en el header.
-- La implementación fue revisada por Homero Colombo.
+- La implementación fue revisada por Federico Heinrich.
 
 ---
 
@@ -279,7 +324,7 @@ Implementar la pantalla de Home con accesos rápidos, el dashboard y las tarjeta
 ### 🎫 Integración Front/Back
 
 **Descripción:**
-Configurar el cliente HTTP con la base `/api` y los proxies de Vite y Nginx para que el frontend consuma los endpoints mock del backend desde su mismo origen.
+Configurar el cliente HTTP con la base `/api` y los proxies de Vite en desarrollo y Nginx en Docker para consumir la API desde el mismo origen. Documentar el reenvío de Vercel a Render, cuya configuración y comprobación pública corresponden a Deploy Frontend.
 
 **Capa:** Frontend<br>
 **Story Points:** 3<br>
@@ -290,8 +335,9 @@ Configurar el cliente HTTP con la base `/api` y los proxies de Vite y Nginx para
 
 **Criterios de aceptación**
 
-- El cliente HTTP compartido sigue el formato `services/HttpClient.service.ts` y los servicios por entidad, `services/UnidadesApi.service.ts`; las funciones exportadas mantienen camelCase.
-- El frontend utiliza `/api` en ambos entornos. El destino se configura con `API_PROXY_TARGET` en Vite y con el proxy de Nginx en producción.
+- El cliente HTTP compartido sigue el formato `services/http-client.service.ts` y los servicios por entidad, `services/unidades-api.service.ts`; las funciones exportadas mantienen camelCase.
+- El frontend utiliza `/api` en todos los entornos. El destino se configura con `API_PROXY_TARGET` en Vite y con el proxy de Nginx en Docker de producción.
+- Está documentado que Vercel necesita su propia regla de reenvío hacia Render, conservando `/api`; Nginx no se aplica automáticamente allí. La publicación y verificación de esa regla se cierran en Deploy Frontend.
 - Existe un cliente HTTP base (axios, fetch wrapper, etc.) reutilizable para todas las peticiones.
 - El frontend puede realizar peticiones al backend mock y recibir las respuestas correctamente.
 - Los errores de red se manejan de forma centralizada y muestran feedback al usuario.
@@ -302,7 +348,7 @@ Configurar el cliente HTTP con la base `/api` y los proxies de Vite y Nginx para
 ### 🎫 Deploy Frontend
 
 **Descripción:**
-Desplegar el frontend, configurar el linter y verificar la conexión CORS con el backend desplegado.
+Desplegar el frontend en Vercel, configurar el linter y comprobar el reenvío de `/api` hacia el backend desplegado en Render.
 
 **Capa:** Frontend<br>
 **Story Points:** 3<br>
@@ -315,7 +361,9 @@ Desplegar el frontend, configurar el linter y verificar la conexión CORS con el
 
 - El frontend está desplegado y accesible desde una URL pública.
 - El linter frontend está configurado y funcional.
-- Las peticiones desde el frontend desplegado hacia el backend desplegado funcionan sin errores de CORS.
+- Vercel reenvía `/api/...` a la URL pública de Render conservando el prefijo `/api`. Esa regla se aplica antes que la de las páginas de React.
+- Desde la URL pública de Vercel funcionan `/api/health`, las consultas y las escrituras disponibles. En Red/Network se comprueba que el navegador consulta `/api` desde el origen del frontend.
+- Abrir y recargar una ruta de React, como `/unidades/1`, funciona sin devolver HTML en las consultas de la API.
 - La navegación completa es funcional en el entorno de producción.
 - La implementación fue revisada por Federico Heinrich.
 
@@ -335,7 +383,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 
 **Criterios de aceptación**
 
-- Las pantallas siguen el formato `pages/ConsorciosPage.tsx`, `pages/ConsorcioDetailPage.tsx` y `pages/ConsorcioFormPage.tsx`; las consultas se ubican en `services/ConsorciosApi.service.ts` y los tipos en `types/Consorcio.types.ts`.
+- Las pantallas siguen el formato `pages/ConsorciosPage.tsx`, `pages/ConsorcioDetailPage.tsx` y `pages/ConsorcioFormPage.tsx`; las consultas se ubican en `services/consorcios-api.service.ts` y los tipos en `types/consorcio.types.ts`.
 - El listado consume el endpoint `GET /api/consorcios` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
@@ -361,7 +409,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 
 **Criterios de aceptación**
 
-- Las pantallas siguen el formato `pages/UnidadesPage.tsx`, `pages/UnidadDetailPage.tsx` y `pages/UnidadFormPage.tsx`; las consultas se ubican en `services/UnidadesApi.service.ts` y los tipos en `types/UnidadFuncional.types.ts`.
+- Las pantallas siguen el formato `pages/UnidadesPage.tsx`, `pages/UnidadDetailPage.tsx` y `pages/UnidadFormPage.tsx`; las consultas se ubican en `services/unidades-api.service.ts` y los tipos en `types/unidad-funcional.types.ts`.
 - El listado consume el endpoint `GET /api/unidades` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
@@ -387,11 +435,11 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 
 **Criterios de aceptación**
 
-- Las pantallas siguen el formato `pages/ResidentesPage.tsx`, `pages/ResidenteDetailPage.tsx` y `pages/ResidenteFormPage.tsx`; las consultas se ubican en `services/ResidentesApi.service.ts` y los tipos en `types/Residente.types.ts`.
-- El listado consume el endpoint `GET /personas` y renderiza los datos mock.
+- Las pantallas siguen el formato `pages/ResidentesPage.tsx`, `pages/ResidenteDetailPage.tsx` y `pages/ResidenteFormPage.tsx`; las consultas se ubican en `services/residentes-api.service.ts` y los tipos en `types/residente.types.ts`.
+- El listado consume el endpoint `GET /api/residentes` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
-- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /personas/:id`.
+- Al hacer click en un registro, se navega a la vista de detalle consumiendo `GET /api/residentes/:id`.
 - Los formularios están maquetados y permiten validar los campos de la entidad: el alta comienza vacía y la edición se precarga mediante el GET de detalle.
 - La validación informa si el borrador es válido y aclara que no se guardaron cambios. Cancelar descarta el borrador y permite volver al listado o detalle.
 - Se muestra un aviso de guardado pendiente. Los formularios no envían POST, PUT/PATCH ni DELETE y no confirman una creación o modificación exitosa; esas acciones corresponden a la tarjeta CRUD de S3.
@@ -413,7 +461,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 
 **Criterios de aceptación**
 
-- Las pantallas siguen el formato `pages/ProfesionalesPage.tsx`, `pages/ProfesionalDetailPage.tsx` y `pages/ProfesionalFormPage.tsx`; las consultas se ubican en `services/ProfesionalesApi.service.ts` y los tipos en `types/Profesional.types.ts`.
+- Las pantallas siguen el formato `pages/ProfesionalesPage.tsx`, `pages/ProfesionalDetailPage.tsx` y `pages/ProfesionalFormPage.tsx`; las consultas se ubican en `services/profesionales-api.service.ts` y los tipos en `types/profesional.types.ts`.
 - El listado consume el endpoint `GET /api/profesionales` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
@@ -439,7 +487,7 @@ Construir las pantallas de listado, búsqueda, paginado, detalle y formulario na
 
 **Criterios de aceptación**
 
-- Las pantallas siguen el formato `pages/ReclamosPage.tsx`, `pages/ReclamoDetailPage.tsx` y `pages/ReclamoFormPage.tsx`; las consultas se ubican en `services/ReclamosApi.service.ts` y los tipos en `types/Reclamo.types.ts`.
+- Las pantallas siguen el formato `pages/ReclamosPage.tsx`, `pages/ReclamoDetailPage.tsx` y `pages/ReclamoFormPage.tsx`; las consultas se ubican en `services/reclamos-api.service.ts` y los tipos en `types/reclamo.types.ts`.
 - El listado consume el endpoint `GET /api/reclamos` y renderiza los datos mock.
 - Los controles de búsqueda y filtrado envían los parámetros correspondientes al endpoint.
 - La paginación funciona y muestra el indicador de cantidad de registros.
@@ -538,9 +586,9 @@ La tarjeta también incluye conectar los formularios creados en S2 a los endpoin
 - Se definen los esquemas de validación con Zod para creación y edición en `validators/residente.schema.ts`.
 - `MockResidenteRepository` implementa los métodos de persistencia en memoria (`save`, `update`, `delete`).
 - `ResidenteService` implementa las reglas de negocio para alta, edición y baja.
-- El endpoint `POST /personas` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
-- El endpoint `PUT/PATCH /personas/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
-- El endpoint `DELETE /personas/:id` da de baja en el repositorio mock y responde `200 OK`.
+- El endpoint `POST /api/residentes` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
+- El endpoint `PUT/PATCH /api/residentes/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
+- El endpoint `DELETE /api/residentes/:id` da de baja en el repositorio mock y responde `200 OK`.
 - Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
 - Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
 - Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
@@ -745,7 +793,7 @@ Documentar las instrucciones de instalación y ejecución del frontend y backend
 
 **Criterios de aceptación**
 
-- El README enlaza las convenciones de `CONTRIBUTING.md` y los ejemplos de archivos distinguen backend en minúsculas de frontend con nombre base en PascalCase y sufijos en minúsculas.
+- El README enlaza las convenciones de `CONTRIBUTING.md`: los módulos del backend y del frontend usan kebab-case, los archivos de componentes React usan PascalCase y los sufijos de responsabilidad se escriben en minúsculas.
 - El README explica cómo instalar las dependencias del frontend y del backend.
 - Los comandos de ejecución para desarrollo y producción están documentados.
 - La arquitectura en capas (Clean Layered Architecture) y la capa mock del proyecto están explicadas y referenciadas a `docs/arquitectura-backend.md`.

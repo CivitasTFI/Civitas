@@ -2,10 +2,11 @@ import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../App";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "../test/mock-http-client";
 
 const unidadB = { id: 7, piso_dpto: "4° B", consorcio_id: 2 };
 const unidadC = { id: 12, piso_dpto: "PB C", consorcio_id: 3 };
-const fetchMock = vi.fn<typeof fetch>();
+const httpMock = vi.fn<PeticionHttpSimulada>();
 
 function respuestaListado(data = [unidadB, unidadC]) {
   return Response.json({
@@ -18,7 +19,7 @@ function respuestaListado(data = [unidadB, unidadC]) {
 }
 
 function ultimaConsulta() {
-  const ultima = fetchMock.mock.calls[fetchMock.mock.calls.length - 1];
+  const ultima = httpMock.mock.calls[httpMock.mock.calls.length - 1];
   return new URL(String(ultima[0]), window.location.origin).searchParams;
 }
 
@@ -33,9 +34,9 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
     vi.stubEnv("PROD", false);
-    fetchMock.mockReset();
-    fetchMock.mockImplementation(async () => respuestaListado());
-    vi.stubGlobal("fetch", fetchMock);
+    httpMock.mockReset();
+    httpMock.mockImplementation(async () => respuestaListado());
+    instalarMockHttpClient(httpMock);
   });
 
   afterEach(() => {
@@ -60,20 +61,20 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
     await user.type(screen.getByRole("textbox", { name: "Piso y departamento" }), "B");
     await user.type(screen.getByRole("spinbutton", { name: "ID de consorcio" }), "2");
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(httpMock).toHaveBeenCalledTimes(1);
     expect(window.location.search).toBe("");
   });
 
   it("aplica ambos filtros, quita espacios externos, reinicia la página y conserva el límite", async () => {
     const user = userEvent.setup();
     await abrirListado("/unidades?page=3&limit=2");
-    fetchMock.mockImplementation(async () => respuestaListado([unidadB]));
+    httpMock.mockImplementation(async () => respuestaListado([unidadB]));
 
     await user.type(screen.getByRole("textbox", { name: "Piso y departamento" }), " 4° b ");
     await user.type(screen.getByRole("spinbutton", { name: "ID de consorcio" }), "2");
     await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(2));
     const url = new URLSearchParams(window.location.search);
     for (const params of [url, ultimaConsulta()]) {
       expect(params.get("piso_dpto")).toBe("4° b");
@@ -96,7 +97,7 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
     await user.type(screen.getByRole(rol, { name: etiqueta }), valor);
     await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(2));
     expect(ultimaConsulta().get(campo)).toBe(valor);
     expect(ultimaConsulta().has(ausente)).toBe(false);
     const url = new URLSearchParams(window.location.search);
@@ -110,7 +111,7 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
 
     await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(2));
     expect(screen.getByRole("textbox", { name: "Piso y departamento" })).toHaveValue("");
     expect(screen.getByRole("spinbutton", { name: "ID de consorcio" })).toHaveDisplayValue("");
     for (const params of [new URLSearchParams(window.location.search), ultimaConsulta()]) {
@@ -142,11 +143,11 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
     await user.clear(consorcio);
     await user.type(consorcio, "3");
     await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(2));
 
     act(() => window.history.back());
 
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(3));
     expect(new URLSearchParams(window.location.search).get("piso_dpto")).toBe("B");
     expect(screen.getByRole("textbox", { name: "Piso y departamento" })).toHaveValue("B");
     expect(screen.getByRole("spinbutton", { name: "ID de consorcio" })).toHaveValue(2);
@@ -165,7 +166,7 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
       await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
 
       expect(consorcio).toBeInvalid();
-      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(httpMock).toHaveBeenCalledTimes(1);
       expect(window.location.search).toBe("");
     }
   );
@@ -174,7 +175,7 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
     const user = userEvent.setup();
     let resolverAnterior!: (response: Response) => void;
     let resolverActual!: (response: Response) => void;
-    fetchMock
+    httpMock
       .mockResolvedValueOnce(respuestaListado())
       .mockReturnValueOnce(new Promise<Response>((resolve) => { resolverAnterior = resolve; }))
       .mockReturnValueOnce(new Promise<Response>((resolve) => { resolverActual = resolve; }));
@@ -183,13 +184,13 @@ describe("Búsqueda y filtro de Unidades Funcionales", () => {
     const piso = screen.getByRole("textbox", { name: "Piso y departamento" });
     await user.type(piso, "B");
     await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
-    const signalAnterior = fetchMock.mock.calls[1][1]?.signal;
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(2));
+    const signalAnterior = httpMock.mock.calls[1][1]?.signal;
 
     await user.clear(screen.getByRole("textbox", { name: "Piso y departamento" }));
     await user.type(screen.getByRole("textbox", { name: "Piso y departamento" }), "C");
     await user.click(screen.getByRole("button", { name: /^Buscar$/ }));
-    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(3));
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(3));
     expect(signalAnterior?.aborted).toBe(true);
 
     await act(async () => resolverActual(respuestaListado([unidadC])));

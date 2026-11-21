@@ -1,13 +1,13 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
-import { apiService } from "../apiService";
+import { listarProfesionales, obtenerProfesional } from "../profesionales-api.service";
 import { requiereBackend } from "./integration";
 
-describe("apiService — profesionales", () => {
+describe("API — profesionales", () => {
   beforeAll(requiereBackend);
 
   it("lista profesionales paginados", async () => {
-    const resultado = await apiService.getProfesionales({ page: 1, limit: 10 });
+    const resultado = await listarProfesionales({ page: 1, limit: 10 });
 
     expect(resultado.meta).toMatchObject({
       page: 1,
@@ -26,7 +26,7 @@ describe("apiService — profesionales", () => {
   });
 
   it("obtiene un profesional por id (fixture persona_id 5)", async () => {
-    const profesional = await apiService.getProfesional(5);
+    const profesional = await obtenerProfesional(5);
 
     expect(profesional).toMatchObject({
       id: 5,

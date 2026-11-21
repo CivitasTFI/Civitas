@@ -7,8 +7,23 @@
         "build": "pnpm --recursive build",
         "test": "pnpm --recursive test",
         "test:watch": "pnpm --parallel --filter ./backend --filter ./frontend test:watch",
+        "lint": "pnpm --recursive run lint",
+        "lint:fix": "pnpm --recursive run lint:fix",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
         "docker:dev": "docker compose up --build",
         "docker:prod": "docker compose -f docker-compose.prod.yml up --build",
         "docker:down": "docker compose down"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.15.0",
+        "eslint-config-prettier": "^10.1.8",
+        "eslint-plugin-react-hooks": "^7.1.1",
+        "eslint-plugin-react-refresh": "^0.5.8",
+        "globals": "^17.14.0",
+        "prettier": "^3.10.1",
+        "prettier-plugin-tailwindcss": "^0.8.1",
+        "typescript-eslint": "^8.73.0"
     }
 }

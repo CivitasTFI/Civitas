@@ -14,6 +14,47 @@ pnpm --filter @civitas/backend dev
 
 El servidor queda disponible en `http://localhost:3000`.
 
+## Puertos del backend
+
+`PORT` indica en qué puerto escucha Express. Si no se configura, usa `3000`.
+
+- **Con pnpm:** se configura en `backend/.env`. Con `PORT=3000`, la API está en `http://localhost:3000/api`.
+- **Con Docker Compose:** Express escucha en el puerto `3000` del contenedor. `BACKEND_PORT`, en el `.env` de raíz, elige por qué puerto de tu computadora accedés a él. Docker conecta ambos puertos.
+- **En Render:** se usa `PORT=10000`. Se accede mediante la URL HTTPS pública del servicio, sin agregar ese puerto. Allí no se usa `BACKEND_PORT`.
+
+Por ejemplo, con `BACKEND_PORT=4000`, Docker recibe la consulta en `http://localhost:4000/api/health` y la envía a Express en el puerto `3000` del contenedor. No hay que cambiar `PORT` para cambiar el puerto de entrada de Docker.
+
+## Cómo llega una consulta del frontend al backend
+
+El frontend consulta rutas que empiezan con `/api`, como `/api/unidades`. El servidor que entrega la página recibe esas consultas y las reenvía al backend. Ese reenvío se llama **proxy**.
+
+- **En desarrollo, Vite ya hace el reenvío.** Una consulta a `http://localhost:5173/api/unidades` llega al backend en `http://localhost:3000/api/unidades`. Para cambiar el backend de destino, se configura `API_PROXY_TARGET` antes de iniciar Vite.
+- **En Docker de producción, Nginx ya hace el reenvío** al servicio `backend:3000`, manteniendo la ruta `/api/unidades`.
+- **En Vercel falta configurarlo.** En la tarea Deploy Frontend se debe agregar una regla que reenvíe `/api/...` a la URL de Render y comprobar las consultas desde el frontend publicado. Vercel necesita su propia regla: no usa el archivo de Nginx del proyecto.
+
+Así, el navegador consulta la API en la misma dirección desde la que abrió el frontend y no necesita permisos CORS para ese recorrido. CORS sigue habilitado en el backend; su retiro está pendiente. Si el frontend consulta directamente otra dirección, como la URL de Render, sí necesita que el backend permita ese origen mediante CORS.
+
+## Base de datos
+
+La API usa datos de prueba en memoria y los cambios se pierden al reiniciarla. Todavía no se conecta a PostgreSQL ni a Supabase. `DATABASE_URL` es un ejemplo reservado para la Fase 2; completar esa variable por sí solo no conecta la aplicación a una base de datos.
+
+## Bienvenida de la API
+
+`GET /` responde `200` con una bienvenida en JSON:
+
+```json
+{
+  "success": true,
+  "data": {
+    "servicio": "Civitas API",
+    "mensaje": "El servidor está en ejecución",
+    "health": "/api/health"
+  }
+}
+```
+
+Esta respuesta identifica al servicio al abrir su URL principal. Render sigue usando `/api/health` para comprobar su salud.
+
 ## Verificación de salud
 
 ```text
@@ -21,6 +62,38 @@ GET http://localhost:3000/api/health
 ```
 
 La respuesta exitosa tiene estado HTTP `200` y devuelve un objeto JSON con el estado del servidor.
+
+## Despliegue en Render
+
+**Verificado el 20/11/2026.** API pública: [https://civitas-api-75xq.onrender.com](https://civitas-api-75xq.onrender.com/). Salud: [/api/health](https://civitas-api-75xq.onrender.com/api/health).
+
+Configuración usada para publicar el prototipo:
+
+| Opción | Valor |
+| --- | --- |
+| Repositorio y rama | `CivitasTFI/Civitas`, rama `develop`. |
+| Construcción | Docker, con `backend/Dockerfile` y contexto `.` (raíz del repositorio). Root Directory vacío. |
+| Arranque | Docker Command vacío: se usa `node dist/server.js`, definido en el Dockerfile. |
+| Variables | `NODE_ENV=production` y `PORT=10000`. No se necesitan credenciales de Supabase ni `DATABASE_URL` para esta API mock. |
+| Salud | Health Check Path: `/api/health`. |
+| Publicación automática | `On Commit`, desde la rama `develop`. |
+
+**Despliegue confirmado en Render:** 20/11/2026, commit [`54512f0`](https://github.com/CivitasTFI/Civitas/commit/54512f00061f1298067c9f3795edb5d503f7cb9b) (`docs: documenta la respuesta de bienvenida de la api`), marcado como **Live** en `develop`. El evento indica que se publicó automáticamente al recibir el commit.
+
+Resultados de las consultas a la URL pública:
+
+| Comprobación | Resultado |
+| --- | --- |
+| `GET /` | `200`, JSON con `success: true` y bienvenida de Civitas API. |
+| `GET /api/health` | `200`, JSON con `success: true` y estado `Funcionando correctamente`. |
+| `GET /api/consorcios`, `/api/unidades`, `/api/residentes`, `/api/profesionales` y `/api/reclamos` | Los cinco listados respondieron `200`, con JSON y `success: true`. |
+| `GET /api/no-existe` | `404`, JSON con `success: false` y código `NOT_FOUND`. |
+
+También se probó el frontend local con el proxy de Vite apuntando a Render mediante `API_PROXY_TARGET=https://civitas-api-75xq.onrender.com`. Se abrió el listado y un detalle de Unidades; desde los formularios se creó la unidad `4`, del consorcio `1`, con `piso_dpto: "Prueba Render 1747"`, y se cambió a `"Render 1747 editada"`. Ambas acciones mostraron confirmación. Las consultas posteriores desde Vite y directamente a Render devolvieron la misma unidad actualizada con estado `200`. Esto confirma que el guardado llegó al backend publicado. Al terminar se detuvo Vite.
+
+La API guarda los cambios en memoria: la unidad de prueba puede desaparecer al reiniciar o volver a desplegar el servicio. Supabase todavía no participa en este recorrido. En el plan Free, Render suspende el servicio después de 15 minutos sin tráfico y puede tardar alrededor de un minuto en reactivarlo. Si la primera consulta del frontend agota su tiempo de espera, esperar a que responda la salud y reintentar. [Límites del plan Free](https://render.com/docs/free).
+
+**Pendiente de Deploy Frontend:** publicar el frontend en Vercel, configurar su reenvío de `/api` a esta URL de Render y comprobarlo desde la página pública. Esta comprobación no bloquea el registro del despliegue del backend. La aprobación de Nicolás Espulef debe quedar registrada antes de cerrar la revisión; no fue comprobada en esta verificación.
 
 ## Build y ejecución
 
@@ -100,15 +173,11 @@ El router de la entidad está registrado en `src/routes/index.ts` bajo `/unidade
 
 Los fixtures se usan para inicializar el estado. `save`, `update` y `delete` modifican únicamente el array del repositorio: no reescriben los JSON de `src/mocks/` ni los de `dist/mocks/`, y no usan PostgreSQL, Prisma ni migraciones. Las consultas de consorcios y vínculos también se resuelven desde fixtures.
 
+Al actualizar una unidad, el repositorio aplica los campos recibidos sobre el registro vigente y conserva su ID.
+
 Los IDs nuevos se reservan de forma creciente a partir del mayor ID del fixture; con los datos actuales, el primero es `4`. No se reutilizan IDs eliminados y las altas concurrentes reciben IDs distintos. Los rechazos por validación o consorcio inexistente no consumen un ID.
 
-Reiniciar el proceso, recrear el contenedor o recargar el servidor con `tsx watch` restaura los registros originales y la secuencia inicial. La persistencia real queda para una etapa posterior.
-
-## Contrato de Consorcios
-
-El endpoint `GET /api/consorcios` devuelve los consorcios mock con el mismo envoltorio paginado que el resto de la API. Acepta `page`, `limit`, `sortBy` (`id` o `numero`), `order` (`asc` o `desc`) y filtros parciales por `nombre`, `calle` y `ciudad`. Los filtros se aplican antes de ordenar y paginar; las búsquedas no distinguen mayúsculas y minúsculas.
-
-`GET /api/consorcios/:id` devuelve el consorcio solicitado dentro de `data`, o `404 NOT_FOUND` si no existe. Los IDs inválidos y los parámetros de consulta no admitidos responden `400` con código `INVALID_ID` o `INVALID_QUERY`, respectivamente. El repositorio mock utiliza los fixtures y mantiene los cambios en memoria hasta reiniciar el proceso.
+Reiniciar el proceso, recrear el contenedor o recargar el servidor con `tsx watch` restaura los registros originales y la secuencia inicial.
 
 ### Validación de los cuerpos
 
@@ -353,7 +422,7 @@ Invoke-RestMethod -Uri 'http://localhost:3000/api/unidades?consorcio_id=1&sortBy
 Invoke-RestMethod -Uri 'http://localhost:3000/api/unidades/1' | ConvertTo-Json -Depth 6
 ```
 
-En desarrollo local, la API se consulta directamente en el puerto `3000` con el prefijo `/api`. Vite y Nginx conservan ese mismo prefijo al reenviar las consultas. Las antiguas rutas del backend sin `/api` devuelven `404`. La pantalla `/unidades` del frontend consume estos endpoints; su adaptador, navegación y formularios se describen en la [guía de Unidades Funcionales del frontend](./frontend.md#unidades-funcionales).
+En desarrollo local, la API se consulta directamente en el puerto `3000` con el prefijo `/api`. Vite y Nginx conservan ese prefijo al reenviar las consultas. Las peticiones al backend sin `/api` reciben `404`. La pantalla `/unidades` consume estos endpoints. Su navegación y sus formularios se describen en la [guía de Unidades Funcionales del frontend](./frontend.md#unidades-funcionales).
 
 #### Recorrido de escritura en PowerShell
 
@@ -395,9 +464,106 @@ Para repetirlo mediante Nginx, usar `$api = 'http://localhost:5173/api'` con el 
 
 Los formularios del frontend ya permiten crear y editar mediante POST y PUT. La baja y la edición parcial se pueden probar por HTTP; ver la [guía de formularios](./frontend.md#alcance-de-los-formularios).
 
+## Contrato de Consorcios
+
+Consorcios tiene un CRUD en memoria. Cada registro contiene `id`, `nombre`, `calle`, `numero` y `ciudad`. El repositorio asigna IDs crecientes a partir del mayor ID del fixture, sin reutilizar los eliminados. Con los fixtures iniciales, la primera alta recibe el ID `3`. Reiniciar el backend restaura los datos y la secuencia originales.
+
+| Método y ruta | Operación | Respuesta exitosa |
+| --- | --- | --- |
+| `GET /api/consorcios` | Listar con filtros, ordenamiento y paginación. | `200`, resultado paginado dentro de `data`. |
+| `GET /api/consorcios/:id` | Consultar un consorcio. | `200`, consorcio dentro de `data`. |
+| `POST /api/consorcios` | Crear con ID generado por el backend. | `201`, consorcio creado dentro de `data`. |
+| `PUT /api/consorcios/:id` | Reemplazar los cuatro campos editables. | `200`, consorcio actualizado dentro de `data`. |
+| `PATCH /api/consorcios/:id` | Actualizar uno o más campos editables. | `200`, consorcio actualizado dentro de `data`. |
+| `DELETE /api/consorcios/:id` | Eliminar el registro. | `200`, `data: { "mensaje": "Consorcio eliminado" }`. |
+
+### Consultas de Consorcios
+
+| Parámetro | Valor predeterminado | Comportamiento |
+| --- | --- | --- |
+| `page` | `1` | Entero seguro positivo. |
+| `limit` | `10` | Entero seguro positivo, sin un máximo adicional configurado. |
+| `sortBy` | `id` | Campo numérico: `id` o `numero`. |
+| `order` | `asc` | Dirección: `asc` o `desc`. |
+| `nombre`, `calle`, `ciudad` | Sin filtro | Coincidencia parcial sin distinguir mayúsculas; se recortan los extremos de la búsqueda. |
+
+Los filtros se combinan antes de ordenar y paginar. Un filtro de texto vacío equivale a no filtrar. El resultado tiene el formato `{ "success": true, "data": { "data": [], "meta": { "page": 1, "limit": 10, "total": 0, "totalPages": 0 } } }`; los metadatos reflejan los registros filtrados. Una página posterior a la última devuelve una lista vacía.
+
+Los parámetros reconocidos deben tener un único valor de texto. Los valores inválidos, repetidos o enviados como arrays u objetos responden `400 INVALID_QUERY`. Las claves de consulta desconocidas se ignoran. Por ejemplo: `GET /api/consorcios?ciudad=Buenos%20Aires&sortBy=numero&order=desc&page=1&limit=10`.
+
+### Escrituras de Consorcios
+
+Enviar JSON con `Content-Type: application/json`:
+
+| Campo | POST y PUT | PATCH | Regla |
+| --- | --- | --- | --- |
+| `nombre`, `calle`, `ciudad` | Obligatorios. | Opcionales. | Textos no vacíos; se recortan sus espacios exteriores antes de guardar. |
+| `numero` | Obligatorio. | Opcional. | Número finito; no se convierte desde texto ni se exige que sea entero o positivo. |
+| `id` y otros campos desconocidos | POST los ignora; PUT los rechaza. | Rechazados. | El ID lo administra el backend. |
+
+`crearConsorcioSchema` valida POST. `reemplazarConsorcioSchema` exige los cuatro campos y rechaza claves desconocidas en PUT. `actualizarConsorcioSchema` permite omitir campos en PATCH, pero exige al menos uno: `{}` no es válido. Ambos métodos de edición conservan el ID y comparten el caso de uso `ConsorcioService.actualizar`; sus diferencias se validan en las rutas.
+
+Ejemplo de cuerpo para POST o PUT:
+
+```json
+{ "nombre": "Torre Sol", "calle": "Av. Mitre", "numero": 500, "ciudad": "Buenos Aires" }
+```
+
+La respuesta de creación es `{ "success": true, "data": { "id": 3, "nombre": "Torre Sol", "calle": "Av. Mitre", "numero": 500, "ciudad": "Buenos Aires" } }` si no hubo altas previas. Para una edición parcial puede enviarse únicamente `{ "nombre": "Torre Sol renovada" }` mediante PATCH.
+
+Los IDs de la URL deben contener solo dígitos y representar enteros seguros positivos; se aceptan ceros iniciales. Un ID inválido devuelve `400 INVALID_ID`. Consultar, editar o eliminar un registro inexistente devuelve `404 NOT_FOUND`, con mensaje `Consorcio no encontrado`. Los cuerpos inválidos responden `400 VALIDATION_ERROR` con detalles `{ path, message }`.
+
+La baja elimina el registro del array de Consorcios. Actualmente no comprueba relaciones ni elimina unidades vinculadas. Las consultas de existencia de consorcios del módulo de Unidades siguen usando el fixture, como se describe en su apartado de persistencia.
+
+## Contrato de Reclamos
+
+La API de Reclamos expone consultas en memoria mediante `GET /api/reclamos` y `GET /api/reclamos/:id`. Aunque el repositorio tiene métodos de escritura, su router todavía no publica POST, PUT, PATCH ni DELETE.
+
+### Consultas de Reclamos
+
+| Parámetro | Valor predeterminado | Comportamiento |
+| --- | --- | --- |
+| `page`, `limit` | `1`, `10` | Enteros seguros positivos, sin un máximo adicional configurado para `limit`. |
+| `sortBy` | `id` | Campo numérico: `id` o `unidad_funcional_id`. |
+| `order` | `asc` | Dirección: `asc` o `desc`. |
+| `titulo` | Sin filtro | Coincidencia parcial sin distinguir mayúsculas; se recortan los extremos de la búsqueda. |
+| `estado` | Sin filtro | Uno de los estados exactos enumerados debajo. |
+| `tipo_reclamo` | Sin filtro | `Mantenimiento` o `Convivencia`. |
+| `unidad_funcional_id` | Sin filtro | Coincidencia exacta con un entero seguro positivo. |
+| `fecha_desde` | Sin filtro | Fecha mínima incluida, interpretada con `new Date(valor)`. |
+| `fecha_hasta` | Sin filtro | Incluye hasta las 23:59:59.999 UTC del día indicado. |
+
+Los estados admitidos son `Abierto`, `En Licitacion`, `Adjudicado`, `En Tramite Admin`, `Resuelto` y `Cancelado`, con esa escritura exacta. Para las fechas, usar un formato ISO, por ejemplo `2026-10-01`; el controlador rechaza los valores que no puede convertir a una fecha válida. No valida que `fecha_desde` sea anterior a `fecha_hasta`.
+
+Los filtros se combinan antes de ordenar y paginar. La respuesta de listado usa el envoltorio `{ "success": true, "data": { "data": [...], "meta": { "page": 1, "limit": 10, "total": 2, "totalPages": 1 } } }`. Los parámetros reconocidos repetidos, estructurados o con valores inválidos devuelven `400 INVALID_QUERY`; las claves desconocidas se ignoran.
+
+Ejemplo: `GET /api/reclamos?estado=Abierto&tipo_reclamo=Mantenimiento&fecha_desde=2026-10-01&fecha_hasta=2026-10-31&page=1&limit=10`.
+
+### Detalle y errores de Reclamos
+
+`GET /api/reclamos/1` devuelve `200` con esta representación del fixture:
+
+```json
+{
+  "success": true,
+  "data": {
+    "id": 1,
+    "titulo": "Filtración en baño",
+    "descripcion": "Humedad en techo del baño principal, posible rotura de cañería del piso superior.",
+    "estado": "En Licitacion",
+    "fecha_creacion": "2026-10-15T10:30:00.000Z",
+    "unidad_funcional_id": 1,
+    "presupuesto_id": 1,
+    "tipo_reclamo": "Mantenimiento"
+  }
+}
+```
+
+`fecha_creacion` es un `Date` en el backend y se serializa como texto ISO en JSON. `presupuesto_id` puede ser un número, `null` o estar ausente. Los IDs de la URL deben contener solo dígitos y representar enteros seguros positivos; un ID inválido devuelve `400 INVALID_ID` y uno inexistente devuelve `404 NOT_FOUND`, con mensaje `Reclamo no encontrado`.
+
 ## Pruebas
 
-Se utiliza Vitest para modelo, esquemas, repositorios y servicio, y Supertest para comprobar los endpoints a través de la aplicación Express y sus middlewares reales. Las pruebas están en `backend/tests/`, fuera de `src/`, y no se incluyen en el build de producción. La implementación se desarrolló con ciclos RED y GREEN por funcionalidad y refactores cuando aportaban una mejora concreta. Los tests usan repositorios mock y no necesitan PostgreSQL.
+Se utiliza Vitest para modelo, esquemas, repositorios y servicio, y Supertest para comprobar los endpoints a través de la aplicación Express y sus middlewares reales. Las pruebas están en `backend/tests/`, fuera del build de producción. Los tests usan repositorios mock y se ejecutan sin PostgreSQL.
 
 Para ejecutar un archivo específico:
 
@@ -538,17 +704,3 @@ La prueba versionada usa `node:test` y se ejecuta por separado de Vitest y de `p
 Primero verifica `/api/health`, listado con filtros, orden y paginado, búsqueda con espacios codificados, detalle, acceso directo a una ruta SPA y un recurso JavaScript compilado. Después inicia otro backend con IP distinta, retira el original y repite las comprobaciones sin recargar Nginx. Las peticiones HTTP tienen un timeout explícito que mantiene Node activo hasta leer la respuesta completa; la reconexión se espera mediante reintentos durante 15 segundos.
 
 El resultado esperado es una prueba aprobada, sin fallos ni cancelaciones. Al finalizar se retiran los contenedores, la red y las etiquetas de imágenes creadas por esa ejecución. No modifica ni detiene los servicios de Compose existentes. Esta prueba cubre la reconexión y las rutas; las validaciones y escrituras del CRUD se cubren con las suites del backend y el recorrido HTTP anterior.
-
-## Verificación y alcance
-
-La revisión de la integración del 8 de noviembre de 2026 incluyó:
-
-- **463 pruebas del backend y 295 del frontend aprobadas**, localmente y dentro de Docker.
-- Compilación de ambos paquetes, construcción de las imágenes de desarrollo y producción, `nginx -t` y prueba de reconexión del proxy aprobados.
-- Recorridos HTTP locales y en Docker, directos y mediante Nginx, también con PostgreSQL detenido. Cada recorrido verificó 154 peticiones y 901 comprobaciones del CRUD, consultas y errores.
-- **40 comprobaciones de navegador locales, 41 en Docker de desarrollo y 40 en producción**, incluyendo guardado, reintentos y respuestas tardías, sin errores JavaScript.
-- Fixtures intactos y cero tablas públicas en las bases de revisión antes y después de las pruebas.
-
-Los recorridos HTTP y de navegador fueron comprobaciones puntuales; la prueba versionada de Docker es la indicada arriba. Los entornos de revisión se cerraron conservando los volúmenes de PostgreSQL; los recursos temporales de la prueba de reconexión se retiraron.
-
-El CRUD mock y los formularios de alta y edición están integrados. La baja se ofrece mediante la API. La persistencia real con Prisma y la autenticación real quedan fuera de esta tarea. La revisión por **Martín Alcaraz sigue pendiente**.

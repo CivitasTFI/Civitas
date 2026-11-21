@@ -16,7 +16,8 @@ function crearContexto() {
     findAll: vi.fn<UnidadFuncionalRepository["findAll"]>(),
     findById: vi.fn<UnidadFuncionalRepository["findById"]>().mockResolvedValue(existente),
     save: vi.fn<UnidadFuncionalRepository["save"]>(),
-    update: vi.fn<UnidadFuncionalRepository["update"]>().mockImplementation(async (unidad) => unidad),
+    update: vi.fn<UnidadFuncionalRepository["update"]>()
+      .mockResolvedValue(new UnidadFuncional({ id: existente.id, ...datosEditados })),
     delete: vi.fn<UnidadFuncionalRepository["delete"]>(),
   } satisfies UnidadFuncionalRepository;
   const referencias = {
@@ -43,10 +44,7 @@ describe.each(["reemplazar", "actualizar"] as const)("UnidadFuncionalService: %s
 
     expect(repository.findById).toHaveBeenCalledExactlyOnceWith(existente.id);
     expect(referencias.existeConsorcio).toHaveBeenCalledExactlyOnceWith(datosEditados.consorcio_id);
-    expect(repository.update).toHaveBeenCalledTimes(1);
-    const [modelo] = repository.update.mock.calls[0];
-    expect(modelo).toBeInstanceOf(UnidadFuncional);
-    expect(modelo).toEqual(guardada);
+    expect(repository.update).toHaveBeenCalledExactlyOnceWith(existente.id, datosEditados);
     expect(resultado).toBe(guardada);
     expect(repository.save).not.toHaveBeenCalled();
   });
@@ -150,33 +148,84 @@ describe.each(["reemplazar", "actualizar"] as const)("UnidadFuncionalService: %s
 });
 
 describe("UnidadFuncionalService: actualización parcial", () => {
-  it("actualiza solo piso_dpto conservando el consorcio sin volver a consultarlo", async () => {
+  it("envía solo piso_dpto al repositorio sin volver a consultar el consorcio", async () => {
     const { existente, repository, referencias, service } = crearContexto();
+    const datos = { piso_dpto: "PB D" };
+    const guardada = new UnidadFuncional({ ...unidades[0], ...datos });
+    repository.update.mockResolvedValue(guardada);
 
-    const resultado = await service.actualizar(existente.id, { piso_dpto: "PB D" });
+    const resultado = await service.actualizar(existente.id, datos);
 
     expect(repository.findById).toHaveBeenCalledExactlyOnceWith(existente.id);
-    expect(repository.update).toHaveBeenCalledTimes(1);
-    const [modelo] = repository.update.mock.calls[0];
-    expect(modelo).toBeInstanceOf(UnidadFuncional);
-    expect(modelo).toEqual({ ...unidades[0], piso_dpto: "PB D" });
-    expect(resultado).toEqual(modelo);
+    expect(repository.update).toHaveBeenCalledExactlyOnceWith(existente.id, datos);
+    expect(resultado).toBe(guardada);
     expect(referencias.existeConsorcio).not.toHaveBeenCalled();
     expect(repository.save).not.toHaveBeenCalled();
   });
 
-  it("actualiza solo el consorcio comprobando su existencia y conservando piso_dpto", async () => {
+  it("envía solo el consorcio al repositorio después de comprobar su existencia", async () => {
     const { existente, repository, referencias, service } = crearContexto();
+    const datos = { consorcio_id: 2 };
+    const guardada = new UnidadFuncional({ ...unidades[0], ...datos });
+    repository.update.mockResolvedValue(guardada);
 
-    const resultado = await service.actualizar(existente.id, { consorcio_id: 2 });
+    const resultado = await service.actualizar(existente.id, datos);
 
     expect(repository.findById).toHaveBeenCalledExactlyOnceWith(existente.id);
     expect(referencias.existeConsorcio).toHaveBeenCalledExactlyOnceWith(2);
-    expect(repository.update).toHaveBeenCalledTimes(1);
-    const [modelo] = repository.update.mock.calls[0];
-    expect(modelo).toBeInstanceOf(UnidadFuncional);
-    expect(modelo).toEqual({ ...unidades[0], consorcio_id: 2 });
-    expect(resultado).toEqual(modelo);
+    expect(repository.update).toHaveBeenCalledExactlyOnceWith(existente.id, datos);
+    expect(resultado).toBe(guardada);
     expect(repository.save).not.toHaveBeenCalled();
+  });
+});
+
+describe.each([
+  { escenario: "una instancia del servicio", dosServicios: false },
+  { escenario: "dos servicios con el mismo repositorio", dosServicios: true },
+])("UnidadFuncionalService: PATCH concurrentes con $escenario", ({ dosServicios }) => {
+  it.each(["piso_dpto", "consorcio_id"] as const)(
+    "conserva ambos cambios cuando se inicia primero el PATCH de %s",
+    async (primero) => {
+      const repository = new MockUnidadFuncionalRepository();
+      const referencias = new MockUnidadFuncionalReferenciasRepository();
+      const service = new UnidadFuncionalService(repository, referencias);
+      const segundoService = dosServicios
+        ? new UnidadFuncionalService(repository, referencias)
+        : service;
+      const servicios = [service, segundoService];
+      const cambios = primero === "piso_dpto"
+        ? [{ piso_dpto: "PB D" }, { consorcio_id: 2 }]
+        : [{ consorcio_id: 2 }, { piso_dpto: "PB D" }];
+      const id = unidades[0].id;
+
+      const resultados = await Promise.all(cambios.map(
+        (datos, indice) => servicios[indice].actualizar(id, datos),
+      ));
+
+      for (const [indice, resultado] of resultados.entries()) {
+        expect(resultado).toBeInstanceOf(UnidadFuncional);
+        expect(resultado).toMatchObject({ id, ...cambios[indice] });
+      }
+      await expect(repository.findById(id)).resolves.toEqual({ id, ...datosEditados });
+    },
+  );
+});
+
+describe("UnidadFuncionalService: ediciones secuenciales en memoria", () => {
+  it("conserva los cambios de PUT y de sucesivos PATCH sobre campos independientes", async () => {
+    const repository = new MockUnidadFuncionalRepository();
+    const service = new UnidadFuncionalService(
+      repository, new MockUnidadFuncionalReferenciasRepository(),
+    );
+    const id = unidades[0].id;
+
+    await expect(service.reemplazar(id, datosEditados)).resolves.toEqual({ id, ...datosEditados });
+    await expect(service.actualizar(id, { piso_dpto: "PB E" })).resolves.toEqual({
+      id, piso_dpto: "PB E", consorcio_id: 2,
+    });
+    const ultima = await service.actualizar(id, { consorcio_id: 1 });
+
+    expect(ultima).toEqual({ id, piso_dpto: "PB E", consorcio_id: 1 });
+    await expect(repository.findById(id)).resolves.toEqual(ultima);
   });
 });
