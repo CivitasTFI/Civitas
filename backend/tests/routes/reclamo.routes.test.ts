@@ -1,4 +1,3 @@
-
 import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import app from "../../src/app";
@@ -150,6 +149,134 @@ describe("GET /api/reclamos/:id", () => {
                     message: "El ID debe ser un entero seguro positivo"
                 }
             });
+        }
+    );
+});
+
+describe("POST /api/reclamos", () => {
+    beforeEach(() => reclamoRepository.reset());
+
+    it("crea un nuevo reclamo", async () => {
+           
+         const nuevoReclamo = {
+            titulo: "Fuga de agua",
+            descripcion: "Hay una pérdida en el baño",
+            estado: "Abierto",
+            fecha_creacion: "2026-11-21",
+            unidad_funcional_id: 1,
+            tipo_reclamo: "Mantenimiento",
+        };
+
+        const response = await request(app)
+            .post("/api/reclamos")
+            .send(nuevoReclamo)
+            .expect(201);
+
+        expect(response.body.success).toBe(true);
+        expect(response.body.data).toMatchObject({
+            titulo: nuevoReclamo.titulo,
+            descripcion: nuevoReclamo.descripcion,
+            estado: nuevoReclamo.estado,
+            unidad_funcional_id: nuevoReclamo.unidad_funcional_id,
+            tipo_reclamo: nuevoReclamo.tipo_reclamo
+        });
+        expect(response.body.data.id).toBeDefined();
+        expect(response.body.data.fecha_creacion.slice(0, 10))
+            .toBe("2026-11-21");
+    }); 
+
+    it("rechaza un body inválido", async () => {
+        const response = await request(app)
+            .post("/api/reclamos")
+            .send({})
+            .expect(400);
+
+        expect(response.body.success).toBe(false);
+    });
+});
+
+describe("PUT /api/reclamos/:id", () => {
+    beforeEach(() => reclamoRepository.reset());
+
+    it("actualiza un reclamo existente", async () => {
+        const cambios = {
+            titulo: "Ascensor arreglado",
+            estado: "Resuelto"
+        };
+
+        const response = await request(app)
+            .put("/api/reclamos/1")
+            .send(cambios)
+            .expect(200);
+
+        expect(response.body.success).toBe(true);
+        expect(response.body.data).toMatchObject(cambios);
+        expect(response.body.data.id).toBe(1);
+    });
+
+    it("devuelve 404 si el reclamo no existe", async () => {
+        const response = await request(app)
+            .put("/api/reclamos/999")
+            .send({
+                titulo: "Prueba"
+            })
+            .expect(404);
+
+        expect(response.body).toEqual({
+            success: false,
+            error: {
+                code: "NOT_FOUND",
+                message: "Reclamo no encontrado"
+            }
+        });
+    });
+
+    it.each(["abc", "0", "-1"])(
+        "rechaza IDs inválidos: %s",
+        async (id) => {
+            await request(app)
+                .put(`/api/reclamos/${id}`)
+                .send({
+                    titulo: "Prueba"
+                })
+                .expect(400);
+        }
+    );
+})
+
+describe("DELETE /api/reclamos/:id", () => {
+    beforeEach(() => reclamoRepository.reset());
+
+    it("elimina un reclamo existente", async () => {
+        const response = await request(app)
+            .delete("/api/reclamos/1")
+            .expect(200);
+
+        expect(response.body).toEqual({
+            success: true
+        });
+    });
+
+    it("devuelve 404 si el reclamo no existe", async () => {
+        const response = await request(app)
+            .delete("/api/reclamos/999")
+            .expect(404);
+
+        expect(response.body).toEqual({
+            success: false,
+            error: {
+                code: "NOT_FOUND",
+                message: "Reclamo no encontrado"
+            }
+        });
+    });
+
+    it.each(["abc", "0", "-1"])(
+        "rechaza IDs inválidos: %s",
+        async (id) => {
+            await request(app)
+                .delete(`/api/reclamos/${id}`)
+                .expect(400);
         }
     );
 });
