@@ -46,7 +46,7 @@ export default function AppRoutes() {
       <Route path="/reclamos" element={<ReclamosPage />} />
       <Route path="/reclamos/nuevo" element={<ReclamoFormPage />} />
       <Route path="/reclamos/:id" element={<ReclamoDetailPage />} />
-      <Route path="reclamos/:id/editar" element={<ReclamoFormPage />} />
+      <Route path="/reclamos/:id/editar" element={<ReclamoFormPage />} />
       <Route path="/perfil" element={<ProfilePage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
