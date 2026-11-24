@@ -101,7 +101,7 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
     return {
       estado: "valido",
       mensaje:
-        "El borrador es válido. No se guardaron cambios: el envío y guardado se integran en la tarjeta CRUD de S3.",
+        "El formulario es válido",
     };
   };
 
@@ -171,9 +171,7 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
         </>
       }
     >
-      <p role="status" className="m-0 text-civitas-text-muted">
-        Guardando reclamo..
-      </p>
+      
 
       <label>
         Título
