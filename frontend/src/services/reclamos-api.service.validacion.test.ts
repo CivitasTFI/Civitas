@@ -36,13 +36,13 @@ describe("API de reclamos - alta y edición", () => {
     await expect(crearReclamo(datos)).resolves.toEqual(reclamo);
   });
 
-  it("envía un PUT con los cambios del reclamo", async () => {
+  it("envía un PATCH con los cambios parciales del reclamo", async () => {
     const cambios = { titulo: "Filtración solucionada" };
     const actualizado = { ...reclamo, ...cambios };
 
     instalarMockHttpClient(async (url, opciones) => {
       expect(url).toContain("/reclamos/7");
-      expect(opciones?.method).toBe("PUT");
+      expect(opciones?.method).toBe("PATCH");
       expect(JSON.parse(String(opciones?.body))).toEqual(cambios);
 
       return Response.json(

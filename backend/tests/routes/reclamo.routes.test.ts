@@ -184,6 +184,28 @@ describe("POST /api/reclamos", () => {
             .toBe(new Date().toISOString().slice(0,10));
     }); 
 
+    it("permite consultar mediante GET un reclamo recién creado", async () => {
+        const nuevoReclamo = {
+            titulo: "Fuga de agua",
+            descripcion: "Hay una pérdida en el baño",
+            estado: "Abierto",
+            unidad_funcional_id: 1,
+            tipo_reclamo: "Mantenimiento",
+        };
+
+        const creado = await request(app)
+            .post("/api/reclamos")
+            .send(nuevoReclamo)
+            .expect(201);
+
+        const consulta = await request(app)
+            .get(`/api/reclamos/${creado.body.data.id}`)
+            .expect(200);
+
+        expect(consulta.body.data).toMatchObject(nuevoReclamo);
+        expect(consulta.body.data.id).toBe(creado.body.data.id);
+    });
+
     it("rechaza un body inválido", async () => {
         const response = await request(app)
             .post("/api/reclamos")
@@ -330,6 +352,22 @@ describe("PATCH /api/reclamos/:id", () => {
 
         expect(response.body.data.fecha_creacion)
             .toBe(original.body.data.fecha_creacion);
+    });
+
+    it("permite consultar mediante GET un reclamo después de editarlo", async () => {
+        await request(app)
+            .patch("/api/reclamos/1")
+            .send({
+                titulo: "Título actualizado",
+            })
+            .expect(200);
+
+        const consulta = await request(app)
+            .get("/api/reclamos/1")
+            .expect(200);
+
+        expect(consulta.body.data.titulo).toBe("Título actualizado");
+        expect(consulta.body.data.descripcion).toBe(reclamos[0].descripcion);
     });
 
     it.each(["abc", "0", "-1"])(

@@ -17,5 +17,5 @@ export function crearReclamo(datos: DatosReclamo, opciones: OpcionesPeticion = {
 }
 
 export function actualizarReclamo(id:number, cambios: ActualizarReclamo, opciones: OpcionesPeticion = {}): Promise<Reclamo>{
-  return solicitar<Reclamo>(() => httpClient.put(`/reclamos/${id}`, cambios, opciones),);
+  return solicitar<Reclamo>(() => httpClient.patch(`/reclamos/${id}`, cambios, opciones),);
 }

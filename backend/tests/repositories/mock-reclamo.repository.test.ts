@@ -1,6 +1,7 @@
 
 import { describe, expect, it, beforeEach } from "vitest";
 import { MockReclamoRepository } from "../../src/repositories/mock-reclamo.repository";
+import { Reclamos } from "../../src/models/reclamo.model";
 
 describe("MockReclamoRepository", () => {
     let repository: MockReclamoRepository;
@@ -98,5 +99,85 @@ describe("MockReclamoRepository", () => {
         });
 
         expect(resultado.data.map((reclamo) => reclamo.id)).toEqual([1, 2]);
+    });
+
+    it("guarda un nuevo reclamo y genera su ID y fecha de creación", async () => {
+        const fechaAntes = new Date();
+
+        const nuevoReclamo = {
+            titulo: "Pérdida de agua",
+            descripcion: "Hay una pérdida en el baño",
+            estado: "Abierto" as const,
+            unidad_funcional_id: 1,
+            tipo_reclamo: "Mantenimiento" as const
+        };
+
+        const resultado = await repository.save(nuevoReclamo);
+
+        const fechaDespues = new Date();
+
+        expect(resultado.id).toBe(3);
+        expect(resultado.titulo).toBe(nuevoReclamo.titulo);
+        expect(resultado.fecha_creacion).toBeInstanceOf(Date);
+        expect(resultado.fecha_creacion.getTime())
+            .toBeGreaterThanOrEqual(fechaAntes.getTime());
+        expect(resultado.fecha_creacion.getTime())
+            .toBeLessThanOrEqual(fechaDespues.getTime());
+
+        const guardado = await repository.findById(resultado.id);
+
+        expect(guardado).toEqual(resultado);
+    });
+
+    it("actualiza un reclamo existente", async () => {
+        const original = await repository.findById(1);
+
+        const actualizado = new Reclamos({
+            ...original!,
+            titulo: "Título actualizado"
+        });
+
+        const resultado = await repository.update(actualizado);
+
+        expect(resultado).not.toBeNull();
+        expect(resultado?.titulo).toBe("Título actualizado");
+        expect(resultado?.id).toBe(1);
+
+        const guardado = await repository.findById(1);
+
+        expect(guardado?.titulo).toBe("Título actualizado");
+    });
+
+    it("devuelve null al actualizar un reclamo inexistente", async () => {
+        const reclamo = new Reclamos({
+            id: 999,
+            titulo: "Prueba",
+            descripcion: "Descripción de prueba",
+            estado: "Abierto",
+            fecha_creacion: new Date(),
+            unidad_funcional_id: 1,
+            tipo_reclamo: "Mantenimiento"
+        });
+
+        const resultado = await repository.update(reclamo);
+
+        expect(resultado).toBeNull();
+    });
+
+    it("elimina un reclamo existente", async () => {
+        const resultado = await repository.delete(1);
+
+        expect(resultado).not.toBeNull();
+        expect(resultado?.id).toBe(1);
+
+        const eliminado = await repository.findById(1);
+
+        expect(eliminado).toBeNull();
+    });
+
+    it("devuelve null al eliminar un reclamo inexistente", async () => {
+        const resultado = await repository.delete(999);
+
+        expect(resultado).toBeNull();   
     });
 });
