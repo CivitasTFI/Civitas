@@ -1,8 +1,8 @@
 import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
-import { ApiError } from "../services/http-client.service";
-import { obtenerReclamo } from "../services/reclamos-api.service";
+import { ApiError, getErrorMessage } from "../services/http-client.service";
+import { obtenerReclamo, crearReclamo, actualizarReclamo } from "../services/reclamos-api.service";
 import type { EstadoReclamo, Reclamo, TipoReclamo } from "../types/reclamo.types";
 
 const linkClassName =
@@ -46,6 +46,9 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
   const [validacion, setValidacion] = useState<EstadoValidacionBorrador>({
     estado: "sin-validar",
   });
+  const [enviando, setEnviando] = useState(false);
+  const [mensajeEnvio, setMensajeEnvio] = useState("");
+  const [errorEnvio, setErrorEnvio] = useState("");
 
   const destinoCancelar = reclamo ? `/reclamos/${reclamo.id}` : "/reclamos";
 
@@ -102,9 +105,43 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
     };
   };
 
-  const manejarSubmit: SubmitEventHandler<HTMLFormElement> = (event) => {
+  const manejarSubmit: SubmitEventHandler<HTMLFormElement> = async (event) => {
     event.preventDefault();
-    setValidacion(validarBorrador());
+
+    const resultado = validarBorrador();
+    setValidacion(resultado);
+    setErrorEnvio("");
+    setMensajeEnvio("");
+
+    if (resultado.estado !== "valido" || enviando) return;
+
+    const datos = {
+      titulo: titulo.trim(),
+      descripcion: descripcion.trim(),
+      estado: estado as EstadoReclamo,
+      unidad_funcional_id: Number(unidadFuncionalId),
+      tipo_reclamo: tipoReclamo as TipoReclamo,
+    };
+
+    setEnviando(true);
+
+    try {
+      if (reclamo) {
+        await actualizarReclamo(reclamo.id, datos);
+      } else {
+        await crearReclamo(datos);
+      }
+
+      setMensajeEnvio(
+        reclamo
+          ? "El reclamo se actualizó correctamente."
+          : "El reclamo se creó correctamente."
+      );
+    } catch (error: unknown) {
+      setErrorEnvio(getErrorMessage(error));
+    } finally {
+      setEnviando(false);
+    }
   };
 
   const manejarCancelar = () => {
@@ -124,13 +161,18 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
           <Link to={{ pathname: destinoCancelar, search }} className={linkClassName}>
             {reclamo ? "Volver al detalle" : "Volver al listado"}
           </Link>
-          <button type="submit">Validar borrador</button>
+          <button type="submit" disabled={enviando}>
+            {enviando
+              ? "Guardando..."
+              : reclamo
+                ? "Guardar cambios"
+                : "Crear reclamo"}
+          </button>
         </>
       }
     >
-      <p role="note" className="m-0 text-civitas-text-muted">
-        Guardado pendiente: este formulario solo valida el borrador en el frontend y no
-        envía cambios al servidor (el guardado se integra en la tarjeta CRUD de S3).
+      <p role="status" className="m-0 text-civitas-text-muted">
+        Guardando reclamo..
       </p>
 
       <label>
@@ -222,6 +264,25 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
           {validacion.mensaje}
         </p>
       )}
+
+      {enviando && (
+        <p role="status">
+          Guardando reclamo...
+        </p>
+      )}
+
+      {mensajeEnvio && (
+        <p role="status">
+          {mensajeEnvio}
+        </p>
+      )}
+
+      {errorEnvio && (
+        <p role="alert">
+          {errorEnvio}
+        </p>
+      )}
+
     </FormLayout>
   );
 }
