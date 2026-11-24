@@ -40,7 +40,7 @@ describe("Formulario de edición de Reclamo", () => {
     vi.unstubAllEnvs();
   });
 
-  it("precarga los campos mediante GET /reclamos/:id y muestra el aviso de guardado pendiente", async () => {
+  it("precarga los campos mediante GET /reclamos/:id", async () => {
     abrirEdicion();
 
     const titulo = await screen.findByRole("textbox", { name: "Título" });
@@ -59,25 +59,40 @@ describe("Formulario de edición de Reclamo", () => {
     expect(screen.getByRole("spinbutton", { name: "Unidad funcional" })).toHaveValue(
       reclamoBase.unidad_funcional_id
     );
-    expect(screen.getByRole("note")).toHaveTextContent(/guardado pendiente/i);
+    
     expect(httpMock).toHaveBeenCalledTimes(1);
     expect(String(httpMock.mock.calls[0][0])).toBe("/api/reclamos/7");
   });
 
-  it("valida el borrador editado sin enviar PUT/PATCH ni confirmar guardado", async () => {
+  it("actualiza un reclamo mediante PATCH y muestra la confirmación", async () => {
     const user = userEvent.setup();
     abrirEdicion();
 
     const titulo = await screen.findByRole("textbox", { name: "Título" });
+
     await user.clear(titulo);
     await user.type(titulo, "Filtración reparada parcialmente");
-    await user.click(screen.getByRole("button", { name: "Validar borrador" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      /borrador es válido.*no se guardaron cambios/i
-    );
-    expect(httpMock).toHaveBeenCalledTimes(1);
-    expect(window.location.pathname).toBe("/reclamos/7/editar");
+    await user.click(screen.getByRole("button", { name: "Guardar cambios" }));
+
+    expect(
+      await screen.findByText("El reclamo se actualizó correctamente.")
+    ).toBeVisible();
+
+    await waitFor(() => expect(httpMock).toHaveBeenCalledTimes(2));
+
+    const [url, opciones] = httpMock.mock.calls[1];
+
+    expect(url).toBe("/api/reclamos/7");
+    expect(opciones?.method).toBe("PATCH");
+
+    expect(JSON.parse(opciones?.body as string)).toEqual({
+      titulo: "Filtración reparada parcialmente",
+      descripcion: reclamoBase.descripcion,
+      estado: reclamoBase.estado,
+      unidad_funcional_id: reclamoBase.unidad_funcional_id,
+      tipo_reclamo: reclamoBase.tipo_reclamo,
+    });
   });
 
   it("descarta el borrador y vuelve al detalle conservando la consulta al cancelar", async () => {

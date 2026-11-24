@@ -32,14 +32,13 @@ describe("Formulario de alta de Reclamo", () => {
     vi.unstubAllEnvs();
   });
 
-  it("comienza vacío y muestra el aviso de guardado pendiente sin realizar peticiones", () => {
+  it("comienza vacío y no realiza peticiones hasta enviar el formulario", () => {
     abrirAlta();
 
     expect(screen.getByRole("heading", { name: "Nuevo reclamo", level: 1 })).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Título" })).toHaveValue("");
     expect(screen.getByRole("textbox", { name: "Descripción" })).toHaveValue("");
     expect(screen.getByRole("spinbutton", { name: "Unidad funcional" })).toHaveDisplayValue("");
-    expect(screen.getByRole("note")).toHaveTextContent(/guardado pendiente/i);
     expect(httpMock).not.toHaveBeenCalled();
   });
 
@@ -47,7 +46,7 @@ describe("Formulario de alta de Reclamo", () => {
     const user = userEvent.setup();
     abrirAlta();
 
-    await user.click(screen.getByRole("button", { name: "Validar borrador" }));
+    await user.click(screen.getByRole("button", { name: "Crear reclamo" }));
 
     expect(await screen.findByRole("alert")).toHaveTextContent(
       /borrador no es válido.*no se guardaron cambios/i
@@ -56,14 +55,32 @@ describe("Formulario de alta de Reclamo", () => {
     expect(window.location.pathname).toBe("/reclamos/nuevo");
   });
 
-  it("valida un borrador completo sin enviar POST ni confirmar guardado", async () => {
+  it("crea un reclamo mediante POST y muestra la confirmación", async () => {
     const user = userEvent.setup();
+
+    const reclamoCreado = {
+      id: 10,
+      titulo: "Pérdida en pasillo",
+      descripcion: "Agua acumulada cerca del ascensor",
+      estado: "Abierto",
+      fecha_creacion: "2026-11-24T12:00:00.000Z",
+      unidad_funcional_id: 4,
+      tipo_reclamo: "Mantenimiento",
+    };
+
+    httpMock.mockResolvedValueOnce(
+      Response.json({
+        success: true,
+        data: reclamoCreado,
+      })
+    );
+
     abrirAlta();
 
-    await user.type(screen.getByRole("textbox", { name: "Título" }), "Pérdida en pasillo");
+    await user.type(screen.getByRole("textbox", { name: "Título" }), reclamoCreado.titulo);
     await user.type(
       screen.getByRole("textbox", { name: "Descripción" }),
-      "Agua acumulada cerca del ascensor"
+      reclamoCreado.descripcion
     );
     await user.selectOptions(screen.getByRole("combobox", { name: "Estado" }), "Abierto");
     await user.selectOptions(
@@ -71,13 +88,27 @@ describe("Formulario de alta de Reclamo", () => {
       "Mantenimiento"
     );
     await user.type(screen.getByRole("spinbutton", { name: "Unidad funcional" }), "4");
-    await user.click(screen.getByRole("button", { name: "Validar borrador" }));
 
-    expect(await screen.findByRole("status")).toHaveTextContent(
-      /borrador es válido.*no se guardaron cambios/i
-    );
-    expect(httpMock).not.toHaveBeenCalled();
-    expect(window.location.pathname).toBe("/reclamos/nuevo");
+    await user.click(screen.getByRole("button", { name: "Crear reclamo" }));
+
+    expect(
+      await screen.findByText("El reclamo se creó correctamente.")
+    ).toBeVisible();
+
+    expect(httpMock).toHaveBeenCalledTimes(1);
+
+    const [url, opciones] = httpMock.mock.calls[0];
+
+    expect(url).toBe("/api/reclamos");
+    expect(opciones?.method).toBe("POST");
+
+    expect(JSON.parse(opciones?.body as string)).toEqual({
+      titulo: reclamoCreado.titulo,
+      descripcion: reclamoCreado.descripcion,
+      estado: "Abierto",
+      unidad_funcional_id: 4,
+      tipo_reclamo: "Mantenimiento",
+    });
   });
 
   it("descarta el borrador y vuelve al listado conservando la consulta al cancelar", async () => {
