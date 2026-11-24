@@ -53,15 +53,17 @@ export class ReclamoService {
         return actualizado
     }
 
-    async eliminar(id:number): Promise<void>{
+    async eliminar(id: number): Promise<Reclamos> {
         if (!Number.isSafeInteger(id) || id <= 0) {
             throw new AppError(400, "INVALID_ID", "El ID debe ser un entero seguro positivo");
         }
 
         const eliminado = await this.repository.delete(id);
 
-        if(!eliminado){
-            throw new AppError(404, "NOT_FOUND","Reclamo no encontrado")
+        if (!eliminado) {
+            throw new AppError(404, "NOT_FOUND", "Reclamo no encontrado");
         }
+
+        return eliminado;
     }
 }

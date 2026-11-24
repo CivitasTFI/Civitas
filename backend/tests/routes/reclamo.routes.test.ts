@@ -391,8 +391,11 @@ describe("DELETE /api/reclamos/:id", () => {
             .delete("/api/reclamos/1")
             .expect(200);
 
-        expect(response.body).toEqual({
-            success: true
+        expect(response.body).toMatchObject({
+            success: true,
+            data: {
+                id: 1,
+            },
         });
     });
 

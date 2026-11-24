@@ -134,7 +134,7 @@ describe("ReclamoService", () => {
 
         vi.mocked(repository.delete).mockResolvedValue(reclamo);
 
-        await expect(service.eliminar(1)).resolves.toBeUndefined();
+        await expect(service.eliminar(1)).resolves.toEqual(reclamo);
 
         expect(repository.delete).toHaveBeenCalledWith(1);
     });
