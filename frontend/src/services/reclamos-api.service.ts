@@ -26,8 +26,8 @@ export function reemplazarReclamo(id: number, datos: DatosReclamo, opciones: Opc
   );
 }
 
-export function eliminarReclamo(id: number, opciones: OpcionesPeticion = {},): Promise<void> {
-  return solicitar<void>(() =>
+export function eliminarReclamo(id: number, opciones: OpcionesPeticion = {},): Promise<Reclamo> {
+  return solicitar<Reclamo>(() =>
     httpClient.delete(`/reclamos/${id}`, opciones)
   );
 }
