@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { object, z } from "zod";
 
 const estadosValidos = [
         'Abierto', 'En Licitacion', 'Adjudicado', 
@@ -15,26 +15,34 @@ const textoNoVacio = (campo: string) =>
       error: `El campo ${campo} debe ser un texto no vacío`,
     });
 
-export const crearReclamoSchema = z.object({
-    //id: z.int({ error: "El ID del reclamo debe ser un entero seguro positivo" })
-    //    .positive({ error: "El ID del reclamo debe ser un entero seguro positivo" }),
+
+const camposReclamoSchema = {
     titulo: textoNoVacio("titulo"),
     descripcion: textoNoVacio("descripcion"),
     estado: z.enum(estadosValidos, {message: `El estado debe ser un string y debe ser ${estadosValidos.join(", ")}`}),
-    fecha_creacion: z.coerce.date({error: "La fecha de creación debe ser válida"}),
-    unidad_funcional_id: z.int({error: "El ID de la unidad funcional debe ser un entero seguro positivo"}),
-    presupuesto_id: z.int({ error: "El ID del reclamo debe ser un entero seguro positivo" })
-        .positive({ error: "El ID del reclamo debe ser un entero seguro positivo" })
+    unidad_funcional_id: z.number().int().positive({error: "El ID de la unidad funcional debe ser un entero seguro positivo"}),
+    presupuesto_id: z.number().int().positive({ error: "El ID del presupuesto debe ser un entero seguro positivo" })
         .optional()
         .nullable(),
     tipo_reclamo: z.enum(tipoReclamoValidos, {message: `El estado debe ser un string y debe ser ${tipoReclamoValidos.join(", ")}`})
-})
+};
 
-export const actualizarReclamoSchema = crearReclamoSchema
-    //.omit({id: true})
-    .partial()
+//POST
+export const crearReclamoSchema = z.object(camposReclamoSchema).strict();
+
+//PUT
+export const reemplazarReclamoSchema = crearReclamoSchema;
+
+//PATCH
+export const actualizarReclamoSchema = crearReclamoSchema.partial()
+    .refine((datos) => Object.values(datos).some((valor) => valor !== undefined),
+        {
+            message: "Se debe enviar al menos un campo para actualizar el reclamo"
+        }
+    );
     
 
 export type CrearReclamoInput = z.infer<typeof crearReclamoSchema>;
+export type reemplazarReclamoSchema = z.infer<typeof reemplazarReclamoSchema>;
 export type ActualizarReclamoInput = z.infer<typeof actualizarReclamoSchema>;
 
