@@ -2,7 +2,7 @@ import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
 import ReclamosPagination from "../components/reclamos/ReclamosPagination";
-import { listarReclamos } from "../services/reclamos-api.service";
+import { listarReclamos, eliminarReclamo } from "../services/reclamos-api.service";
 import type {
   EstadoReclamo,
   Reclamo,
@@ -10,6 +10,8 @@ import type {
   ReclamosQuery,
   TipoReclamo,
 } from "../types/reclamo.types";
+import { getErrorMessage } from "../services/http-client.service";
+
 
 type EstadoListado =
   | { estado: "cargando" }
@@ -99,6 +101,8 @@ export default function ReclamosPage() {
   const [fechaDesde, setFechaDesde] = useState(() => searchParams.get("fecha_desde") ?? "");
   const [fechaHasta, setFechaHasta] = useState(() => searchParams.get("fecha_hasta") ?? "");
 
+  const [eliminandoId, setEliminandoId] = useState<number | null>(null);
+  const [errorEliminar, setErrorEliminar] = useState("");
   useEffect(() => {
     const params = new URLSearchParams(search);
     setTitulo(params.get("titulo") ?? "");
@@ -192,6 +196,28 @@ export default function ReclamosPage() {
     params.set("page", String(page));
     params.set("limit", String(limit));
     setSearchParams(params);
+  };
+
+  const manejarEliminar = async (reclamo: Reclamo) => {
+    const confirmar = window.confirm(
+      `¿Estás seguro de que querés eliminar el reclamo "${reclamo.titulo}"?`
+    );
+
+    if (!confirmar) return;
+
+    setEliminandoId(reclamo.id);
+    setErrorEliminar("");
+
+    try {
+      await eliminarReclamo(reclamo.id);
+
+      // Volvemos a cargar el listado.
+      setIntento((actual) => actual + 1);
+    } catch (error: unknown) {
+      setErrorEliminar(getErrorMessage(error));
+    } finally {
+      setEliminandoId(null);
+    }
   };
 
   const filtros = (
@@ -340,6 +366,20 @@ export default function ReclamosPage() {
       header: "Fecha de creación",
       render: (reclamo) => new Date(reclamo.fecha_creacion).toLocaleDateString("es-AR"),
     },
+    {
+      key: "acciones",
+      header: "Acciones",
+      render: (reclamo) => (
+        <button
+          type="button"
+          onClick={() => manejarEliminar(reclamo)}
+          disabled={eliminandoId === reclamo.id}
+          className="cursor-pointer rounded-md border border-solid border-red-600 px-3 py-2 text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {eliminandoId === reclamo.id ? "Eliminando..." : "Eliminar"}
+        </button>
+      ),
+    },
   ];
 
   const content =
@@ -364,6 +404,11 @@ export default function ReclamosPage() {
 
   return (
     <>
+      {errorEliminar && (
+        <p role="alert" className="mb-4">
+          No se pudo eliminar el reclamo: {errorEliminar}
+        </p>
+      )}
       <ListLayout
         title="Reclamos"
         columns={columns}
@@ -381,6 +426,7 @@ export default function ReclamosPage() {
       {listado.estado === "listo" && (
         <ReclamosPagination resultado={listado.resultado} onChange={cambiarPaginacion} />
       )}
+
     </>
   );
 }
