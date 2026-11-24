@@ -1,4 +1,4 @@
-import type { Reclamo, ReclamosPaginados, ReclamosQuery } from "../types/reclamo.types";
+import type { Reclamo, ReclamosPaginados, ReclamosQuery, DatosReclamo, ActualizarReclamo } from "../types/reclamo.types";
 import { httpClient, type OpcionesPeticion, solicitar } from "./http-client.service";
 
 export function listarReclamos(
@@ -10,4 +10,12 @@ export function listarReclamos(
 
 export function obtenerReclamo(id: number, opciones: OpcionesPeticion = {}): Promise<Reclamo> {
   return solicitar<Reclamo>(() => httpClient.get(`/reclamos/${id}`, opciones));
+}
+
+export function crearReclamo(datos: DatosReclamo, opciones: OpcionesPeticion = {},): Promise<Reclamo>{
+  return solicitar<Reclamo>(() => httpClient.post("/reclamos", datos, opciones),);
+}
+
+export function actualizarReclamo(id:number, cambios: ActualizarReclamo, opciones: OpcionesPeticion = {}): Promise<Reclamo>{
+  return solicitar<Reclamo>(() => httpClient.put(`/reclamos/${id}`, cambios, opciones),);
 }

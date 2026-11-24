@@ -29,3 +29,8 @@ export interface ReclamosQuery {
 }
 
 export type ReclamosPaginados = Paginated<Reclamo>;
+
+export type DatosReclamo = Omit<Reclamo, "id" | "fecha_creacion">
+
+//PATCH
+export type ActualizarReclamo = Partial<DatosReclamo>;
