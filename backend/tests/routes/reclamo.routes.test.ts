@@ -162,7 +162,6 @@ describe("POST /api/reclamos", () => {
             titulo: "Fuga de agua",
             descripcion: "Hay una pérdida en el baño",
             estado: "Abierto",
-            fecha_creacion: "2026-11-21",
             unidad_funcional_id: 1,
             tipo_reclamo: "Mantenimiento",
         };
@@ -182,7 +181,7 @@ describe("POST /api/reclamos", () => {
         });
         expect(response.body.data.id).toBeDefined();
         expect(response.body.data.fecha_creacion.slice(0, 10))
-            .toBe("2026-11-21");
+            .toBe(new Date().toISOString().slice(0,10));
     }); 
 
     it("rechaza un body inválido", async () => {
@@ -198,10 +197,13 @@ describe("POST /api/reclamos", () => {
 describe("PUT /api/reclamos/:id", () => {
     beforeEach(() => reclamoRepository.reset());
 
-    it("actualiza un reclamo existente", async () => {
+    it("actualiza un reclamo existente con todos los campos", async () => {
         const cambios = {
             titulo: "Ascensor arreglado",
-            estado: "Resuelto"
+            descripcion: "El ascensor ya funciona correctamente",
+            estado: "Resuelto",
+            unidad_funcional_id: 1,
+            tipo_reclamo: "Mantenimiento"
         };
 
         const response = await request(app)
@@ -214,11 +216,26 @@ describe("PUT /api/reclamos/:id", () => {
         expect(response.body.data.id).toBe(1);
     });
 
+    it("rechaza un PUT con datos incompletos", async () => {
+        const response = await request(app)
+            .put("/api/reclamos/1")
+            .send({
+                titulo: "Nuevo título"
+            })
+            .expect(400);
+
+        expect(response.body.success).toBe(false);
+    });
+
     it("devuelve 404 si el reclamo no existe", async () => {
         const response = await request(app)
             .put("/api/reclamos/999")
             .send({
-                titulo: "Prueba"
+                titulo: "Prueba",
+                descripcion: "Descripción de prueba",
+                estado: "Abierto",
+                unidad_funcional_id: 1,
+                tipo_reclamo: "Mantenimiento"
             })
             .expect(404);
 
@@ -243,6 +260,90 @@ describe("PUT /api/reclamos/:id", () => {
         }
     );
 })
+
+describe("PATCH /api/reclamos/:id", () => {
+    beforeEach(() => reclamoRepository.reset());
+
+    it("actualiza parcialmente un reclamo existente", async () => {
+        const cambios = {
+            titulo: "Nuevo título"
+        };
+
+        const response = await request(app)
+            .patch("/api/reclamos/1")
+            .send(cambios)
+            .expect(200);
+
+        expect(response.body.success).toBe(true);
+        expect(response.body.data.titulo).toBe("Nuevo título");
+        expect(response.body.data.id).toBe(1);
+    });
+
+    it("conserva los campos que no fueron modificados", async () => {
+        const reclamoOriginal = await request(app)
+            .get("/api/reclamos/1");
+
+        const response = await request(app)
+            .patch("/api/reclamos/1")
+            .send({
+                titulo: "Título modificado"
+            })
+            .expect(200);
+
+        expect(response.body.data.descripcion)
+            .toBe(reclamoOriginal.body.data.descripcion);
+
+        expect(response.body.data.estado)
+            .toBe(reclamoOriginal.body.data.estado);
+    });
+
+    it("rechaza un PATCH con body vacío", async () => {
+        const response = await request(app)
+            .patch("/api/reclamos/1")
+            .send({})
+            .expect(400);
+
+        expect(response.body.success).toBe(false);
+    });
+
+    it("devuelve 404 si el reclamo no existe", async () => {
+        const response = await request(app)
+            .patch("/api/reclamos/999")
+            .send({
+                titulo: "Prueba"
+            })
+            .expect(404);
+
+        expect(response.body.error.code).toBe("NOT_FOUND");
+    });
+
+    it("conserva la fecha de creación original al actualizar", async () => {
+        const original = await request(app)
+            .get("/api/reclamos/1");
+
+        const response = await request(app)
+            .patch("/api/reclamos/1")
+            .send({
+                titulo: "Título modificado"
+            })
+            .expect(200);
+
+        expect(response.body.data.fecha_creacion)
+            .toBe(original.body.data.fecha_creacion);
+    });
+
+    it.each(["abc", "0", "-1"])(
+        "rechaza IDs inválidos: %s",
+        async (id) => {
+            await request(app)
+                .patch(`/api/reclamos/${id}`)
+                .send({
+                    titulo: "Prueba"
+                })
+                .expect(400);
+        }
+    );
+});
 
 describe("DELETE /api/reclamos/:id", () => {
     beforeEach(() => reclamoRepository.reset());

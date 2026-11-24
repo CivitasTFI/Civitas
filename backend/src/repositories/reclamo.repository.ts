@@ -2,7 +2,7 @@ import type { Reclamos } from "../models/reclamo.model";
 import type {Reclamo as ReclamoData} from "../types/entities/reclamo.types";
 import type { PaginatedResponse } from "../types/pagination.types";
 
-export type CrearReclamoData = Omit<ReclamoData, "id">;
+export type CrearReclamoData = Omit<ReclamoData, "id" | "fecha_creacion">;
 
 export interface ReclamosQuery {
     page?: number,

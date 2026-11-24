@@ -38,7 +38,7 @@ export class ReclamoService {
             titulo: datos.titulo ?? existe.titulo,
             descripcion: datos.descripcion ?? existe.descripcion,
             estado: datos.estado ?? existe.estado,
-            fecha_creacion: datos.fecha_creacion ?? existe.fecha_creacion,
+            fecha_creacion: existe.fecha_creacion,
             unidad_funcional_id: datos.unidad_funcional_id ?? existe.unidad_funcional_id,
             presupuesto_id: datos.presupuesto_id ?? existe.presupuesto_id,
             tipo_reclamo: datos.tipo_reclamo ?? existe.tipo_reclamo
