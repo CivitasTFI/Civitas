@@ -1,13 +1,15 @@
 import type { ResidenteRepository } from "../repositories/residente.repository";
 import type { Residente } from "../models/residente.model";
 import type { CrearResidenteDto, ActualizarResidenteDto } from "../dtos/residente.dto";
+import type { PaginatedResponse } from "../types/pagination.types";
+import type { ResidenteListQuery } from "../types/residente-list-query.types";
 import { AppError } from "../utils/app.error";
 
 export class ResidenteService {
   constructor(private repository: ResidenteRepository) {}
 
-  obtenerTodos(): Promise<Residente[]> {
-    return this.repository.findAll();
+  obtenerTodos(query: ResidenteListQuery): Promise<PaginatedResponse<Residente>> {
+    return this.repository.findAll(query);
   }
 
   async obtenerPorId(id: number): Promise<Residente> {

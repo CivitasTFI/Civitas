@@ -1,3 +1,5 @@
+import type { Paginated } from "./Api.types";
+
 /** Respuesta GET / POST / PUT de `/api/residentes`. */
 export interface Residente {
   personaId: number;
@@ -19,4 +21,14 @@ export interface CrearResidenteInput {
 
 export type ActualizarResidenteInput = Partial<CrearResidenteInput>;
 
+export interface ResidentesQuery {
+  page?: number;
+  limit?: number;
+  nombre?: string;
+  apellido?: string;
+  dni?: string;
+  order?: "asc" | "desc";
+}
+
+export type ResidentesPaginados = Paginated<Residente>;
 export type ResidentesList = Residente[];

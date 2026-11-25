@@ -1,8 +1,8 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import App from "../App";
-import type { UnidadesPaginadas } from "../types/UnidadFuncional.types";
+import App from "../../App";
+import type { UnidadesPaginadas } from "../../types/UnidadFuncional.types";
 
 const unidades = [
   { id: 7, piso_dpto: "4° B", consorcio_id: 2 },

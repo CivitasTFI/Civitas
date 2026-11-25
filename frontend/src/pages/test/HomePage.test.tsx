@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, it, expect } from "vitest";
-import Home from "./HomePage";
+import Home from "../Home";
 
 describe("Home page component", () => {
   it("renderiza el título principal 'Civitas' y el subtítulo del sistema", () => {

@@ -1,7 +1,7 @@
 import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import App from "../App";
+import App from "../../App";
 
 const unidadB = { id: 7, piso_dpto: "4° B", consorcio_id: 2 };
 const unidadC = { id: 12, piso_dpto: "PB C", consorcio_id: 3 };

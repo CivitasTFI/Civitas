@@ -1,22 +1,42 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
-import { apiService } from "../apiService";
+import { apiService } from "../ApiService";
 import { requiereBackend } from "./integration";
 
 describe("apiService — residentes", () => {
   beforeAll(requiereBackend);
 
-  it("lista residentes", async () => {
-    const lista = await apiService.getResidentes();
+  it("lista residentes con paginación", async () => {
+    const resultado = await apiService.getResidentes();
 
-    expect(lista.length).toBeGreaterThanOrEqual(3);
-    expect(lista[0]).toMatchObject({
+    expect(resultado.data.length).toBeGreaterThanOrEqual(3);
+    expect(resultado.meta).toMatchObject({
+      page: 1,
+      limit: 10,
+      total: expect.any(Number),
+      totalPages: expect.any(Number),
+    });
+    expect(resultado.data[0]).toMatchObject({
       personaId: expect.any(Number),
       nombre: expect.any(String),
       apellido: expect.any(String),
       dni: expect.any(String),
       nombreCompleto: expect.any(String),
     });
+  });
+
+  it("filtra, ordena y pagina residentes", async () => {
+    const resultado = await apiService.getResidentes({
+      nombre: "María",
+      page: 1,
+      limit: 5,
+      order: "desc",
+    });
+
+    expect(resultado.meta.page).toBe(1);
+    expect(resultado.meta.limit).toBe(5);
+    expect(resultado.data.length).toBeGreaterThanOrEqual(1);
+    expect(resultado.data[0].nombre).toMatch(/maría/i);
   });
 
   it("obtiene un residente por personaId", async () => {
