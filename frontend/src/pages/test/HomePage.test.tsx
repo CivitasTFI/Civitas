@@ -19,4 +19,20 @@ describe("Home page component", () => {
       screen.getByText("Sistema de Gestión Integral de Consorcios")
     ).toBeInTheDocument();
   });
+
+  it("muestra tarjetas de estadísticas identificadas como mock y los 5 accesos rápidos", () => {
+    render(
+      <MemoryRouter>
+        <Home />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText("Datos de ejemplo (Mock)")).toBeInTheDocument();
+
+    expect(screen.getByRole("link", { name: /Consorcios/i })).toHaveAttribute("href", "/consorcios");
+    expect(screen.getByRole("link", { name: /Unidades funcionales/i })).toHaveAttribute("href", "/unidades");
+    expect(screen.getByRole("link", { name: /Residentes/i })).toHaveAttribute("href", "/residentes");
+    expect(screen.getByRole("link", { name: /Profesionales/i })).toHaveAttribute("href", "/profesionales");
+    expect(screen.getByRole("link", { name: /Reclamos/i })).toHaveAttribute("href", "/reclamos");
+  });
 });

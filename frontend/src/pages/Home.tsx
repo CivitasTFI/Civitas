@@ -2,10 +2,10 @@ import React from "react";
 import { Link } from "react-router";
 
 const estadisticasMock = [
-  { label: "Unidades Funcionales", valor: "48", detalle: "100% ocupadas" },
-  { label: "Residentes Activos", valor: "112", detalle: "+4 este mes" },
-  { label: "Expensas Cobradas", valor: "87%", detalle: "Período Nov 2026" },
-  { label: "Reclamos Abiertos", valor: "3", detalle: "1 urgente" },
+  { label: "Unidades Funcionales", valor: "48", detalle: "100% ocupadas · Ejemplo mock" },
+  { label: "Residentes Activos", valor: "112", detalle: "+4 este mes · Ejemplo mock" },
+  { label: "Expensas Cobradas", valor: "87%", detalle: "Período Nov 2026 · Ejemplo mock" },
+  { label: "Reclamos Abiertos", valor: "3", detalle: "1 urgente · Ejemplo mock" },
 ];
 
 const accesosRapidos = [
@@ -28,6 +28,12 @@ const accesosRapidos = [
     icono: "👥",
   },
   {
+    titulo: "Profesionales",
+    descripcion: "Padrón de matriculados, proveedores y especialidades.",
+    ruta: "/profesionales",
+    icono: "🛠️",
+  },
+  {
     titulo: "Reclamos",
     descripcion: "Seguimiento de mantenimiento y solicitudes.",
     ruta: "/reclamos",
@@ -48,21 +54,32 @@ export const Home: React.FC = () => {
       </section>
 
       {/* Estadísticas Mock */}
-      <section aria-label="Estadísticas generales" className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {estadisticasMock.map((stat) => (
-          <div
-            key={stat.label}
-            className="rounded-xl border border-civitas-border bg-white p-5 shadow-xs"
-          >
-            <p className="m-0 text-xs font-bold uppercase tracking-wider text-civitas-text-muted">
-              {stat.label}
-            </p>
-            <p className="m-0 mt-2 font-mono text-3xl font-extrabold text-civitas-text">
-              {stat.valor}
-            </p>
-            <p className="m-0 mt-1 text-xs text-civitas-text-muted">{stat.detalle}</p>
-          </div>
-        ))}
+      <section aria-label="Estadísticas generales">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="m-0 text-sm font-bold uppercase tracking-wider text-civitas-text-muted">
+            Resumen General
+          </h2>
+          <span className="rounded-full border border-amber-200 bg-amber-50 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800">
+            Datos de ejemplo (Mock)
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {estadisticasMock.map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-civitas-border bg-white p-5 shadow-xs"
+            >
+              <p className="m-0 text-xs font-bold uppercase tracking-wider text-civitas-text-muted">
+                {stat.label}
+              </p>
+              <p className="m-0 mt-2 font-mono text-3xl font-extrabold text-civitas-text">
+                {stat.valor}
+              </p>
+              <p className="m-0 mt-1 text-xs text-civitas-text-muted">{stat.detalle}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* Accesos Rápidos */}
@@ -70,7 +87,7 @@ export const Home: React.FC = () => {
         <h2 className="m-0 mb-4 text-sm font-bold uppercase tracking-wider text-civitas-text-muted">
           Accesos Rápidos
         </h2>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {accesosRapidos.map((item) => (
             <Link
               key={item.ruta}

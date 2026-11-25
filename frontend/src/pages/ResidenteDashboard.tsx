@@ -52,7 +52,7 @@ export const ResidenteDashboard: React.FC = () => {
             Consorcio Las Luces - Lote 12
           </span>
           <h1 className="text-3xl font-extrabold tracking-tight text-civitas-text mt-1">
-            Hola, Martín 👋
+            Hola, Alex 👋
           </h1>
           <p className="text-sm text-civitas-text-muted mt-0.5">
             Unidad Funcional: <strong className="text-civitas-text">Piso 4 - Dpto B</strong>
