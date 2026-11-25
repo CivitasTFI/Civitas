@@ -14,12 +14,29 @@ export class MockProfesionalRepository implements ProfesionalRepository {
         return findMockByKey(this.items, "id", id) ?? null;
     }
 
-    async findAll(query: ProfesionalListQuery): Promise<PaginatedResponse<Profesional>> {
-        return paginateMock<Profesional, "id">(
-            this.items,
-            "id",
-            query.page,
-            query.limit,
+    async findAll({
+        page,
+        limit,
+        sortBy = "id",
+        order = "asc",
+        nombre = "",
+        apellido = "",
+        especialidad = "",
+        matricula = "",
+    }: ProfesionalListQuery): Promise<PaginatedResponse<Profesional>> {
+        const nombreBuscado = nombre.trim().toLowerCase();
+        const apellidoBuscado = apellido.trim().toLowerCase();
+        const especialidadBuscada = especialidad.trim().toLowerCase();
+        const matriculaBuscada = matricula.trim().toLowerCase();
+
+        const filtrados = this.items.filter(
+            (profesional) =>
+                profesional.nombre.toLowerCase().includes(nombreBuscado) &&
+                profesional.apellido.toLowerCase().includes(apellidoBuscado) &&
+                profesional.especialidadPublica.toLowerCase().includes(especialidadBuscada) &&
+                profesional.matriculaPublica.toLowerCase().includes(matriculaBuscada),
         );
+
+        return paginateMock(filtrados, sortBy, page, limit, order);
     }
 }

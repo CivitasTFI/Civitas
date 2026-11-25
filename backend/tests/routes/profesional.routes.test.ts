@@ -117,6 +117,55 @@ describe("GET /api/profesionales", () => {
     });
   });
 
+  it("filtra por nombre, apellido, especialidad y matrícula", async () => {
+    const porNombre = await request(app).get("/api/profesionales").query({ nombre: "Ana" }).expect(200);
+    expect(porNombre.body.data.meta.total).toBe(1);
+    expect(porNombre.body.data.data[0]).toMatchObject({ id: 5, nombre: "Ana" });
+
+    const porApellido = await request(app).get("/api/profesionales").query({ apellido: "lópez" }).expect(200);
+    expect(porApellido.body.data.meta.total).toBe(1);
+
+    const porEspecialidad = await request(app)
+      .get("/api/profesionales")
+      .query({ especialidad: "plom" })
+      .expect(200);
+    expect(porEspecialidad.body.data.meta.total).toBe(1);
+
+    const porMatricula = await request(app).get("/api/profesionales").query({ matricula: "789" }).expect(200);
+    expect(porMatricula.body.data.meta.total).toBe(1);
+    expect(porMatricula.body.data.data[0]).toMatchObject({ matricula: "789012" });
+
+    const sinCoincidencias = await request(app)
+      .get("/api/profesionales")
+      .query({ nombre: "zzz" })
+      .expect(200);
+    expect(sinCoincidencias.body.data.data).toEqual([]);
+    expect(sinCoincidencias.body.data.meta.total).toBe(0);
+  });
+
+  it.each([
+    { order: "asc" as const },
+    { order: "desc" as const },
+  ])("ordena por id con order=$order", async ({ order }) => {
+    const response = await request(app)
+      .get("/api/profesionales")
+      .query({ sortBy: "id", order })
+      .expect(200);
+
+    expect(response.body.data.data).toHaveLength(profesionales.length);
+    const ids = (response.body.data.data as { id: number }[]).map((fila) => fila.id);
+    const esperado = [...ids].sort((a, b) => (order === "asc" ? a - b : b - a));
+    expect(ids).toEqual(esperado);
+  });
+
+  it.each([
+    { caso: "sortBy inválido", query: { sortBy: "matricula" } },
+    { caso: "order inválido", query: { order: "random" } },
+  ])("rechaza $caso", async ({ query }) => {
+    const response = await request(app).get("/api/profesionales").query(query).expect(400);
+    expect(response.body.error?.code).toBe("INVALID_QUERY");
+  });
+
   it("rechaza un límite mayor a 100 sin recortarlo silenciosamente", async () => {
     const response = await request(app)
       .get("/api/profesionales")

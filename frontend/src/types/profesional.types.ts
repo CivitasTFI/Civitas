@@ -15,6 +15,12 @@ export interface Profesional {
 export interface ProfesionalesQuery {
   page?: number;
   limit?: number;
+  sortBy?: "id";
+  order?: "asc" | "desc";
+  nombre?: string;
+  apellido?: string;
+  especialidad?: string;
+  matricula?: string;
 }
 
 export type ProfesionalesPaginados = Paginated<Profesional>;

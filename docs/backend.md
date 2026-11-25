@@ -116,10 +116,16 @@ Para consultar la especificación completa del patrón arquitectónico, el flujo
 | --- | --- | --- |
 | `page` | `1` | Entero seguro positivo. |
 | `limit` | `10` | Entero entre `1` y `100`. |
+| `sortBy` | `id` | `id` |
+| `order` | `asc` | `asc`, `desc` |
+| `nombre` | (ninguno) | Texto; filtro parcial sin distinguir mayúsculas. |
+| `apellido` | (ninguno) | Igual que `nombre`. |
+| `especialidad` | (ninguno) | Igual que `nombre`. |
+| `matricula` | (ninguno) | Igual que `nombre`. |
 
-Los valores predeterminados se usan únicamente cuando el parámetro no se envía. Los valores vacíos, negativos, decimales, no numéricos, repetidos o enviados como arrays u objetos responden `400` con el código `INVALID_QUERY`. Los números se escriben con dígitos decimales, sin espacios ni notación científica. Una página válida sin resultados devuelve `200` con una lista vacía y conserva el total de registros.
+Los valores predeterminados se usan únicamente cuando el parámetro no se envía. Los valores vacíos, negativos, decimales, no numéricos, repetidos o enviados como arrays u objetos responden `400` con el código `INVALID_QUERY`. Los números se escriben con dígitos decimales, sin espacios ni notación científica. Una página válida sin resultados devuelve `200` con una lista vacía y conserva el total de registros. Los filtros de texto se combinan con AND; un parámetro ausente o solo espacios no filtra por ese campo.
 
-Por ejemplo, `GET /api/profesionales?page=1&limit=20` solicita hasta 20 profesionales. El máximo de 100 evita pedir una cantidad excesiva de registros en una sola respuesta.
+Por ejemplo, `GET /api/profesionales?page=1&limit=20&nombre=ana&especialidad=plom&order=desc` solicita hasta 20 profesionales que coincidan con ambos filtros, ordenados por `id` descendente. El máximo de 100 evita pedir una cantidad excesiva de registros en una sola respuesta.
 
 ## Contrato de Unidades Funcionales
 

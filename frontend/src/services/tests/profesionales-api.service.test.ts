@@ -25,6 +25,21 @@ describe("API — profesionales", () => {
     });
   });
 
+  it("filtra y ordena el listado", async () => {
+    const filtrado = await listarProfesionales({
+      matricula: "789",
+      especialidad: "Plom",
+      order: "desc",
+    });
+
+    expect(filtrado.meta.total).toBe(1);
+    expect(filtrado.data[0]).toMatchObject({
+      id: 5,
+      matricula: "789012",
+      especialidad: "Plomería",
+    });
+  });
+
   it("obtiene un profesional por id (fixture persona_id 5)", async () => {
     const profesional = await obtenerProfesional(5);
 
