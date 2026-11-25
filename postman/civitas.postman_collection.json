@@ -1,0 +1,894 @@
+{
+  "info": {
+    "_postman_id": "c2abc07f-4a82-483c-ab13-e1f8091cab37",
+    "name": "Civitas API — Gestión Integral de Consorcios",
+    "description": "Colección oficial de endpoints de la API de Civitas organizada por entidad, con variables de entorno ({{baseUrl}}), ejemplos de petición y respuestas esperadas (200, 201, 400, 404).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://civitas-api-75xq.onrender.com/api",
+      "type": "string",
+      "description": "URL base de la API en producción (Render). Para desarrollo local usar http://localhost:3000/api"
+    },
+    {
+      "key": "localBaseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string",
+      "description": "URL base del servidor local Express"
+    },
+    {
+      "key": "residenteId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "unidadId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "profesionalId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "consorcioId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "reclamoId",
+      "value": "1",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health",
+      "description": "Verificación de estado y disponibilidad del servidor Express.",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Servidor activo",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"ok\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Residentes",
+      "description": "CRUD completo, listado paginado ({ data, meta }), filtros combinados (nombre, apellido, dni) y ordenamiento por personaId.",
+      "item": [
+        {
+          "name": "Listar residentes (paginado por defecto)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/residentes?page=1&limit=10&order=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "residentes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1",
+                  "description": "Número de página (entero >= 1)"
+                },
+                {
+                  "key": "limit",
+                  "value": "10",
+                  "description": "Registros por página (1 a 100)"
+                },
+                {
+                  "key": "order",
+                  "value": "asc",
+                  "description": "Orden por personaId: asc | desc"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Listado paginado",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/residentes?page=1&limit=10&order=asc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "residentes"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "1"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "10"
+                    },
+                    {
+                      "key": "order",
+                      "value": "asc"
+                    }
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"personaId\": 1,\n      \"nombre\": \"María\",\n      \"apellido\": \"González\",\n      \"dni\": \"30123456\",\n      \"email\": \"maria.gonzalez@example.com\",\n      \"telefono\": \"2914123456\",\n      \"nombreCompleto\": \"María González\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 10,\n    \"total\": 1,\n    \"totalPages\": 1\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Listar residentes (filtros combinados y orden desc)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/residentes?page=1&limit=10&nombre=María&apellido=González&dni=30123456&order=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "residentes"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                },
+                {
+                  "key": "nombre",
+                  "value": "María",
+                  "description": "Filtro parcial case-insensitive"
+                },
+                {
+                  "key": "apellido",
+                  "value": "González",
+                  "description": "Filtro parcial case-insensitive"
+                },
+                {
+                  "key": "dni",
+                  "value": "30123456",
+                  "description": "Filtro por DNI"
+                },
+                {
+                  "key": "order",
+                  "value": "desc",
+                  "description": "asc | desc"
+                }
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "400 Bad Request — Parámetros de consulta inválidos (INVALID_QUERY)",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/residentes?page=0&limit=500&order=random",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "residentes"
+                  ],
+                  "query": [
+                    {
+                      "key": "page",
+                      "value": "0"
+                    },
+                    {
+                      "key": "limit",
+                      "value": "500"
+                    },
+                    {
+                      "key": "order",
+                      "value": "random"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"INVALID_QUERY\",\n    \"message\": \"Parámetros de consulta inválidos.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Obtener residente por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/residentes/{{residenteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "residentes",
+                "{{residenteId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Detalle de residente",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/residentes/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "residentes",
+                    "1"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"personaId\": 1,\n    \"nombre\": \"María\",\n    \"apellido\": \"González\",\n    \"dni\": \"30123456\",\n    \"email\": \"maria.gonzalez@example.com\",\n    \"telefono\": \"2914123456\",\n    \"nombreCompleto\": \"María González\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request — ID inválido (INVALID_ID)",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/residentes/abc",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "residentes",
+                    "abc"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"INVALID_ID\",\n    \"message\": \"El identificador debe ser un entero positivo.\"\n  }\n}"
+            },
+            {
+              "name": "404 Not Found — Residente inexistente (NOT_FOUND)",
+              "originalRequest": {
+                "method": "GET",
+                "url": {
+                  "raw": "{{baseUrl}}/residentes/9999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "residentes",
+                    "9999"
+                  ]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"Residente no encontrado.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Crear residente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucas\",\n  \"apellido\": \"Pérez\",\n  \"dni\": \"38123456\",\n  \"email\": \"lucas@example.com\",\n  \"telefono\": \"2914000111\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/residentes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "residentes"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "201 Created — Residente creado",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Lucas\",\n  \"apellido\": \"Pérez\",\n  \"dni\": \"38123456\",\n  \"email\": \"lucas@example.com\",\n  \"telefono\": \"2914000111\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/residentes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "residentes"
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"personaId\": 6,\n    \"nombre\": \"Lucas\",\n    \"apellido\": \"Pérez\",\n    \"dni\": \"38123456\",\n    \"email\": \"lucas@example.com\",\n    \"telefono\": \"2914000111\",\n    \"nombreCompleto\": \"Lucas Pérez\"\n  }\n}"
+            },
+            {
+              "name": "400 Bad Request — Error de validación (VALIDATION_ERROR)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"\",\n  \"apellido\": \"Pérez\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/residentes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "residentes"
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Datos de entrada inválidos.\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Actualizar residente (parcial)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"lucas.nuevo@example.com\",\n  \"telefono\": \"\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/residentes/{{residenteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "residentes",
+                "{{residenteId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Residente actualizado",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"email\": \"lucas.nuevo@example.com\",\n  \"telefono\": \"\"\n}"
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/residentes/6",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "residentes",
+                    "6"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"personaId\": 6,\n    \"nombre\": \"Lucas\",\n    \"apellido\": \"Pérez\",\n    \"dni\": \"38123456\",\n    \"email\": \"lucas.nuevo@example.com\",\n    \"telefono\": \"\",\n    \"nombreCompleto\": \"Lucas Pérez\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Eliminar residente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/residentes/{{residenteId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "residentes",
+                "{{residenteId}}"
+              ]
+            }
+          },
+          "response": [
+            {
+              "name": "200 OK — Residente eliminado",
+              "originalRequest": {
+                "method": "DELETE",
+                "url": {
+                  "raw": "{{baseUrl}}/residentes/6",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "residentes",
+                    "6"
+                  ]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"message\": \"Residente eliminado correctamente.\"\n  }\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Unidades Funcionales",
+      "description": "Gestión de departamentos, cocheras y lotes pertenecientes a consorcios.",
+      "item": [
+        {
+          "name": "Listar unidades funcionales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/unidades?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener unidad por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/unidades/{{unidadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades",
+                "{{unidadId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear unidad funcional",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"consorcioId\": 1,\n  \"identificador\": \"4B\",\n  \"piso\": \"4\",\n  \"tipo\": \"departamento\",\n  \"porcentajeExpensas\": 4.5\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/unidades",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar unidad funcional",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"porcentajeExpensas\": 5.0\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/unidades/{{unidadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades",
+                "{{unidadId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar unidad funcional",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/unidades/{{unidadId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "unidades",
+                "{{unidadId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "3. Profesionales",
+      "description": "Padrón de profesionales matriculados y prestadores de mantenimiento.",
+      "item": [
+        {
+          "name": "Listar profesionales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profesionales?page=1&limit=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profesionales"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "1"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener profesional por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profesionales/{{profesionalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profesionales",
+                "{{profesionalId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear profesional",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Carlos\",\n  \"apellido\": \"Gómez\",\n  \"dni\": \"28456789\",\n  \"email\": \"carlos.gomez@example.com\",\n  \"telefono\": \"2914556677\",\n  \"especialidad\": \"Plomería\",\n  \"matricula\": \"MAT-4521\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/profesionales",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profesionales"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar profesional",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"2914998877\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/profesionales/{{profesionalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profesionales",
+                "{{profesionalId}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar profesional",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/profesionales/{{profesionalId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "profesionales",
+                "{{profesionalId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "4. Consorcios",
+      "description": "Administración de edificios y complejos habitacionales.",
+      "item": [
+        {
+          "name": "Listar consorcios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/consorcios",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consorcios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener consorcio por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/consorcios/{{consorcioId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "consorcios",
+                "{{consorcioId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "5. Reclamos",
+      "description": "Seguimiento de solicitudes de mantenimiento e incidencias.",
+      "item": [
+        {
+          "name": "Listar reclamos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reclamos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reclamos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener reclamo por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/reclamos/{{reclamoId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "reclamos",
+                "{{reclamoId}}"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
