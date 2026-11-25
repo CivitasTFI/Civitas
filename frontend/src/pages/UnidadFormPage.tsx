@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
-import { crearUnidad, obtenerUnidad, reemplazarUnidad, UnidadesApiError } from "../services/UnidadesApi.service";
+import { apiService, UnidadesApiError } from "../services/ApiService";
 import type { UnidadFuncional } from "../types/UnidadFuncional.types";
 
 const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
@@ -12,19 +12,10 @@ type EstadoGuardado =
   | { estado: "error"; mensaje: string };
 
 function obtenerMensajeErrorGuardado(error: unknown): string {
-  if (!(error instanceof UnidadesApiError)) {
-    return "No se pudo guardar la unidad funcional. Intentá nuevamente.";
+  if (error instanceof UnidadesApiError && error.message) {
+    return error.message;
   }
-
-  const detalles = Array.isArray(error.details)
-    ? error.details.flatMap((detalle: unknown) =>
-      detalle !== null && typeof detalle === "object" &&
-      "message" in detalle && typeof detalle.message === "string"
-        ? [detalle.message]
-        : []
-    )
-    : [];
-  return [error.message, ...detalles].join(" ");
+  return "No se pudo guardar la unidad funcional. Intentá nuevamente.";
 }
 
 function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncional }) {
@@ -52,8 +43,8 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
     try {
       const datos = { piso_dpto: piso, consorcio_id: Number(consorcio) };
       const confirmada = unidad
-        ? await reemplazarUnidad(unidad.id, datos)
-        : await crearUnidad(datos);
+        ? await apiService.replaceUnidad(unidad.id, datos)
+        : await apiService.createUnidad(datos);
       if (!formularioActivo.current) return;
       navigate({ pathname: `/unidades/${confirmada.id}`, search }, {
         replace: true,
@@ -151,16 +142,19 @@ function EditarUnidadForm({ id, search }: { id: string; search: string }) {
 
     const controller = new AbortController();
     setDetalle({ estado: "cargando" });
-    obtenerUnidad(numeroId, { signal: controller.signal })
+    apiService
+      .getUnidad(numeroId, { signal: controller.signal })
       .then((unidad) => {
         if (!controller.signal.aborted) setDetalle({ estado: "listo", unidad });
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
-        const estado = error instanceof UnidadesApiError && error.status === 404
-          ? "no-encontrada"
-          : "error";
-        setDetalle({ estado });
+        const mensaje = error instanceof Error ? error.message.toLowerCase() : "";
+        const es404 =
+          mensaje.includes("404") ||
+          mensaje.includes("no encontrad") ||
+          mensaje.includes("not found");
+        setDetalle({ estado: es404 ? "no-encontrada" : "error" });
       });
 
     return () => controller.abort();

@@ -28,6 +28,9 @@ export default function Navigation() {
   const unidadDetailMatch = useMatch("/unidades/:id");
   const unidadEditMatch = useMatch("/unidades/:id/editar");
   const isUnidadSubroute = Boolean(unidadDetailMatch || unidadEditMatch);
+  const residenteDetailMatch = useMatch("/residentes/:id");
+  const residenteEditMatch = useMatch("/residentes/:id/editar");
+  const isResidenteSubroute = Boolean(residenteDetailMatch || residenteEditMatch);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -118,7 +121,10 @@ export default function Navigation() {
                 <li key={path} className="w-full">
                   <NavLink
                     to={path}
-                    end={path !== "/unidades" || !isUnidadSubroute}
+                    end={
+                      (path !== "/unidades" || !isUnidadSubroute) &&
+                      (path !== "/residentes" || !isResidenteSubroute)
+                    }
                     onClick={() => setIsMobileOpen(false)}
                     aria-label={label}
                     className="flex items-center gap-3 p-1 rounded-xl border border-transparent text-sm font-medium text-civitas-text no-underline transition-all hover:bg-civitas-hover focus-visible:outline-2 focus-visible:outline-civitas-accent aria-[current=page]:bg-civitas-active-background aria-[current=page]:text-civitas-active-text aria-[current=page]:font-semibold shadow-xs"

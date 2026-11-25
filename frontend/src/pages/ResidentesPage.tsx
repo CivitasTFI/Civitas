@@ -1,136 +1,152 @@
-import { useState } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { Link } from "react-router";
 import ListLayout, { ListColumn } from "../components/common/ListLayout";
 import Paginacion from "../components/common/Paginacion";
+import { apiService } from "../services/ApiService";
+import type { Residente } from "../types/Residente.types";
 
-export interface Residente {
-  id: string;
-  nombre: string;
-  unidad: string;
-  tipo: "Propietario" | "Inquilino";
-  email: string;
-  telefono: string;
-  estado: "Activo" | "Inactivo";
-}
-
-// Datos de ejemplo para desarrollo y pruebas
-const residentesMock: Residente[] = [
-  {
-    id: "1",
-    nombre: "Pepe Argento",
-    unidad: "Piso 4 - Dpto B",
-    tipo: "Propietario",
-    email: "pepe@ejemplo.com",
-    telefono: "+54 291 456-7890",
-    estado: "Activo",
-  },
-  {
-    id: "2",
-    nombre: "Carolina Gómez",
-    unidad: "Piso 1 - Dpto A",
-    tipo: "Inquilino",
-    email: "carolina.gomez@ejemplo.com",
-    telefono: "+54 291 411-2233",
-    estado: "Activo",
-  },
-  {
-    id: "3",
-    nombre: "Gonzalo Fernández",
-    unidad: "Piso 2 - Dpto C",
-    tipo: "Propietario",
-    email: "g.fernandez@ejemplo.com",
-    telefono: "+54 291 499-8877",
-    estado: "Inactivo",
-  },
-];
+const linkClassName =
+  "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
 export default function ResidentesPage() {
+  const [residentes, setResidentes] = useState<Residente[]>([]);
+  const [cargando, setCargando] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
   const [paginaActual, setPaginaActual] = useState(1);
   const [registrosPorPagina, setRegistrosPorPagina] = useState(10);
-  const [busqueda, setBusqueda] = useState("");
+  const [totalRegistros, setTotalRegistros] = useState(0);
+  const [totalPaginas, setTotalPaginas] = useState(1);
 
-  // Filtrado simple
-  const residentesFiltrados = residentesMock.filter(
-    (r) =>
-      r.nombre.toLowerCase().includes(busqueda.toLowerCase()) ||
-      r.unidad.toLowerCase().includes(busqueda.toLowerCase())
-  );
+  const [nombreInput, setNombreInput] = useState("");
+  const [apellidoInput, setApellidoInput] = useState("");
+  const [dniInput, setDniInput] = useState("");
+  const [ordenInput, setOrdenInput] = useState<"asc" | "desc">("asc");
 
-  const totalRegistros = residentesFiltrados.length;
-  const totalPaginas = Math.ceil(totalRegistros / registrosPorPagina) || 1;
+  const [filtrosActivos, setFiltrosActivos] = useState<{
+    nombre?: string;
+    apellido?: string;
+    dni?: string;
+    order: "asc" | "desc";
+  }>({ order: "asc" });
 
-  // Paginado local
-  const inicio = (paginaActual - 1) * registrosPorPagina;
-  const residentesPaginados = residentesFiltrados.slice(
-    inicio,
-    inicio + registrosPorPagina
-  );
+  const [intento, setIntento] = useState(0);
+
+  useEffect(() => {
+    let activo = true;
+    setCargando(true);
+    setError(null);
+
+    apiService
+      .getResidentes({
+        page: paginaActual,
+        limit: registrosPorPagina,
+        nombre: filtrosActivos.nombre,
+        apellido: filtrosActivos.apellido,
+        dni: filtrosActivos.dni,
+        order: filtrosActivos.order,
+      })
+      .then((res) => {
+        if (!activo) return;
+        setResidentes(res.data);
+        setTotalRegistros(res.meta.total);
+        setTotalPaginas(res.meta.totalPages);
+      })
+      .catch((err: unknown) => {
+        if (!activo) return;
+        setError(
+          err instanceof Error && err.message
+            ? err.message
+            : "No se pudo cargar el listado de residentes."
+        );
+      })
+      .finally(() => {
+        if (activo) setCargando(false);
+      });
+
+    return () => {
+      activo = false;
+    };
+  }, [paginaActual, registrosPorPagina, filtrosActivos, intento]);
+
+  const manejarFiltrar = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const nombreLimpio = nombreInput.trim();
+    const apellidoLimpio = apellidoInput.trim();
+    const dniLimpio = dniInput.trim();
+
+    setFiltrosActivos({
+      nombre: nombreLimpio || undefined,
+      apellido: apellidoLimpio || undefined,
+      dni: dniLimpio || undefined,
+      order: ordenInput,
+    });
+    setPaginaActual(1);
+  };
+
+  const manejarLimpiar = () => {
+    setNombreInput("");
+    setApellidoInput("");
+    setDniInput("");
+    setOrdenInput("asc");
+    setFiltrosActivos({ order: "asc" });
+    setPaginaActual(1);
+  };
 
   const columnas: ListColumn<Residente>[] = [
     {
-      key: "nombre",
+      key: "personaId",
+      header: "ID",
+      render: (item) => (
+        <span className="font-mono text-xs text-civitas-text-muted">#{item.personaId}</span>
+      ),
+    },
+    {
+      key: "nombreCompleto",
       header: "Nombre y Apellido",
       render: (item) => (
         <div>
-          <span className="font-bold text-civitas-text block">{item.nombre}</span>
+          <Link
+            to={`/residentes/${item.personaId}`}
+            className="font-bold text-civitas-text hover:text-civitas-primary hover:underline block"
+          >
+            {item.nombreCompleto || `${item.nombre} ${item.apellido}`}
+          </Link>
           <span className="text-xs text-civitas-text-muted">{item.email}</span>
         </div>
       ),
     },
     {
-      key: "unidad",
-      header: "Unidad Funcional",
+      key: "dni",
+      header: "DNI",
       render: (item) => (
-        <span className="font-semibold text-civitas-text">{item.unidad}</span>
-      ),
-    },
-    {
-      key: "tipo",
-      header: "Rol",
-      render: (item) => (
-        <span
-          className={`inline-block px-2 py-0.5 text-[11px] font-bold rounded-full ${
-            item.tipo === "Propietario"
-              ? "bg-civitas-primary/15 text-civitas-primary"
-              : "bg-civitas-hover text-civitas-text-muted border border-civitas-border"
-          }`}
-        >
-          {item.tipo}
-        </span>
+        <span className="font-mono text-xs font-semibold text-civitas-text">{item.dni}</span>
       ),
     },
     {
       key: "telefono",
-      header: "Contacto",
+      header: "Teléfono",
       render: (item) => (
-        <span className="text-civitas-text-muted">{item.telefono}</span>
-      ),
-    },
-    {
-      key: "estado",
-      header: "Estado",
-      render: (item) => (
-        <span
-          className={`inline-block px-2 py-0.5 text-[11px] font-bold rounded-full ${
-            item.estado === "Activo"
-              ? "bg-emerald-100 text-emerald-800"
-              : "bg-rose-100 text-rose-800"
-          }`}
-        >
-          {item.estado}
-        </span>
+        <span className="text-civitas-text-muted">{item.telefono || "—"}</span>
       ),
     },
     {
       key: "acciones",
       header: "Acciones",
       render: (item) => (
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => alert(`Editar residente: ${item.nombre}`)}
+        <div className="flex items-center gap-3">
+          <Link
+            to={`/residentes/${item.personaId}`}
+            className="text-xs font-semibold text-civitas-text-secondary hover:text-civitas-text hover:underline"
+          >
+            Ver detalle
+          </Link>
+          <Link
+            to={`/residentes/${item.personaId}/editar`}
             className="text-xs font-bold text-civitas-primary hover:underline"
           >
             Editar
-          </button>
+          </Link>
         </div>
       ),
     },
@@ -140,29 +156,111 @@ export default function ResidentesPage() {
     <ListLayout
       title="Residentes"
       columns={columnas}
-      items={residentesPaginados}
-      getRowKey={(item) => item.id}
-      emptyMessage="No hay residentes registrados en este consorcio."
+      items={residentes}
+      getRowKey={(item) => item.personaId}
+      emptyMessage={
+        cargando
+          ? "Cargando residentes..."
+          : "No hay residentes registrados que coincidan con la búsqueda."
+      }
       actions={
-        <button
-          onClick={() => alert("Nuevo residente")}
-          className="px-4 py-2 bg-civitas-primary text-white text-xs font-bold rounded-xl shadow-xs hover:opacity-95 transition-opacity"
+        <Link
+          to="/residentes/nuevo"
+          className="px-4 py-2 bg-civitas-primary text-white text-xs font-bold rounded-xl shadow-xs hover:opacity-95 transition-opacity no-underline"
         >
           + Agregar Residente
-        </button>
+        </Link>
       }
       toolbar={
-        <div className="mb-4 flex items-center gap-3">
-          <input
-            type="text"
-            placeholder="Buscar por nombre o unidad..."
-            value={busqueda}
-            onChange={(e) => {
-              setBusqueda(e.target.value);
-              setPaginaActual(1);
-            }}
-            className="w-full max-w-sm px-3 py-2 text-xs bg-civitas-surface border border-civitas-control-border rounded-xl text-civitas-text focus:outline-none focus:border-civitas-accent shadow-xs"
-          />
+        <div className="mb-4 space-y-3">
+          <form
+            onSubmit={manejarFiltrar}
+            aria-label="Filtrar residentes"
+            className="flex flex-wrap items-end gap-3"
+          >
+            <label className="flex flex-col gap-1 text-xs font-semibold text-civitas-text">
+              Nombre
+              <input
+                type="text"
+                value={nombreInput}
+                onChange={(e) => setNombreInput(e.target.value)}
+                placeholder="Ej. Ana"
+                className="px-3 py-1.5 text-xs bg-civitas-surface border border-civitas-control-border rounded-xl text-civitas-text"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1 text-xs font-semibold text-civitas-text">
+              Apellido
+              <input
+                type="text"
+                value={apellidoInput}
+                onChange={(e) => setApellidoInput(e.target.value)}
+                placeholder="Ej. Pérez"
+                className="px-3 py-1.5 text-xs bg-civitas-surface border border-civitas-control-border rounded-xl text-civitas-text"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1 text-xs font-semibold text-civitas-text">
+              DNI
+              <input
+                type="text"
+                value={dniInput}
+                onChange={(e) => setDniInput(e.target.value)}
+                placeholder="DNI exacto"
+                className="px-3 py-1.5 text-xs bg-civitas-surface border border-civitas-control-border rounded-xl text-civitas-text"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1 text-xs font-semibold text-civitas-text">
+              Orden por ID
+              <select
+                value={ordenInput}
+                onChange={(e) => setOrdenInput(e.target.value as "asc" | "desc")}
+                className="px-3 py-1.5 text-xs bg-civitas-surface border border-civitas-control-border rounded-xl text-civitas-text"
+              >
+                <option value="asc">Ascendente (1 → 9)</option>
+                <option value="desc">Descendente (9 → 1)</option>
+              </select>
+            </label>
+
+            <div className="flex items-center gap-2">
+              <button
+                type="submit"
+                className="px-3.5 py-1.5 bg-civitas-primary text-white text-xs font-bold rounded-xl hover:opacity-95"
+              >
+                Buscar
+              </button>
+              <button
+                type="button"
+                onClick={manejarLimpiar}
+                className="px-3.5 py-1.5 border border-civitas-control-border bg-white text-civitas-text-secondary text-xs font-semibold rounded-xl hover:bg-civitas-hover"
+              >
+                Limpiar
+              </button>
+            </div>
+          </form>
+
+          {error && (
+            <div
+              role="alert"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800"
+            >
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={() => setIntento((v) => v + 1)}
+                className={linkClassName}
+              >
+                Reintentar
+              </button>
+            </div>
+          )}
+
+          {!cargando && !error && (
+            <p className="m-0 text-xs text-civitas-text-muted">
+              Total de residentes: <strong>{totalRegistros}</strong>
+            </p>
+          )}
         </div>
       }
       pagination={

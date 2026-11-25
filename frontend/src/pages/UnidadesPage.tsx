@@ -2,7 +2,7 @@ import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
 import UnidadesPagination from "../components/unidades/UnidadesPagination";
-import { listarUnidades } from "../services/UnidadesApi.service";
+import { apiService } from "../services/ApiService";
 import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/UnidadFuncional.types";
 
 type EstadoListado =
@@ -61,17 +61,32 @@ export default function UnidadesPage() {
     setListado({ estado: "cargando" });
 
     try {
-      listarUnidades(leerConsulta(search), { signal: controller.signal })
+      const consulta = leerConsulta(search);
+      apiService
+        .getUnidades(consulta, { signal: controller.signal })
         .then((resultado) => {
           if (!controller.signal.aborted) setListado({ estado: "listo", resultado });
         })
         .catch((error: unknown) => {
-          if (!controller.si        .catch(() => {
-          if (!controller.signal.aborted) setListado({ estado: "error" });
-;
-  }, [sear    } catch {
-      setListado({ estado: "error" });
- new URLSearchParams(search);
+          if (!controller.signal.aborted) {
+            setListado({
+              estado: "error",
+              mensaje: error instanceof Error ? error.message : "No se pudieron cargar las unidades funcionales.",
+            });
+          }
+        });
+    } catch (error: unknown) {
+      setListado({
+        estado: "error",
+        mensaje: error instanceof Error ? error.message : "Parámetros de búsqueda inválidos.",
+      });
+    }
+
+    return () => controller.abort();
+  }, [search, intento]);
+
+  const aplicarFiltros = (nuevoPiso: string, nuevoConsorcio: string) => {
+    const params = new URLSearchParams(search);
     const texto = nuevoPiso.trim();
     if (texto) params.set("piso_dpto", texto);
     else params.delete("piso_dpto");
@@ -174,13 +189,14 @@ export default function UnidadesPage() {
   ) : listado.estado === "error" ? (
     <div className="rounded-xl border border-solid border-civitas-border bg-white p-6 [@media(width<=600px)]:p-4">
       <p role="alert" className="m-0 mb-4">
-      <button
+        No se pudieron cargar las unidades funcionales.
       </p>
       <button
         type="button"
         onClick={() => setIntento((actual) => actual + 1)}
-        className={primaryButtonClassName}        No se pudieron cargar las unidades funcionales.
-r
+        className={primaryButtonClassName}
+      >
+        Reintentar
       </button>
     </div>
   ) : undefined;
