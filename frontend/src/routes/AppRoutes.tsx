@@ -9,9 +9,9 @@ import UnidadDetailPage from "../pages/UnidadDetailPage";
 import UnidadFormPage from "../pages/UnidadFormPage";
 import UnidadesPage from "../pages/UnidadesPage";
 import RegisterPage from "../pages/RegisterPage";
-import ReclamosPage from "../pages/Reclamospage";
+import ReclamosPage from "../pages/ReclamosPage";
 import ReclamoFormPage from "../pages/ReclamoFormPage";
-import ReclamoDetailPage from "../pages/ReclamosDetailPage";
+import ReclamoDetailPage from "../pages/ReclamoDetailPage";
 
 export default function AppRoutes() {
   const location = useLocation();
