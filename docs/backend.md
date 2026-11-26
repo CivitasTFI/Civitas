@@ -164,7 +164,8 @@ Los archivos de la entidad dentro de `backend/src/` son:
 | `repositories/unidad-funcional.repository.ts` | Contrato asíncrono de consulta y persistencia (`save`, `update`, `delete`), sin dependencias de Express. |
 | `repositories/mock-unidad-funcional.repository.ts` | Inicialización desde el fixture, estado y secuencia de IDs del singleton, consultas con `paginateMock` y `findMockByKey`, y escrituras en el array en memoria. |
 | `repositories/unidad-funcional-referencias.repository.ts` | Contrato de consulta de consorcios y vínculos con residentes y reclamos. |
-| `repositories/mock-unidad-funcional-referencias.repository.ts` | Consulta de solo lectura a los fixtures de consorcios, residentes-unidades y reclamos. |
+| `repositories/mock-unidad-funcional-referencias.repository.ts` | Consulta los datos iniciales de consorcios y residentes, y los reclamos vigentes en memoria. |
+| `repositories/mock-reclamo-unidad.repository.ts` | Comparte las instancias en memoria de Reclamos y Unidades entre sus routers. |
 | `validators/unidad-funcional.schema.ts` | Esquemas Zod estrictos de creación, reemplazo y actualización parcial, junto a sus tipos de entrada. |
 | `middlewares/validate-body.middleware.ts` | Valida el cuerpo con el esquema recibido y entrega sus errores al manejador HTTP. |
 | `services/unidad-funcional.service.ts` | Casos de uso del CRUD, existencia del consorcio y bloqueo de bajas con vínculos, mediante las interfaces recibidas por constructor. |
@@ -349,7 +350,11 @@ Si existe al menos un residente **o** un reclamo vinculado, responde `409 Confli
 }
 ```
 
-Las unidades `1` y `2` tienen ambos tipos de vínculo; la `3` tiene residentes. Por eso las tres bajas originales están bloqueadas. Para probar una baja exitosa, crear primero una unidad nueva. La baja no elimina residentes ni reclamos en cascada.
+Las unidades `1` y `2` tienen ambos tipos de vínculo al iniciar el backend. La unidad `3` tiene residentes. Por eso las tres bajas originales están bloqueadas.
+
+La comprobación usa el estado actual de Reclamos en memoria. Para probarla, creá una unidad nueva y asociá un reclamo. El intento de borrar la unidad devuelve `409` con `reclamos: true` en `error.details`. Después de eliminar o reasignar el reclamo, la baja devuelve `200` si la unidad queda sin vínculos.
+
+El backend procesa por turno las escrituras de Reclamos y las bajas de Unidades. Cada operación completa la comprobación y la escritura antes de que empiece la siguiente.
 
 ### Respuestas HTTP
 
@@ -524,6 +529,8 @@ La baja elimina el registro del array de Consorcios. Actualmente no comprueba re
 ## Contrato de Reclamos
 
 La API de Reclamos permite listar y consultar por ID con `GET`, crear con `POST /api/reclamos` y dar de baja con `DELETE /api/reclamos/:id`. La edición usa únicamente `PATCH /api/reclamos/:id`, que admite uno o todos los campos editables. Los cambios se guardan en memoria hasta que se reinicia el backend.
+
+El alta y la edición que incluye `unidad_funcional_id` comprueban que la unidad exista en memoria. Si el ID es válido pero la unidad no existe, la API devuelve `404 NOT_FOUND` con el mensaje «Unidad funcional no encontrada».
 
 ### Consultas de Reclamos
 
