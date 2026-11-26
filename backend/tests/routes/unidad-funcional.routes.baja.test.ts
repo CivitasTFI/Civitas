@@ -4,7 +4,9 @@ import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
 import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/mock-unidad-funcional-referencias.repository";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
+import { reclamoRepository } from "../../src/routes/reclamo.routes";
 import { unidadFuncionalRepository } from "../../src/routes/unidad-funcional.routes";
+import type { Reclamo } from "../../src/types/entities/reclamo.types";
 import type { UnidadFuncional } from "../../src/types/entities/unidad-funcional.types";
 import { comprobarListadoInicial, comprobarRechazoSinCambios } from "../helpers/unidades-http";
 
@@ -16,11 +18,26 @@ async function crearUnidadLibre(app: ReturnType<typeof crearApp>): Promise<Unida
   return response.body.data;
 }
 
+async function crearReclamoParaUnidad(
+  app: ReturnType<typeof crearApp>,
+  idUnidad: number,
+): Promise<Reclamo> {
+  const response = await request(app).post("/api/reclamos").send({
+    titulo: "Filtración",
+    descripcion: "Hay humedad en la unidad",
+    estado: "Abierto",
+    unidad_funcional_id: idUnidad,
+    tipo_reclamo: "Mantenimiento",
+  }).expect(201);
+  return response.body.data;
+}
+
 describe("DELETE /api/unidades/:id", () => {
   let app: ReturnType<typeof crearApp>;
 
   beforeEach(() => {
     unidadFuncionalRepository.reset();
+    reclamoRepository.reset();
     app = crearApp();
   });
   afterEach(() => vi.restoreAllMocks());
@@ -114,22 +131,59 @@ describe("DELETE /api/unidades/:id", () => {
     await comprobarRechazoSinCambios(app);
   });
 
-  it("también bloquea con 409 si el repositorio informa solo reclamos vinculados", async () => {
-    const vinculos = { residentes: false, reclamos: true };
-    vi.spyOn(MockUnidadFuncionalReferenciasRepository.prototype, "obtenerVinculos")
-      .mockResolvedValue(vinculos);
-
-    const response = await request(app).delete(`/api/unidades/${unidades[2].id}`).expect(409);
+  it("bloquea la baja de una unidad con un reclamo nuevo hasta que se elimina el reclamo", async () => {
+    const unidad = await crearUnidadLibre(app);
+    const reclamo = await crearReclamoParaUnidad(app, unidad.id);
+    const response = await request(app).delete(`/api/unidades/${unidad.id}`).expect(409);
 
     expect(response.body).toEqual({
       success: false,
       error: {
         code: "CONFLICT",
         message: expect.stringMatching(/residentes|reclamos|vínculos/i),
-        details: vinculos,
+        details: { residentes: false, reclamos: true },
       },
     });
-    await comprobarRechazoSinCambios(app);
+    await request(app).get(`/api/unidades/${unidad.id}`).expect(200);
+    await request(app).delete(`/api/reclamos/${reclamo.id}`).expect(200);
+    await request(app).delete(`/api/unidades/${unidad.id}`).expect(200);
+  });
+
+  it("protege la unidad de destino al reasignar un reclamo y libera la anterior", async () => {
+    const origen = await crearUnidadLibre(app);
+    const destino = await crearUnidadLibre(app);
+    const reclamo = await crearReclamoParaUnidad(app, origen.id);
+
+    await request(app)
+      .patch(`/api/reclamos/${reclamo.id}`)
+      .send({ unidad_funcional_id: destino.id })
+      .expect(200);
+
+    await request(app).delete(`/api/unidades/${destino.id}`).expect(409);
+    await request(app).delete(`/api/unidades/${origen.id}`).expect(200);
+  });
+
+  it("espera un alta de reclamo en curso antes de comprobar los vínculos para la baja", async () => {
+    const unidad = await crearUnidadLibre(app);
+    let liberarGuardado!: () => void;
+    const guardadoBloqueado = new Promise<void>((resolve) => {
+      liberarGuardado = resolve;
+    });
+    const guardarOriginal = reclamoRepository.save.bind(reclamoRepository);
+    const guardar = vi.spyOn(reclamoRepository, "save").mockImplementationOnce(async (datos) => {
+      await guardadoBloqueado;
+      return guardarOriginal(datos);
+    });
+
+    const alta = crearReclamoParaUnidad(app, unidad.id);
+    const baja = vi.waitFor(() => expect(guardar).toHaveBeenCalledOnce()).then(() =>
+      request((req, res) => {
+        setImmediate(liberarGuardado);
+        app(req, res);
+      }).delete(`/api/unidades/${unidad.id}`).expect(409),
+    ).finally(liberarGuardado);
+
+    await Promise.all([alta, baja]);
   });
 
   it.each(["0", "abc", "9007199254740992"])(

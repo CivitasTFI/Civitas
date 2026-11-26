@@ -3,6 +3,7 @@ import unidades from "../../src/mocks/unidad-funcional.json";
 import { UnidadFuncional } from "../../src/models/unidad-funcional.model";
 import type { UnidadFuncionalReferenciasRepository } from "../../src/repositories/unidad-funcional-referencias.repository";
 import type { UnidadFuncionalRepository } from "../../src/repositories/unidad-funcional.repository";
+import { MockReclamoRepository } from "../../src/repositories/mock-reclamo.repository";
 import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/mock-unidad-funcional-referencias.repository";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
 import { UnidadFuncionalService } from "../../src/services/unidad-funcional.service";
@@ -127,7 +128,7 @@ describe.each(["reemplazar", "actualizar"] as const)("UnidadFuncionalService: %s
 
   it("permite repetir el piso de otra unidad sin modificar esa unidad ni agregar registros", async () => {
     const repository = new MockUnidadFuncionalRepository();
-    const referencias = new MockUnidadFuncionalReferenciasRepository();
+    const referencias = new MockUnidadFuncionalReferenciasRepository(new MockReclamoRepository());
     const service = new UnidadFuncionalService(repository, referencias);
     const original = unidades[0];
     const otraUnidad = unidades[1];
@@ -187,7 +188,7 @@ describe.each([
     "conserva ambos cambios cuando se inicia primero el PATCH de %s",
     async (primero) => {
       const repository = new MockUnidadFuncionalRepository();
-      const referencias = new MockUnidadFuncionalReferenciasRepository();
+      const referencias = new MockUnidadFuncionalReferenciasRepository(new MockReclamoRepository());
       const service = new UnidadFuncionalService(repository, referencias);
       const segundoService = dosServicios
         ? new UnidadFuncionalService(repository, referencias)
@@ -215,7 +216,7 @@ describe("UnidadFuncionalService: ediciones secuenciales en memoria", () => {
   it("conserva los cambios de PUT y de sucesivos PATCH sobre campos independientes", async () => {
     const repository = new MockUnidadFuncionalRepository();
     const service = new UnidadFuncionalService(
-      repository, new MockUnidadFuncionalReferenciasRepository(),
+      repository, new MockUnidadFuncionalReferenciasRepository(new MockReclamoRepository()),
     );
     const id = unidades[0].id;
 

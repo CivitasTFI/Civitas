@@ -1,6 +1,7 @@
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ReclamoService } from "../../src/services/reclamo.service";
+import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
 import type { ReclamosRepository } from "../../src/repositories/reclamo.repository";
 import  { Reclamos } from "../../src/models/reclamo.model";
 import type { PaginatedResponse } from "../../src/types/pagination.types";
@@ -18,7 +19,7 @@ describe("ReclamoService", () => {
             delete: vi.fn(),
         } as unknown as ReclamosRepository;
 
-        service = new ReclamoService(repository);
+        service = new ReclamoService(repository, new MockUnidadFuncionalRepository());
     });
 
     it("obtiene todos los reclamos", async () => {

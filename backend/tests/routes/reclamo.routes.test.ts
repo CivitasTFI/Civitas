@@ -214,6 +214,26 @@ describe("POST /api/reclamos", () => {
 
         expect(response.body.success).toBe(false);
     });
+
+    it("rechaza el alta con una unidad inexistente y conserva el listado", async () => {
+        const response = await request(app)
+            .post("/api/reclamos")
+            .send({
+                titulo: "Fuga de agua",
+                descripcion: "Hay una pérdida en el baño",
+                estado: "Abierto",
+                unidad_funcional_id: 999,
+                tipo_reclamo: "Mantenimiento",
+            })
+            .expect(404);
+
+        expect(response.body).toEqual({
+            success: false,
+            error: { code: "NOT_FOUND", message: "Unidad funcional no encontrada" },
+        });
+        const listado = await request(app).get("/api/reclamos").expect(200);
+        expect(listado.body.data.meta.total).toBe(reclamos.length);
+    });
 });
 
 describe("PATCH /api/reclamos/:id", () => {
@@ -293,6 +313,20 @@ describe("PATCH /api/reclamos/:id", () => {
             .expect(400);
 
         expect(response.body.success).toBe(false);
+    });
+
+    it("rechaza cambiar a una unidad inexistente y conserva la anterior", async () => {
+        const response = await request(app)
+            .patch("/api/reclamos/1")
+            .send({ unidad_funcional_id: 999 })
+            .expect(404);
+
+        expect(response.body).toEqual({
+            success: false,
+            error: { code: "NOT_FOUND", message: "Unidad funcional no encontrada" },
+        });
+        const consulta = await request(app).get("/api/reclamos/1").expect(200);
+        expect(consulta.body.data.unidad_funcional_id).toBe(reclamos[0].unidad_funcional_id);
     });
 
     it("devuelve 404 si el reclamo no existe", async () => {

@@ -1,12 +1,16 @@
 import { Reclamos } from "../models/reclamo.model";
 import type { ReclamosQuery, ReclamosRepository } from "../repositories/reclamo.repository";
+import type { UnidadFuncionalRepository } from "../repositories/unidad-funcional.repository";
 import type { PaginatedResponse } from "../types/pagination.types";
 import { AppError } from "../utils/app.error";
 import { ActualizarReclamoInput, CrearReclamoInput } from "../validators/reclamo.schema";
 
 export class ReclamoService {
     
-    constructor(private repository: ReclamosRepository) {}
+    constructor(
+        private repository: ReclamosRepository,
+        private unidades: Pick<UnidadFuncionalRepository, "findById">,
+    ) {}
 
     async obtenerTodos(query?: ReclamosQuery): Promise<PaginatedResponse<Reclamos>>{
         return this.repository.findAll(query);
@@ -24,14 +28,17 @@ export class ReclamoService {
     
     async crear(nuevoReclamo: CrearReclamoInput): Promise<Reclamos>{
         
-        return this.repository.save({
-            ...nuevoReclamo,
-        });
+        await this.validarUnidad(nuevoReclamo.unidad_funcional_id);
+        return this.repository.save(nuevoReclamo);
     }
 
     async actualizar(id: number, datos: ActualizarReclamoInput): Promise<Reclamos>{
         
         const existe = await this.obtenerPorId(id);
+
+        if (datos.unidad_funcional_id !== undefined) {
+            await this.validarUnidad(datos.unidad_funcional_id);
+        }
 
         const nuevoReclamo = new Reclamos({
             id: existe.id,
@@ -65,5 +72,11 @@ export class ReclamoService {
         }
 
         return eliminado;
+    }
+
+    private async validarUnidad(id: number): Promise<void> {
+        if (await this.unidades.findById(id) === null) {
+            throw new AppError(404, "NOT_FOUND", "Unidad funcional no encontrada");
+        }
     }
 }
