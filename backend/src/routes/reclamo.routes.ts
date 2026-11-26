@@ -1,11 +1,11 @@
 import { Router } from "express";
 import { ReclamosController } from "../controllers/reclamo.controller";
+import { reclamoRepository } from "../repositories/mock-reclamo-unidad.repository";
 import { ReclamoService } from "../services/reclamo.service";
 import { actualizarReclamoSchema, crearReclamoSchema } from "../validators/reclamo.schema";
 import { validateBody } from "../middlewares/validate-body.middleware";
 
-import { MockReclamoRepository } from "../repositories/mock-reclamo.repository";
-export const reclamoRepository = new MockReclamoRepository();
+export { reclamoRepository };
 
 const service = new ReclamoService(reclamoRepository);
 

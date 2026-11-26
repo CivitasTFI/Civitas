@@ -1,8 +1,8 @@
 import { Router } from "express";
 import { UnidadFuncionalController } from "../controllers/unidad-funcional.controller";
 import { validateBody } from "../middlewares/validate-body.middleware";
+import { unidadFuncionalRepository } from "../repositories/mock-reclamo-unidad.repository";
 import { MockUnidadFuncionalReferenciasRepository } from "../repositories/mock-unidad-funcional-referencias.repository";
-import { MockUnidadFuncionalRepository } from "../repositories/mock-unidad-funcional.repository";
 import { UnidadFuncionalService } from "../services/unidad-funcional.service";
 import {
   actualizarUnidadSchema,
@@ -10,7 +10,7 @@ import {
   reemplazarUnidadSchema,
 } from "../validators/unidad-funcional.schema";
 
-export const unidadFuncionalRepository = new MockUnidadFuncionalRepository();
+export { unidadFuncionalRepository };
 const referencias = new MockUnidadFuncionalReferenciasRepository();
 const service = new UnidadFuncionalService(unidadFuncionalRepository, referencias);
 const controller = new UnidadFuncionalController(service);
