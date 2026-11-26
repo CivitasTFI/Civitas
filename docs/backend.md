@@ -523,7 +523,7 @@ La baja elimina el registro del array de Consorcios. Actualmente no comprueba re
 
 ## Contrato de Reclamos
 
-La API de Reclamos expone consultas en memoria mediante `GET /api/reclamos` y `GET /api/reclamos/:id`. Aunque el repositorio tiene métodos de escritura, su router todavía no publica POST, PUT, PATCH ni DELETE.
+La API de Reclamos permite listar y consultar por ID con `GET`, crear con `POST /api/reclamos` y dar de baja con `DELETE /api/reclamos/:id`. La edición usa únicamente `PATCH /api/reclamos/:id`, que admite uno o todos los campos editables. Los cambios se guardan en memoria hasta que se reinicia el backend.
 
 ### Consultas de Reclamos
 
@@ -566,6 +566,12 @@ Ejemplo: `GET /api/reclamos?estado=Abierto&tipo_reclamo=Mantenimiento&fecha_desd
 ```
 
 `fecha_creacion` es un `Date` en el backend y se serializa como texto ISO en JSON. `presupuesto_id` puede ser un número, `null` o estar ausente. Los IDs de la URL deben contener solo dígitos y representar enteros seguros positivos; un ID inválido devuelve `400 INVALID_ID` y uno inexistente devuelve `404 NOT_FOUND`, con mensaje `Reclamo no encontrado`.
+
+### Edición parcial de Reclamos
+
+`PATCH /api/reclamos/:id` recibe un objeto JSON con al menos un campo editable. Podés enviar `titulo`, `descripcion`, `estado`, `unidad_funcional_id`, `tipo_reclamo` o `presupuesto_id`. Los campos omitidos conservan el valor anterior, incluido el presupuesto. El servidor conserva el ID y la fecha de creación. Un cuerpo vacío, con campos desconocidos o con valores inválidos devuelve `400 VALIDATION_ERROR`.
+
+Para quitar la asignación del presupuesto del reclamo 1, enviá `{ "presupuesto_id": null }` a `PATCH /api/reclamos/1`. Para asignar otro, enviá un ID entero seguro positivo. La API devuelve `200 OK` con el reclamo actualizado en `data`. Consultá el mismo reclamo con `GET /api/reclamos/1` para comprobar el valor guardado.
 
 ## Pruebas
 
