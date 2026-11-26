@@ -317,6 +317,20 @@ describe("PATCH /api/reclamos/:id", () => {
 
         expect(response.body.data.estado)
             .toBe(reclamoOriginal.body.data.estado);
+        expect(response.body.data.presupuesto_id)
+            .toBe(reclamoOriginal.body.data.presupuesto_id);
+    });
+
+    it("quita la asignación del presupuesto con null y refleja el cambio en GET", async () => {
+        const response = await request(app)
+            .patch("/api/reclamos/1")
+            .send({ presupuesto_id: null })
+            .expect(200);
+
+        expect(response.body.data.presupuesto_id).toBeNull();
+
+        const consulta = await request(app).get("/api/reclamos/1").expect(200);
+        expect(consulta.body.data.presupuesto_id).toBeNull();
     });
 
     it("rechaza un PATCH con body vacío", async () => {

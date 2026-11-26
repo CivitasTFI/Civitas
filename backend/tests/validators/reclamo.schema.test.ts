@@ -62,6 +62,14 @@ describe("Reclamo schemas", () => {
     ).toBe(true);
   });
 
+  it("acepta null como único campo para quitar el presupuesto", () => {
+    expect(actualizarReclamoSchema.safeParse({ presupuesto_id: null }).success).toBe(true);
+  });
+
+  it("rechaza un ID de presupuesto inválido en una actualización", () => {
+    expect(actualizarReclamoSchema.safeParse({ presupuesto_id: 0 }).success).toBe(false);
+  });
+
   it("rechaza una actualización vacía", () => {
     expect(actualizarReclamoSchema.safeParse({}).success).toBe(false);
   });
