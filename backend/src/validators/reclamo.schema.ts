@@ -37,8 +37,3 @@ export const actualizarReclamoSchema = crearReclamoSchema.partial()
             message: "Se debe enviar al menos un campo para actualizar el reclamo"
         }
     );
-    
-
-export type CrearReclamoInput = z.infer<typeof crearReclamoSchema>;
-export type ActualizarReclamoInput = z.infer<typeof actualizarReclamoSchema>;
-

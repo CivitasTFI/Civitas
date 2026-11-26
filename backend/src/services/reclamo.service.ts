@@ -1,9 +1,13 @@
 import { Reclamos } from "../models/reclamo.model";
-import type { ReclamosQuery, ReclamosRepository } from "../repositories/reclamo.repository";
+import type {
+    ActualizarReclamoData,
+    CrearReclamoData,
+    ReclamosQuery,
+    ReclamosRepository,
+} from "../repositories/reclamo.repository";
 import type { UnidadFuncionalRepository } from "../repositories/unidad-funcional.repository";
 import type { PaginatedResponse } from "../types/pagination.types";
 import { AppError } from "../utils/app.error";
-import { ActualizarReclamoInput, CrearReclamoInput } from "../validators/reclamo.schema";
 
 export class ReclamoService {
     
@@ -26,13 +30,13 @@ export class ReclamoService {
         return reclamo;
     }
     
-    async crear(nuevoReclamo: CrearReclamoInput): Promise<Reclamos>{
+    async crear(nuevoReclamo: CrearReclamoData): Promise<Reclamos>{
         
         await this.validarUnidad(nuevoReclamo.unidad_funcional_id);
         return this.repository.save(nuevoReclamo);
     }
 
-    async actualizar(id: number, datos: ActualizarReclamoInput): Promise<Reclamos>{
+    async actualizar(id: number, datos: ActualizarReclamoData): Promise<Reclamos>{
         
         const existe = await this.obtenerPorId(id);
 
