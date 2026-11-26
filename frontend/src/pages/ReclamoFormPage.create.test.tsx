@@ -38,6 +38,8 @@ describe("Formulario de alta de Reclamo", () => {
     expect(screen.getByRole("heading", { name: "Nuevo reclamo", level: 1 })).toBeVisible();
     expect(screen.getByRole("textbox", { name: "Título" })).toHaveValue("");
     expect(screen.getByRole("textbox", { name: "Descripción" })).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "Estado" })).toHaveValue("");
+    expect(screen.getByRole("combobox", { name: "Tipo de reclamo" })).toHaveValue("");
     expect(screen.getByRole("spinbutton", { name: "Unidad funcional" })).toHaveDisplayValue("");
     expect(httpMock).not.toHaveBeenCalled();
   });
@@ -55,7 +57,7 @@ describe("Formulario de alta de Reclamo", () => {
     expect(window.location.pathname).toBe("/reclamos/nuevo");
   });
 
-  it("crea un reclamo mediante POST y muestra la confirmación", async () => {
+  it("conserva el borrador con una respuesta inválida y confirma el alta al reintentar", async () => {
     const user = userEvent.setup();
 
     const reclamoCreado = {
@@ -68,12 +70,9 @@ describe("Formulario de alta de Reclamo", () => {
       tipo_reclamo: "Mantenimiento",
     };
 
-    httpMock.mockResolvedValueOnce(
-      Response.json({
-        success: true,
-        data: reclamoCreado,
-      })
-    );
+    httpMock
+      .mockResolvedValueOnce(Response.json({ success: true, data: {} }, { status: 201 }))
+      .mockResolvedValueOnce(Response.json({ success: true, data: reclamoCreado }, { status: 201 }));
 
     abrirAlta();
 
@@ -89,13 +88,20 @@ describe("Formulario de alta de Reclamo", () => {
     );
     await user.type(screen.getByRole("spinbutton", { name: "Unidad funcional" }), "4");
 
-    await user.click(screen.getByRole("button", { name: "Crear reclamo" }));
+    const crear = screen.getByRole("button", { name: "Crear reclamo" });
+    await user.click(crear);
+    expect(await screen.findByRole("alert")).toHaveTextContent(/respuesta inválida/i);
+    expect(screen.queryByText("El reclamo se creó correctamente.")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Título" })).toHaveValue(reclamoCreado.titulo);
+
+    await user.click(crear);
 
     expect(
       await screen.findByText("El reclamo se creó correctamente.")
     ).toBeVisible();
 
-    expect(httpMock).toHaveBeenCalledTimes(1);
+    expect(httpMock).toHaveBeenCalledTimes(2);
+    expect(httpMock.mock.calls[1][1]?.body).toBe(httpMock.mock.calls[0][1]?.body);
 
     const [url, opciones] = httpMock.mock.calls[0];
 

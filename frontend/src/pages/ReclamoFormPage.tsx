@@ -3,21 +3,16 @@ import { Link, useLocation, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
 import { ApiError, getErrorMessage } from "../services/http-client.service";
 import { obtenerReclamo, crearReclamo, actualizarReclamo } from "../services/reclamos-api.service";
-import type { EstadoReclamo, Reclamo, TipoReclamo } from "../types/reclamo.types";
+import {
+  estadosReclamo,
+  tiposReclamo,
+  type EstadoReclamo,
+  type Reclamo,
+  type TipoReclamo,
+} from "../types/reclamo.types";
 
 const linkClassName =
   "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
-
-const ESTADOS_RECLAMO: EstadoReclamo[] = [
-  "Abierto",
-  "En Licitacion",
-  "Adjudicado",
-  "En Tramite Admin",
-  "Resuelto",
-  "Cancelado",
-];
-
-const TIPOS_RECLAMO: TipoReclamo[] = ["Mantenimiento", "Convivencia"];
 
 type EstadoValidacionBorrador =
   | { estado: "sin-validar" }
@@ -35,10 +30,10 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
   const [titulo, setTitulo] = useState(() => reclamo?.titulo ?? "");
   const [descripcion, setDescripcion] = useState(() => reclamo?.descripcion ?? "");
   const [estado, setEstado] = useState<EstadoReclamo | "">(
-    () => reclamo?.estado ?? "Abierto"
+    () => reclamo?.estado ?? ""
   );
   const [tipoReclamo, setTipoReclamo] = useState<TipoReclamo | "">(
-    () => reclamo?.tipo_reclamo ?? "Mantenimiento"
+    () => reclamo?.tipo_reclamo ?? ""
   );
   const [unidadFuncionalId, setUnidadFuncionalId] = useState(() =>
     reclamo ? String(reclamo.unidad_funcional_id) : ""
@@ -75,14 +70,14 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
       };
     }
 
-    if (!estado || !ESTADOS_RECLAMO.includes(estado)) {
+    if (!estado || !estadosReclamo.includes(estado)) {
       return {
         estado: "invalido",
         mensaje: "El borrador no es válido: seleccioná un estado. No se guardaron cambios.",
       };
     }
 
-    if (!tipoReclamo || !TIPOS_RECLAMO.includes(tipoReclamo)) {
+    if (!tipoReclamo || !tiposReclamo.includes(tipoReclamo)) {
       return {
         estado: "invalido",
         mensaje:
@@ -209,7 +204,7 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
           }}
         >
           <option value="">Seleccioná un estado</option>
-          {ESTADOS_RECLAMO.map((item) => (
+          {estadosReclamo.map((item) => (
             <option key={item} value={item}>
               {item}
             </option>
@@ -228,7 +223,7 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
           }}
         >
           <option value="">Seleccioná un tipo</option>
-          {TIPOS_RECLAMO.map((tipo) => (
+          {tiposReclamo.map((tipo) => (
             <option key={tipo} value={tipo}>
               {tipo}
             </option>
@@ -306,10 +301,6 @@ function EditarReclamoForm({ id, search }: { id: string; search: string }) {
     obtenerReclamo(numeroId, { signal: controller.signal })
       .then((reclamo) => {
         if (controller.signal.aborted) return;
-        if (!reclamo || typeof reclamo !== "object" || reclamo.id !== numeroId){
-            setDetalle({ estado: "error"});
-            return;
-        }
         setDetalle({ estado: "listo", reclamo});
       })
       .catch((error: unknown) => {

@@ -35,10 +35,6 @@ export default function ReclamoDetailPage() {
     obtenerReclamo(numeroId, { signal: controller.signal })
       .then((reclamo) => {
         if (controller.signal.aborted) return;
-        if (!reclamo || typeof reclamo !== "object" || reclamo.id !== numeroId){
-            setDetalle({id, estado: "error"});
-            return
-        }
         setDetalle({ id, estado: "listo", reclamo });
       })
       .catch((error: unknown) => {

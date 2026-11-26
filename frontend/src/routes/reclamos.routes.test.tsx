@@ -69,7 +69,7 @@ describe("Rutas y navegación de Reclamos", () => {
         success: true,
         data: {
           data: reclamosMock,
-          meta: { page: 2, limit: 2, total: 2, totalPages: 1 },
+          meta: { page: 2, limit: 2, total: 4, totalPages: 2 },
         },
       });
     });

@@ -3,12 +3,14 @@ import { Link, useLocation, useSearchParams } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
 import ReclamosPagination from "../components/reclamos/ReclamosPagination";
 import { listarReclamos, eliminarReclamo } from "../services/reclamos-api.service";
-import type {
-  EstadoReclamo,
-  Reclamo,
-  ReclamosPaginados,
-  ReclamosQuery,
-  TipoReclamo,
+import {
+  estadosReclamo,
+  tiposReclamo,
+  type EstadoReclamo,
+  type Reclamo,
+  type ReclamosPaginados,
+  type ReclamosQuery,
+  type TipoReclamo,
 } from "../types/reclamo.types";
 import { getErrorMessage } from "../services/http-client.service";
 
@@ -18,17 +20,6 @@ type EstadoListado =
   | { estado: "listo"; resultado: ReclamosPaginados }
   | { estado: "error" };
 
-const ESTADOS_VALIDOS: EstadoReclamo[] = [
-  "Abierto",
-  "En Licitacion",
-  "Adjudicado",
-  "En Tramite Admin",
-  "Resuelto",
-  "Cancelado",
-];
-
-const TIPOS_VALIDOS: TipoReclamo[] = ["Mantenimiento", "Convivencia"];
-
 const linkClassName =
   "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 const inputClassName =
@@ -36,15 +27,18 @@ const inputClassName =
 const primaryButtonClassName =
   "cursor-pointer rounded-md border border-solid border-civitas-accent bg-civitas-accent px-3.5 py-2.5 text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
+function esEnteroPositivo(valor: string) {
+  return /^\d+$/.test(valor) && Number.isSafeInteger(Number(valor)) && Number(valor) > 0;
+}
+
 function leerEntero(params: URLSearchParams, nombre: string, valorPredeterminado?: number) {
   const valor = params.get(nombre);
   if (valor === null) return valorPredeterminado;
 
-  const numero = Number(valor);
-  if (!/^\d+$/.test(valor) || !Number.isSafeInteger(numero) || numero <= 0) {
+  if (!esEnteroPositivo(valor)) {
     throw new Error(`El parámetro ${nombre} debe ser un entero seguro positivo`);
   }
-  return numero;
+  return Number(valor);
 }
 
 function leerConsulta(search: string): ReclamosQuery {
@@ -53,11 +47,11 @@ function leerConsulta(search: string): ReclamosQuery {
   const estado = params.get("estado") ?? undefined;
   const tipo = params.get("tipo_reclamo") ?? undefined;
 
-  if (estado && !ESTADOS_VALIDOS.includes(estado as EstadoReclamo)) {
+  if (estado && !estadosReclamo.some((opcion) => opcion === estado)) {
     throw new Error("Estado inválido");
   }
 
-  if (tipo && !TIPOS_VALIDOS.includes(tipo as TipoReclamo)) {
+  if (tipo && !tiposReclamo.some((opcion) => opcion === tipo)) {
     throw new Error("Tipo de reclamo inválido");
   }
 
@@ -163,7 +157,8 @@ export default function ReclamosPage() {
     });
 
     params.set("page", "1");
-    params.set("limit", searchParams.get("limit") ?? "10");
+    const limite = searchParams.get("limit");
+    params.set("limit", limite !== null && esEnteroPositivo(limite) ? limite : "10");
 
     setTitulo(tituloLimpio);
     setEstado(nuevosFiltros.estado);
@@ -199,6 +194,7 @@ export default function ReclamosPage() {
   };
 
   const manejarEliminar = async (reclamo: Reclamo) => {
+    if (eliminandoId !== null) return;
     const confirmar = window.confirm(
       `¿Estás seguro de que querés eliminar el reclamo "${reclamo.titulo}"?`
     );
@@ -373,7 +369,8 @@ export default function ReclamosPage() {
         <button
           type="button"
           onClick={() => manejarEliminar(reclamo)}
-          disabled={eliminandoId === reclamo.id}
+          aria-label={`Eliminar reclamo ${reclamo.titulo}`}
+          disabled={eliminandoId !== null}
           className="cursor-pointer rounded-md border border-solid border-red-600 px-3 py-2 text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {eliminandoId === reclamo.id ? "Eliminando..." : "Eliminar"}

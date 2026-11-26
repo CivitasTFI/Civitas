@@ -41,6 +41,7 @@ describe("Listado de Reclamos", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
   });
@@ -159,6 +160,71 @@ describe("Listado de Reclamos", () => {
     expect(httpMock).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
     expect(screen.queryByText(/cargando reclamos/i)).not.toBeInTheDocument();
+  });
+
+  it("permite reintentar si la API devuelve una página incompleta", async () => {
+    httpMock.mockResolvedValueOnce(Response.json({ success: true, data: {} }));
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/no se pudieron cargar/i);
+    await user.click(screen.getByRole("button", { name: "Reintentar" }));
+    expect(await screen.findByRole("table", { name: "Reclamos" })).toBeVisible();
+  });
+
+  it("restablece el límite de paginación al limpiar una URL inválida", async () => {
+    window.history.replaceState(null, "", "/reclamos?limit=0");
+    const user = userEvent.setup();
+    render(<App />);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/no se pudieron cargar/i);
+    expect(httpMock).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Limpiar filtros" }));
+
+    expect(await screen.findByRole("table", { name: "Reclamos" })).toBeVisible();
+    expect(new URLSearchParams(window.location.search).get("limit")).toBe("10");
+  });
+
+  it("mantiene el reclamo cuando se cancela la baja", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(false);
+    const user = userEvent.setup();
+    render(<App />);
+
+    const eliminar = await screen.findByRole("button", { name: "Eliminar reclamo Filtración en techo" });
+    await user.click(eliminar);
+
+    expect(window.confirm).toHaveBeenCalledWith(expect.stringContaining("Filtración en techo"));
+    expect(httpMock).toHaveBeenCalledTimes(1);
+    expect(eliminar).toBeVisible();
+  });
+
+  it("informa un error de baja y actualiza el listado cuando el reintento funciona", async () => {
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    const user = userEvent.setup();
+    render(<App />);
+
+    const eliminar = await screen.findByRole("button", { name: "Eliminar reclamo Filtración en techo" });
+    httpMock
+      .mockResolvedValueOnce(Response.json({
+        success: false,
+        error: { code: "INTERNAL_SERVER_ERROR", message: "Error al eliminar" },
+      }, { status: 500 }))
+      .mockResolvedValueOnce(Response.json({ success: true, data: pagina.data[0] }))
+      .mockResolvedValueOnce(Response.json({
+        success: true,
+        data: { data: [pagina.data[1]], meta: { ...pagina.meta, total: 1 } },
+      }));
+
+    await user.click(eliminar);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Error al eliminar");
+    expect(eliminar).toBeEnabled();
+
+    await user.click(eliminar);
+    const table = await screen.findByRole("table", { name: "Reclamos" });
+    expect(within(table).queryByRole("link", { name: "Filtración en techo" })).not.toBeInTheDocument();
+    expect(within(table).getByRole("link", { name: "Ruidos molestos" })).toBeVisible();
+    expect(httpMock.mock.calls.slice(1).map(([, opciones]) => opciones?.method))
+      .toEqual(["DELETE", "DELETE", "GET"]);
   });
 
   it("permite abrir el detalle de un reclamo conservando la consulta del listado", async () => {
