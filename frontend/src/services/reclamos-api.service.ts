@@ -20,12 +20,6 @@ export function actualizarReclamo(id:number, cambios: ActualizarReclamo, opcione
   return solicitar<Reclamo>(() => httpClient.patch(`/reclamos/${id}`, cambios, opciones),);
 }
 
-export function reemplazarReclamo(id: number, datos: DatosReclamo, opciones: OpcionesPeticion = {},): Promise<Reclamo> {
-  return solicitar<Reclamo>(() =>
-    httpClient.put(`/reclamos/${id}`, datos, opciones)
-  );
-}
-
 export function eliminarReclamo(id: number, opciones: OpcionesPeticion = {},): Promise<Reclamo> {
   return solicitar<Reclamo>(() =>
     httpClient.delete(`/reclamos/${id}`, opciones)

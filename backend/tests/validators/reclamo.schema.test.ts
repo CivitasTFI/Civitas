@@ -2,7 +2,6 @@
 import { describe, expect, it } from "vitest";
 import {
   crearReclamoSchema,
-  reemplazarReclamoSchema,
   actualizarReclamoSchema,
 } from "../../src/validators/reclamo.schema";
 
@@ -43,16 +42,6 @@ describe("Reclamo schemas", () => {
         ...reclamoValido,
         id: 10,
       }).success
-    ).toBe(false);
-  });
-
-  it("acepta un reemplazo completo", () => {
-    expect(reemplazarReclamoSchema.safeParse(reclamoValido).success).toBe(true);
-  });
-
-  it("rechaza un reemplazo incompleto", () => {
-    expect(
-      reemplazarReclamoSchema.safeParse({ titulo: "Nuevo título" }).success
     ).toBe(false);
   });
 

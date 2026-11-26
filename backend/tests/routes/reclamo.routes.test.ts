@@ -216,20 +216,21 @@ describe("POST /api/reclamos", () => {
     });
 });
 
-describe("PUT /api/reclamos/:id", () => {
+describe("PATCH /api/reclamos/:id", () => {
     beforeEach(() => reclamoRepository.reset());
 
-    it("actualiza un reclamo existente con todos los campos", async () => {
+    it("acepta todos los campos editables en una actualización", async () => {
         const cambios = {
             titulo: "Ascensor arreglado",
             descripcion: "El ascensor ya funciona correctamente",
             estado: "Resuelto",
             unidad_funcional_id: 1,
-            tipo_reclamo: "Mantenimiento"
+            tipo_reclamo: "Mantenimiento",
+            presupuesto_id: 2,
         };
 
         const response = await request(app)
-            .put("/api/reclamos/1")
+            .patch("/api/reclamos/1")
             .send(cambios)
             .expect(200);
 
@@ -237,54 +238,6 @@ describe("PUT /api/reclamos/:id", () => {
         expect(response.body.data).toMatchObject(cambios);
         expect(response.body.data.id).toBe(1);
     });
-
-    it("rechaza un PUT con datos incompletos", async () => {
-        const response = await request(app)
-            .put("/api/reclamos/1")
-            .send({
-                titulo: "Nuevo título"
-            })
-            .expect(400);
-
-        expect(response.body.success).toBe(false);
-    });
-
-    it("devuelve 404 si el reclamo no existe", async () => {
-        const response = await request(app)
-            .put("/api/reclamos/999")
-            .send({
-                titulo: "Prueba",
-                descripcion: "Descripción de prueba",
-                estado: "Abierto",
-                unidad_funcional_id: 1,
-                tipo_reclamo: "Mantenimiento"
-            })
-            .expect(404);
-
-        expect(response.body).toEqual({
-            success: false,
-            error: {
-                code: "NOT_FOUND",
-                message: "Reclamo no encontrado"
-            }
-        });
-    });
-
-    it.each(["abc", "0", "-1"])(
-        "rechaza IDs inválidos: %s",
-        async (id) => {
-            await request(app)
-                .put(`/api/reclamos/${id}`)
-                .send({
-                    titulo: "Prueba"
-                })
-                .expect(400);
-        }
-    );
-})
-
-describe("PATCH /api/reclamos/:id", () => {
-    beforeEach(() => reclamoRepository.reset());
 
     it("actualiza parcialmente un reclamo existente", async () => {
         const cambios = {
@@ -395,6 +348,23 @@ describe("PATCH /api/reclamos/:id", () => {
                 .expect(400);
         }
     );
+});
+
+describe("Métodos de edición de Reclamos", () => {
+    it("devuelve 404 ante un intento de reemplazo con PUT", async () => {
+        const response = await request(app)
+            .put("/api/reclamos/1")
+            .send({
+                titulo: "Nuevo título",
+                descripcion: "Nueva descripción",
+                estado: "Abierto",
+                unidad_funcional_id: 1,
+                tipo_reclamo: "Mantenimiento",
+            })
+            .expect(404);
+
+        expect(response.body.error.code).toBe("NOT_FOUND");
+    });
 });
 
 describe("DELETE /api/reclamos/:id", () => {

@@ -1,4 +1,4 @@
-import { object, z } from "zod";
+import { z } from "zod";
 
 const estadosValidos = [
         'Abierto', 'En Licitacion', 'Adjudicado', 
@@ -30,9 +30,6 @@ const camposReclamoSchema = {
 //POST
 export const crearReclamoSchema = z.object(camposReclamoSchema).strict();
 
-//PUT
-export const reemplazarReclamoSchema = crearReclamoSchema;
-
 //PATCH
 export const actualizarReclamoSchema = crearReclamoSchema.partial()
     .refine((datos) => Object.values(datos).some((valor) => valor !== undefined),
@@ -43,6 +40,5 @@ export const actualizarReclamoSchema = crearReclamoSchema.partial()
     
 
 export type CrearReclamoInput = z.infer<typeof crearReclamoSchema>;
-export type reemplazarReclamoSchema = z.infer<typeof reemplazarReclamoSchema>;
 export type ActualizarReclamoInput = z.infer<typeof actualizarReclamoSchema>;
 
