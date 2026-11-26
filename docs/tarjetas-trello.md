@@ -654,6 +654,7 @@ La tarjeta también incluye conectar los formularios creados en S2 a los endpoin
 - El endpoint `PATCH /api/reclamos/:id` valida que el cuerpo incluya al menos un campo editable, conserva los campos omitidos, actualiza en el repositorio mock y responde `200 OK`.
 - Omitir `presupuesto_id` en `PATCH` conserva la asignación anterior. Enviar `null` la quita y enviar un ID positivo la cambia.
 - El endpoint `DELETE /api/reclamos/:id` da de baja en el repositorio mock y responde `200 OK`.
+- El listado permite confirmar o cancelar una baja. Si falla, informa el error y permite reintentar. Si se confirma en la API, actualiza los resultados.
 - Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
 - Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
 - Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.

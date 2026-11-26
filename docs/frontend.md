@@ -51,10 +51,13 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/components/common/Brand.tsx` | Muestra la marca provisional del header. |
 | `src/components/common/ListLayout.tsx` | Presenta tablas con columnas, registros y acciones configurables. |
 | `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
-| `src/pages/` | Contiene inicio, perfil, autenticación simulada, Unidades, pantallas temporales y página de ruta inexistente. |
+| `src/pages/` | Contiene inicio, perfil, autenticación simulada, Unidades, Reclamos, pantallas temporales y página de ruta inexistente. |
 | `src/pages/UnidadesPage.tsx` | Gestiona la consulta del listado, los filtros, la URL y los estados de carga, vacío y error. |
 | `src/pages/UnidadDetailPage.tsx` | Consulta una unidad por ID y permite volver al listado o abrir edición. |
 | `src/pages/UnidadFormPage.tsx` | Comparte los campos, validaciones y guardado de alta y edición; precarga la edición desde la API. |
+| `src/pages/ReclamosPage.tsx` | Muestra el listado paginado, los filtros y la acción de baja con confirmación. |
+| `src/pages/ReclamoDetailPage.tsx` | Consulta un reclamo por ID y permite abrir su edición. |
+| `src/pages/ReclamoFormPage.tsx` | Inicia el alta con campos vacíos y precarga la edición. Confirma el guardado cuando la API devuelve un reclamo válido. |
 | `src/components/unidades/UnidadesPagination.tsx` | Muestra el rango de registros, la página y los controles de paginación. |
 | `src/services/http-client.service.ts` | Configura `httpClient` con Axios y centraliza la lectura de respuestas y los errores mediante `solicitar` y `ApiError`. |
 | `src/services/unidades-api.service.ts` | Exporta las funciones de consulta, alta, reemplazo, edición parcial y baja de Unidades. |
@@ -84,6 +87,8 @@ Cada servicio define las rutas y los datos de su entidad y exporta funciones en 
 Las validaciones específicas de una respuesta, como comprobar el ID devuelto al guardar una unidad, permanecen en el servicio de esa entidad. Las reglas de negocio se ejecutan en el backend. Profesionales ofrece consultas GET. Los tipos JSON se definen en `src/types/`. La `fecha_creacion` de un reclamo, por ejemplo, llega como texto ISO.
 
 Las pantallas de Unidades y Reclamos usan sus respectivos servicios. El formulario de Reclamos usa `POST` para el alta y `PATCH` para la edición. Los campos omitidos al editar conservan su valor, incluido el presupuesto. El contrato de la edición está en la guía del backend. [Edición parcial de Reclamos](backend.md#edición-parcial-de-reclamos)
+
+El cliente HTTP de Reclamos comprueba los registros y los datos de paginación antes de mostrarlos. Si abrís `/reclamos?limit=0`, usá **Limpiar filtros** para volver a la página 1 con 10 registros por página.
 
 ## Estilos con Tailwind CSS
 

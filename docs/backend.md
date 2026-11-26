@@ -178,7 +178,7 @@ El router de la entidad está registrado en `src/routes/index.ts` bajo `/unidade
 
 `crearApp()` construye una aplicación Express con su propio router principal, mientras que las dependencias de Unidades Funcionales se crean una sola vez en el módulo de rutas. Por eso, las peticiones comparten el estado del repositorio singleton aunque se creen varias aplicaciones dentro del mismo proceso. El servidor mantiene ese estado durante su ejecución.
 
-Los fixtures se usan para inicializar el estado. `save`, `update` y `delete` modifican únicamente el array del repositorio: no reescriben los JSON de `src/mocks/` ni los de `dist/mocks/`, y no usan PostgreSQL, Prisma ni migraciones. Las consultas de consorcios y vínculos también se resuelven desde fixtures.
+Los fixtures se usan para inicializar el estado. `save`, `update` y `delete` modifican únicamente el array del repositorio: no reescriben los JSON de `src/mocks/` ni los de `dist/mocks/`, y no usan PostgreSQL, Prisma ni migraciones. Las consultas de consorcios y vínculos con residentes leen los fixtures. Los vínculos con reclamos se consultan en el repositorio en memoria.
 
 Al actualizar una unidad, el repositorio aplica los campos recibidos sobre el registro vigente y conserva su ID.
 
