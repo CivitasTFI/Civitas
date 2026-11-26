@@ -1,7 +1,12 @@
 import type { Paginated } from "./api.types";
 
-export type EstadoReclamo = "Abierto" | "En Licitacion" | "Adjudicado" | "En Tramite Admin" | "Resuelto" | "Cancelado";
-export type TipoReclamo = "Mantenimiento" | "Convivencia";
+export const estadosReclamo = [
+  "Abierto", "En Licitacion", "Adjudicado", "En Tramite Admin", "Resuelto", "Cancelado",
+] as const;
+export const tiposReclamo = ["Mantenimiento", "Convivencia"] as const;
+
+export type EstadoReclamo = (typeof estadosReclamo)[number];
+export type TipoReclamo = (typeof tiposReclamo)[number];
 
 /** Representación JSON de la API; las fechas llegan como textos ISO. */
 export interface Reclamo {
@@ -29,3 +34,8 @@ export interface ReclamosQuery {
 }
 
 export type ReclamosPaginados = Paginated<Reclamo>;
+
+export type DatosReclamo = Omit<Reclamo, "id" | "fecha_creacion">
+
+//PATCH
+export type ActualizarReclamo = Partial<DatosReclamo>;

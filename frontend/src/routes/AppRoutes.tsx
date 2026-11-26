@@ -9,6 +9,9 @@ import UnidadDetailPage from "../pages/UnidadDetailPage";
 import UnidadFormPage from "../pages/UnidadFormPage";
 import UnidadesPage from "../pages/UnidadesPage";
 import RegisterPage from "../pages/RegisterPage";
+import ReclamosPage from "../pages/ReclamosPage";
+import ReclamoFormPage from "../pages/ReclamoFormPage";
+import ReclamoDetailPage from "../pages/ReclamoDetailPage";
 
 export default function AppRoutes() {
   const location = useLocation();
@@ -40,7 +43,10 @@ export default function AppRoutes() {
         path="/profesionales"
         element={<PlaceholderPage title="Profesionales" />}
       />
-      <Route path="/reclamos" element={<PlaceholderPage title="Reclamos" />} />
+      <Route path="/reclamos" element={<ReclamosPage />} />
+      <Route path="/reclamos/nuevo" element={<ReclamoFormPage />} />
+      <Route path="/reclamos/:id" element={<ReclamoDetailPage />} />
+      <Route path="/reclamos/:id/editar" element={<ReclamoFormPage />} />
       <Route path="/perfil" element={<ProfilePage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

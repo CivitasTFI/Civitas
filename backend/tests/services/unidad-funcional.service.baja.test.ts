@@ -6,6 +6,7 @@ import type {
   VinculosUnidadFuncional,
 } from "../../src/repositories/unidad-funcional-referencias.repository";
 import type { UnidadFuncionalRepository } from "../../src/repositories/unidad-funcional.repository";
+import { MockReclamoRepository } from "../../src/repositories/mock-reclamo.repository";
 import { MockUnidadFuncionalReferenciasRepository } from "../../src/repositories/mock-unidad-funcional-referencias.repository";
 import { MockUnidadFuncionalRepository } from "../../src/repositories/mock-unidad-funcional.repository";
 import { UnidadFuncionalService } from "../../src/services/unidad-funcional.service";
@@ -132,7 +133,7 @@ describe("UnidadFuncionalService: baja", () => {
 
   it("elimina una unidad recién creada sin vínculos usando los repositorios mock y conserva la secuencia", async () => {
     const repository = new MockUnidadFuncionalRepository();
-    const referencias = new MockUnidadFuncionalReferenciasRepository();
+    const referencias = new MockUnidadFuncionalReferenciasRepository(new MockReclamoRepository());
     const service = new UnidadFuncionalService(repository, referencias);
     const creada = await service.crear({ piso_dpto: "PB D", consorcio_id: 2 });
 
@@ -154,7 +155,7 @@ describe("UnidadFuncionalService: baja", () => {
     { id: 3, vinculos: { residentes: true, reclamos: false } },
   ])("bloquea la baja de la unidad $id del fixture y conserva todos los registros", async ({ id, vinculos }) => {
     const repository = new MockUnidadFuncionalRepository();
-    const referencias = new MockUnidadFuncionalReferenciasRepository();
+    const referencias = new MockUnidadFuncionalReferenciasRepository(new MockReclamoRepository());
     const service = new UnidadFuncionalService(repository, referencias);
     const antes = structuredClone(await repository.findAll());
 

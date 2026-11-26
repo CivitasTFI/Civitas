@@ -632,7 +632,9 @@ La tarjeta también incluye conectar los formularios creados en S2 a los endpoin
 ### 🎫 CRUD Reclamos
 
 **Descripción:**
-Implementar los esquemas de validación Zod (`src/validators/reclamo.schema.ts`), los métodos de persistencia en memoria en `MockReclamoRepository`, la lógica en `ReclamoService` y los endpoints `POST`, `PUT/PATCH` y `DELETE` en `ReclamoController` según la Guía de Arquitectura (`docs/arquitectura-backend.md`).
+Implementar los esquemas de validación Zod (`src/validators/reclamo.schema.ts`), los métodos de persistencia en memoria en `MockReclamoRepository`, la lógica en `ReclamoService` y los endpoints `POST`, `PATCH` y `DELETE` en `ReclamoController` según la Guía de Arquitectura (`docs/arquitectura-backend.md`).
+
+La edición de Reclamos usa únicamente `PATCH`. El formulario puede enviar uno o todos los campos editables con el mismo endpoint, por lo que el alcance prescinde del reemplazo completo mediante `PUT`.
 
 La tarjeta también incluye conectar los formularios creados en S2 a los endpoints de alta y edición, con validación del borrador y feedback de la respuesta de la API.
 
@@ -649,8 +651,10 @@ La tarjeta también incluye conectar los formularios creados en S2 a los endpoin
 - `MockReclamoRepository` implementa los métodos de persistencia en memoria (`save`, `update`, `delete`).
 - `ReclamoService` implementa las reglas de negocio para alta, edición y baja.
 - El endpoint `POST /api/reclamos` valida el body, crea el objeto en el repositorio mock y responde `201 Created`.
-- El endpoint `PUT/PATCH /api/reclamos/:id` valida el body, actualiza en el repositorio mock y responde `200 OK`.
+- El endpoint `PATCH /api/reclamos/:id` valida que el cuerpo incluya al menos un campo editable, conserva los campos omitidos, actualiza en el repositorio mock y responde `200 OK`.
+- Omitir `presupuesto_id` en `PATCH` conserva la asignación anterior. Enviar `null` la quita y enviar un ID positivo la cambia.
 - El endpoint `DELETE /api/reclamos/:id` da de baja en el repositorio mock y responde `200 OK`.
+- El listado permite confirmar o cancelar una baja. Si falla, informa el error y permite reintentar. Si se confirma en la API, actualiza los resultados.
 - Los formularios de S2 envían el alta y la edición a los endpoints correspondientes después de validar los campos; la acción de guardar y sus mensajes reflejan la respuesta real del backend mock.
 - Ante un error de validación o de red se informa el problema y se conserva el borrador para corregirlo o reintentar. El éxito se confirma únicamente después de una respuesta exitosa de la API.
 - Después de un alta o edición exitosa, las consultas posteriores de listado o detalle reflejan los cambios guardados en memoria.
