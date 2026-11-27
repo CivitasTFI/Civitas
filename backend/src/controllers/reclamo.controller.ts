@@ -8,6 +8,33 @@ export class ReclamosController {
     
     constructor(private service: ReclamoService){}
 
+    crear = async(req: Request, res: Response, next:NextFunction): Promise<void> => {
+      try{
+        const resultado = await this.service.crear(req.body);
+        res.status(201).json(successResponse(resultado));
+      }catch(error){
+        next(error);
+      }
+    }
+
+    actualizar = async(req:Request, res:Response, next:NextFunction): Promise<void> => {
+      try{
+        const resultado = await this.service.actualizar(this.leerId(req.params.id), req.body);
+        res.status(200).json(successResponse(resultado));
+      }catch(error){
+        next(error);
+      }
+    }
+
+    eliminar = async(req:Request, res:Response, next:NextFunction): Promise<void> => {
+      try{
+        const resultado = await this.service.eliminar(this.leerId(req.params.id))
+        res.status(200).json(successResponse(resultado));
+      }catch(error){
+        next(error);
+      }
+    }
+
     listar = async( req: Request, res: Response, next: NextFunction): Promise<void> => {
         try {
             const query = req.query;

@@ -12,6 +12,9 @@ import ProfesionalDetailPage from "../pages/ProfesionalDetailPage";
 import ProfesionalFormPage from "../pages/ProfesionalFormPage";
 import ProfesionalesPage from "../pages/ProfesionalesPage";
 import RegisterPage from "../pages/RegisterPage";
+import ReclamosPage from "../pages/ReclamosPage";
+import ReclamoFormPage from "../pages/ReclamoFormPage";
+import ReclamoDetailPage from "../pages/ReclamoDetailPage";
 
 export default function AppRoutes() {
   const location = useLocation();
@@ -43,7 +46,11 @@ export default function AppRoutes() {
       <Route path="/profesionales/nueva" element={<ProfesionalFormPage />} />
       <Route path="/profesionales/:id" element={<ProfesionalDetailPage />} />
       <Route path="/profesionales/:id/editar" element={<ProfesionalFormPage />} />
-      <Route path="/reclamos" element={<PlaceholderPage title="Reclamos" />} />
+      <Route path="/reclamos" element={<ReclamosPage />} />
+      <Route path="/reclamos/nuevo" element={<ReclamoFormPage />} />
+      <Route path="/reclamos/:id" element={<ReclamoDetailPage />} />
+      <Route path="/reclamos/:id/editar" element={<ReclamoFormPage />} />
+
       <Route path="/perfil" element={<ProfilePage />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

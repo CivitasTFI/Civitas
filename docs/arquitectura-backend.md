@@ -88,7 +88,7 @@ Petición del Frontend (JSON)
 
 ## 3. El viaje de una petición: Flujo completo paso a paso
 
-El siguiente flujo ilustra la creación de un consorcio en memoria. Actualmente la API implementa el CRUD de [Consorcios](backend.md#contrato-de-consorcios), [Unidades Funcionales](backend.md#contrato-de-unidades-funcionales) y [Residentes](residentes-docs.md), además de las consultas de Profesionales y [Reclamos](backend.md#contrato-de-reclamos).
+El siguiente flujo ilustra la creación de un consorcio en memoria. Actualmente la API implementa el CRUD de [Consorcios](backend.md#contrato-de-consorcios), [Unidades Funcionales](backend.md#contrato-de-unidades-funcionales), [Residentes](residentes-docs.md) y [Reclamos](backend.md#contrato-de-reclamos). También ofrece consultas de Profesionales.
 
 El formulario enviaría `POST http://localhost:3000/api/consorcios` con:
 

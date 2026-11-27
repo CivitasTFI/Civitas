@@ -8,7 +8,9 @@ La estructura global incluye header, footer, menú de navegación y contenido pr
 
 Unidades Funcionales incluye listado, búsqueda, filtro por consorcio, paginación, detalle y formularios de alta y edición conectados a la API mock. Los formularios validan y guardan los datos; los cambios se mantienen en memoria hasta reiniciar el backend.
 
-La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios, residentes y reclamos mantienen pantallas temporales. Unidades y Profesionales reutilizan `ListLayout` y `FormLayout`.
+Reclamos incluye listado, búsqueda, filtros, paginación, detalle y formularios de alta y edición. Unidades, Reclamos y Profesionales reutilizan `ListLayout` y `FormLayout`.
+
+La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios y residentes mantienen pantallas temporales.
 
 Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La interfaz funciona sin sesión.
 
@@ -49,17 +51,20 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/components/common/Brand.tsx` | Muestra la marca provisional del header. |
 | `src/components/common/ListLayout.tsx` | Presenta tablas con columnas, registros y acciones configurables. |
 | `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
-| `src/pages/` | Contiene inicio, perfil, autenticación simulada, Unidades, pantallas temporales y página de ruta inexistente. |
+| `src/pages/` | Contiene inicio, perfil, autenticación simulada, Unidades, Reclamos, pantallas temporales y página de ruta inexistente. |
 | `src/pages/UnidadesPage.tsx` | Gestiona la consulta del listado, los filtros, la URL y los estados de carga, vacío y error. |
 | `src/pages/UnidadDetailPage.tsx` | Consulta una unidad por ID y permite volver al listado o abrir edición. |
 | `src/pages/UnidadFormPage.tsx` | Comparte los campos, validaciones y guardado de alta y edición; precarga la edición desde la API. |
+| `src/pages/ReclamosPage.tsx` | Muestra el listado paginado, los filtros y la acción de baja con confirmación. |
+| `src/pages/ReclamoDetailPage.tsx` | Consulta un reclamo por ID y permite abrir su edición. |
+| `src/pages/ReclamoFormPage.tsx` | Inicia el alta con campos vacíos y precarga la edición. Confirma el guardado cuando la API devuelve un reclamo válido. |
 | `src/components/unidades/UnidadesPagination.tsx` | Muestra el rango de registros, la página y los controles de paginación. |
 | `src/services/http-client.service.ts` | Configura `httpClient` con Axios y centraliza la lectura de respuestas y los errores mediante `solicitar` y `ApiError`. |
 | `src/services/unidades-api.service.ts` | Exporta las funciones de consulta, alta, reemplazo, edición parcial y baja de Unidades. |
 | `src/services/consorcios-api.service.ts` | Exporta las funciones de consulta y CRUD de Consorcios. |
 | `src/services/residentes-api.service.ts` | Exporta las funciones de consulta, alta, edición y baja de Residentes. |
 | `src/services/profesionales-api.service.ts` | Exporta las consultas de listado y detalle de Profesionales. |
-| `src/services/reclamos-api.service.ts` | Exporta las consultas de listado y detalle de Reclamos. |
+| `src/services/reclamos-api.service.ts` | Exporta las consultas, el alta, la edición con PATCH y la baja de Reclamos. |
 | `src/services/health-api.service.ts` | Consulta el estado de la API. |
 | `src/config/api.config.ts` | Define `/api` como base de las peticiones. |
 | `src/types/unidad-funcional.types.ts` | Define la unidad, la consulta del listado y el resultado paginado. |
@@ -79,9 +84,11 @@ Los componentes definen sus estilos mediante clases de Tailwind en `className`. 
 
 Cada servicio define las rutas y los datos de su entidad y exporta funciones en camelCase, como `listarConsorcios`, `crearUnidad` u `obtenerResidente`. Todas usan la misma instancia `httpClient` y el helper `solicitar`, que retira el envoltorio `success`/`data`, conserva los errores HTTP y sus detalles y propaga las cancelaciones. Las opciones de cada función permiten pasar una señal de `AbortController`.
 
-Las validaciones específicas de una respuesta, como comprobar el ID devuelto al guardar una unidad, permanecen en el servicio de esa entidad. Las reglas de negocio se ejecutan en el backend. Profesionales y Reclamos ofrecen consultas GET porque son las operaciones que sus routers exponen actualmente. Los tipos JSON se definen en `src/types/`; por ejemplo, `fecha_creacion` de un reclamo es un texto ISO en el frontend.
+Las validaciones específicas de una respuesta, como comprobar el ID devuelto al guardar una unidad, permanecen en el servicio de esa entidad. Las reglas de negocio se ejecutan en el backend. Profesionales ofrece consultas GET. Los tipos JSON se definen en `src/types/`. La `fecha_creacion` de un reclamo, por ejemplo, llega como texto ISO.
 
-Las pantallas de Unidades usan su servicio. Los clientes de las demás entidades están disponibles para sus interfaces, según la tabla de rutas.
+Las pantallas de Unidades y Reclamos usan sus respectivos servicios. El formulario de Reclamos usa `POST` para el alta y `PATCH` para la edición. Los campos omitidos al editar conservan su valor, incluido el presupuesto. El contrato de la edición está en la guía del backend. [Edición parcial de Reclamos](backend.md#edición-parcial-de-reclamos)
+
+El cliente HTTP de Reclamos comprueba los registros y los datos de paginación antes de mostrarlos. Si abrís `/reclamos?limit=0`, usá **Limpiar filtros** para volver a la página 1 con 10 registros por página.
 
 ## Estilos con Tailwind CSS
 

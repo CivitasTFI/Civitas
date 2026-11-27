@@ -75,7 +75,7 @@ export class MockReclamoRepository implements ReclamosRepository {
             titulo: data.titulo,
             descripcion: data.descripcion,
             estado: data.estado,
-            fecha_creacion: data.fecha_creacion,
+            fecha_creacion: new Date(),
             unidad_funcional_id: data.unidad_funcional_id,
             presupuesto_id: data.presupuesto_id,
             tipo_reclamo: data.tipo_reclamo
