@@ -203,3 +203,89 @@ describe("GET /api/profesionales/:id", () => {
     });
   });
 });
+
+const datosNuevo = {
+  nombre: "Lucas",
+  apellido: "Méndez",
+  dni: "40111222",
+  email: "lucas.prof@example.com",
+  matricula: "990011",
+  especialidad: "Gasista",
+};
+
+describe("Escritura en /api/profesionales", () => {
+  it("crea, reemplaza, actualiza parcialmente y elimina en memoria", async () => {
+    const creado = await request(app).post("/api/profesionales").send(datosNuevo).expect(201);
+    const id = creado.body.data.id as number;
+    expect(creado.body.data).toMatchObject(datosNuevo);
+    expect(id).toBeGreaterThan(5);
+
+    const reemplazo = await request(app)
+      .put(`/api/profesionales/${id}`)
+      .send({ ...datosNuevo, especialidad: "Electricidad", telefono: "2914000000" })
+      .expect(200);
+    expect(reemplazo.body.data.especialidad).toBe("Electricidad");
+
+    const parcial = await request(app)
+      .patch(`/api/profesionales/${id}`)
+      .send({ matricula: "990012" })
+      .expect(200);
+    expect(parcial.body.data.matricula).toBe("990012");
+    expect(parcial.body.data.especialidad).toBe("Electricidad");
+
+    await request(app).get(`/api/profesionales/${id}`).expect(200);
+
+    const eliminado = await request(app).delete(`/api/profesionales/${id}`).expect(200);
+    expect(eliminado.body).toEqual({
+      success: true,
+      data: { message: "Profesional eliminado correctamente." },
+    });
+
+    await request(app).get(`/api/profesionales/${id}`).expect(404);
+
+    const listado = await request(app).get("/api/profesionales").expect(200);
+    expect(listado.body.data.meta.total).toBe(profesionales.length);
+  });
+
+  describe.each(["get", "put", "patch", "delete"] as const)("%s /api/profesionales/:id", (metodo) => {
+    const cuerpo =
+      metodo === "put"
+        ? datosNuevo
+        : metodo === "patch"
+          ? { especialidad: "Gasista" }
+          : {};
+
+    it.each(["0", "-1", "1.5", "abc", "9007199254740992"])(
+      "rechaza el ID inválido %s con INVALID_ID",
+      async (id) => {
+        const respuesta = await request(app)[metodo](`/api/profesionales/${encodeURIComponent(id)}`)
+          .send(cuerpo)
+          .expect(400);
+        expect(respuesta.body).toMatchObject({ success: false, error: { code: "INVALID_ID" } });
+      },
+    );
+
+    it("devuelve NOT_FOUND para un ID válido inexistente", async () => {
+      const respuesta = await request(app)[metodo]("/api/profesionales/99999").send(cuerpo).expect(404);
+      expect(respuesta.body.error?.code).toBe("NOT_FOUND");
+    });
+  });
+
+  describe.each(["post", "put", "patch"] as const)("validación de %s", (metodo) => {
+    it.each([
+      {},
+      { nombre: " " },
+      { matricula: "" },
+      { email: 123 },
+    ])("rechaza el cuerpo inválido %j", async (body) => {
+      const ruta = metodo === "post" ? "/api/profesionales" : "/api/profesionales/5";
+      const respuesta = await request(app)[metodo](ruta).send(body).expect(400);
+      expect(respuesta.body).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
+    });
+  });
+
+  it("rechaza PATCH sin campos con VALIDATION_ERROR", async () => {
+    const respuesta = await request(app).patch("/api/profesionales/5").send({}).expect(400);
+    expect(respuesta.body.error?.code).toBe("VALIDATION_ERROR");
+  });
+});
