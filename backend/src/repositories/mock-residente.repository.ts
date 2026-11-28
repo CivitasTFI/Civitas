@@ -5,6 +5,7 @@ import type { CrearResidenteDto, ActualizarResidenteDto } from "../dtos/resident
 import type { PaginatedResponse } from "../types/pagination.types";
 import type { ResidenteListQuery } from "../types/residente-list-query.types";
 import type { ResidenteRepository } from "./residente.repository";
+import { paginateMock } from "../utils/mock-pagination";
 
 export class MockResidenteRepository implements ResidenteRepository {
   private readonly items = residentes.map(({ persona_id }) => {
@@ -40,23 +41,10 @@ export class MockResidenteRepository implements ResidenteRepository {
       return true;
     });
 
-    const ordenados = [...filtrados].sort((a, b) =>
-      query.order === "desc" ? b.id - a.id : a.id - b.id
-    );
-
-    const total = ordenados.length;
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const inicio = (page - 1) * limit;
-    const data = ordenados.slice(inicio, inicio + limit);
-
+    const { data, meta } = paginateMock(filtrados, "id", page, limit, order);
     return {
       data,
-      meta: {
-        page,
-        limit,
-        total,
-        totalPages,
-      },
+      meta: { ...meta, totalPages: Math.max(1, meta.totalPages) },
     };
   }
 

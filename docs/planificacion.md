@@ -42,8 +42,8 @@ Cada integrante implementa para su entidad:
 
 #### C. Infraestructura y Entregables Formales
 * **Control de versiones:** Ramas `main` (producción), `develop` (desarrollo) y ramas individuales con commits trazables.
-* **Configuración:** `.env` ignorado en Git, `.env.example` documentado y CORS habilitado.
-* **Despliegue:** Frontend y Backend desplegados en la nube y comunicados entre sí.
+* **Configuración:** `.env` ignorado en Git, `.env.example` documentado por entorno y acceso a la API mediante `/api` y proxy. CORS se conserva por ahora; retirarlo no es requisito de cierre.
+* **Despliegue:** Frontend en Vercel y backend en Render, comunicados mediante el reenvío de `/api`. La regla de Vercel y su comprobación pública quedan pendientes de Deploy Frontend.
 * **Modelado:** Diagrama Entidad-Relación (acotado a las 5 entidades y Usuarios) que fija los atributos exactos de los JSON mock.
 * **Calidad y Entrega:** Linter configurado, Colección de Postman exportada en JSON, README técnico completo y Tablero de tickets actualizado.
 
@@ -80,15 +80,15 @@ Quedan expresamente diferidos para la etapa posterior a la entrega del prototipo
 | S1 | Git/Tracking inicial | Crear `main`, `develop`, commits convencionales y trazabilidad | QA/Docs | 2 | Homero | Martín | — | 08/10 (✅ Listo) |
 | S1 | Servidor Express | Configuración inicial del backend, dependencias y estructura | Backend | 3 | Federico | Homero | — | 09/10 (✅ Listo) |
 | S1 | Respuestas HTTP | Estandarizar respuestas 2xx/4xx/5xx y estructura de rutas | Backend | 3 | Homero | Martín | Servidor Express | 10/10 (✅ Listo) |
-| S1 | Configuración backend | Variables de entorno, CORS, configuración por ambiente y .env.example | Backend | 3 | Federico | Matías | Servidor Express | 12/10 (✅ Listo) |
-| S1 | Deploy backend | Deploy del servidor y configuración del linter backend | Backend | 3 | Federico | Nicolás | Servidor Express | 14/10 (✅ Listo) |
+| S1 | Configuración backend | Variables de entorno, puertos, linter, .env.example y documentación de `/api` con proxy; CORS se conserva | Backend | 3 | Federico | Matías | Servidor Express | 12/10 (✅ Listo)  |
+| S1 | Deploy backend | Publicación en Render, URL pública y salud en `/api/health`; destino del proxy del frontend documentado | Backend | 3 | Federico | Nicolás | Configuración backend | 14/10 (✅ Listo) |
 | S1 | Diagrama ER | Diseño de las 5 entidades, relaciones y atributos JSON | Backend | 4 | Martín / Matías | Homero | Entidades propuestas | 26/10 (✅ Listo) |
 | S1 | Mock API | Fixtures JSON y helper de paginación/búsqueda en memoria (`utils/mock-pagination.ts`) | Backend | 3 | Matías | Homero | Diagrama ER | 26/10 (✅ Listo) |
 | S1 | API Consorcios | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Federico | Homero | Mock API + ER | 29/10 (✅ Listo) |
 | S1 | API Unidades | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Homero | Martín | Mock API + ER | 29/10 (✅ Listo) |
 | S1 | API Residentes | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Martín | Matías | Mock API + ER | 29/10 (✅ Listo) |
 | S1 | API Profesionales | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Matías | Nicolás | Mock API + ER | 29/10 (✅ Listo) |
-| S1 | API Reclamos | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Nicolás | Federico | Mock API + ER | 29/10 (🔄 En curso) |
+| S1 | API Reclamos | Clean Architecture base (Model, Repo Mock, Service, Controller, Routes) para GET listado + GET por ID | Backend | 3 | Nicolás | Federico | Mock API + ER | 29/10 (✅ Listo) |
 | S1 | Diseño del logo de Civitas | Diseñar el logo y definir la identidad visual inicial del proyecto | Diseño | 1 | Martín | Matías | Definición de identidad visual | 29/10 (🔄 En curso) |
 
 *Resultado de S1:* Diagrama ER definido, backend desplegado y cuatro entidades respondiendo consultas `GET` paginadas y filtradas en memoria; 
@@ -105,11 +105,11 @@ Las tarjetas de UI de este sprint consumen los endpoints de lectura para listado
 | S2 | Shell Frontend | Header, footer, menú, perfil, ruteo y layout base reutilizable | Frontend | 3 | Homero | Federico | — (Paralelo a ER) | 25/10 Adelanto (✅ Listo) |
 | S2 | Autenticación mock | Pantallas navegables de Login, registro, recuperación y perfil | Frontend | 3 | Homero | Martín | Shell Frontend | 28/10 Adelanto (✅ Listo) |
 | S2 | Home/Dashboard | Home, accesos rápidos y dashboard de estadísticas mock | Frontend | 3 | Martín | Matías | Shell Frontend | 30/10 (🔄 En curso) |
-| S2 | Integración Front/Back | Cliente HTTP base y configuración de `API_URL` por entorno | Frontend | 3 | Matías | Federico | Shell + API S1 | 30/10 (✅ Listo) |
-| S2 | Deploy Frontend | Deploy del frontend, linter y verificación CORS con backend | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 |
-| S2 | UI Consorcios | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (Tope común) |
+| S2 | Integración Front/Back | Cliente HTTP con base `/api`, proxy de Vite mediante `API_PROXY_TARGET`, Nginx en Docker y reenvío previsto de Vercel documentado | Frontend | 3 | Matías | Nicolás | Shell + API S1 | 30/10 (✅ Listo) |
+| S2 | Deploy Frontend | Publicación en Vercel, linter y configuración y prueba del reenvío de `/api` hacia Render | Frontend | 3 | Nicolás | Federico | Integración Front/Back | 31/10 |
+| S2 | UI Consorcios | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Federico | Homero | API Consorcios + Shell | 12/11 (🔄 En curso) |
 | S2 | UI Unidades | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Homero | Martín | API Unidades + Shell | 12/11 (✅ Listo) |
-| S2 | UI Residentes | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Martín | Matías | API Residentes + Shell | 12/11 (Tope común) |
+| S2 | UI Residentes | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Martín | Matías | API Residentes + Shell | 12/11 (🔄 En curso) |
 | S2 | UI Profesionales | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Matías | Nicolás | API Profesionales + Shell | 12/11 (Tope común) |
 | S2 | UI Reclamos | Lecturas GET, listado, búsqueda, paginado, detalle y formularios validados sin guardado | Frontend | 5 | Nicolás | Federico | API Reclamos + Shell | 12/11 (Tope común) |
 
@@ -124,11 +124,13 @@ Cada tarjeta CRUD incluye los endpoints `POST`, `PUT/PATCH` y `DELETE` en memori
 
 | Sprint | Feature | Descripción | Capa | Puntos | Implementador | Revisor | Prerrequisito | Plazo |
 | :--- | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| S3 | CRUD Consorcios | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Federico | Homero | API + UI Consorcios | 18/11 (Tope común) |
+| S3 | CRUD Consorcios | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Federico | Homero | API + UI Consorcios | 18/11 (🔄 En curso) |
 | S3 | CRUD Unidades | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Homero | Martín | API + UI Unidades | 18/11 (✅ Listo) |
-| S3 | CRUD Residentes | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Martín | Matías | API + UI Residentes | 18/11 (✅ Listo) |
+| S3 | CRUD Residentes | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Martín | Matías | API + UI Residentes | 18/11 (🔄 En curso: backend listo; frontend pendiente) |
 | S3 | CRUD Profesionales | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Matías | Nicolás | API + UI Profesionales | 18/11 (Tope común) |
-| S3 | CRUD Reclamos | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Nicolás | Federico | API + UI Reclamos | 18/11 (Tope común) |
+| S3 | CRUD Reclamos | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Nicolás | Federico | API + UI Reclamos | 18/11 (🔄 En curso) |
+
+Al 19/11, CRUD Residentes tiene implementados los endpoints en memoria, pero `/residentes` todavía muestra una pantalla temporal. La tarjeta sigue en curso hasta que estén conectados los formularios de alta y edición y cumplan los criterios de [CRUD Residentes](tarjetas-trello.md#-crud-residentes).
 
 *Resultado de S3:* Las 5 entidades cuentan con endpoints CRUD simulados en memoria y sus formularios de alta y edición envían los datos, muestran los errores o confirman el guardado y permiten consultar los cambios. El desarrollo queda completo antes del período de parciales.
 
@@ -158,18 +160,22 @@ Cada tarjeta CRUD incluye los endpoints `POST`, `PUT/PATCH` y `DELETE` en memori
 ### Distribución planificada de Puntos por Integrante (104 SP Totales)
 *Nota sobre reparto:* El `Diagrama ER` (4 SP) se reparte en partes iguales entre Martín y Matías, por lo que cada uno recibe 2 SP. La `Mock API` (3 SP) corresponde íntegramente a Matías. Las tareas `Backend/Frontend` de 2 SP se distribuyen en partes iguales entre ambas capas.
 
-| Integrante | Backend | Frontend | QA/Docs | Diseño | Total | Estado al 15/11 |
-| :--- | :---: | :---: | :---: | :---: | :---: | :--- |
-| **Federico Heinrich** | 13 | 6 | 4 | 0 | **23 SP** | **12 SP listos** (`Servidor Express`, `Configuración backend`, `Deploy backend`, `API Consorcios`) |
-| **Homero Colombo** | 7 | 12 | 5 | 0 | **24 SP** | **21 SP listos** (`Git`, `Respuestas HTTP`, `API Unidades`, `Shell Frontend`, `Autenticación mock`, `UI Unidades`, `CRUD Unidades`) |
-| **Martín Alcaraz** | 7 | 9 | 4 | 1 | **21 SP** | **10 SP listos** (`Diagrama ER`, `API Residentes`, `CRUD Residentes`) |
-| **Matías Oviedo** | 9 | 9 | 2 | 0 | **20 SP** | **11 SP listos** (`Diagrama ER`, `Mock API`, `API Profesionales`, `Integración Front/Back`) |
-| **Nicolás Espulef** | 4 | 9 | 4 | 0 | **17 SP** | **0 SP listos** |
-| **TOTAL** | **39** | **45** | **19** | **1** | **104 SP** | **55 SP listos / 49 SP pendientes o sin confirmar** |
+**Actualizado al 20/11/2026 según los estados del backlog de este documento.** Solo se suman como listos los puntos de tareas marcadas `✅ Listo`. Las tareas en curso, sin estado o con fecha tope cuentan como pendientes, sin sumar avances parciales. Este cálculo no verifica el código ni el tablero de Trello.
+
+| Integrante | Backend | Frontend | QA/Docs | Diseño | Total SP | SP listos | SP pendientes |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **Federico Heinrich** | 13 | 6 | 4 | 0 | **23** | **12** | **11** |
+| **Homero Colombo** | 7 | 12 | 5 | 0 | **24** | **21** | **3** |
+| **Martín Alcaraz** | 6 | 9 | 4 | 1 | **20** | **5** | **15** |
+| **Matías Oviedo** | 9 | 9 | 2 | 0 | **20** | **11** | **9** |
+| **Nicolás Espulef** | 4 | 9 | 4 | 0 | **17** | **3** | **14** |
+| **TOTAL** | **39** | **45** | **19** | **1** | **104** | **52** | **52** |
 
 ### Métricas de Control
-* **Diferencia de carga planificada entre integrantes:** 7 SP (41,2% de diferencia entre la mayor y la menor carga; supera el límite permitido del 10% → **⚠️ Revisar**).
-* **Distribución promedio:** 37,5% Backend / 43,3% Frontend / 18,3% QA y Documentación / 1% Diseño.
+* **Avance por puntos:** 52 de 104 SP listos (**50%**); quedan 52 SP pendientes (**50%**).
+* **Avance por tareas:** 17 de 37 tareas marcadas como listas; quedan 20 sin completar.
+* **Diferencia de carga planificada:** 7 SP entre Homero (24) y Nicolás (17). Es un 41,2% respecto de la carga menor (`7 / 17 × 100`); supera el límite indicado del 10% → **⚠️ Revisar**.
+* **Distribución por capa:** 37,5% Backend / 43,3% Frontend / 18,3% QA y Documentación / 1,0% Diseño. Los porcentajes se redondean a un decimal.
 * **Trazabilidad:** Cada alumno es responsable y evaluable por su propia vertical slice más una tarea transversal de infraestructura o documentación.
 
 ---
@@ -180,7 +186,7 @@ Cada tarjeta CRUD incluye los endpoints `POST`, `PUT/PATCH` y `DELETE` en memori
 A partir del **24 de Noviembre queda bloqueado el ingreso de nuevas funcionalidades**. El equipo se enfoca exclusivamente en:
 1. Validar que la navegación entre vistas sea fluida y sin errores de consola.
 2. Confirmar que el frontend consuma efectivamente los endpoints de la API desplegada (y no datos hardcodeados en los componentes).
-3. Verificar que la comunicación Front-Back desplegada funcione sin bloqueos de CORS.
+3. Verificar desde la URL pública de Vercel que `/api` llega a Render y que las consultas y escrituras funcionan mediante el proxy.
 4. Auditar la trazabilidad individual de commits y ramas en Git.
 5. Exportar la colección de Postman y verificar el instructivo del README.
 

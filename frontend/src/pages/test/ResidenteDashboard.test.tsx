@@ -12,7 +12,7 @@ describe("ResidenteDashboard page component", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: /Hola, Martín/i, level: 1 })
+      screen.getByRole("heading", { name: /Hola, Alex/i, level: 1 })
     ).toBeInTheDocument();
     expect(screen.getByText("Piso 4 - Dpto B")).toBeInTheDocument();
   });
@@ -38,9 +38,9 @@ describe("ResidenteDashboard page component", () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText("Mis Expensas")).toBeInTheDocument();
-    expect(screen.getByText("Nuevo Reclamo")).toBeInTheDocument();
-    expect(screen.getByText("Espacios Comunes")).toBeInTheDocument();
-    expect(screen.getByText("Comunidad & Avisos")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Mis Expensas/i })).toHaveAttribute("href", "/mis-expensas");
+    expect(screen.getByRole("link", { name: /Nuevo Reclamo/i })).toHaveAttribute("href", "/reclamos/nuevo");
+    expect(screen.getByRole("link", { name: /Espacios Comunes/i })).toHaveAttribute("href", "/reservas");
+    expect(screen.getByRole("link", { name: /Comunidad & Avisos/i })).toHaveAttribute("href", "/avisos");
   });
 });

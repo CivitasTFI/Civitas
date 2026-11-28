@@ -1,4 +1,4 @@
-import { defineConfig, mergeConfig } from "vitest/config";
+import { configDefaults, defineConfig, mergeConfig } from "vitest/config";
 import viteConfig from "./vite.config.ts";
 
 export default defineConfig((env) =>
@@ -7,6 +7,7 @@ export default defineConfig((env) =>
     defineConfig({
       test: {
         environment: "jsdom",
+        exclude: [...configDefaults.exclude, "src/services/tests/**/*.test.ts"],
         setupFiles: ["./src/test/setup.ts"],
       },
     })

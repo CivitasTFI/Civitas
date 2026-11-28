@@ -1,18 +1,20 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import ResidentesPage from "../ResidentesPage";
 import ResidenteDetailPage from "../ResidenteDetailPage";
 import ResidenteFormPage from "../ResidenteFormPage";
-import { apiService } from "../../services/ApiService";
+import { ApiError } from "../../services/http-client.service";
+import * as residentesApi from "../../services/residentes-api.service";
+import type { Residente } from "../../types/residente.types";
 
 afterEach(() => {
   vi.restoreAllMocks();
 });
 
 describe("Módulo UI y CRUD Residentes", () => {
-  it("carga y muestra el listado de residentes desde apiService", async () => {
-    vi.spyOn(apiService, "getResidentes").mockResolvedValue({
+  it("carga y muestra el listado de residentes desde el servicio de Residentes", async () => {
+    vi.spyOn(residentesApi, "listarResidentes").mockResolvedValue({
       data: [
         {
           personaId: 1,
@@ -49,7 +51,7 @@ describe("Módulo UI y CRUD Residentes", () => {
   });
 
   it("renderiza el detalle completo de un residente en /residentes/:id", async () => {
-    vi.spyOn(apiService, "getResidente").mockResolvedValue({
+    vi.spyOn(residentesApi, "obtenerResidente").mockResolvedValue({
       personaId: 1,
       nombre: "Alejandro",
       apellido: "Sabella",
@@ -74,8 +76,8 @@ describe("Módulo UI y CRUD Residentes", () => {
   });
 
   it("muestra mensaje cuando el residente solicitado no existe", async () => {
-    vi.spyOn(apiService, "getResidente").mockRejectedValue(
-      new Error("Residente no encontrado")
+    vi.spyOn(residentesApi, "obtenerResidente").mockRejectedValue(
+      new ApiError(404, "NOT_FOUND", "Residente no encontrado")
     );
 
     render(
@@ -92,7 +94,7 @@ describe("Módulo UI y CRUD Residentes", () => {
   });
 
   it("valida campos obligatorios y guarda un nuevo residente mediante POST", async () => {
-    const createSpy = vi.spyOn(apiService, "createResidente").mockResolvedValue({
+    const createSpy = vi.spyOn(residentesApi, "crearResidente").mockResolvedValue({
       personaId: 15,
       nombre: "Juan",
       apellido: "Pérez",
@@ -102,7 +104,7 @@ describe("Módulo UI y CRUD Residentes", () => {
       telefono: "+54 291 400-1122",
     });
 
-    vi.spyOn(apiService, "getResidente").mockResolvedValue({
+    vi.spyOn(residentesApi, "obtenerResidente").mockResolvedValue({
       personaId: 15,
       nombre: "Juan",
       apellido: "Pérez",
@@ -157,8 +159,40 @@ describe("Módulo UI y CRUD Residentes", () => {
     ).toBeInTheDocument();
   });
 
+  it("mantiene el listado si el alta responde después de abandonar el formulario", async () => {
+    let resolver!: (residente: Residente) => void;
+    const alta = new Promise<Residente>((resolve) => { resolver = resolve; });
+    const crear = vi.spyOn(residentesApi, "crearResidente").mockReturnValue(alta);
+    const datos = {
+      personaId: 15, nombre: "Ana", apellido: "Pérez", dni: "30100200",
+      email: "ana@example.com", telefono: "", nombreCompleto: "Ana Pérez",
+    };
+
+    render(
+      <MemoryRouter initialEntries={["/residentes/nuevo"]}>
+        <Routes>
+          <Route path="/residentes/nuevo" element={<ResidenteFormPage />} />
+          <Route path="/residentes" element={<h1>Listado de residentes</h1>} />
+          <Route path="/residentes/:id" element={<h1>Detalle</h1>} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    fireEvent.change(screen.getByLabelText("Nombre"), { target: { value: datos.nombre } });
+    fireEvent.change(screen.getByLabelText("Apellido"), { target: { value: datos.apellido } });
+    fireEvent.change(screen.getByLabelText("DNI"), { target: { value: datos.dni } });
+    fireEvent.change(screen.getByLabelText("Correo Electrónico"), { target: { value: datos.email } });
+    fireEvent.click(screen.getByRole("button", { name: "Guardar residente" }));
+    await waitFor(() => expect(crear).toHaveBeenCalledTimes(1));
+
+    fireEvent.click(screen.getByRole("link", { name: "Cancelar" }));
+    await act(async () => resolver(datos));
+
+    expect(screen.getByRole("heading", { name: "Listado de residentes" })).toBeVisible();
+  });
+
   it("precarga datos en edición y actualiza mediante PUT", async () => {
-    vi.spyOn(apiService, "getResidente").mockResolvedValue({
+    vi.spyOn(residentesApi, "obtenerResidente").mockResolvedValue({
       personaId: 1,
       nombre: "Alejandro",
       apellido: "Sabella",
@@ -168,7 +202,7 @@ describe("Módulo UI y CRUD Residentes", () => {
       telefono: "+54 291 456-7890",
     });
 
-    const updateSpy = vi.spyOn(apiService, "updateResidente").mockResolvedValue({
+    const updateSpy = vi.spyOn(residentesApi, "actualizarResidente").mockResolvedValue({
       personaId: 1,
       nombre: "Alejandro",
       apellido: "Sabella",
@@ -202,5 +236,53 @@ describe("Módulo UI y CRUD Residentes", () => {
         telefono: "+54 291 456-7890",
       })
     );
+  });
+
+  it.each([
+    ["una validación de la API", new ApiError(400, "VALIDATION_ERROR", "El correo electrónico no es válido.")],
+    ["un fallo de red", new Error("No se pudo conectar con el servidor.")],
+  ])("conserva el borrador y permite reintentar después de %s", async (_, error) => {
+    const residente = {
+      personaId: 1,
+      nombre: "Alejandro",
+      apellido: "Sabella",
+      nombreCompleto: "Alejandro Sabella",
+      dni: "4456123",
+      email: "alejandro@ejemplo.com",
+      telefono: "",
+    };
+    const actualizado = { ...residente, email: "nuevo@ejemplo.com" };
+
+    vi.spyOn(residentesApi, "obtenerResidente")
+      .mockResolvedValueOnce(residente)
+      .mockResolvedValueOnce(actualizado);
+    const actualizar = vi.spyOn(residentesApi, "actualizarResidente")
+      .mockRejectedValueOnce(error)
+      .mockResolvedValueOnce(actualizado);
+
+    render(
+      <MemoryRouter initialEntries={["/residentes/1/editar"]}>
+        <Routes>
+          <Route path="/residentes/:id/editar" element={<ResidenteFormPage />} />
+          <Route path="/residentes/:id" element={<ResidenteDetailPage />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+
+    const email = await screen.findByLabelText("Correo Electrónico");
+    fireEvent.change(email, { target: { value: actualizado.email } });
+    const guardar = screen.getByRole("button", { name: "Guardar cambios" });
+    fireEvent.click(guardar);
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(error.message);
+    expect(email).toHaveValue(actualizado.email);
+    expect(guardar).toBeEnabled();
+    expect(screen.queryByText("Residente actualizado correctamente.")).not.toBeInTheDocument();
+
+    fireEvent.click(guardar);
+
+    expect(await screen.findByText("Residente actualizado correctamente.")).toBeVisible();
+    expect(actualizar).toHaveBeenCalledTimes(2);
+    expect(actualizar).toHaveBeenLastCalledWith(1, expect.objectContaining({ email: actualizado.email }));
   });
 });

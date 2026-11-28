@@ -1,4 +1,4 @@
-import type { Paginated } from "./Api.types";
+import type { Paginated } from "./api.types";
 
 export interface UnidadFuncional {
   id: number;

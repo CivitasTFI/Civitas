@@ -1,4 +1,4 @@
-import type { Paginated } from "./Api.types";
+import type { Paginated } from "./api.types";
 
 /** Respuesta GET / POST / PUT de `/api/residentes`. */
 export interface Residente {
@@ -31,4 +31,3 @@ export interface ResidentesQuery {
 }
 
 export type ResidentesPaginados = Paginated<Residente>;
-export type ResidentesList = Residente[];

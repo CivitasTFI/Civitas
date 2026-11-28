@@ -2,6 +2,13 @@
 
 Monorepo de desarrollo para Civitas (Trabajo Final Integrador).
 
+## API publicada
+
+- API en Render: [civitas-api-75xq.onrender.com](https://civitas-api-75xq.onrender.com/).
+- Salud del servidor: [/api/health](https://civitas-api-75xq.onrender.com/api/health).
+
+El prototipo se despliega desde `develop` y usa datos de prueba en memoria. La publicación del frontend y su conexión desde Vercel están pendientes de Deploy Frontend. La configuración y los resultados de las pruebas están en [Despliegue en Render](docs/backend.md#despliegue-en-render).
+
 ## Requisitos previos
 
 - [Node.js](https://nodejs.org/): usar la rama 22, versión `22.22.0` o superior. Entorno verificado con `22.23.4`.
@@ -23,6 +30,24 @@ Desde la raíz del proyecto:
 pnpm install
 ```
 
+## Variables de entorno y acceso a la API
+
+| Entorno | Dónde se configura | Puerto |
+| --- | --- | --- |
+| pnpm local | `backend/.env` | `PORT=3000`: Express escucha en ese puerto de tu computadora. |
+| Docker Compose | `.env` de raíz y `docker-compose.yml` | `BACKEND_PORT` elige el puerto de entrada desde tu computadora. Compose lo reenvía a Express, que recibe `PORT=3000` dentro del contenedor. |
+| Render con Docker | Panel Environment de Render | `PORT=10000`: puerto donde escucha Express. No usa `BACKEND_PORT`. |
+
+Para ejecutar con pnpm, copiar `backend/.env.example` a `backend/.env` si este último no existe. Para personalizar los puertos de Compose, copiar `.env.example` de raíz a `.env` si no existe. Los `.env` privados están ignorados por Git; los ejemplos contienen valores locales de prueba. `DATABASE_URL` queda reservada para la Fase 2: la API mock no la utiliza ni necesita conectarse a PostgreSQL o Supabase.
+
+El frontend consulta `/api` desde su propia dirección. Un proxy recibe esas consultas y las reenvía al backend:
+
+- **Desarrollo con Vite:** el destino predeterminado es `http://localhost:3000`; se puede cambiar con `API_PROXY_TARGET`.
+- **Docker de producción:** Nginx reenvía `/api/` al backend y conserva ese prefijo.
+- **Despliegue previsto en Vercel:** falta configurar el reenvío de `/api/...` a la API en Render y comprobarlo en la tarea Deploy Frontend. La configuración de Nginx no se aplica automáticamente en Vercel.
+
+Con ese recorrido bajo el mismo origen no hace falta CORS. Por ahora se conserva `app.use(cors())`; su retiro queda pendiente de evaluación. Las consultas directas desde una página de otro origen sí requieren una política CORS que las permita.
+
 ## Ejecución en desarrollo
 
 ### Levantar todo el monorepo (Backend + Frontend)
@@ -37,7 +62,7 @@ pnpm dev
 pnpm --filter @civitas/backend dev
 ```
 
-El servidor queda disponible en `http://localhost:3000`. Todas las rutas de la API comienzan con `/api`, tanto al consultar el backend directamente como a través de Vite o Nginx. Las pantallas del frontend, como `/unidades`, mantienen sus rutas sin ese prefijo.
+El servidor queda disponible en `http://localhost:3000`. Al abrir esa dirección, `GET /` devuelve una bienvenida en JSON con el nombre de la API y la ruta de salud `/api/health`. Las rutas de datos y salud comienzan con `/api`, tanto al consultar el backend directamente como a través de Vite o Nginx. Las pantallas del frontend, como `/unidades`, mantienen sus rutas sin ese prefijo.
 
 - **Verificación de salud (Health check):**
   `GET http://localhost:3000/api/health`
@@ -65,11 +90,19 @@ Desde **Ingresar** se accede al login, registro y recuperación de contraseña s
 
 ## Pruebas
 
+Las pruebas habituales del frontend simulan el transporte HTTP y se ejecutan sin iniciar el backend.
+
 Desde la raíz del proyecto:
 
 ```bash
 pnpm --filter @civitas/frontend test
 pnpm --filter @civitas/backend test
+```
+
+Con las dependencias de ambos paquetes instaladas, podés probar los servicios del frontend contra un backend mock aislado desde la raíz.
+
+```bash
+pnpm --filter @civitas/frontend test:integration
 ```
 
 Para ejecutar un archivo específico del frontend, agregar su ruta relativa a `frontend/`:
@@ -80,13 +113,13 @@ pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
 
 Los comandos por funcionalidad están en las guías del [frontend](docs/frontend.md#pruebas) y del [backend](docs/backend.md#pruebas).
 
-Para ejecutar todas las pruebas del monorepo, sin levantar Docker:
+Para ejecutar las pruebas habituales de ambos paquetes, usá el comando de la raíz.
 
 ```bash
 pnpm test
 ```
 
-El [resumen de verificación del CRUD](docs/backend.md#verificación-y-alcance) detalla las pruebas realizadas y el alcance pendiente.
+Para comprobar el alta, la edición y la baja de Unidades desde la terminal, usá el [recorrido HTTP en PowerShell](docs/backend.md#recorrido-de-escritura-en-powershell).
 
 ## Compilación para producción
 
@@ -122,7 +155,7 @@ Consultar la [guía de Docker del frontend](docs/frontend.md#docker) para prueba
 
 La [guía de Docker del backend](docs/backend.md#docker) incluye los tests en el contenedor y la comprobación de la API directa y mediante Nginx.
 
-En producción, Nginx reenvía `/api/` al backend conservando el prefijo, incluida la consulta de salud `/api/health`, y actualiza su dirección mediante el DNS interno de Docker cuando cambia la IP del contenedor, sin requerir una recarga manual. La prueba de integración se ejecuta desde la raíz, con Docker Desktop abierto:
+En producción con Docker, Nginx reenvía `/api/` al backend conservando el prefijo, incluida la consulta de salud `/api/health`, y actualiza su dirección mediante el DNS interno de Docker cuando cambia la IP del contenedor, sin requerir una recarga manual. La prueba de integración se ejecuta desde la raíz, con Docker Desktop abierto:
 
 ```bash
 node --test tests/docker/nginx-backend.test.mjs
@@ -132,6 +165,10 @@ Esta prueba construye ambas imágenes de producción, comprueba las rutas y reem
 
 ## Documentación
 
-- [Frontend: estructura, autenticación simulada, Unidades Funcionales, pruebas y Docker](docs/frontend.md).
+Los módulos del backend y del frontend usan kebab-case (`consorcio.model.ts`, `unidades-api.service.ts` y `unidad-funcional.types.ts`). Los servicios del frontend se separan por entidad y usan `httpClient`, configurado en `http-client.service.ts`. Los componentes React y sus archivos usan PascalCase (`ConsorcioForm.tsx`). Las clases mantienen PascalCase y las variables y funciones, camelCase. La regla completa está en [Convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).
+
+- [Frontend: Home, Residentes, Unidades, Reclamos, pruebas y Docker](docs/frontend.md).
 - [Backend: CRUD mock de Unidades Funcionales, arquitectura, pruebas y Docker](docs/backend.md).
+- [Contrato HTTP de Residentes](docs/residentes-docs.md).
+- [Colección de Postman de Civitas](postman/civitas.postman_collection.json).
 - [Guía de contribución y convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).

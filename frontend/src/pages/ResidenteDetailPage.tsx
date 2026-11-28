@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
-import { apiService } from "../services/ApiService";
-import type { Residente } from "../types/Residente.types";
+import { ApiError } from "../services/http-client.service";
+import { obtenerResidente } from "../services/residentes-api.service";
+import type { Residente } from "../types/residente.types";
 
 type EstadoDetalle =
   | { estado: "cargando" }
@@ -13,41 +14,39 @@ type EstadoDetalle =
 export default function ResidenteDetailPage() {
   const { id } = useParams<{ id: string }>();
   const location = useLocation();
-  const [detalle, setDetalle] = useState<EstadoDetalle>({ estado: "cargando" });
+  const [respuesta, setRespuesta] = useState<{ id: string; intento: number; detalle: EstadoDetalle }>();
   const [intento, setIntento] = useState(0);
+  const numeroId = Number(id);
+  const idValido = id !== undefined && /^\d+$/.test(id) && Number.isSafeInteger(numeroId) && numeroId > 0;
+  const detalle: EstadoDetalle = !idValido
+    ? { estado: "invalido" }
+    : respuesta?.id === id && respuesta.intento === intento
+      ? respuesta.detalle
+      : { estado: "cargando" };
 
   const estadoNavegacion = location.state as
     | { residenteGuardado?: { id: number; operacion: "alta" | "edicion" } }
     | null;
 
   useEffect(() => {
-    const numeroId = Number(id);
-    if (!id || !/^\d+$/.test(id) || !Number.isSafeInteger(numeroId) || numeroId <= 0) {
-      setDetalle({ estado: "invalido" });
-      return;
-    }
+    if (!idValido) return;
 
     let activo = true;
-    setDetalle({ estado: "cargando" });
 
-    apiService
-      .getResidente(numeroId)
+    obtenerResidente(numeroId)
       .then((residente) => {
-        if (activo) setDetalle({ estado: "listo", residente });
+        if (activo) setRespuesta({ id, intento, detalle: { estado: "listo", residente } });
       })
       .catch((err: unknown) => {
         if (!activo) return;
         const msg = err instanceof Error ? err.message : "";
-        const es404 =
-          msg.toLowerCase().includes("no encontrado") ||
-          msg.toLowerCase().includes("not found") ||
-          msg.includes("404");
-        if (es404) {
-          setDetalle({ estado: "no-encontrado" });
+        if (err instanceof ApiError && err.status === 404) {
+          setRespuesta({ id, intento, detalle: { estado: "no-encontrado" } });
         } else {
-          setDetalle({
-            estado: "error",
-            mensaje: msg || "No se pudo cargar el detalle del residente.",
+          setRespuesta({
+            id,
+            intento,
+            detalle: { estado: "error", mensaje: msg || "No se pudo cargar el detalle del residente." },
           });
         }
       });
@@ -55,7 +54,7 @@ export default function ResidenteDetailPage() {
     return () => {
       activo = false;
     };
-  }, [id, intento]);
+  }, [id, idValido, numeroId, intento]);
 
   if (detalle.estado === "cargando") {
     return (
@@ -117,15 +116,16 @@ export default function ResidenteDetailPage() {
   }
 
   const { residente } = detalle;
+  const guardado = estadoNavegacion?.residenteGuardado;
 
   return (
     <div className="min-w-0 max-w-[760px]">
-      {estadoNavegacion?.residenteGuardado && (
+      {guardado?.id === residente.personaId && (
         <div
           role="status"
           className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900"
         >
-          {estadoNavegacion.residenteGuardado.operacion === "alta"
+          {guardado.operacion === "alta"
             ? "Residente creado correctamente."
             : "Residente actualizado correctamente."}
         </div>

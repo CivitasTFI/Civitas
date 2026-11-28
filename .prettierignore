@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+pnpm-lock.yaml
+*.pdf
+*.png
+coverage/
+docs/
+*.md
+

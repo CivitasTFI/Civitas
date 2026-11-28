@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
-import { apiService } from "../services/ApiService";
-import type { UnidadFuncional } from "../types/UnidadFuncional.types";
+import { obtenerUnidad } from "../services/unidades-api.service";
+import { ApiError } from "../services/http-client.service";
+import type { UnidadFuncional } from "../types/unidad-funcional.types";
 
 type EstadoDetalle =
   | { estado: "cargando" }
@@ -26,33 +27,25 @@ export default function UnidadDetailPage() {
   const [detalle, setDetalle] = useState<EstadoDetalle & { id?: string }>({ id, estado: "cargando" });
   const [intento, setIntento] = useState(0);
 
- useEffect(() => {
-  if (!idValido) return;
+  useEffect(() => {
+    if (!idValido) return;
 
-  const controller = new AbortController();
-  setDetalle({ id, estado: "cargando" });
-
-  apiService
-      .getUnidad(numeroId, { signal: controller.signal })
+    const controller = new AbortController();
+    setDetalle({ id, estado: "cargando" });
+    obtenerUnidad(numeroId, { signal: controller.signal })
       .then((unidad) => {
-      if (!controller.signal.aborted) {
-        setDetalle({ id, estado: "listo", unidad });
-      }
-    })
-    .catch((error: unknown) => {
-      if (controller.signal.aborted) return;
+        if (!controller.signal.aborted) setDetalle({ id, estado: "listo", unidad });
+      })
+      .catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        const estado = error instanceof ApiError && error.status === 404
+          ? "no-encontrada"
+          : "error";
+        setDetalle({ id, estado });
+      });
 
-      const mensaje = error instanceof Error ? error.message.toLowerCase() : "";
-      const es404 =
-        mensaje.includes("404") ||
-        mensaje.includes("no encontrad") ||
-        mensaje.includes("not found");
-
-      setDetalle({ id, estado: es404 ? "no-encontrada" : "error" });
-    });
-
-  return () => controller.abort();
-}, [id, numeroId, idValido, intento]);
+    return () => controller.abort();
+  }, [id, numeroId, idValido, intento]);
 
   const actual: EstadoDetalle = detalle.id === id ? detalle : { estado: "cargando" };
   const unidad = idValido && actual.estado === "listo" ? actual.unidad : undefined;

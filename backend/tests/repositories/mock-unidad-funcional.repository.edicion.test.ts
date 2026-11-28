@@ -12,24 +12,53 @@ function crearUnidadEditada(id = unidades[0].id): UnidadFuncional {
 }
 
 describe("MockUnidadFuncionalRepository: update en memoria", () => {
-  it("reemplaza los campos de una unidad existente y conserva su ID sin modificar el modelo recibido", async () => {
+  it("reemplaza los campos de una unidad existente y conserva su ID sin modificar los datos recibidos", async () => {
     const repository = new MockUnidadFuncionalRepository();
-    const unidad = Object.freeze(crearUnidadEditada());
+    const cambios = Object.freeze({ ...datosEditados });
 
-    const actualizada = await repository.update(unidad);
-    const encontrada = await repository.findById(unidad.id);
+    const actualizada = await repository.update(unidades[0].id, cambios);
+    const encontrada = await repository.findById(unidades[0].id);
 
     expect(actualizada).toBeInstanceOf(UnidadFuncional);
     expect(actualizada).toEqual({ id: unidades[0].id, ...datosEditados });
     expect(encontrada).toBeInstanceOf(UnidadFuncional);
     expect(encontrada).toEqual(actualizada);
-    expect(unidad).toEqual({ id: unidades[0].id, ...datosEditados });
+    expect(cambios).toEqual(datosEditados);
+    expect(cambios).not.toHaveProperty("id");
+  });
+
+  it.each([
+    { campo: "piso_dpto", cambios: { piso_dpto: "PB D" } },
+    { campo: "consorcio_id", cambios: { consorcio_id: 2 } },
+  ])("actualiza solo $campo conservando los campos omitidos", async ({ cambios }) => {
+    const repository = new MockUnidadFuncionalRepository();
+    const original = unidades[0];
+
+    const actualizada = await repository.update(original.id, cambios);
+
+    expect(actualizada).toBeInstanceOf(UnidadFuncional);
+    expect(actualizada).toEqual({ ...original, ...cambios });
+    await expect(repository.findById(original.id)).resolves.toEqual(actualizada);
+  });
+
+  it.each([
+    { campo: "piso_dpto", cambios: { piso_dpto: "X".repeat(21) } },
+    { campo: "consorcio_id", cambios: { consorcio_id: 0 } },
+  ])("rechaza un $campo inválido sin modificar el estado ni avanzar los IDs", async ({ cambios }) => {
+    const repository = new MockUnidadFuncionalRepository();
+    const antes = structuredClone(await repository.findAll());
+
+    await expect(repository.update(unidades[0].id, cambios)).rejects.toThrow();
+
+    await expect(repository.findAll()).resolves.toEqual(antes);
+    const siguiente = await repository.save(datosNuevos);
+    expect(siguiente.id).toBe(ultimoId + 1);
   });
 
   it("conserva el total y el orden de los empates al listar y paginar después de editar", async () => {
     const repository = new MockUnidadFuncionalRepository();
     const unidad = crearUnidadEditada(unidades[1].id);
-    await repository.update(unidad);
+    await repository.update(unidad.id, datosEditados);
 
     const listado = await repository.findAll({ sortBy: "consorcio_id" });
     const segundaPagina = await repository.findAll({ sortBy: "consorcio_id", page: 2, limit: 1 });
@@ -44,7 +73,7 @@ describe("MockUnidadFuncionalRepository: update en memoria", () => {
     const repository = new MockUnidadFuncionalRepository();
     const original = unidades[0];
     const unidad = crearUnidadEditada(original.id);
-    await repository.update(unidad);
+    await repository.update(unidad.id, datosEditados);
 
     const filtroAnterior = await repository.findAll({
       piso_dpto: original.piso_dpto, consorcio_id: original.consorcio_id,
@@ -66,7 +95,7 @@ describe("MockUnidadFuncionalRepository: update en memoria", () => {
     const creada = await repository.save({ piso_dpto: "PB C", consorcio_id: 1 });
     const unidad = crearUnidadEditada(creada.id);
 
-    const actualizada = await repository.update(unidad);
+    const actualizada = await repository.update(unidad.id, datosEditados);
 
     expect(actualizada).toBeInstanceOf(UnidadFuncional);
     expect(actualizada).toEqual(unidad);
@@ -83,7 +112,7 @@ describe("MockUnidadFuncionalRepository: update en memoria", () => {
     const antes = structuredClone(await repository.findAll());
     const unidad = crearUnidadEditada(ultimoId + 100);
 
-    await expect(repository.update(unidad)).resolves.toBeNull();
+    await expect(repository.update(unidad.id, datosEditados)).resolves.toBeNull();
 
     await expect(repository.findById(unidad.id)).resolves.toBeNull();
     await expect(repository.findAll()).resolves.toEqual(antes);
@@ -94,7 +123,7 @@ describe("MockUnidadFuncionalRepository: update en memoria", () => {
   it("conserva la secuencia de IDs cuando actualiza una unidad existente", async () => {
     const repository = new MockUnidadFuncionalRepository();
 
-    await repository.update(crearUnidadEditada());
+    await repository.update(unidades[0].id, datosEditados);
 
     const siguiente = await repository.save(datosNuevos);
     expect(siguiente.id).toBe(ultimoId + 1);
@@ -105,7 +134,7 @@ describe("MockUnidadFuncionalRepository: update en memoria", () => {
     const anterior = await repository.findById(unidades[0].id);
     const unidad = crearUnidadEditada();
 
-    await repository.update(unidad);
+    await repository.update(unidad.id, datosEditados);
 
     expect(anterior).toBeInstanceOf(UnidadFuncional);
     expect(anterior).toEqual(unidades[0]);
@@ -118,7 +147,7 @@ describe("MockUnidadFuncionalRepository: update en memoria", () => {
     const otraInstancia = new MockUnidadFuncionalRepository();
     const unidad = crearUnidadEditada();
 
-    await repository.update(unidad);
+    await repository.update(unidad.id, datosEditados);
 
     await expect(repository.findById(unidad.id)).resolves.toEqual(unidad);
     await expect(otraInstancia.findById(unidad.id)).resolves.toEqual(originales[0]);
@@ -132,8 +161,10 @@ describe("MockUnidadFuncionalRepository: update en memoria", () => {
     const primeraEdicion = crearUnidadEditada();
     const ultimaEdicion = new UnidadFuncional({ id: primeraEdicion.id, piso_dpto: "PB E", consorcio_id: 1 });
 
-    await repository.update(primeraEdicion);
-    const resultado = await repository.update(ultimaEdicion);
+    await repository.update(primeraEdicion.id, datosEditados);
+    const resultado = await repository.update(ultimaEdicion.id, {
+      piso_dpto: ultimaEdicion.piso_dpto, consorcio_id: ultimaEdicion.consorcio_id,
+    });
 
     expect(resultado).toEqual(ultimaEdicion);
     await expect(repository.findById(ultimaEdicion.id)).resolves.toEqual(ultimaEdicion);

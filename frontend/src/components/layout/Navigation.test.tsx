@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../App";
-import { mockListadoUnidadesVacio } from "../../test/MockListadoUnidades";
+import { mockListadoUnidadesVacio } from "../../test/mock-listado-unidades";
 
 const enlaces = [
   { nombre: "Inicio", ruta: "/", titulo: "Civitas" },
@@ -122,6 +122,25 @@ describe("Menú de navegación principal", () => {
     expect(within(menu).queryAllByRole("link", { current: "page" })).toHaveLength(
       0
     );
+  });
+
+  it("conecta el modo residente con su portal, los avisos y el formulario de reclamos", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Seleccionar modo de vista" }), "residente");
+    const menu = screen.getByRole("navigation", { name: "Navegación principal" });
+    const principal = within(screen.getByRole("main"));
+    await user.click(within(menu).getByRole("link", { name: "Mi Panel" }));
+    expect(await principal.findByRole("heading", { name: /Hola, Alex/i })).toBeVisible();
+
+    await user.click(principal.getByRole("link", { name: /Comunidad & Avisos/i }));
+    expect(await principal.findByRole("heading", { name: "Comunidad y avisos" })).toBeVisible();
+
+    await user.click(within(menu).getByRole("link", { name: "Mi Panel" }));
+    await user.click(await principal.findByRole("link", { name: /Nuevo Reclamo/i }));
+    expect(await principal.findByRole("heading", { name: "Nuevo reclamo" })).toBeVisible();
+    expect(within(menu).getByRole("link", { name: "Reclamos", current: "page" })).toBeVisible();
   });
 
   /* --- NUEVA COBERTURA: SELECTOR DE CONSORCIOS --- */

@@ -88,7 +88,7 @@ Petición del Frontend (JSON)
 
 ## 3. El viaje de una petición: Flujo completo paso a paso
 
-El siguiente flujo ilustra la creación de un consorcio en memoria. Actualmente la API implementa el CRUD de Unidades Funcionales, el [CRUD de Residentes](residentes-docs.md) y las rutas paginadas de consulta y alta de Consorcios.
+El siguiente flujo ilustra la creación de un consorcio en memoria. Actualmente la API implementa el CRUD de [Consorcios](backend.md#contrato-de-consorcios), [Unidades Funcionales](backend.md#contrato-de-unidades-funcionales), [Residentes](residentes-docs.md) y [Reclamos](backend.md#contrato-de-reclamos). También ofrece consultas de Profesionales.
 
 El formulario enviaría `POST http://localhost:3000/api/consorcios` con:
 
@@ -108,9 +108,9 @@ El cliente envía los cuatro campos de creación. El repositorio asigna un `id` 
    Recibe el `req.body` ya limpio. Llama al servicio: `await this.service.crear(req.body)`. No hace nada más.
 4. **El Servicio (`services/consorcio.service.ts`):**
    Es el director del proceso:
-   * Recibe los datos de creación validados.
+   * Recibe los datos de creación validados usando `CrearConsorcioData`, definido junto al contrato del repositorio. No importa tipos de Zod ni de Express.
    * Coordina el guardado mediante el contrato del repositorio.
-   * Para las consultas por ID, devuelve un error `404` si el repositorio no encuentra el registro.
+   * Para consultar, editar o eliminar por ID, devuelve un error `404` si el repositorio no encuentra el registro.
 5. **El Repositorio (`repositories/`):**
    * **En Fase 1 (Mock):** Asigna el siguiente ID numérico, construye el modelo y lo agrega al array en memoria. El modelo valida sus invariantes antes de incorporarse al repositorio.
    * **En Fase 2 (Prisma):** La base asignará el ID; el **Mapper** convertirá el registro persistido al modelo de dominio.
@@ -188,11 +188,14 @@ La fuente del contrato actual es [consorcio.types.ts](../backend/src/types/entit
 
 El modelo y los registros guardados incluyen los cinco campos. La entrada de creación omite `id`. Para `numero`, este ejemplo sigue el tipo numérico del código y de los fixtures; el [diccionario ER](diagram-docs.md#tabla-consorcios) todavía lo describe como `VARCHAR(20)`, diferencia que deberá conciliarse al definir la persistencia.
 
-El ejemplo se concentra en el contrato y la separación entre capas. Para agregar paginación, ordenamiento y filtros al listado, usar como referencia la [implementación actual de Unidades](backend.md#contrato-de-unidades-funcionales) y el [helper compartido](mock-api-helper.md). Las reglas de validación específicas de cada entidad deben acordarse antes de implementarlas.
+El ejemplo refleja el CRUD actual, incluido el listado paginado, ordenado y filtrado con el [helper compartido](mock-api-helper.md). El [contrato HTTP de Consorcios](backend.md#contrato-de-consorcios) detalla los cuerpos y las respuestas. Los ejemplos de Prisma de la sección 4B son propuestas para la Fase 2; esos archivos todavía no existen.
 
 Los archivos usan minúsculas, guiones y un sufijo de responsabilidad; las clases e interfaces mantienen PascalCase, sin prefijo `I` en las interfaces. La regla completa está en [Convenciones de nombres](../CONTRIBUTING.md#convenciones-de-nombres).
 
 ### 1. El Validador de Entrada (Zod)
+
+Los esquemas validan el límite HTTP. POST exige los cuatro campos de creación; PUT exige esos mismos campos y rechaza claves desconocidas; PATCH admite una parte de ellos y exige al menos uno. Los tipos inferidos de Zod describen esos cuerpos, mientras que el servicio utiliza `CrearConsorcioData` y `ActualizarConsorcioData` del contrato del repositorio.
+
 📁 `backend/src/validators/consorcio.schema.ts`
 ```typescript
 import { z } from "zod";
@@ -205,8 +208,17 @@ export const crearConsorcioSchema = z.object({
   ciudad: z.string().trim().min(1, "La ciudad es obligatoria"),
 });
 
+export const reemplazarConsorcioSchema = crearConsorcioSchema.strict();
+
+export const actualizarConsorcioSchema = reemplazarConsorcioSchema.partial()
+  .refine((datos) => Object.values(datos).some((valor) => valor !== undefined), {
+    message: "Se debe enviar al menos un campo para actualizar el consorcio",
+  });
+
 // TypeScript infiere el tipo automáticamente desde Zod
 export type CrearConsorcioInput = z.infer<typeof crearConsorcioSchema>;
+export type ReemplazarConsorcioInput = z.infer<typeof reemplazarConsorcioSchema>;
+export type ActualizarConsorcioInput = z.infer<typeof actualizarConsorcioSchema>;
 ```
 
 ---
@@ -252,41 +264,93 @@ export class Consorcio implements ConsorcioData {
 ---
 
 ### 3. La Interfaz del Repositorio (El Contrato)
+
+El contrato reúne las operaciones de consulta y escritura. `ConsorcioQuery` describe filtros, orden y paginación; `findAll` devuelve los registros junto con sus metadatos. `update` devuelve el registro actualizado o `null`, y `delete` indica con un booleano si encontró y eliminó el registro.
+
 📁 `backend/src/repositories/consorcio.repository.ts`
 ```typescript
 import type { Consorcio } from "../models/consorcio.model";
 import type { Consorcio as ConsorcioData } from "../types/entities/consorcio.types";
+import type { PaginatedResponse } from "../types/pagination.types";
 
 export type CrearConsorcioData = Omit<ConsorcioData, "id">;
+export type ActualizarConsorcioData = Partial<CrearConsorcioData>;
 
-// Define qué operaciones se pueden hacer con los datos, sin importar la tecnología
+export interface ConsorcioQuery {
+  page?: number;
+  limit?: number;
+  sortBy?: "id" | "numero";
+  order?: "asc" | "desc";
+  nombre?: string;
+  calle?: string;
+  ciudad?: string;
+}
+
 export interface ConsorcioRepository {
   findById(id: number): Promise<Consorcio | null>;
-  findAll(): Promise<Consorcio[]>;
+  findAll(query?: ConsorcioQuery): Promise<PaginatedResponse<Consorcio>>;
   save(data: CrearConsorcioData): Promise<Consorcio>;
+  update(id: number, data: ActualizarConsorcioData): Promise<Consorcio | null>;
+  delete(id: number): Promise<boolean>;
 }
 ```
 
 ---
 
 ### 4A. El Repositorio Mock (Para la entrega del 30/11)
+
+El constructor carga los fixtures y calcula el siguiente ID. `save` construye el modelo antes de incorporarlo al array. `update` combina los cambios con el registro existente, conserva su ID y construye un modelo válido antes de reemplazarlo. `delete` retira el elemento sin reutilizar su ID. `reset` restaura los datos iniciales para las pruebas; reiniciar el servidor produce el mismo efecto.
+
 📁 `backend/src/repositories/mock-consorcio.repository.ts`
 ```typescript
 import { Consorcio } from "../models/consorcio.model";
 import consorciosData from "../mocks/consorcio.json";
-import type { ConsorcioRepository, CrearConsorcioData } from "./consorcio.repository";
+import { paginateMock } from "../utils/mock-pagination";
+import type {
+  ActualizarConsorcioData,
+  ConsorcioQuery,
+  ConsorcioRepository,
+  CrearConsorcioData,
+} from "./consorcio.repository";
 
 // Guarda datos en memoria para el prototipo navegable sin tocar bases de datos
 export class MockConsorcioRepository implements ConsorcioRepository {
-  private consorcios: Consorcio[] = consorciosData.map((data) => new Consorcio(data));
-  private siguienteId = Math.max(0, ...this.consorcios.map((consorcio) => consorcio.id)) + 1;
+  private consorcios: Consorcio[] = [];
+  private siguienteId = 1;
+
+  constructor() {
+    this.reset();
+  }
+
+  reset(): void {
+    this.consorcios = consorciosData.map((data) => new Consorcio(data));
+    this.siguienteId = Math.max(0, ...this.consorcios.map((consorcio) => consorcio.id)) + 1;
+  }
 
   async findById(id: number): Promise<Consorcio | null> {
     return this.consorcios.find((c) => c.id === id) || null;
   }
 
-  async findAll(): Promise<Consorcio[]> {
-    return [...this.consorcios];
+  async findAll({
+    page = 1,
+    limit = 10,
+    sortBy = "id",
+    order = "asc",
+    nombre = "",
+    calle = "",
+    ciudad = "",
+  }: ConsorcioQuery = {}) {
+    const nombreBuscado = nombre.trim().toLowerCase();
+    const calleBuscada = calle.trim().toLowerCase();
+    const ciudadBuscada = ciudad.trim().toLowerCase();
+    const filtrados = this.consorcios.filter(
+      (consorcio) =>
+        consorcio.nombre.toLowerCase().includes(nombreBuscado) &&
+        consorcio.calle.toLowerCase().includes(calleBuscada) &&
+        consorcio.ciudad.toLowerCase().includes(ciudadBuscada),
+    );
+
+    return paginateMock(filtrados, sortBy, page, limit, order);
   }
 
   async save(data: CrearConsorcioData): Promise<Consorcio> {
@@ -300,6 +364,27 @@ export class MockConsorcioRepository implements ConsorcioRepository {
     this.consorcios.push(nuevo);
     this.siguienteId += 1;
     return nuevo;
+  }
+
+  async update(id: number, data: ActualizarConsorcioData): Promise<Consorcio | null> {
+    const indice = this.consorcios.findIndex((consorcio) => consorcio.id === id);
+    if (indice === -1) return null;
+
+    const actualizado = new Consorcio({
+      ...this.consorcios[indice],
+      ...data,
+      id,
+    });
+    this.consorcios[indice] = actualizado;
+    return actualizado;
+  }
+
+  async delete(id: number): Promise<boolean> {
+    const indice = this.consorcios.findIndex((consorcio) => consorcio.id === id);
+    if (indice === -1) return false;
+
+    this.consorcios.splice(indice, 1);
+    return true;
   }
 }
 ```
@@ -340,8 +425,14 @@ export class ConsorcioMapper {
 
 📁 `backend/src/repositories/prisma-consorcio.repository.ts`
 ```typescript
-import type { ConsorcioRepository, CrearConsorcioData } from "./consorcio.repository";
+import type {
+  ActualizarConsorcioData,
+  ConsorcioQuery,
+  ConsorcioRepository,
+  CrearConsorcioData,
+} from "./consorcio.repository";
 import type { Consorcio } from "../models/consorcio.model";
+import type { PaginatedResponse } from "../types/pagination.types";
 import { ConsorcioMapper } from "../mappers/consorcio.mapper";
 // import { prisma } from "../config/prisma"; // Se habilita en Fase 2
 
@@ -352,7 +443,7 @@ export class PrismaConsorcioRepository implements ConsorcioRepository {
     throw new Error("Disponible en Fase 2");
   }
 
-  async findAll(): Promise<Consorcio[]> {
+  async findAll(query?: ConsorcioQuery): Promise<PaginatedResponse<Consorcio>> {
     throw new Error("Disponible en Fase 2");
   }
 
@@ -363,30 +454,48 @@ export class PrismaConsorcioRepository implements ConsorcioRepository {
     // return ConsorcioMapper.toDomain(record);
     throw new Error("Disponible en Fase 2");
   }
+
+  async update(id: number, data: ActualizarConsorcioData): Promise<Consorcio | null> {
+    throw new Error("Disponible en Fase 2");
+  }
+
+  async delete(id: number): Promise<boolean> {
+    throw new Error("Disponible en Fase 2");
+  }
 }
 ```
 
 ---
 
 ### 5. El Servicio (Casos de Uso)
+
+El servicio depende de `ConsorcioRepository` y de sus tipos de datos, sin importar validadores HTTP. Delega la persistencia y transforma los resultados de registro inexistente en `AppError(404, "NOT_FOUND", ...)`. PUT y PATCH comparten `actualizar`: las rutas ya validaron si el cuerpo debía ser completo o parcial.
+
 📁 `backend/src/services/consorcio.service.ts`
 ```typescript
-import { Consorcio } from "../models/consorcio.model";
-import type { ConsorcioRepository } from "../repositories/consorcio.repository";
-import type { CrearConsorcioInput } from "../validators/consorcio.schema";
+import type { Consorcio } from "../models/consorcio.model";
+import type {
+  ConsorcioQuery,
+  ConsorcioRepository,
+  ActualizarConsorcioData,
+  CrearConsorcioData,
+} from "../repositories/consorcio.repository";
+import type { PaginatedResponse } from "../types/pagination.types";
 import { AppError } from "../utils/app.error";
 
 export class ConsorcioService {
   // Recibe la interfaz del repositorio, no una base de datos específica
   constructor(private repository: ConsorcioRepository) {}
 
-  async crear(dto: CrearConsorcioInput): Promise<Consorcio> {
+  async crear(dto: CrearConsorcioData): Promise<Consorcio> {
     // El repositorio asigna el ID y construye el modelo antes de guardarlo.
     return this.repository.save(dto);
   }
 
-  async obtenerTodos(): Promise<Consorcio[]> {
-    return await this.repository.findAll();
+  async obtenerTodos(
+    query?: ConsorcioQuery,
+  ): Promise<PaginatedResponse<Consorcio>> {
+    return this.repository.findAll(query);
   }
 
   async obtenerPorId(id: number): Promise<Consorcio> {
@@ -396,62 +505,38 @@ export class ConsorcioService {
     }
     return consorcio;
   }
+
+  async actualizar(id: number, dto: ActualizarConsorcioData): Promise<Consorcio> {
+    const actualizado = await this.repository.update(id, dto);
+    if (!actualizado) {
+      throw new AppError(404, "NOT_FOUND", "Consorcio no encontrado");
+    }
+    return actualizado;
+  }
+
+  async eliminar(id: number): Promise<void> {
+    const eliminado = await this.repository.delete(id);
+    if (!eliminado) {
+      throw new AppError(404, "NOT_FOUND", "Consorcio no encontrado");
+    }
+  }
 }
 ```
 
 ---
 
 ### 6. El Controlador (Manejo HTTP)
-📁 `backend/src/controllers/consorcio.controller.ts`
-```typescript
-import { Request, Response, NextFunction } from "express";
-import { ConsorcioService } from "../services/consorcio.service";
-import { successResponse } from "../utils/http-response";
-import { AppError } from "../utils/app.error";
+El [controlador actual](../backend/src/controllers/consorcio.controller.ts) contiene estos manejadores:
 
-export class ConsorcioController {
-  constructor(private service: ConsorcioService) {}
+| Manejador | Responsabilidad |
+| --- | --- |
+| `crear` | Llama a `service.crear(req.body)` y responde 201. |
+| `listar` | Valida los filtros, el orden y la paginación; llama a `service.obtenerTodos(query)` y responde 200. |
+| `obtenerPorId` | Valida el ID, consulta el servicio y responde 200. |
+| `actualizar` | Valida el ID, llama a `service.actualizar(id, req.body)` y responde 200 para PUT y PATCH. |
+| `eliminar` | Valida el ID, llama a `service.eliminar(id)` y responde 200 con el mensaje de baja. |
 
-  crear = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const resultado = await this.service.crear(req.body);
-      res.status(201).json(successResponse(resultado));
-    } catch (error) {
-      next(error); // El middleware errorHandler se encarga del formato del error
-    }
-  };
-
-  listar = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const lista = await this.service.obtenerTodos();
-      res.status(200).json(successResponse(lista));
-    } catch (error) {
-      next(error);
-    }
-  };
-
-  obtenerPorId = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
-    try {
-      const rawId = req.params.id;
-      const id = Number(rawId);
-
-      if (
-        typeof rawId !== "string" ||
-        !/^\d+$/.test(rawId) ||
-        !Number.isSafeInteger(id) ||
-        id <= 0
-      ) {
-        throw new AppError(400, "INVALID_ID", "El ID debe ser un entero seguro positivo");
-      }
-
-      const resultado = await this.service.obtenerPorId(id);
-      res.status(200).json(successResponse(resultado));
-    } catch (error) {
-      next(error);
-    }
-  };
-}
-```
+`leerId` exige dígitos y un entero seguro positivo. `leerParametro` rechaza valores repetidos o estructurados, y `leerEntero` valida los parámetros numéricos del listado. Los manejadores envuelven los datos con `successResponse` y derivan los errores a `next(error)`. La validación del cuerpo se realiza en las rutas antes de llegar al controlador.
 
 ---
 
@@ -461,18 +546,22 @@ export class ConsorcioController {
 import { Router } from "express";
 import { ConsorcioController } from "../controllers/consorcio.controller";
 import { ConsorcioService } from "../services/consorcio.service";
-import { crearConsorcioSchema } from "../validators/consorcio.schema";
+import {
+  actualizarConsorcioSchema,
+  crearConsorcioSchema,
+  reemplazarConsorcioSchema,
+} from "../validators/consorcio.schema";
 import { validateBody } from "../middlewares/validate-body.middleware";
 
 // 👇 FASE 1: Usamos el Mock para la entrega del 30/11
 import { MockConsorcioRepository } from "../repositories/mock-consorcio.repository";
-const repository = new MockConsorcioRepository();
+export const consorcioRepository = new MockConsorcioRepository();
 
 // 👇 FASE 2: Para conectar PostgreSQL en el futuro, SOLO cambiamos esa línea por:
 // import { PrismaConsorcioRepository } from "../repositories/prisma-consorcio.repository";
 // const repository = new PrismaConsorcioRepository();
 
-const service = new ConsorcioService(repository);
+const service = new ConsorcioService(consorcioRepository);
 const controller = new ConsorcioController(service);
 
 const router = Router();
@@ -480,6 +569,9 @@ const router = Router();
 router.get("/", controller.listar);
 router.get("/:id", controller.obtenerPorId);
 router.post("/", validateBody(crearConsorcioSchema), controller.crear);
+router.put("/:id", validateBody(reemplazarConsorcioSchema), controller.actualizar);
+router.patch("/:id", validateBody(actualizarConsorcioSchema), controller.actualizar);
+router.delete("/:id", controller.eliminar);
 
 export default router;
 ```
@@ -493,7 +585,7 @@ import consorcioRouter from "./consorcio.routes";
 router.use("/consorcios", consorcioRouter);
 ```
 
-El segmento `/consorcios` se agrega en el router principal y `/api` en `app.ts`. Por eso las rutas internas de la entidad usan `/` y `/:id`, mientras que sus direcciones públicas son `/api/consorcios` y `/api/consorcios/:id`. Una creación exitosa devolvería `201` con este formato:
+El segmento `/consorcios` se agrega en el router principal y `/api` en `app.ts`. Por eso las rutas internas de la entidad usan `/` y `/:id`, mientras que sus direcciones públicas son `/api/consorcios` y `/api/consorcios/:id`. El módulo exporta `consorcioRepository`, la instancia compartida que usan sus manejadores. PUT y PATCH tienen rutas y esquemas distintos, aunque llamen al mismo controlador. Una creación exitosa devuelve `201` con este formato:
 
 ```json
 {

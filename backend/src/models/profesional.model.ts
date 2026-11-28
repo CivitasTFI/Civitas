@@ -21,6 +21,14 @@ export class Profesional extends Persona {
         this.especialidad = especialidad;
     }
 
+    get matriculaPublica(): string {
+        return this.matricula;
+    }
+
+    get especialidadPublica(): string {
+        return this.especialidad;
+    }
+
     public static fromMock(profesional: ProfesionalType, persona: PersonaType): Profesional {
         return new Profesional(
             profesional.persona_id,

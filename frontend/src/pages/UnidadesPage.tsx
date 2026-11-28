@@ -2,13 +2,13 @@ import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
 import UnidadesPagination from "../components/unidades/UnidadesPagination";
-import { apiService } from "../services/ApiService";
-import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/UnidadFuncional.types";
+import { listarUnidades } from "../services/unidades-api.service";
+import type { UnidadFuncional, UnidadesPaginadas, UnidadesQuery } from "../types/unidad-funcional.types";
 
 type EstadoListado =
   | { estado: "cargando" }
   | { estado: "listo"; resultado: UnidadesPaginadas }
-  | { estado: "error"; mensaje: string };
+  | { estado: "error" };
 
 const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 const inputClassName = "w-full min-w-0 rounded-md border border-solid border-civitas-control-border bg-white px-3 py-2.5 text-civitas-text [font:inherit] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
@@ -61,25 +61,15 @@ export default function UnidadesPage() {
     setListado({ estado: "cargando" });
 
     try {
-      const consulta = leerConsulta(search);
-      apiService
-        .getUnidades(consulta, { signal: controller.signal })
+      listarUnidades(leerConsulta(search), { signal: controller.signal })
         .then((resultado) => {
           if (!controller.signal.aborted) setListado({ estado: "listo", resultado });
         })
-        .catch((error: unknown) => {
-          if (!controller.signal.aborted) {
-            setListado({
-              estado: "error",
-              mensaje: error instanceof Error ? error.message : "No se pudieron cargar las unidades funcionales.",
-            });
-          }
+        .catch(() => {
+          if (!controller.signal.aborted) setListado({ estado: "error" });
         });
-    } catch (error: unknown) {
-      setListado({
-        estado: "error",
-        mensaje: error instanceof Error ? error.message : "Parámetros de búsqueda inválidos.",
-      });
+    } catch {
+      setListado({ estado: "error" });
     }
 
     return () => controller.abort();

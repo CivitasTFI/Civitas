@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router";
 
 const estadisticasMock = [
@@ -41,7 +40,7 @@ const accesosRapidos = [
   },
 ];
 
-export const Home: React.FC = () => {
+export default function HomePage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-8 font-sans text-civitas-text">
       <section className="border-b border-civitas-border pb-5">
@@ -117,6 +116,4 @@ export const Home: React.FC = () => {
       </section>
     </div>
   );
-};
-
-export default Home;
+}

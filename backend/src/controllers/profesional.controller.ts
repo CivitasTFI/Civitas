@@ -1,9 +1,12 @@
 import type { NextFunction, Request, Response } from "express";
 import type { ProfesionalService } from "../services/profesional.service";
+import type { ProfesionalListQuery } from "../types/profesional-list-query.types";
 import { AppError } from "../utils/app.error";
 import { successResponse } from "../utils/http-response";
 
 const maximoPorPagina = 100;
+
+type ParametroTextoListado = Exclude<keyof ProfesionalListQuery, "page" | "limit">;
 
 export class ProfesionalController {
     constructor(private readonly profesionalService: ProfesionalService) {}
@@ -14,10 +17,30 @@ export class ProfesionalController {
         next: NextFunction,
     ): Promise<void> => {
         try {
-            const result = await this.profesionalService.obtenerTodos({
+            const query = req.query;
+            const sortBy = this.leerParametro(query, "sortBy");
+            const order = this.leerParametro(query, "order");
+
+            if (sortBy !== undefined && sortBy !== "id") {
+                throw new AppError(400, "INVALID_QUERY", "sortBy debe ser id");
+            }
+
+            if (order !== undefined && order !== "asc" && order !== "desc") {
+                throw new AppError(400, "INVALID_QUERY", "order debe ser asc o desc");
+            }
+
+            const listado: ProfesionalListQuery = {
                 page: this.leerEnteroPaginacion(req.query, "page", 1),
                 limit: this.leerEnteroPaginacion(req.query, "limit", 10),
-            });
+                nombre: this.leerParametro(query, "nombre"),
+                apellido: this.leerParametro(query, "apellido"),
+                especialidad: this.leerParametro(query, "especialidad"),
+                matricula: this.leerParametro(query, "matricula"),
+            };
+            if (sortBy === "id") listado.sortBy = "id";
+            if (order === "asc" || order === "desc") listado.order = order;
+
+            const result = await this.profesionalService.obtenerTodos(listado);
             res.status(200).json(
                 successResponse({
                     data: result.data.map((p) => p.toJSON()),
@@ -42,6 +65,26 @@ export class ProfesionalController {
             next(error);
         }
     };
+
+    private leerParametro(
+        query: Request["query"],
+        nombre: ParametroTextoListado,
+    ): string | undefined {
+        const valor = query[nombre];
+
+        if (
+            Object.keys(query).some((clave) => clave.startsWith(`${nombre}[`)) ||
+            (valor !== undefined && typeof valor !== "string")
+        ) {
+            throw new AppError(
+                400,
+                "INVALID_QUERY",
+                `El parámetro ${nombre} debe tener un único valor de texto`,
+            );
+        }
+
+        return valor;
+    }
 
     private leerEnteroPaginacion(
         query: Request["query"],

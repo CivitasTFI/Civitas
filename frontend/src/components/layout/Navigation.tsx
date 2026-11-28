@@ -31,6 +31,9 @@ export default function Navigation() {
   const residenteDetailMatch = useMatch("/residentes/:id");
   const residenteEditMatch = useMatch("/residentes/:id/editar");
   const isResidenteSubroute = Boolean(residenteDetailMatch || residenteEditMatch);
+  const reclamoDetailMatch = useMatch("/reclamos/:id");
+  const reclamoEditMatch = useMatch("/reclamos/:id/editar");
+  const isReclamoSubroute = Boolean(reclamoDetailMatch || reclamoEditMatch);
 
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -123,7 +126,8 @@ export default function Navigation() {
                     to={path}
                     end={
                       (path !== "/unidades" || !isUnidadSubroute) &&
-                      (path !== "/residentes" || !isResidenteSubroute)
+                      (path !== "/residentes" || !isResidenteSubroute) &&
+                      (path !== "/reclamos" || !isReclamoSubroute)
                     }
                     onClick={() => setIsMobileOpen(false)}
                     aria-label={label}

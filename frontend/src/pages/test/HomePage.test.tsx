@@ -1,13 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, it, expect } from "vitest";
-import Home from "../Home";
+import HomePage from "../HomePage";
 
 describe("Home page component", () => {
   it("renderiza el título principal 'Civitas' y el subtítulo del sistema", () => {
     render(
       <MemoryRouter>
-        <Home />
+        <HomePage />
       </MemoryRouter>
     );
 
@@ -23,7 +23,7 @@ describe("Home page component", () => {
   it("muestra tarjetas de estadísticas identificadas como mock y los 5 accesos rápidos", () => {
     render(
       <MemoryRouter>
-        <Home />
+        <HomePage />
       </MemoryRouter>
     );
 

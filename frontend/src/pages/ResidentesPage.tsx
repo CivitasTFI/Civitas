@@ -1,22 +1,22 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
-import ListLayout, { ListColumn } from "../components/common/ListLayout";
+import ListLayout, { type ListColumn } from "../components/common/ListLayout";
 import Paginacion from "../components/common/Paginacion";
-import { apiService } from "../services/ApiService";
-import type { Residente } from "../types/Residente.types";
+import { listarResidentes } from "../services/residentes-api.service";
+import type { Residente, ResidentesPaginados, ResidentesQuery } from "../types/residente.types";
 
 const linkClassName =
   "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
-export default function ResidentesPage() {
-  const [residentes, setResidentes] = useState<Residente[]>([]);
-  const [cargando, setCargando] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+type RespuestaListado = { consulta: ResidentesQuery; intento: number } & (
+  | { estado: "listo"; listado: ResidentesPaginados }
+  | { estado: "error"; mensaje: string }
+);
 
+export default function ResidentesPage() {
+  const [respuesta, setRespuesta] = useState<RespuestaListado>();
   const [paginaActual, setPaginaActual] = useState(1);
   const [registrosPorPagina, setRegistrosPorPagina] = useState(10);
-  const [totalRegistros, setTotalRegistros] = useState(0);
-  const [totalPaginas, setTotalPaginas] = useState(1);
 
   const [nombreInput, setNombreInput] = useState("");
   const [apellidoInput, setApellidoInput] = useState("");
@@ -31,45 +31,48 @@ export default function ResidentesPage() {
   }>({ order: "asc" });
 
   const [intento, setIntento] = useState(0);
+  const consulta = useMemo(() => ({
+    page: paginaActual,
+    limit: registrosPorPagina,
+    nombre: filtrosActivos.nombre,
+    apellido: filtrosActivos.apellido,
+    dni: filtrosActivos.dni,
+    order: filtrosActivos.order,
+  }), [paginaActual, registrosPorPagina, filtrosActivos]);
+  const actual = respuesta?.consulta === consulta && respuesta.intento === intento
+    ? respuesta
+    : undefined;
+  const cargando = actual === undefined;
+  const listado = actual?.estado === "listo" ? actual.listado : undefined;
+  const error = actual?.estado === "error" ? actual.mensaje : null;
+  const totalRegistros = listado?.meta.total ?? 0;
+  const totalPaginas = listado?.meta.totalPages ?? 1;
 
   useEffect(() => {
     let activo = true;
-    setCargando(true);
-    setError(null);
 
-    apiService
-      .getResidentes({
-        page: paginaActual,
-        limit: registrosPorPagina,
-        nombre: filtrosActivos.nombre,
-        apellido: filtrosActivos.apellido,
-        dni: filtrosActivos.dni,
-        order: filtrosActivos.order,
-      })
-      .then((res) => {
-        if (!activo) return;
-        setResidentes(res.data);
-        setTotalRegistros(res.meta.total);
-        setTotalPaginas(res.meta.totalPages);
+    listarResidentes(consulta)
+      .then((listado) => {
+        if (activo) setRespuesta({ consulta, intento, estado: "listo", listado });
       })
       .catch((err: unknown) => {
         if (!activo) return;
-        setError(
-          err instanceof Error && err.message
+        setRespuesta({
+          consulta,
+          intento,
+          estado: "error",
+          mensaje: err instanceof Error && err.message
             ? err.message
-            : "No se pudo cargar el listado de residentes."
-        );
-      })
-      .finally(() => {
-        if (activo) setCargando(false);
+            : "No se pudo cargar el listado de residentes.",
+        });
       });
 
     return () => {
       activo = false;
     };
-  }, [paginaActual, registrosPorPagina, filtrosActivos, intento]);
+  }, [consulta, intento]);
 
-  const manejarFiltrar = (e: FormEvent<HTMLFormElement>) => {
+  const manejarFiltrar = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     const nombreLimpio = nombreInput.trim();
     const apellidoLimpio = apellidoInput.trim();
@@ -156,7 +159,7 @@ export default function ResidentesPage() {
     <ListLayout
       title="Residentes"
       columns={columnas}
-      items={residentes}
+      items={listado?.data ?? []}
       getRowKey={(item) => item.personaId}
       emptyMessage={
         cargando

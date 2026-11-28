@@ -2,7 +2,7 @@ import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { describe, it, expect, vi, afterEach } from "vitest";
 import ResidentesPage from "../ResidentesPage";
-import { apiService } from "../../services/ApiService";
+import * as residentesApi from "../../services/residentes-api.service";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -10,7 +10,7 @@ afterEach(() => {
 
 describe("ResidentesPage component", () => {
   it("renderiza el título, el enlace de agregar y la lista paginada de residentes", async () => {
-    vi.spyOn(apiService, "getResidentes").mockResolvedValue({
+    vi.spyOn(residentesApi, "listarResidentes").mockResolvedValue({
       data: [
         {
           personaId: 1,
@@ -45,7 +45,7 @@ describe("ResidentesPage component", () => {
   });
 
   it("envía los filtros combinados y orden a la API al buscar", async () => {
-    const spy = vi.spyOn(apiService, "getResidentes").mockResolvedValue({
+    const spy = vi.spyOn(residentesApi, "listarResidentes").mockResolvedValue({
       data: [],
       meta: { page: 1, limit: 10, total: 0, totalPages: 1 },
     });

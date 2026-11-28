@@ -1,4 +1,4 @@
-import type { UnidadesPaginadas } from "../../types/UnidadFuncional.types";
+import type { UnidadesPaginadas } from "../../types/unidad-funcional.types";
 
 interface UnidadesPaginationProps {
   resultado: UnidadesPaginadas;

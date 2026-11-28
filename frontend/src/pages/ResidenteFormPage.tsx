@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
-import { apiService } from "../services/ApiService";
-import type { CrearResidenteInput } from "../types/Residente.types";
+import { ApiError } from "../services/http-client.service";
+import { actualizarResidente, crearResidente, obtenerResidente } from "../services/residentes-api.service";
+import type { CrearResidenteInput } from "../types/residente.types";
 
 interface FormValues {
   nombre: string;
@@ -24,42 +25,36 @@ const INITIAL_VALUES: FormValues = {
 
 export default function ResidenteFormPage() {
   const { id } = useParams<{ id: string }>();
+  return <FormularioResidente key={id ?? "nuevo"} id={id} />;
+}
+
+function FormularioResidente({ id }: { id?: string }) {
   const navigate = useNavigate();
-  const isEditing = Boolean(id);
+  const isEditing = id !== undefined;
+  const numeroId = Number(id);
+  const idValido = id !== undefined && /^\d+$/.test(id) && Number.isSafeInteger(numeroId) && numeroId > 0;
 
   const [values, setValues] = useState<FormValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [cargando, setCargando] = useState(isEditing);
+  const [cargando, setCargando] = useState(idValido);
   const [errorCarga, setErrorCarga] = useState<string | null>(null);
   const [noEncontrado, setNoEncontrado] = useState(false);
 
   const [guardando, setGuardando] = useState(false);
   const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
   const envioEnCurso = useRef(false);
+  const formularioActivo = useRef(false);
 
   useEffect(() => {
-    if (!id) {
-      setValues(INITIAL_VALUES);
-      setCargando(false);
-      setErrorCarga(null);
-      setNoEncontrado(false);
-      return;
-    }
+    formularioActivo.current = true;
+    return () => { formularioActivo.current = false; };
+  }, []);
 
-    const numeroId = Number(id);
-    if (!/^\d+$/.test(id) || !Number.isSafeInteger(numeroId) || numeroId <= 0) {
-      setNoEncontrado(true);
-      setCargando(false);
-      return;
-    }
-
+  useEffect(() => {
+    if (!idValido) return;
     let activo = true;
-    setCargando(true);
-    setErrorCarga(null);
-    setNoEncontrado(false);
 
-    apiService
-      .getResidente(numeroId)
+    obtenerResidente(numeroId)
       .then((data) => {
         if (!activo) return;
         setValues({
@@ -73,11 +68,7 @@ export default function ResidenteFormPage() {
       .catch((err: unknown) => {
         if (!activo) return;
         const msg = err instanceof Error ? err.message : "";
-        const es404 =
-          msg.toLowerCase().includes("no encontrado") ||
-          msg.toLowerCase().includes("not found") ||
-          msg.includes("404");
-        if (es404) {
+        if (err instanceof ApiError && err.status === 404) {
           setNoEncontrado(true);
         } else {
           setErrorCarga(msg || "No se pudo cargar el residente para editar.");
@@ -90,7 +81,7 @@ export default function ResidenteFormPage() {
     return () => {
       activo = false;
     };
-  }, [id]);
+  }, [idValido, numeroId]);
 
   const validate = (form: FormValues): FormErrors => {
     const nextErrors: FormErrors = {};
@@ -140,8 +131,9 @@ export default function ResidenteFormPage() {
 
     try {
       const guardado = isEditing
-        ? await apiService.updateResidente(Number(id), payload)
-        : await apiService.createResidente(payload);
+        ? await actualizarResidente(numeroId, payload)
+        : await crearResidente(payload);
+      if (!formularioActivo.current) return;
 
       navigate(`/residentes/${guardado.personaId}`, {
         replace: true,
@@ -153,6 +145,7 @@ export default function ResidenteFormPage() {
         },
       });
     } catch (err: unknown) {
+      if (!formularioActivo.current) return;
       setErrorGuardado(
         err instanceof Error && err.message
           ? err.message
@@ -160,7 +153,7 @@ export default function ResidenteFormPage() {
       );
     } finally {
       envioEnCurso.current = false;
-      setGuardando(false);
+      if (formularioActivo.current) setGuardando(false);
     }
   };
 
@@ -172,14 +165,16 @@ export default function ResidenteFormPage() {
     );
   }
 
-  if (noEncontrado) {
+  if (noEncontrado || (isEditing && !idValido)) {
     return (
       <div className="max-w-2xl rounded-xl border border-civitas-border bg-white p-6">
         <h1 className="m-0 mb-2 text-2xl font-extrabold text-civitas-text">
-          Residente no encontrado
+          {idValido ? "Residente no encontrado" : "ID de residente inválido"}
         </h1>
         <p role="alert" className="mb-4 text-sm text-civitas-text-muted">
-          No existe el residente solicitado para editar.
+          {idValido
+            ? "No existe el residente solicitado para editar."
+            : "El identificador proporcionado no es válido."}
         </p>
         <Link
           to="/residentes"

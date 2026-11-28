@@ -6,6 +6,7 @@ import type {
   UnidadFuncionalRepository,
   UnidadFuncionalQuery,
   CrearUnidadData,
+  ActualizarUnidadData,
 } from "./unidad-funcional.repository";
 
 export class MockUnidadFuncionalRepository implements UnidadFuncionalRepository {
@@ -60,12 +61,19 @@ export class MockUnidadFuncionalRepository implements UnidadFuncionalRepository 
     return unidad;
   }
 
-  async update(unidad: UnidadFuncional): Promise<UnidadFuncional | null> {
-    const indice = this.items.findIndex((item) => item.id === unidad.id);
+  async update(id: number, cambios: ActualizarUnidadData): Promise<UnidadFuncional | null> {
+    const indice = this.items.findIndex((item) => item.id === id);
     if (indice === -1) return null;
 
-    this.items[indice] = unidad;
-    return unidad;
+    const existente = this.items[indice];
+    const actualizada = new UnidadFuncional({
+      id: existente.id,
+      piso_dpto: cambios.piso_dpto ?? existente.piso_dpto,
+      consorcio_id: cambios.consorcio_id ?? existente.consorcio_id,
+    });
+
+    this.items[indice] = actualizada;
+    return actualizada;
   }
 
   async delete(id: number): Promise<UnidadFuncional | null> {

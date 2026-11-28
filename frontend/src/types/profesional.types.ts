@@ -1,4 +1,4 @@
-import type { Paginated } from "./Api.types";
+import type { Paginated } from "./api.types";
 
 /** Forma JSON de `GET /api/profesionales` y `GET /api/profesionales/:id`. */
 export interface Profesional {
@@ -15,6 +15,12 @@ export interface Profesional {
 export interface ProfesionalesQuery {
   page?: number;
   limit?: number;
+  sortBy?: "id";
+  order?: "asc" | "desc";
+  nombre?: string;
+  apellido?: string;
+  especialidad?: string;
+  matricula?: string;
 }
 
 export type ProfesionalesPaginados = Paginated<Profesional>;

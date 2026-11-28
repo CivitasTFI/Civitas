@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from "react-router";
-import {Home} from "../pages/Home";
+import HomePage from "../pages/HomePage";
 import LoginPage from "../pages/LoginPage";
 import NotFoundPage from "../pages/NotFoundPage";
 import PasswordRecoveryPage from "../pages/PasswordRecoveryPage";
@@ -13,6 +13,9 @@ import ResidentesPage from "../pages/ResidentesPage";
 import ResidenteDetailPage from "../pages/ResidenteDetailPage";
 import ResidenteFormPage from "../pages/ResidenteFormPage";
 import ResidenteDashboard from "../pages/ResidenteDashboard";
+import ReclamosPage from "../pages/ReclamosPage";
+import ReclamoFormPage from "../pages/ReclamoFormPage";
+import ReclamoDetailPage from "../pages/ReclamoDetailPage";
 
 export default function AppRoutes() {
   const location = useLocation();
@@ -30,7 +33,7 @@ export default function AppRoutes() {
 
   return (
     <Routes>
-      <Route path="/" element={<Home />} />
+      <Route path="/" element={<HomePage />} />
       <Route path="/login" element={<LoginPage />} />
       <Route path="/registro" element={<RegisterPage />} />
       <Route path="/recuperar-contrasena" element={<PasswordRecoveryPage />} />
@@ -43,13 +46,20 @@ export default function AppRoutes() {
       <Route path="/residentes/nuevo" element={<ResidenteFormPage />} />
       <Route path="/residentes/:id" element={<ResidenteDetailPage />} />
       <Route path="/residentes/:id/editar" element={<ResidenteFormPage />} />
-      <Route path="/profesionales" element={<PlaceholderPage title="Profesionales" />}/>
-      <Route path="/reclamos" element={<PlaceholderPage title="Reclamos" />} />
+      <Route
+        path="/profesionales"
+        element={<PlaceholderPage title="Profesionales" />}
+      />
+      <Route path="/reclamos" element={<ReclamosPage />} />
+      <Route path="/reclamos/nuevo" element={<ReclamoFormPage />} />
+      <Route path="/reclamos/:id" element={<ReclamoDetailPage />} />
+      <Route path="/reclamos/:id/editar" element={<ReclamoFormPage />} />
       <Route path="/perfil" element={<ProfilePage />} />
 
       <Route path="/portal-residente" element={<ResidenteDashboard />} />
       <Route path="/mis-expensas" element={<PlaceholderPage title="Mis Expensas" />} />
       <Route path="/reservas" element={<PlaceholderPage title="Reservas" />} />
+      <Route path="/avisos" element={<PlaceholderPage title="Comunidad y avisos" />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );
