@@ -10,7 +10,7 @@ Unidades Funcionales incluye listado, búsqueda, filtro por consorcio, paginaci�
 
 Reclamos y Residentes incluyen listado, filtros, paginación, detalle y formularios de alta y edición. Las tres secciones reutilizan `ListLayout` y `FormLayout`.
 
-El Home presenta indicadores mock y accesos rápidos. El perfil muestra datos ficticios de solo lectura. Consorcios y Profesionales tienen pantallas temporales.
+El Home presenta indicadores mock y accesos rápidos. El perfil muestra datos ficticios de solo lectura. Consorcios sigue con pantalla temporal. Profesionales tiene páginas de listado, detalle y formulario en el código y el cliente HTTP con CRUD; el enrutador puede seguir mostrando el placeholder en `develop` hasta registrar las rutas y conectar el guardado del formulario a la API (S3).
 
 Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La interfaz funciona sin sesión.
 
@@ -63,7 +63,12 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/services/unidades-api.service.ts` | Exporta las funciones de consulta, alta, reemplazo, edición parcial y baja de Unidades. |
 | `src/services/consorcios-api.service.ts` | Exporta las funciones de consulta y CRUD de Consorcios. |
 | `src/services/residentes-api.service.ts` | Exporta las funciones de consulta, alta, edición y baja de Residentes. |
-| `src/services/profesionales-api.service.ts` | Exporta las consultas de listado y detalle de Profesionales. |
+| `src/pages/ProfesionalesPage.tsx` | Listado con filtros, paginación y enlace al detalle. |
+| `src/pages/ProfesionalDetailPage.tsx` | Detalle por ID y acceso a edición. |
+| `src/pages/ProfesionalFormPage.tsx` | Alta y edición compartidas; validación local; integración POST/PUT pendiente de S3. |
+| `src/components/profesionales/ProfesionalesPagination.tsx` | Controles de paginación del listado. |
+| `src/services/profesionales-api.service.ts` | Exporta listado, detalle, alta, reemplazo, actualización parcial y baja de Profesionales. |
+| `src/types/profesional.types.ts` | Define `Profesional`, `DatosProfesional`, `ActualizarProfesional` y la consulta del listado. |
 | `src/services/reclamos-api.service.ts` | Exporta las consultas, el alta, la edición con PATCH y la baja de Reclamos. |
 | `src/services/health-api.service.ts` | Consulta el estado de la API. |
 | `src/config/api.config.ts` | Define `/api` como base de las peticiones. |
@@ -84,7 +89,7 @@ Los componentes definen sus estilos mediante clases de Tailwind en `className`. 
 
 Cada servicio define las rutas y los datos de su entidad y exporta funciones en camelCase, como `listarConsorcios`, `crearUnidad` u `obtenerResidente`. Todas usan la misma instancia `httpClient` y el helper `solicitar`, que retira el envoltorio `success`/`data`, conserva los errores HTTP y sus detalles y propaga las cancelaciones. Las opciones de cada función permiten pasar una señal de `AbortController`.
 
-Las validaciones específicas de una respuesta, como comprobar el ID devuelto al guardar una unidad, permanecen en el servicio de esa entidad. Las reglas de negocio se ejecutan en el backend. Profesionales ofrece consultas GET. Los tipos JSON se definen en `src/types/`. La `fecha_creacion` de un reclamo, por ejemplo, llega como texto ISO.
+Las validaciones específicas de una respuesta, como comprobar el ID devuelto al guardar una unidad, permanecen en el servicio de esa entidad. Las reglas de negocio se ejecutan en el backend. El servicio de Profesionales expone las mismas operaciones que el contrato HTTP (GET, POST, PUT, PATCH y DELETE). Los tipos JSON se definen en `src/types/`. La `fecha_creacion` de un reclamo, por ejemplo, llega como texto ISO.
 
 Las pantallas de Unidades, Residentes y Reclamos usan sus respectivos servicios. El formulario de Reclamos usa `POST` para el alta y `PATCH` para la edición. Los campos omitidos al editar conservan su valor, incluido el presupuesto. El contrato de la edición está en la guía del backend. [Edición parcial de Reclamos](backend.md#edición-parcial-de-reclamos)
 
@@ -138,7 +143,10 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | `/residentes/nuevo` | Alta de residente mediante POST. |
 | `/residentes/:id` | Detalle de residente. |
 | `/residentes/:id/editar` | Edición de residente mediante PUT. |
-| `/profesionales` | Pantalla temporal de profesionales. |
+| `/profesionales` | Listado (en `AppRoutes` puede estar aún como placeholder hasta el merge S2/S3). |
+| `/profesionales/nueva` | Alta de profesional (formulario). |
+| `/profesionales/:id` | Detalle. |
+| `/profesionales/:id/editar` | Edición mediante PUT al integrar CRUD. |
 | `/reclamos` | Listado paginado de reclamos con filtros. |
 | `/reclamos/nuevo` | Alta de reclamo mediante POST. |
 | `/reclamos/:id` | Detalle de reclamo. |
@@ -161,6 +169,41 @@ Las URLs con barra final se normalizan: `/perfil/` pasa a `/perfil`. Se conserva
 El listado filtra por nombre, apellido y DNI, permite ordenar por ID y obtiene la paginación de la API. **Buscar** aplica los filtros y reinicia la página. El enlace de un nombre abre el detalle del residente.
 
 Los formularios de alta y edición usan POST y PUT. El detalle muestra la confirmación del guardado. Las operaciones HTTP, incluida la baja, se describen en el [contrato de Residentes](residentes-docs.md).
+
+## Profesionales
+
+El listado filtra por nombre, apellido, especialidad y matrícula, ordena por ID y obtiene la paginación de la API. **Buscar** aplica los filtros y reinicia la página. El enlace de un nombre abre el detalle.
+
+Los formularios (S2) validan el borrador en el cliente. En S2 no envían POST ni PUT y muestran aviso de guardado pendiente; al integrar CRUD deben llamar a `crearProfesional` y `reemplazarProfesional` con el cuerpo documentado en el backend.
+
+### Contrato de datos y escritura
+
+La entidad y los cuerpos obligatorios de alta/reemplazo están en la [guía de la API de Profesionales](profesionales-docs.md). En el front, `DatosProfesional` coincide con POST y PUT:
+
+| Campo | Obligatorio en formulario / POST / PUT | Notas |
+| --- | --- | --- |
+| `nombre` | Sí | Texto no vacío. |
+| `apellido` | Sí | Igual que `nombre`. |
+| `dni` | Sí | Texto no vacío. |
+| `email` | Sí | Texto no vacío. |
+| `matricula` | Sí | Texto no vacío. |
+| `especialidad` | Sí | Texto no vacío. |
+| `telefono` | No | Opcional; si falta, la API puede persistir `""`. |
+
+`src/services/profesionales-api.service.ts` mapea:
+
+- `GET /api/profesionales` → `listarProfesionales` (`data` + `meta`).
+- `GET /api/profesionales/:id` → `obtenerProfesional`.
+- `POST /api/profesionales` → `crearProfesional` (`201`).
+- `PUT /api/profesionales/:id` → `reemplazarProfesional`.
+- `PATCH /api/profesionales/:id` → `actualizarProfesional` (al menos un campo).
+- `DELETE /api/profesionales/:id` → `eliminarProfesional`.
+
+El servicio valida la forma del `Profesional` devuelto y que el `id` coincida con el solicitado en operaciones por ID.
+
+### Pruebas
+
+Además de las suites de listado, filtros, detalle y rutas en `src/pages/` y `src/routes/`, existen `src/services/profesionales-api.service.validacion.test.ts` (validadores del cliente) y `src/services/tests/profesionales-api.service.test.ts` (integración HTTP con backend en `:3000`, incluye flujo CRUD). Los tests de formulario `ProfesionalFormPage.create.test.tsx` y `.edit.test.tsx` se activan con `VITEST_PROFESIONALES_UI=1` cuando el formulario envía POST/PUT.
 
 ## Unidades Funcionales
 
@@ -467,7 +510,7 @@ Para mantener Vitest abierto y volver a ejecutar las pruebas al editar:
 pnpm --filter @civitas/frontend test:watch
 ```
 
-Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `src/services/tests/`. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores. La de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes.
+Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `src/services/tests/`. La de Profesionales cubre listado, detalle y flujo CRUD. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores. La de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes. La validación del cliente de Profesionales corre en la suite unitaria `profesionales-api.service.validacion.test.ts`.
 
 El comando raíz `pnpm test` ejecuta las pruebas habituales del frontend y las del backend. Las suites HTTP del frontend se ejecutan con `test:integration`.
 
