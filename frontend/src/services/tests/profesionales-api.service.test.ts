@@ -1,6 +1,13 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
-import { listarProfesionales, obtenerProfesional } from "../profesionales-api.service";
+import {
+  actualizarProfesional,
+  crearProfesional,
+  eliminarProfesional,
+  listarProfesionales,
+  obtenerProfesional,
+  reemplazarProfesional,
+} from "../profesionales-api.service";
 import { requiereBackend } from "./integration";
 
 describe("API — profesionales", () => {
@@ -51,5 +58,46 @@ describe("API — profesionales", () => {
       matricula: "789012",
       especialidad: "Plomería",
     });
+  });
+
+  it("crea, actualiza y elimina contra el backend en memoria", async () => {
+    const datos = {
+      nombre: "Bruno",
+      apellido: "Test",
+      dni: "38999000",
+      email: "bruno.test@profesional.com",
+      matricula: "111222",
+      especialidad: "Pruebas",
+      telefono: "2914111222",
+    };
+
+    const creado = await crearProfesional(datos);
+    expect(creado).toMatchObject(datos);
+    expect(creado.id).toBeGreaterThan(5);
+
+    try {
+      const editado = await reemplazarProfesional(creado.id, {
+        ...datos,
+        especialidad: "Gasista",
+      });
+      expect(editado.especialidad).toBe("Gasista");
+
+      const parcial = await actualizarProfesional(creado.id, { matricula: "111223" });
+      expect(parcial.matricula).toBe("111223");
+
+      await expect(obtenerProfesional(creado.id)).resolves.toMatchObject({ id: creado.id });
+
+      await expect(eliminarProfesional(creado.id)).resolves.toEqual({
+        message: "Profesional eliminado correctamente.",
+      });
+
+      await expect(obtenerProfesional(creado.id)).rejects.toMatchObject({ status: 404 });
+    } finally {
+      try {
+        await eliminarProfesional(creado.id);
+      } catch {
+        // ya eliminado
+      }
+    }
   });
 });
