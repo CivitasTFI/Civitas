@@ -1,22 +1,43 @@
 // @vitest-environment node
 import { beforeAll, describe, expect, it } from "vitest";
+import { ApiError } from "../http-client.service";
 import { actualizarResidente, crearResidente, eliminarResidente, listarResidentes, obtenerResidente } from "../residentes-api.service";
 import { requiereBackend } from "./integration";
 
 describe("API — residentes", () => {
   beforeAll(requiereBackend);
 
-  it("lista residentes", async () => {
-    const lista = await listarResidentes();
+  it("lista residentes con paginación", async () => {
+    const resultado = await listarResidentes();
 
-    expect(lista.length).toBeGreaterThanOrEqual(3);
-    expect(lista[0]).toMatchObject({
+    expect(resultado.data.length).toBeGreaterThanOrEqual(3);
+    expect(resultado.meta).toMatchObject({
+      page: 1,
+      limit: 10,
+      total: expect.any(Number),
+      totalPages: expect.any(Number),
+    });
+    expect(resultado.data[0]).toMatchObject({
       personaId: expect.any(Number),
       nombre: expect.any(String),
       apellido: expect.any(String),
       dni: expect.any(String),
       nombreCompleto: expect.any(String),
     });
+  });
+
+  it("filtra, ordena y pagina residentes", async () => {
+    const resultado = await listarResidentes({
+      nombre: "María",
+      page: 1,
+      limit: 5,
+      order: "desc",
+    });
+
+    expect(resultado.meta.page).toBe(1);
+    expect(resultado.meta.limit).toBe(5);
+    expect(resultado.data.length).toBeGreaterThanOrEqual(1);
+    expect(resultado.data[0].nombre).toMatch(/maría/i);
   });
 
   it("obtiene un residente por personaId", async () => {
@@ -49,6 +70,8 @@ describe("API — residentes", () => {
     const baja = await eliminarResidente(creado.personaId);
     expect(baja.message).toMatch(/eliminado/i);
 
-    await expect(obtenerResidente(creado.personaId)).rejects.toThrow();
+    const consulta = obtenerResidente(creado.personaId);
+    await expect(consulta).rejects.toBeInstanceOf(ApiError);
+    await expect(consulta).rejects.toMatchObject({ status: 404, code: "NOT_FOUND" });
   });
 });

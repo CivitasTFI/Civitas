@@ -1,19 +1,35 @@
-import { Link } from "react-router";
-import Brand from "../common/Brand";
+import React from 'react';
+import { NavLink } from 'react-router';
+import Brand from '../common/Brand';
 
-export default function Header() {
+export const Header: React.FC = () => {
   return (
-    <header className="bg-civitas-primary text-white">
-      <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-4 px-6 py-4 [@media(width<=600px)]:flex-col [@media(width<=600px)]:items-start [@media(width<=600px)]:gap-2 [@media(width<=600px)]:px-4">
+    <header className="relative h-16 w-full bg-civitas-primary border-b border-civitas-border px-6 flex items-center justify-between sticky top-0 z-30 shadow-sm font-sans">
+      
+      {/* 1. Marca / Logo Izquierda */}
+      <div className="flex items-center z-10">
         <Brand />
-        <p className="m-0 text-sm/normal text-civitas-header-muted">Gestión de consorcios</p>
-        <Link
+      </div>
+
+      {/* 2. Subtítulo Centrado Estéticamente en el Medio */}
+      <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 hidden md:flex items-center gap-2 pointer-events-none">
+        <span className="text-xs font-semibold tracking-widest text-white/80 uppercase">
+          Gestión de Consorcios
+        </span>
+      </div>
+
+      {/* 3. Acción de Ingreso bien a la Derecha */}
+      <div className="flex items-center gap-4 z-10">
+        <NavLink
           to="/login"
-          className="inline-flex rounded-lg bg-civitas-brand-background px-4 py-2 font-semibold text-civitas-primary no-underline hover:bg-civitas-active-background focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-white"
+          className="px-5 py-2 bg-white text-civitas-text font-bold text-xs rounded-xl shadow-sm hover:bg-civitas-surface hover:text-civitas-text transition-all focus-visible:outline-2 focus-visible:outline-white no-underline"
         >
           Ingresar
-        </Link>
+        </NavLink>
       </div>
+
     </header>
   );
-}
+};
+
+export default Header;

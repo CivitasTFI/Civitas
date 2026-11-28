@@ -1,8 +1,8 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import App from "../App";
-import { instalarMockHttpClient, type PeticionHttpSimulada } from "../test/mock-http-client";
+import App from "../../App";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "../../test/mock-http-client";
 
 const pagina = {
   data: [

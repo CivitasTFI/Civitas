@@ -3,12 +3,18 @@ import type {
   ActualizarResidenteInput,
   CrearResidenteInput,
   Residente,
-  ResidentesList,
+  ResidentesPaginados,
+  ResidentesQuery,
 } from "../types/residente.types";
 import { httpClient, type OpcionesPeticion, solicitar } from "./http-client.service";
 
-export function listarResidentes(opciones: OpcionesPeticion = {}): Promise<ResidentesList> {
-  return solicitar<ResidentesList>(() => httpClient.get("/residentes", opciones));
+export function listarResidentes(
+  query: ResidentesQuery = {},
+  opciones: OpcionesPeticion = {},
+): Promise<ResidentesPaginados> {
+  return solicitar<ResidentesPaginados>(
+    () => httpClient.get("/residentes", { ...opciones, params: query }),
+  );
 }
 
 export function obtenerResidente(id: number, opciones: OpcionesPeticion = {}): Promise<Residente> {

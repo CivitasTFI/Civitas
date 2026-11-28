@@ -127,9 +127,11 @@ Los valores predeterminados se usan únicamente cuando el parámetro no se enví
 
 Por ejemplo, `GET /api/profesionales?page=1&limit=20&nombre=ana&especialidad=plom&order=desc` solicita hasta 20 profesionales que coincidan con ambos filtros, ordenados por `id` descendente. El máximo de 100 evita pedir una cantidad excesiva de registros en una sola respuesta.
 
-## Contrato de Unidades Funcionales
+## Contrato de Residentes
 
-El CRUD de Residentes también está disponible en memoria. Sus rutas, cuerpos y respuestas están documentados en [API de residentes](residentes-docs.md).
+La API de Residentes ofrece detalle, alta, edición parcial mediante PUT, baja y un listado paginado con filtros. Las rutas, cuerpos y respuestas están documentados en la [guía de Residentes](residentes-docs.md).
+
+## Contrato de Unidades Funcionales
 
 Está implementado el CRUD mock completo de Unidades Funcionales. Puede probarse iniciando solo el backend, sin levantar PostgreSQL ni el frontend. Todas las rutas públicas llevan el prefijo `/api`, tanto al consultar el backend directamente como a través de Vite o Nginx. Las páginas del frontend mantienen sus rutas sin ese prefijo.
 

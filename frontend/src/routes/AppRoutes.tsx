@@ -9,6 +9,10 @@ import UnidadDetailPage from "../pages/UnidadDetailPage";
 import UnidadFormPage from "../pages/UnidadFormPage";
 import UnidadesPage from "../pages/UnidadesPage";
 import RegisterPage from "../pages/RegisterPage";
+import ResidentesPage from "../pages/ResidentesPage";
+import ResidenteDetailPage from "../pages/ResidenteDetailPage";
+import ResidenteFormPage from "../pages/ResidenteFormPage";
+import ResidenteDashboard from "../pages/ResidenteDashboard";
 import ReclamosPage from "../pages/ReclamosPage";
 import ReclamoFormPage from "../pages/ReclamoFormPage";
 import ReclamoDetailPage from "../pages/ReclamoDetailPage";
@@ -38,7 +42,10 @@ export default function AppRoutes() {
       <Route path="/unidades/nueva" element={<UnidadFormPage />} />
       <Route path="/unidades/:id" element={<UnidadDetailPage />} />
       <Route path="/unidades/:id/editar" element={<UnidadFormPage />} />
-      <Route path="/residentes" element={<PlaceholderPage title="Residentes" />} />
+      <Route path="/residentes" element={<ResidentesPage />} />
+      <Route path="/residentes/nuevo" element={<ResidenteFormPage />} />
+      <Route path="/residentes/:id" element={<ResidenteDetailPage />} />
+      <Route path="/residentes/:id/editar" element={<ResidenteFormPage />} />
       <Route
         path="/profesionales"
         element={<PlaceholderPage title="Profesionales" />}
@@ -48,6 +55,11 @@ export default function AppRoutes() {
       <Route path="/reclamos/:id" element={<ReclamoDetailPage />} />
       <Route path="/reclamos/:id/editar" element={<ReclamoFormPage />} />
       <Route path="/perfil" element={<ProfilePage />} />
+
+      <Route path="/portal-residente" element={<ResidenteDashboard />} />
+      <Route path="/mis-expensas" element={<PlaceholderPage title="Mis Expensas" />} />
+      <Route path="/reservas" element={<PlaceholderPage title="Reservas" />} />
+      <Route path="/avisos" element={<PlaceholderPage title="Comunidad y avisos" />} />
       <Route path="*" element={<NotFoundPage />} />
     </Routes>
   );

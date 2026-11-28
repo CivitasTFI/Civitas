@@ -124,6 +124,71 @@ describe("Menú de navegación principal", () => {
     );
   });
 
+  it("conecta el modo residente con su portal, los avisos y el formulario de reclamos", async () => {
+    const user = userEvent.setup();
+    render(<App />);
+
+    await user.selectOptions(screen.getByRole("combobox", { name: "Seleccionar modo de vista" }), "residente");
+    const menu = screen.getByRole("navigation", { name: "Navegación principal" });
+    const principal = within(screen.getByRole("main"));
+    await user.click(within(menu).getByRole("link", { name: "Mi Panel" }));
+    expect(await principal.findByRole("heading", { name: /Hola, Alex/i })).toBeVisible();
+
+    await user.click(principal.getByRole("link", { name: /Comunidad & Avisos/i }));
+    expect(await principal.findByRole("heading", { name: "Comunidad y avisos" })).toBeVisible();
+
+    await user.click(within(menu).getByRole("link", { name: "Mi Panel" }));
+    await user.click(await principal.findByRole("link", { name: /Nuevo Reclamo/i }));
+    expect(await principal.findByRole("heading", { name: "Nuevo reclamo" })).toBeVisible();
+    expect(within(menu).getByRole("link", { name: "Reclamos", current: "page" })).toBeVisible();
+  });
+
+  /* --- NUEVA COBERTURA: SELECTOR DE CONSORCIOS --- */
+  describe("Selector desplegable de consorcio", () => {
+    it("interactúa correctamente abriendo y cerrando la lista de consorcios activos", async () => {
+      const user = userEvent.setup();
+      render(<App />);
+
+      const dropdownButton = screen.getByTitle("Consorcio Las Luces - Lote 12");
+      expect(dropdownButton).toBeVisible();
+
+      expect(screen.queryByText("Consorcios Activos")).not.toBeInTheDocument();
+
+      // Abrimos el dropdown
+      await user.click(dropdownButton);
+      expect(screen.getByText("Consorcios Activos")).toBeVisible();
+
+      // Obtenemos los botones y hacemos click en el segundo (la opción del menú)
+      const consorcioButtons = screen.getAllByRole("button", {
+        name: /Consorcio Las Luces - Lote 12/i,
+      });
+      const consorcioOption = consorcioButtons[1]; // Opción desplegada
+
+      await user.click(consorcioOption);
+      expect(screen.queryByText("Consorcios Activos")).not.toBeInTheDocument();
+    });
+  });
+
+  /* --- NUEVA COBERTURA: COMPORTAMIENTO MÓVIL Y TOGGLE --- */
+  describe("Navegación Móvil (Responsive)", () => {
+    it("alterna el menú desplegable en pantallas pequeñas al hacer clic en el botón flotante", async () => {
+      const user = userEvent.setup();
+      render(<App />);
+
+      const mobileToggle = screen.getByRole("button", {
+        name: "Abrir menú de navegación",
+      });
+      expect(mobileToggle).toBeInTheDocument();
+      expect(mobileToggle).toHaveTextContent("☰");
+
+      await user.click(mobileToggle);
+      expect(mobileToggle).toHaveTextContent("✕");
+
+      await user.click(mobileToggle);
+      expect(mobileToggle).toHaveTextContent("☰");
+    });
+  });
+
   describe("URLs con barra final", () => {
     it.each(enlaces.filter(({ ruta }) => ruta !== "/"))(
       "mantiene activo $nombre al abrir $ruta con barra final",
