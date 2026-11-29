@@ -2,7 +2,10 @@ import personas from "../mocks/persona.json";
 import residentes from "../mocks/residente.json";
 import { Residente } from "../models/residente.model";
 import type { CrearResidenteDto, ActualizarResidenteDto } from "../dtos/residente.dto";
+import type { PaginatedResponse } from "../types/pagination.types";
+import type { ResidenteListQuery } from "../types/residente-list-query.types";
 import type { ResidenteRepository } from "./residente.repository";
+import { paginateMock } from "../utils/mock-pagination";
 
 export class MockResidenteRepository implements ResidenteRepository {
   private readonly items = residentes.map(({ persona_id }) => {
@@ -17,8 +20,32 @@ export class MockResidenteRepository implements ResidenteRepository {
   });
   private siguienteId = Math.max(0, ...personas.map(({ id }) => id)) + 1;
 
-  async findAll(): Promise<Residente[]> {
-    return [...this.items];
+  async findAll(query: Partial<ResidenteListQuery> = {}): Promise<PaginatedResponse<Residente>> {
+    const page = query.page ?? 1;
+    const limit = query.limit ?? 10;
+    const order = query.order ?? "asc";
+    const filtroNombre = query.nombre?.trim().toLowerCase();
+    const filtroApellido = query.apellido?.trim().toLowerCase();
+    const filtroDni = query.dni?.trim();
+
+    const filtrados = this.items.filter((residente) => {
+      if (filtroNombre && !residente.nombre.toLowerCase().includes(filtroNombre)) {
+        return false;
+      }
+      if (filtroApellido && !residente.apellido.toLowerCase().includes(filtroApellido)) {
+        return false;
+      }
+      if (filtroDni && residente.dni !== filtroDni) {
+        return false;
+      }
+      return true;
+    });
+
+    const { data, meta } = paginateMock(filtrados, "id", page, limit, order);
+    return {
+      data,
+      meta: { ...meta, totalPages: Math.max(1, meta.totalPages) },
+    };
   }
 
   async findById(id: number): Promise<Residente | null> {

@@ -15,6 +15,7 @@ export interface ListLayoutProps<T> {
   toolbar?: ReactNode;
   content?: ReactNode;
   emptyMessage?: string;
+  pagination?: ReactNode;
 }
 
 export default function ListLayout<T>({
@@ -26,21 +27,25 @@ export default function ListLayout<T>({
   toolbar,
   content,
   emptyMessage = "No hay registros para mostrar.",
+  pagination,
 }: ListLayoutProps<T>) {
   const titleId = useId();
 
   return (
     <div className="min-w-0">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 id={titleId} className="m-0 wrap-anywhere">{title}</h1>
+        <h1 id={titleId} className="m-0 wrap-anywhere font-extrabold text-civitas-text">
+          {title}
+        </h1>
         {actions != null && (
           <div className="flex flex-wrap gap-2">{actions}</div>
         )}
       </div>
 
       {toolbar}
+
       {content ?? (
-        <div className="overflow-hidden rounded-xl border border-solid border-civitas-border bg-white">
+        <div className="overflow-hidden rounded-xl border border-solid border-civitas-border bg-white shadow-xs">
           <div
             className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-3px] focus-visible:outline-civitas-accent"
             role="region"
@@ -67,7 +72,7 @@ export default function ListLayout<T>({
                     {columns.map((column) => (
                       <td
                         key={column.key}
-                        className="min-w-32 wrap-anywhere border-0 border-b border-solid border-civitas-border px-4 py-3.5 align-top"
+                        className="min-w-32 wrap-anywhere border-0 border-b border-solid border-civitas-border px-4 py-3.5 align-top text-sm"
                       >
                         {column.render(item)}
                       </td>
@@ -77,9 +82,15 @@ export default function ListLayout<T>({
               </tbody>
             </table>
           </div>
+
           {items.length === 0 && (
-            <p className="m-0 wrap-anywhere px-4 py-8 text-center text-civitas-text-muted">{emptyMessage}</p>
+            <p className="m-0 wrap-anywhere px-4 py-8 text-center text-civitas-text-muted">
+              {emptyMessage}
+            </p>
           )}
+
+          {/* Renderiza Paginacion al pie del contenedor si se pasa la prop */}
+          {pagination}
         </div>
       )}
     </div>

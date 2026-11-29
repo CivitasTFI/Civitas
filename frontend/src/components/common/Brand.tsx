@@ -1,13 +1,22 @@
-export default function Brand() {
+import React from "react";
+import { NavLink } from "react-router";
+import CivitasLogo from "./CivitasLogo";
+
+export const Brand: React.FC = () => {
   return (
-    <div className="flex items-center gap-3">
+    <NavLink
+      to="/"
+      className="group flex items-center gap-2.5 no-underline text-white"
+    >
+      <CivitasLogo className="h-9 w-9 shrink-0 text-[#003b72]" />
       <span
-        className="grid size-10 place-items-center rounded-lg bg-civitas-brand-background font-bold text-civitas-primary"
-        aria-hidden="true"
+        style={{ fontFamily: "'Sora', sans-serif" }}
+        className="text-xl font-bold tracking-tight text-white group-hover:text-white/95 transition-colors"
       >
-        C
+        Civitas
       </span>
-      <span className="text-2xl/normal font-bold">Civitas</span>
-    </div>
+    </NavLink>
   );
-}
+};
+
+export default Brand;

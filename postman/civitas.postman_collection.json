@@ -1,0 +1,1549 @@
+{
+  "info": {
+    "_postman_id": "c2abc07f-4a82-483c-ab13-e1f8091cab37",
+    "name": "Civitas API — Gestión Integral de Consorcios",
+    "description": "Endpoints de Civitas. baseUrl apunta al entorno local. Ejecutá las carpetas en orden para usar los IDs creados en sus propias peticiones de escritura.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api",
+      "type": "string",
+      "description": "API mock local para las pruebas de lectura y escritura."
+    },
+    {
+      "key": "residenteId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "unidadId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "profesionalId",
+      "value": "5",
+      "type": "string"
+    },
+    {
+      "key": "consorcioId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "reclamoId",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "residenteCreadoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "unidadCreadaId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "consorcioCreadoId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "reclamoCreadoId",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "0. Health",
+      "description": "Estado de la API.",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/health"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"Funcionando correctamente\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "1. Residentes",
+      "description": "Listado paginado, filtros por nombre, apellido y DNI, detalle y CRUD en memoria.",
+      "item": [
+        {
+          "name": "Listar residentes (paginado por defecto)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/residentes?page=1&limit=10&order=asc"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/residentes?page=1&limit=10&order=asc"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"personaId\": 1,\n        \"nombre\": \"María\",\n        \"apellido\": \"González\",\n        \"dni\": \"30123456\",\n        \"email\": \"maria.gonzalez@email.com\",\n        \"telefono\": \"+54 11 4567-8901\",\n        \"nombreCompleto\": \"María González\"\n      },\n      {\n        \"personaId\": 2,\n        \"nombre\": \"Carlos\",\n        \"apellido\": \"Rodríguez\",\n        \"dni\": \"28765432\",\n        \"email\": \"carlos.rodriguez@email.com\",\n        \"telefono\": \"+54 11 2345-6789\",\n        \"nombreCompleto\": \"Carlos Rodríguez\"\n      },\n      {\n        \"personaId\": 3,\n        \"nombre\": \"Lucía\",\n        \"apellido\": \"Fernández\",\n        \"dni\": \"33456789\",\n        \"email\": \"lucia.fernandez@email.com\",\n        \"telefono\": \"+54 351 456-7890\",\n        \"nombreCompleto\": \"Lucía Fernández\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 3,\n      \"totalPages\": 1\n    }\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Listar residentes (filtros combinados y orden desc)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/residentes?page=1&limit=10&nombre=Mar%C3%ADa&apellido=Gonz%C3%A1lez&order=desc"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/residentes?page=1&limit=10&nombre=Mar%C3%ADa&apellido=Gonz%C3%A1lez&order=desc"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"personaId\": 1,\n        \"nombre\": \"María\",\n        \"apellido\": \"González\",\n        \"dni\": \"30123456\",\n        \"email\": \"maria.gonzalez@email.com\",\n        \"telefono\": \"+54 11 4567-8901\",\n        \"nombreCompleto\": \"María González\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 1,\n      \"totalPages\": 1\n    }\n  }\n}"
+            },
+            {
+              "name": "Parámetro inválido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/residentes?limit=101"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"INVALID_QUERY\",\n    \"message\": \"El parámetro limit no debe superar 100\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener residente por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/residentes/{{residenteId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/residentes/{{residenteId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"personaId\": 1,\n    \"nombre\": \"María\",\n    \"apellido\": \"González\",\n    \"dni\": \"30123456\",\n    \"email\": \"maria.gonzalez@email.com\",\n    \"telefono\": \"+54 11 4567-8901\",\n    \"nombreCompleto\": \"María González\"\n  }\n}"
+            },
+            {
+              "name": "ID inválido",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/residentes/abc"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"INVALID_ID\",\n    \"message\": \"El ID debe ser un entero seguro positivo\"\n  }\n}"
+            },
+            {
+              "name": "Residente inexistente",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/residentes/999999"
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"Residente no encontrado\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear residente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucas\",\n  \"apellido\": \"Pérez\",\n  \"dni\": \"38123456\",\n  \"email\": \"lucas@example.com\",\n  \"telefono\": \"2914000111\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/residentes"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Lucas\",\n  \"apellido\": \"Pérez\",\n  \"dni\": \"38123456\",\n  \"email\": \"lucas@example.com\",\n  \"telefono\": \"2914000111\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/residentes"
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"personaId\": 6,\n    \"nombre\": \"Lucas\",\n    \"apellido\": \"Pérez\",\n    \"dni\": \"38123456\",\n    \"email\": \"lucas@example.com\",\n    \"telefono\": \"2914000111\",\n    \"nombreCompleto\": \"Lucas Pérez\"\n  }\n}"
+            },
+            {
+              "name": "Cuerpo inválido",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Lucas\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/residentes"
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Los datos enviados no son válidos\",\n    \"details\": [\n      {\n        \"path\": [\n          \"apellido\"\n        ],\n        \"message\": \"El campo apellido debe ser un texto\"\n      },\n      {\n        \"path\": [\n          \"dni\"\n        ],\n        \"message\": \"El campo dni debe ser un texto\"\n      },\n      {\n        \"path\": [\n          \"email\"\n        ],\n        \"message\": \"El campo email debe ser un texto\"\n      }\n    ]\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "pm.test(\"ID asignado\", () => pm.expect(cuerpo.data.personaId).to.be.a(\"number\"));",
+                  "if (pm.response.code === 201 && cuerpo.success === true) pm.collectionVariables.set(\"residenteCreadoId\", String(cuerpo.data.personaId));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Actualizar residente (parcial)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"telefono\": \"\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/residentes/{{residenteCreadoId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"telefono\": \"\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/residentes/{{residenteCreadoId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"personaId\": 6,\n    \"nombre\": \"Lucas\",\n    \"apellido\": \"Pérez\",\n    \"dni\": \"38123456\",\n    \"email\": \"lucas@example.com\",\n    \"telefono\": \"\",\n    \"nombreCompleto\": \"Lucas Pérez\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar residente",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/residentes/{{residenteCreadoId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/residentes/{{residenteCreadoId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"message\": \"Residente eliminado correctamente.\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "if (pm.response.code === 200 && cuerpo.success === true) pm.collectionVariables.unset(\"residenteCreadoId\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "2. Unidades Funcionales",
+      "description": "Listado paginado, detalle y CRUD. La baja requiere que la unidad no tenga vínculos.",
+      "item": [
+        {
+          "name": "Listar unidades funcionales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/unidades?page=1&limit=10"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/unidades?page=1&limit=10"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": 1,\n        \"piso_dpto\": \"3° A\",\n        \"consorcio_id\": 1\n      },\n      {\n        \"id\": 2,\n        \"piso_dpto\": \"5° B\",\n        \"consorcio_id\": 1\n      },\n      {\n        \"id\": 3,\n        \"piso_dpto\": \"1° C\",\n        \"consorcio_id\": 2\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 3,\n      \"totalPages\": 1\n    }\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener unidad por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/unidades/{{unidadId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/unidades/{{unidadId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"piso_dpto\": \"3° A\",\n    \"consorcio_id\": 1\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear unidad funcional",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"piso_dpto\": \"PB D\",\n  \"consorcio_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/unidades"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"piso_dpto\": \"PB D\",\n  \"consorcio_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/unidades"
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 4,\n    \"piso_dpto\": \"PB D\",\n    \"consorcio_id\": 1\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "pm.test(\"ID asignado\", () => pm.expect(cuerpo.data.id).to.be.a(\"number\"));",
+                  "if (pm.response.code === 201 && cuerpo.success === true) pm.collectionVariables.set(\"unidadCreadaId\", String(cuerpo.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reemplazar unidad funcional",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"piso_dpto\": \"PB E\",\n  \"consorcio_id\": 1\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/unidades/{{unidadCreadaId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"piso_dpto\": \"PB E\",\n  \"consorcio_id\": 1\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/unidades/{{unidadCreadaId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 4,\n    \"piso_dpto\": \"PB E\",\n    \"consorcio_id\": 1\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar unidad funcional",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"piso_dpto\": \"PB F\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/unidades/{{unidadCreadaId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"piso_dpto\": \"PB F\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/unidades/{{unidadCreadaId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 4,\n    \"piso_dpto\": \"PB F\",\n    \"consorcio_id\": 1\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar unidad funcional",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/unidades/{{unidadCreadaId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/unidades/{{unidadCreadaId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 4,\n    \"piso_dpto\": \"PB F\",\n    \"consorcio_id\": 1\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "if (pm.response.code === 200 && cuerpo.success === true) pm.collectionVariables.unset(\"unidadCreadaId\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "3. Profesionales",
+      "description": "Consultas de listado paginado y detalle de profesionales.",
+      "item": [
+        {
+          "name": "Listar profesionales",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/profesionales?page=1&limit=10"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/profesionales?page=1&limit=10"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": 5,\n        \"nombre\": \"Ana\",\n        \"apellido\": \"López\",\n        \"dni\": \"31234567\",\n        \"email\": \"ana.lopez@profesional.com\",\n        \"telefono\": \"+54 11 3456-7890\",\n        \"matricula\": \"789012\",\n        \"especialidad\": \"Plomería\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 1,\n      \"totalPages\": 1\n    }\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener profesional por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/profesionales/{{profesionalId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/profesionales/{{profesionalId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 5,\n    \"nombre\": \"Ana\",\n    \"apellido\": \"López\",\n    \"dni\": \"31234567\",\n    \"email\": \"ana.lopez@profesional.com\",\n    \"telefono\": \"+54 11 3456-7890\",\n    \"matricula\": \"789012\",\n    \"especialidad\": \"Plomería\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "4. Consorcios",
+      "description": "Listado paginado, detalle y CRUD en memoria.",
+      "item": [
+        {
+          "name": "Listar consorcios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/consorcios"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/consorcios"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": 1,\n        \"nombre\": \"Edificio Rivadavia\",\n        \"calle\": \"Av. Rivadavia\",\n        \"numero\": 4500,\n        \"ciudad\": \"Buenos Aires\"\n      },\n      {\n        \"id\": 2,\n        \"nombre\": \"Torre Palermo\",\n        \"calle\": \"Av. Santa Fe\",\n        \"numero\": 3200,\n        \"ciudad\": \"Buenos Aires\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 2,\n      \"totalPages\": 1\n    }\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener consorcio por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/consorcios/{{consorcioId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/consorcios/{{consorcioId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Edificio Rivadavia\",\n    \"calle\": \"Av. Rivadavia\",\n    \"numero\": 4500,\n    \"ciudad\": \"Buenos Aires\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear consorcio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Torre de prueba\",\n  \"calle\": \"Mitre\",\n  \"numero\": 500,\n  \"ciudad\": \"Rosario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/consorcios"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Torre de prueba\",\n  \"calle\": \"Mitre\",\n  \"numero\": 500,\n  \"ciudad\": \"Rosario\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/consorcios"
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"nombre\": \"Torre de prueba\",\n    \"calle\": \"Mitre\",\n    \"numero\": 500,\n    \"ciudad\": \"Rosario\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "pm.test(\"ID asignado\", () => pm.expect(cuerpo.data.id).to.be.a(\"number\"));",
+                  "if (pm.response.code === 201 && cuerpo.success === true) pm.collectionVariables.set(\"consorcioCreadoId\", String(cuerpo.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Reemplazar consorcio",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Torre de prueba\",\n  \"calle\": \"Mitre\",\n  \"numero\": 501,\n  \"ciudad\": \"Rosario\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/consorcios/{{consorcioCreadoId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Torre de prueba\",\n  \"calle\": \"Mitre\",\n  \"numero\": 501,\n  \"ciudad\": \"Rosario\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/consorcios/{{consorcioCreadoId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"nombre\": \"Torre de prueba\",\n    \"calle\": \"Mitre\",\n    \"numero\": 501,\n    \"ciudad\": \"Rosario\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar consorcio",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Torre renovada\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/consorcios/{{consorcioCreadoId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Torre renovada\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/consorcios/{{consorcioCreadoId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"nombre\": \"Torre renovada\",\n    \"calle\": \"Mitre\",\n    \"numero\": 501,\n    \"ciudad\": \"Rosario\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar consorcio",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/consorcios/{{consorcioCreadoId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/consorcios/{{consorcioCreadoId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"mensaje\": \"Consorcio eliminado\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "if (pm.response.code === 200 && cuerpo.success === true) pm.collectionVariables.unset(\"consorcioCreadoId\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "5. Reclamos",
+      "description": "Listado paginado, detalle y CRUD con edición parcial mediante PATCH.",
+      "item": [
+        {
+          "name": "Listar reclamos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reclamos"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/reclamos"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": 1,\n        \"titulo\": \"Filtración en baño\",\n        \"descripcion\": \"Humedad en techo del baño principal, posible rotura de cañería del piso superior.\",\n        \"estado\": \"En Licitacion\",\n        \"fecha_creacion\": \"2026-10-15T10:30:00.000Z\",\n        \"unidad_funcional_id\": 1,\n        \"presupuesto_id\": 1,\n        \"tipo_reclamo\": \"Mantenimiento\"\n      },\n      {\n        \"id\": 2,\n        \"titulo\": \"Ascensor fuera de servicio\",\n        \"descripcion\": \"El ascensor principal no responde desde el sábado por la mañana.\",\n        \"estado\": \"Abierto\",\n        \"fecha_creacion\": \"2026-10-20T14:00:00.000Z\",\n        \"unidad_funcional_id\": 2,\n        \"presupuesto_id\": null,\n        \"tipo_reclamo\": \"Mantenimiento\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 2,\n      \"totalPages\": 1\n    }\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Obtener reclamo por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reclamos/{{reclamoId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": "{{baseUrl}}/reclamos/{{reclamoId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"titulo\": \"Filtración en baño\",\n    \"descripcion\": \"Humedad en techo del baño principal, posible rotura de cañería del piso superior.\",\n    \"estado\": \"En Licitacion\",\n    \"fecha_creacion\": \"2026-10-15T10:30:00.000Z\",\n    \"unidad_funcional_id\": 1,\n    \"presupuesto_id\": 1,\n    \"tipo_reclamo\": \"Mantenimiento\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Crear reclamo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Reclamo de prueba\",\n  \"descripcion\": \"Control de mantenimiento\",\n  \"estado\": \"Abierto\",\n  \"unidad_funcional_id\": 1,\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/reclamos"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Reclamo de prueba\",\n  \"descripcion\": \"Control de mantenimiento\",\n  \"estado\": \"Abierto\",\n  \"unidad_funcional_id\": 1,\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/reclamos"
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"titulo\": \"Reclamo de prueba\",\n    \"descripcion\": \"Control de mantenimiento\",\n    \"estado\": \"Abierto\",\n    \"fecha_creacion\": \"2026-11-28T15:05:11.788Z\",\n    \"unidad_funcional_id\": 1,\n    \"tipo_reclamo\": \"Mantenimiento\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "pm.test(\"ID asignado\", () => pm.expect(cuerpo.data.id).to.be.a(\"number\"));",
+                  "if (pm.response.code === 201 && cuerpo.success === true) pm.collectionVariables.set(\"reclamoCreadoId\", String(cuerpo.data.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Editar reclamo",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"Resuelto\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/reclamos/{{reclamoCreadoId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"Resuelto\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/reclamos/{{reclamoCreadoId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"titulo\": \"Reclamo de prueba\",\n    \"descripcion\": \"Control de mantenimiento\",\n    \"estado\": \"Resuelto\",\n    \"fecha_creacion\": \"2026-11-28T15:05:11.788Z\",\n    \"unidad_funcional_id\": 1,\n    \"tipo_reclamo\": \"Mantenimiento\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Eliminar reclamo",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/reclamos/{{reclamoCreadoId}}"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/reclamos/{{reclamoCreadoId}}"
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"titulo\": \"Reclamo de prueba\",\n    \"descripcion\": \"Control de mantenimiento\",\n    \"estado\": \"Resuelto\",\n    \"fecha_creacion\": \"2026-11-28T15:05:11.788Z\",\n    \"unidad_funcional_id\": 1,\n    \"tipo_reclamo\": \"Mantenimiento\"\n  }\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
+                  "if (pm.response.code === 200 && cuerpo.success === true) pm.collectionVariables.unset(\"reclamoCreadoId\");"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

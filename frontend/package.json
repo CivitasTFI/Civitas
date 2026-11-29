@@ -9,8 +9,8 @@
 		"test": "vitest run",
 		"test:integration": "vitest run --config vitest.integration.config.ts",
 		"test:watch": "vitest",
-		"lint": "eslint src -c ../eslint.config.mjs",
-		"lint:fix": "eslint src -c ../eslint.config.mjs --fix"
+		"lint": "eslint src tests -c ../eslint.config.mjs",
+		"lint:fix": "eslint src tests -c ../eslint.config.mjs --fix"
 	},
 	"devDependencies": {
 		"@tailwindcss/vite": "^4.3.3",

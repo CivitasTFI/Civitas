@@ -3,7 +3,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "node",
-    include: ["src/services/tests/**/*.test.ts"],
+    include: ["tests/integration/services/**/*.test.ts"],
     globalSetup: "./vitest.integration.setup.mjs",
   },
 });

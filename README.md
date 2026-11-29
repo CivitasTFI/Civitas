@@ -108,7 +108,7 @@ pnpm --filter @civitas/frontend test:integration
 Para ejecutar un archivo específico del frontend, agregar su ruta relativa a `frontend/`:
 
 ```bash
-pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
+pnpm --filter @civitas/frontend test tests/unit/components/common/FormLayout.test.tsx
 ```
 
 Los comandos por funcionalidad están en las guías del [frontend](docs/frontend.md#pruebas) y del [backend](docs/backend.md#pruebas).
@@ -167,6 +167,8 @@ Esta prueba construye ambas imágenes de producción, comprueba las rutas y reem
 
 Los módulos del backend y del frontend usan kebab-case (`consorcio.model.ts`, `unidades-api.service.ts` y `unidad-funcional.types.ts`). Los servicios del frontend se separan por entidad y usan `httpClient`, configurado en `http-client.service.ts`. Los componentes React y sus archivos usan PascalCase (`ConsorcioForm.tsx`). Las clases mantienen PascalCase y las variables y funciones, camelCase. La regla completa está en [Convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).
 
-- [Frontend: estructura, autenticación simulada, Unidades Funcionales, pruebas y Docker](docs/frontend.md).
+- [Frontend: Home, Residentes, Unidades, Reclamos, pruebas y Docker](docs/frontend.md).
 - [Backend: CRUD mock de Unidades Funcionales, arquitectura, pruebas y Docker](docs/backend.md).
+- [Contrato HTTP de Residentes](docs/residentes-docs.md).
+- [Colección de Postman de Civitas](postman/civitas.postman_collection.json).
 - [Guía de contribución y convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).

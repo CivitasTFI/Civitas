@@ -8,13 +8,13 @@ La estructura global incluye header, footer, menú de navegación y contenido pr
 
 Unidades Funcionales incluye listado, búsqueda, filtro por consorcio, paginación, detalle y formularios de alta y edición conectados a la API mock. Los formularios validan y guardan los datos; los cambios se mantienen en memoria hasta reiniciar el backend.
 
-Reclamos incluye listado, búsqueda, filtros, paginación, detalle y formularios de alta y edición. Unidades, Reclamos y Profesionales reutilizan `ListLayout` y `FormLayout`.
+Reclamos y Residentes incluyen listado, filtros, paginación, detalle y formularios de alta y edición. Unidades, Reclamos, Residentes y ProfesionalesLas reutilizan `ListLayout` y `FormLayout`.
 
-La pantalla de perfil muestra datos ficticios de solo lectura. Consorcios y residentes mantienen pantallas temporales.
+El Home presenta indicadores mock y accesos rápidos. El perfil muestra datos ficticios de solo lectura. Consorcios tiene pantalla temporal.
 
 Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La interfaz funciona sin sesión.
 
-El header muestra la marca provisional de `Brand.tsx`, con la letra **C** y el nombre **Civitas**. Los colores compartidos se configuran en el tema de `global.css`.
+El header muestra el isotipo animado y el nombre **Civitas** mediante `Brand.tsx`. Los colores compartidos se configuran en el tema de `global.css`.
 
 ## Desarrollo y compilación
 
@@ -48,10 +48,10 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/App.tsx` | Conecta `BrowserRouter`, `AppLayout`, `AppRoutes` y los estilos globales. |
 | `src/routes/AppRoutes.tsx` | Define las rutas y normaliza las barras finales. |
 | `src/components/layout/` | Contiene `AppLayout`, `Header`, `Footer` y `Navigation`. |
-| `src/components/common/Brand.tsx` | Muestra la marca provisional del header. |
+| `src/components/common/Brand.tsx` | Muestra la marca del header y enlaza al inicio. |
 | `src/components/common/ListLayout.tsx` | Presenta tablas con columnas, registros y acciones configurables. |
 | `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
-| `src/pages/` | Contiene inicio, perfil, autenticación simulada, Unidades, Reclamos, pantallas temporales y página de ruta inexistente. |
+| `src/pages/` | Contiene Home, portal del residente, perfil, autenticación simulada, Unidades, Residentes, Reclamos y pantallas temporales. |
 | `src/pages/UnidadesPage.tsx` | Gestiona la consulta del listado, los filtros, la URL y los estados de carga, vacío y error. |
 | `src/pages/UnidadDetailPage.tsx` | Consulta una unidad por ID y permite volver al listado o abrir edición. |
 | `src/pages/UnidadFormPage.tsx` | Comparte los campos, validaciones y guardado de alta y edición; precarga la edición desde la API. |
@@ -78,7 +78,7 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `vitest.config.ts` | Integra la configuración de Vite con Vitest y el entorno jsdom. |
 | `vitest.integration.config.ts` | Ejecuta las suites HTTP en Node con un backend mock iniciado por `vitest.integration.setup.mjs`. |
 
-Los componentes definen sus estilos mediante clases de Tailwind en `className`. El único archivo CSS propio es `src/styles/global.css`. Las pruebas de componentes se ubican junto al archivo que verifican. Las de integración de servicios están en `src/services/tests/`. Usan la extensión `.test.ts` o `.test.tsx` según corresponda.
+Los componentes definen sus estilos mediante clases de Tailwind en `className`. El único archivo CSS propio es `src/styles/global.css`. Las pruebas de pantalla están en `src/pages/test/` o junto al componente. Las de integración de servicios están en `src/services/tests/`.
 
 ### Servicios de API por entidad
 
@@ -86,7 +86,7 @@ Cada servicio define las rutas y los datos de su entidad y exporta funciones en 
 
 Las validaciones específicas de una respuesta, como comprobar el ID devuelto al guardar una unidad, permanecen en el servicio de esa entidad. Las reglas de negocio se ejecutan en el backend. Profesionales ofrece consultas GET. Los tipos JSON se definen en `src/types/`. La `fecha_creacion` de un reclamo, por ejemplo, llega como texto ISO.
 
-Las pantallas de Unidades y Reclamos usan sus respectivos servicios. El formulario de Reclamos usa `POST` para el alta y `PATCH` para la edición. Los campos omitidos al editar conservan su valor, incluido el presupuesto. El contrato de la edición está en la guía del backend. [Edición parcial de Reclamos](backend.md#edición-parcial-de-reclamos)
+Las pantallas de Unidades, Residentes y Reclamos usan sus respectivos servicios. El formulario de Reclamos usa `POST` para el alta y `PATCH` para la edición. Los campos omitidos al editar conservan su valor, incluido el presupuesto. El contrato de la edición está en la guía del backend. [Edición parcial de Reclamos](backend.md#edición-parcial-de-reclamos)
 
 El cliente HTTP de Reclamos comprueba los registros y los datos de paginación antes de mostrarlos. Si abrís `/reclamos?limit=0`, usá **Limpiar filtros** para volver a la página 1 con 10 registros por página.
 
@@ -94,7 +94,7 @@ El cliente HTTP de Reclamos comprueba los registros y los datos de paginación a
 
 La entrada [global.css](../frontend/src/styles/global.css) contiene `@import "tailwindcss";` y un bloque `@theme` con la identidad visual actual de Civitas. El import activa Preflight, que normaliza los estilos del navegador. Los componentes establecen explícitamente los tamaños de títulos, márgenes, bordes y controles que necesitan.
 
-La tipografía usa `system-ui, sans-serif`, disponible mediante `font-sans`. El layout compartido establece la fuente, el fondo y el color principal del texto. La estructura, los espacios y los estados de interacción se escriben en los componentes con utilidades como `flex`, `gap-4`, `hover:` y `focus-visible:`.
+El layout usa la tipografía de sistema de `font-sans` y la marca usa Sora. La estructura, los espacios y los estados de interacción se escriben en los componentes con utilidades como `flex`, `gap-4`, `hover:` y `focus-visible:`.
 
 Para mantener la misma paleta entre pantallas, usar las clases del tema:
 
@@ -103,7 +103,7 @@ Para mantener la misma paleta entre pantallas, usar las clases del tema:
 | Color principal de la identidad | `bg-civitas-primary`, `text-civitas-primary` |
 | Acento y foco | `bg-civitas-accent`, `border-civitas-accent`, `focus-visible:outline-civitas-accent` |
 | Texto secundario del header | `text-civitas-header-muted` |
-| Fondo de la marca provisional | `bg-civitas-brand-background` |
+| Fondo de la marca | `bg-civitas-brand-background` |
 | Fondo al pasar el puntero | `hover:bg-civitas-hover` |
 | Fondo de la sección activa | `aria-[current=page]:bg-civitas-active-background` |
 | Texto de la sección activa | `aria-[current=page]:text-civitas-active-text` |
@@ -125,7 +125,7 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 
 | Ruta | Pantalla actual |
 | --- | --- |
-| `/` | Inicio y presentación de Civitas. |
+| `/` | Dashboard con indicadores mock y accesos rápidos. |
 | `/login` | Formulario de ingreso simulado. |
 | `/registro` | Formulario de creación de cuenta simulada. |
 | `/recuperar-contrasena` | Formulario de solicitud de recuperación simulada. |
@@ -134,18 +134,36 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | `/unidades/nueva` | Formulario de alta con validación y guardado mediante POST. |
 | `/unidades/:id` | Detalle conectado a la API. |
 | `/unidades/:id/editar` | Formulario precargado desde la API, con guardado mediante PUT. |
-| `/residentes` | Pantalla temporal de residentes. |
+| `/residentes` | Listado paginado de residentes con filtros y orden por ID. |
+| `/residentes/nuevo` | Alta de residente mediante POST. |
+| `/residentes/:id` | Detalle de residente. |
+| `/residentes/:id/editar` | Edición de residente mediante PUT. |
 | `/profesionales` | Listado conectado a la API, filtros, orden por ID y paginación. |
 | `/profesionales/nueva` | Formulario de alta con validación de borrador (guardado pendiente, sin POST). |
 | `/profesionales/:id` | Detalle conectado a la API. |
 | `/profesionales/:id/editar` | Formulario precargado desde la API (validación S2, sin PUT). |
-| `/reclamos` | Pantalla temporal de reclamos. |
+| `/reclamos` | Listado paginado de reclamos con filtros. |
+| `/reclamos/nuevo` | Alta de reclamo mediante POST. |
+| `/reclamos/:id` | Detalle de reclamo. |
+| `/reclamos/:id/editar` | Edición de reclamo mediante PATCH. |
 | `/perfil` | Perfil con datos ficticios de contacto y rol. |
+| `/portal-residente` | Portal con resumen mock de expensas y accesos rápidos. |
+| `/mis-expensas`, `/reservas`, `/avisos` | Pantallas temporales del portal. |
 | Cualquier ruta no definida | Página no encontrada. |
 
-`Navigation` usa `NavLink` de `react-router`. Las secciones de Unidades y Profesionales se mantienen activas en alta, detalle y edición; el resto de los enlaces usa coincidencia completa (`end`) salvo esas rutas base. Una ruta desconocida, como `/unidades/1/otra-seccion`, muestra la página de error sin activar Unidades. Al agregar una sección al menú, se debe definir su ruta en `AppRoutes.tsx` y su enlace en `Navigation.tsx`. Las páginas reciben la estructura compartida a través de `AppLayout`; no necesitan agregar header, footer ni menú.
+`Navigation` usa `NavLink`. Las secciones de Unidades, Residentes, Reclamos y Profesionales se mantienen activas en sus rutas de alta, detalle y edición. Una ruta desconocida como `/unidades/1/otra-seccion` muestra la página de error sin activar Unidades. Al agregar una sección al menú, se debe definir su ruta en  `AppRoutes.tsx ` y su enlace en `Navigation.tsx`. `AppLayout` proporciona el header, el menú y el footer de todas las pantallas.
 
 Las URLs con barra final se normalizan: `/perfil/` pasa a `/perfil`. Se conservan los parámetros de consulta, el fragmento y el estado de navegación; la redirección reemplaza la entrada del historial. Una ruta desconocida sigue mostrando la página de error aunque tenga barra final.
+
+## Home y portal del residente
+
+`HomePage.tsx` presenta tarjetas con estadísticas de ejemplo y enlaces a las cinco secciones. El selector de modo en la barra lateral permite alternar entre los menús de administrador y residente. El portal muestra un resumen simulado de expensas y ofrece un acceso directo al formulario de reclamos.
+
+## Residentes
+
+El listado filtra por nombre, apellido y DNI, permite ordenar por ID y obtiene la paginación de la API. **Buscar** aplica los filtros y reinicia la página. El enlace de un nombre abre el detalle del residente.
+
+Los formularios de alta y edición usan POST y PUT. El detalle muestra la confirmación del guardado. Las operaciones HTTP, incluida la baja, se describen en el [contrato de Residentes](residentes-docs.md).
 
 ## Unidades Funcionales
 
@@ -405,7 +423,7 @@ El botón de cancelar usa `type="button"` para evitar que envíe el formulario. 
 
 ## Pruebas
 
-Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. La suite cubre rutas, estructura compartida, navegación, perfil, ambos layouts reutilizables, la interfaz de Unidades y los flujos de autenticación simulada. Las pruebas de las pantallas simulan el transporte de Axios con `src/test/mock-http-client.ts` y no requieren un backend iniciado.
+Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. Las pruebas cubren rutas, navegación, layouts, Home, el portal, autenticación simulada y las pantallas de Unidades, Residentes y Reclamos. Simulan las peticiones y se ejecutan sin iniciar el backend.
 
 Las suites de `src/services/tests/` se ejecutan por separado con `pnpm --filter @civitas/frontend test:integration`. Con las dependencias de ambos paquetes instaladas, Vitest inicia un backend mock en un puerto temporal de `127.0.0.1` y lo cierra al finalizar.
 
@@ -423,7 +441,7 @@ Ejecutar solo el archivo de la funcionalidad que se está trabajando:
 pnpm --filter @civitas/frontend test src/App.test.tsx
 pnpm --filter @civitas/frontend test src/components/layout/AppLayout.test.tsx
 pnpm --filter @civitas/frontend test src/components/layout/Navigation.test.tsx
-pnpm --filter @civitas/frontend test src/pages/ProfilePage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/test/ProfilePage.test.tsx
 pnpm --filter @civitas/frontend test src/components/common/ListLayout.test.tsx
 pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
 ```
@@ -435,12 +453,12 @@ Las suites de Unidades cubren el contrato HTTP y los flujos de pantalla.
 | `src/services/tests/unidades-api.service.test.ts` | Listado, detalle y CRUD con lecturas posteriores. La baja verifica `404 NOT_FOUND`. |
 | `src/services/unidades-api.service.validacion.test.ts` | Respuestas completas e inválidas, coincidencia de ID y metadatos de paginación. |
 | `src/routes/unidades.routes.test.tsx` | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
-| `src/pages/UnidadesPage.test.tsx` | Listado, carga, vacío, error ante respuestas inválidas, reintento y apertura del detalle. |
-| `src/pages/UnidadesPage.filters.test.tsx` | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
-| `src/pages/UnidadesPage.pagination.test.tsx` | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
-| `src/pages/UnidadDetailPage.test.tsx` | Datos, ID inválido, 404, respuestas inválidas, reintento y navegación. |
-| `src/pages/UnidadFormPage.create.test.tsx` | Validación, confirmación de alta, borrador ante errores, reintento y respuestas tardías. |
-| `src/pages/UnidadFormPage.edit.test.tsx` | Precarga, validación, confirmación de edición, borrador ante errores, reintento y respuestas tardías. |
+| `src/pages/test/UnidadesPage.test.tsx` | Listado, carga, vacío, error ante respuestas inválidas, reintento y apertura del detalle. |
+| `src/pages/test/UnidadesPage.filters.test.tsx` | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
+| `src/pages/test/UnidadesPage.pagination.test.tsx` | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
+| `src/pages/test/UnidadDetailPage.test.tsx` | Datos, ID inválido, 404, respuestas inválidas, reintento y navegación. |
+| `src/pages/test/UnidadFormPage.create.test.tsx` | Validación, confirmación de alta, borrador ante errores, reintento y respuestas tardías. |
+| `src/pages/test/UnidadFormPage.edit.test.tsx` | Precarga, validación, confirmación de edición, borrador ante errores, reintento y respuestas tardías. |
 | `src/routes/profesionales.routes.test.tsx` | Rutas de Profesionales, shell, sección activa y conservación de la consulta. |
 | `src/pages/ProfesionalesPage.test.tsx` | Listado, carga, error y reintento. |
 | `src/pages/ProfesionalesPage.filters.test.tsx` | Filtros de texto, orden por ID y limpieza de criterios. |
@@ -454,21 +472,21 @@ Para ejecutar cada suite por separado, usá el archivo correspondiente.
 pnpm --filter @civitas/frontend test:integration src/services/tests/unidades-api.service.test.ts
 pnpm --filter @civitas/frontend test src/services/unidades-api.service.validacion.test.ts
 pnpm --filter @civitas/frontend test src/routes/unidades.routes.test.tsx
-pnpm --filter @civitas/frontend test src/pages/UnidadesPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/UnidadesPage.filters.test.tsx
-pnpm --filter @civitas/frontend test src/pages/UnidadesPage.pagination.test.tsx
-pnpm --filter @civitas/frontend test src/pages/UnidadDetailPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/UnidadFormPage.create.test.tsx
-pnpm --filter @civitas/frontend test src/pages/UnidadFormPage.edit.test.tsx
+pnpm --filter @civitas/frontend test src/pages/test/UnidadesPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/test/UnidadesPage.filters.test.tsx
+pnpm --filter @civitas/frontend test src/pages/test/UnidadesPage.pagination.test.tsx
+pnpm --filter @civitas/frontend test src/pages/test/UnidadDetailPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/test/UnidadFormPage.create.test.tsx
+pnpm --filter @civitas/frontend test src/pages/test/UnidadFormPage.edit.test.tsx
 ```
 
 Para comprobar la autenticación simulada por separado:
 
 ```bash
 pnpm --filter @civitas/frontend test src/routes/auth.routes.test.tsx
-pnpm --filter @civitas/frontend test src/pages/LoginPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/RegisterPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/PasswordRecoveryPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/test/LoginPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/test/RegisterPage.test.tsx
+pnpm --filter @civitas/frontend test src/pages/test/PasswordRecoveryPage.test.tsx
 ```
 
 Estos archivos verifican las rutas y enlaces, la conservación del shell, los campos obligatorios, el formato del correo, la coincidencia y corrección de contraseñas, las confirmaciones simuladas y la redirección al inicio. El envío con `Enter` está cubierto en login y recuperación. Los avisos nativos se comprueban por la validez de los campos, sin depender del idioma del navegador.
@@ -510,7 +528,7 @@ Para ejecutar las pruebas dentro del contenedor de desarrollo, con los servicios
 
 ```bash
 docker compose exec -T frontend pnpm test
-docker compose exec -T frontend pnpm test src/pages/UnidadFormPage.edit.test.tsx
+docker compose exec -T frontend pnpm test src/pages/test/UnidadFormPage.edit.test.tsx
 docker compose exec -T backend pnpm test
 ```
 

@@ -1,24 +1,26 @@
 @import "tailwindcss";
 
 @theme {
-  /* Tipografía */
-  --font-sans: system-ui, sans-serif;
-
-  /* Identidad y navegación */
-  --color-civitas-primary: #14364a;
-  --color-civitas-accent: #256e62;
-  --color-civitas-header-muted: #d3e2ec;
-  --color-civitas-brand-background: #d7eee8;
-  --color-civitas-hover: #edf2f5;
-  --color-civitas-active-background: #e1f0eb;
-  --color-civitas-active-text: #123f40;
-
-  /* Superficies, textos y controles */
-  --color-civitas-background: #f5f7fa;
-  --color-civitas-text: #172b3a;
-  --color-civitas-text-secondary: #213e50;
-  --color-civitas-text-muted: #4c6070;
-  --color-civitas-border: #dce3ea;
-  --color-civitas-control-border: #b7c6d2;
-  --color-civitas-table-header: #eaf0f4;
+  /* Paleta "Luxury & Operations" - Civitas */
+  --color-civitas-primary: #C5A880;          /* Champán Dorado (Botonera, CTAs, Highlights) */
+  --color-civitas-accent: #C5A880;           /* Acento y estados de foco */
+  --color-civitas-secondary: #8C7355;        /* Tono Bronce / Texto auxiliar secundario */
+  
+  --color-civitas-background: #FDFBF7;       /* Blanco Roto / Lino (Fondo principal canvas) */
+  --color-civitas-surface: #F4F0E6;          /* Crema Suave (Sidebar, contenedores, tablas) */
+  --color-civitas-brand-background: #F4F0E6;
+  
+  --color-civitas-text: #1E293B;             /* Azul Marino Profundo (Texto principal) */
+  --color-civitas-text-secondary: #1E293B;   /* Texto secundario de lectura */
+  --color-civitas-text-muted: #8C7355;       /* Textos auxiliares/subtítulos */
+  --color-civitas-header-muted: #8C7355;
+  
+  --color-civitas-border: rgba(140, 115, 85, 0.2);       /* Bordes sutiles con opacidad */
+  --color-civitas-control-border: rgba(140, 115, 85, 0.3);
+  --color-civitas-hover: rgba(140, 115, 85, 0.1);         /* Hover suave sobre items */
+  --color-civitas-table-header: #F4F0E6;
+  
+  /* Estados de Navegación Activa */
+  --color-civitas-active-background: #C5A880;
+  --color-civitas-active-text: #FFFFFF;
 }
