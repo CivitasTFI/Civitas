@@ -44,9 +44,19 @@ El frontend consulta `/api` desde su propia dirección. Un proxy recibe esas con
 
 - **Desarrollo con Vite:** el destino predeterminado es `http://localhost:3000`; se puede cambiar con `API_PROXY_TARGET`.
 - **Docker de producción:** Nginx reenvía `/api/` al backend y conserva ese prefijo.
-- **Despliegue previsto en Vercel:** falta configurar el reenvío de `/api/...` a la API en Render y comprobarlo en la tarea Deploy Frontend. La configuración de Nginx no se aplica automáticamente en Vercel.
+- **Vercel:** `frontend/vercel.json` reenvía `/api/...` a Render y sirve `index.html` al abrir directamente una ruta de React. El proyecto se configura con `frontend` como directorio raíz.
 
 Con ese recorrido bajo el mismo origen no hace falta CORS. Por ahora se conserva `app.use(cors())`; su retiro queda pendiente de evaluación. Las consultas directas desde una página de otro origen sí requieren una política CORS que las permita.
+
+### Verificar un despliegue en Vercel
+
+Con el despliegue accesible, ejecutá el smoke test desde la raíz y reemplazá la URL por la de tu proyecto.
+
+```powershell
+node tests/deploy/vercel-smoke.mjs 'https://tu-proyecto.vercel.app'
+```
+
+El script hace consultas `GET` y comprueba Home, una ruta interna, salud y errores de la API, y los recursos JavaScript y CSS. La suite habitual de Vitest valida las reglas del JSON sin consultar el despliegue.
 
 ## Ejecución en desarrollo
 
