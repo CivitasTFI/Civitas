@@ -17,14 +17,16 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         {/* Role: navigation */}
         <Navigation />
 
-        {/* Role: main */}
-        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-          {children}
-        </main>
-      </div>
+        <div className="flex min-w-0 flex-1 flex-col">
+          {/* Role: main */}
+          <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+            {children}
+          </main>
 
-      {/* Role: contentinfo */}
-      <Footer />
+          {/* Role: contentinfo */}
+          <Footer />
+        </div>
+      </div>
     </div>
   );
 };
