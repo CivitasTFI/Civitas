@@ -7,8 +7,9 @@ export default defineConfig((env) =>
     defineConfig({
       test: {
         environment: "jsdom",
-        exclude: [...configDefaults.exclude, "src/services/tests/**/*.test.ts"],
-        setupFiles: ["./src/test/setup.ts"],
+        include: ["tests/{unit,integration}/**/*.test.{ts,tsx}"],
+        exclude: [...configDefaults.exclude, "tests/integration/services/**"],
+        setupFiles: ["./tests/setup.ts"],
       },
     })
   )
