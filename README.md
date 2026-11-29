@@ -1,13 +1,38 @@
-# Civitas - Sistema de Gestión de Consorcios
+<img src="frontend/src/assets/civitas-logo.svg" alt="Logo de CIVITAS" width="64" />
 
-Monorepo de desarrollo para Civitas (Trabajo Final Integrador).
+# CIVITAS
 
-## API publicada
+Sistema de gestión de consorcios desarrollado en equipo como **Trabajo Final Integrador**.
 
-- API en Render: [civitas-api-75xq.onrender.com](https://civitas-api-75xq.onrender.com/).
-- Salud del servidor: [/api/health](https://civitas-api-75xq.onrender.com/api/health).
+- **Frontend** · React, TypeScript, Vite y Tailwind CSS
+- **Backend** · Node.js, Express y TypeScript
+- **Monorepo** · pnpm workspaces
 
-El prototipo se despliega desde `develop` y usa datos de prueba en memoria. La publicación del frontend y su conexión desde Vercel están pendientes de Deploy Frontend. La configuración y los resultados de las pruebas están en [Despliegue en Render](docs/backend.md#despliegue-en-render).
+[Repositorio de CIVITAS en GitHub](https://github.com/CivitasTFI/Civitas)
+
+## Despliegues en producción
+
+| Servicio | Plataforma | Acceso |
+| --- | --- | --- |
+| **Aplicación web** | Vercel | [Abrir CIVITAS](https://civitas-navy.vercel.app/) |
+| **API REST** | Render | [Abrir la API](https://civitas-api-75xq.onrender.com/) |
+| **Salud de la API** | Render | [Consultar `/api/health`](https://civitas-api-75xq.onrender.com/api/health) |
+
+### Arquitectura del despliegue
+
+Vercel sirve el frontend estático que genera Vite. Con `frontend` como directorio raíz, `frontend/vercel.json` reenvía las solicitudes relativas bajo `/api` a Render y configura el fallback a `index.html` para abrir o recargar rutas internas de React Router.
+
+Render ejecuta la API de Express desde `develop` con datos de prueba en memoria. [Despliegue en Render](docs/backend.md#despliegue-en-render)
+
+### Verificar el despliegue
+
+Ejecutá el smoke test de producción desde la raíz del repositorio.
+
+```powershell
+node tests/deploy/vercel-smoke.mjs "https://civitas-navy.vercel.app/"
+```
+
+El script hace consultas `GET` y comprueba la carga de Home y de una ruta interna, el health check de Render, la respuesta JSON ante un `404` de la API y la disponibilidad de JavaScript y CSS. Las pruebas habituales de Vitest validan las reglas de `vercel.json` sin consultar el despliegue.
 
 ## Requisitos previos
 
@@ -44,19 +69,9 @@ El frontend consulta `/api` desde su propia dirección. Un proxy recibe esas con
 
 - **Desarrollo con Vite:** el destino predeterminado es `http://localhost:3000`; se puede cambiar con `API_PROXY_TARGET`.
 - **Docker de producción:** Nginx reenvía `/api/` al backend y conserva ese prefijo.
-- **Vercel:** `frontend/vercel.json` reenvía `/api/...` a Render y sirve `index.html` al abrir directamente una ruta de React. El proyecto se configura con `frontend` como directorio raíz.
+- **Vercel:** el reenvío a Render se define en `frontend/vercel.json`. [Arquitectura del despliegue](#arquitectura-del-despliegue)
 
 Con ese recorrido bajo el mismo origen no hace falta CORS. Por ahora se conserva `app.use(cors())`; su retiro queda pendiente de evaluación. Las consultas directas desde una página de otro origen sí requieren una política CORS que las permita.
-
-### Verificar un despliegue en Vercel
-
-Con el despliegue accesible, ejecutá el smoke test desde la raíz y reemplazá la URL por la de tu proyecto.
-
-```powershell
-node tests/deploy/vercel-smoke.mjs 'https://tu-proyecto.vercel.app'
-```
-
-El script hace consultas `GET` y comprueba Home, una ruta interna, salud y errores de la API, y los recursos JavaScript y CSS. La suite habitual de Vitest valida las reglas del JSON sin consultar el despliegue.
 
 ## Ejecución en desarrollo
 
