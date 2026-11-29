@@ -8,7 +8,7 @@ La estructura global incluye header, footer, menú de navegación y contenido pr
 
 Unidades Funcionales incluye listado, búsqueda, filtro por consorcio, paginación, detalle y formularios de alta y edición conectados a la API mock. Los formularios validan y guardan los datos; los cambios se mantienen en memoria hasta reiniciar el backend.
 
-Reclamos y Residentes incluyen listado, filtros, paginación, detalle y formularios de alta y edición. Las tres secciones reutilizan `ListLayout` y `FormLayout`.
+Reclamos y Residentes incluyen listado, filtros, paginación, detalle y formularios de alta y edición. Unidades, Reclamos, Residentes y ProfesionalesLas reutilizan `ListLayout` y `FormLayout`.
 
 El Home presenta indicadores mock y accesos rápidos. El perfil muestra datos ficticios de solo lectura. Consorcios sigue con pantalla temporal. Profesionales tiene páginas de listado, detalle y formulario en el código y el cliente HTTP con CRUD; el enrutador puede seguir mostrando el placeholder en `develop` hasta registrar las rutas y conectar el guardado del formulario a la API (S3).
 
@@ -156,7 +156,7 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | `/mis-expensas`, `/reservas`, `/avisos` | Pantallas temporales del portal. |
 | Cualquier ruta no definida | Página no encontrada. |
 
-`Navigation` usa `NavLink`. Las secciones de Unidades, Residentes y Reclamos se mantienen activas en sus rutas de alta, detalle y edición. Una ruta desconocida como `/unidades/1/otra-seccion` muestra la página de error. `AppLayout` proporciona el header, el menú y el footer de todas las pantallas.
+`Navigation` usa `NavLink`. Las secciones de Unidades, Residentes, Reclamos y Profesionales se mantienen activas en sus rutas de alta, detalle y edición. Una ruta desconocida como `/unidades/1/otra-seccion` muestra la página de error sin activar Unidades. Al agregar una sección al menú, se debe definir su ruta en  `AppRoutes.tsx ` y su enlace en `Navigation.tsx`. `AppLayout` proporciona el header, el menú y el footer de todas las pantallas.
 
 Las URLs con barra final se normalizan: `/perfil/` pasa a `/perfil`. Se conservan los parámetros de consulta, el fragmento y el estado de navegación; la redirección reemplaza la entrada del historial. Una ruta desconocida sigue mostrando la página de error aunque tenga barra final.
 
@@ -301,6 +301,33 @@ Ejecutar `pnpm dev` y abrir `http://localhost:5173/unidades`. Con el backend rec
 | Reducir el ancho de la ventana o activar el modo móvil | Menú y formularios se adaptan; la tabla permite desplazamiento horizontal si hace falta. |
 
 La pestaña Network permite comprobar los parámetros de las consultas y los cuerpos de POST y PUT. Los formularios inválidos no deben enviar escrituras. Para detener los servidores locales, pulsar `Ctrl+C`.
+
+## Profesionales
+
+La interfaz consulta Profesionales mediante `profesionales-api.service.ts`. El alta y la edición en pantalla validan el borrador y muestran un aviso de guardado pendiente; el envío a la API corresponde al CRUD de S3.
+
+### Listado, filtros, orden y paginación
+
+El listado usa `ListLayout` para mostrar ID, nombre y apellido, especialidad y matrícula. El enlace del nombre abre el detalle. Los filtros de texto se aplican con **Buscar**; escribir un borrador no dispara consultas.
+
+| Parámetro | Valor inicial | Uso |
+| --- | --- | --- |
+| `nombre` | Sin filtro | Búsqueda parcial; se quitan espacios externos. |
+| `apellido` | Sin filtro | Búsqueda parcial. |
+| `especialidad` | Sin filtro | Búsqueda parcial. |
+| `matrícula` | Sin filtro | Búsqueda parcial. |
+| `page` | `1` | Página solicitada. |
+| `limit` | `10` | Registros por página. |
+| `sortBy` | `id` | Solo `id`. |
+| `order` | `asc` | Ascendente o descendente; el selector **Orden por ID** actualiza la URL. |
+
+**Limpiar filtros** reinicia la página a `1` y conserva el orden y el límite. La paginación usa `ProfesionalesPagination`, con el mismo comportamiento que el listado de Unidades.
+
+### Detalle y formularios
+
+El detalle consulta `GET /api/profesionales/:id` y muestra todos los campos de la entidad. Los enlaces conservan los parámetros del listado.
+
+Los formularios comparten `FormLayout`. Tras un envío válido se muestra: *El borrador es válido. El guardado está pendiente: los cambios no se enviaron al servidor.* No se envían POST ni PUT. **Cancelar** vuelve al detalle o al listado descartando el borrador visible.
 
 ## Autenticación simulada
 
@@ -472,6 +499,12 @@ Las suites de Unidades cubren el contrato HTTP y los flujos de pantalla.
 | `src/pages/test/UnidadDetailPage.test.tsx` | Datos, ID inválido, 404, respuestas inválidas, reintento y navegación. |
 | `src/pages/test/UnidadFormPage.create.test.tsx` | Validación, confirmación de alta, borrador ante errores, reintento y respuestas tardías. |
 | `src/pages/test/UnidadFormPage.edit.test.tsx` | Precarga, validación, confirmación de edición, borrador ante errores, reintento y respuestas tardías. |
+| `src/routes/profesionales.routes.test.tsx` | Rutas de Profesionales, shell, sección activa y conservación de la consulta. |
+| `src/pages/ProfesionalesPage.test.tsx` | Listado, carga, error y reintento. |
+| `src/pages/ProfesionalesPage.filters.test.tsx` | Filtros de texto, orden por ID y limpieza de criterios. |
+| `src/pages/ProfesionalDetailPage.test.tsx` | Detalle, 404, carga y navegación. |
+| `src/pages/ProfesionalFormPage.create.test.tsx` | Alta S2: sin POST y aviso de guardado pendiente. |
+| `src/pages/ProfesionalFormPage.edit.test.tsx` | Precarga GET, sin PUT y aviso de guardado pendiente. |
 
 Para ejecutar cada suite por separado, usá el archivo correspondiente.
 

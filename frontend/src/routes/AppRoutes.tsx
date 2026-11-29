@@ -8,6 +8,9 @@ import ProfilePage from "../pages/ProfilePage";
 import UnidadDetailPage from "../pages/UnidadDetailPage";
 import UnidadFormPage from "../pages/UnidadFormPage";
 import UnidadesPage from "../pages/UnidadesPage";
+import ProfesionalDetailPage from "../pages/ProfesionalDetailPage";
+import ProfesionalFormPage from "../pages/ProfesionalFormPage";
+import ProfesionalesPage from "../pages/ProfesionalesPage";
 import RegisterPage from "../pages/RegisterPage";
 import ResidentesPage from "../pages/ResidentesPage";
 import ResidenteDetailPage from "../pages/ResidenteDetailPage";
@@ -46,14 +49,15 @@ export default function AppRoutes() {
       <Route path="/residentes/nuevo" element={<ResidenteFormPage />} />
       <Route path="/residentes/:id" element={<ResidenteDetailPage />} />
       <Route path="/residentes/:id/editar" element={<ResidenteFormPage />} />
-      <Route
-        path="/profesionales"
-        element={<PlaceholderPage title="Profesionales" />}
-      />
+      <Route path="/profesionales" element={<ProfesionalesPage />} />
+      <Route path="/profesionales/nueva" element={<ProfesionalFormPage />} />
+      <Route path="/profesionales/:id" element={<ProfesionalDetailPage />} />
+      <Route path="/profesionales/:id/editar" element={<ProfesionalFormPage />} />
       <Route path="/reclamos" element={<ReclamosPage />} />
       <Route path="/reclamos/nuevo" element={<ReclamoFormPage />} />
       <Route path="/reclamos/:id" element={<ReclamoDetailPage />} />
       <Route path="/reclamos/:id/editar" element={<ReclamoFormPage />} />
+
       <Route path="/perfil" element={<ProfilePage />} />
 
       <Route path="/portal-residente" element={<ResidenteDashboard />} />

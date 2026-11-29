@@ -108,7 +108,7 @@ pnpm --filter @civitas/frontend test:integration
 Para ejecutar un archivo específico del frontend, agregar su ruta relativa a `frontend/`:
 
 ```bash
-pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
+pnpm --filter @civitas/frontend test tests/unit/components/common/FormLayout.test.tsx
 ```
 
 Los comandos por funcionalidad están en las guías del [frontend](docs/frontend.md#pruebas) y del [backend](docs/backend.md#pruebas).
