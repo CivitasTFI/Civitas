@@ -97,32 +97,25 @@ El cliente HTTP de Reclamos comprueba los registros y los datos de paginación a
 
 ## Estilos con Tailwind CSS
 
-La entrada [global.css](../frontend/src/styles/global.css) contiene `@import "tailwindcss";` y un bloque `@theme` con la identidad visual actual de Civitas. El import activa Preflight, que normaliza los estilos del navegador. Los componentes establecen explícitamente los tamaños de títulos, márgenes, bordes y controles que necesitan.
-
-El layout usa la tipografía de sistema de `font-sans` y la marca usa Sora. La estructura, los espacios y los estados de interacción se escriben en los componentes con utilidades como `flex`, `gap-4`, `hover:` y `focus-visible:`.
-
-Para mantener la misma paleta entre pantallas, usar las clases del tema:
+El bloque `@theme` de [global.css](../frontend/src/styles/global.css) define los colores y las familias tipográficas del frontend. El azul del isotipo (`#003B72`) se usa para las acciones principales, los enlaces y la marca. La cabecera, el menú y los paneles usan una superficie blanca sobre un fondo gris azulado.
 
 | Uso | Ejemplos de clases |
 | --- | --- |
-| Color principal de la identidad | `bg-civitas-primary`, `text-civitas-primary` |
-| Acento y foco | `bg-civitas-accent`, `border-civitas-accent`, `focus-visible:outline-civitas-accent` |
-| Texto secundario del header | `text-civitas-header-muted` |
-| Fondo de la marca | `bg-civitas-brand-background` |
-| Fondo al pasar el puntero | `hover:bg-civitas-hover` |
-| Fondo de la sección activa | `aria-[current=page]:bg-civitas-active-background` |
-| Texto de la sección activa | `aria-[current=page]:text-civitas-active-text` |
-| Fondo general | `bg-civitas-background` |
-| Texto principal | `text-civitas-text` |
-| Texto secundario | `text-civitas-text-secondary` |
-| Texto auxiliar | `text-civitas-text-muted` |
-| Bordes de tarjetas y separadores | `border-civitas-border` |
-| Bordes de controles | `border-civitas-control-border` |
-| Fondo de encabezados de tabla | `bg-civitas-table-header` |
+| Acción principal | `bg-civitas-primary`, `text-civitas-on-primary`, `hover:bg-civitas-primary-hover` |
+| Página y superficies | `bg-civitas-background`, `bg-civitas-surface` |
+| Selección y navegación activa | `bg-civitas-selected`, `text-civitas-primary` |
+| Texto y bordes | `text-civitas-text`, `text-civitas-text-muted`, `border-civitas-border`, `border-civitas-control-border` |
+| Tipografía | `font-display` para títulos y marca, `font-sans` para el resto y `tabular-nums` para importes y conteos |
 
-Los colores se definen una sola vez en `@theme`; las pantallas reutilizan sus nombres en lugar de repetir valores hexadecimales. Las utilidades predeterminadas de Tailwind, como `bg-white`, siguen disponibles. Si se acuerda un nuevo color compartido, agregarlo al tema con un nombre que describa su uso.
+Usá [Boton](../frontend/src/components/common/Boton.tsx) para acciones con variantes `primary`, `secondary`, `ghost` y `danger`. En formularios, indicá `type="submit"` para enviar y pasá `cargando` mientras la solicitud está pendiente. Para enlaces de navegación con aspecto de botón, usá `civitas-btn` con su clase de variante.
 
-La navegación conserva los cambios de distribución a 760 píxeles y los ajustes de espaciado a 600 píxeles. Los componentes usan variantes como `[@media(width<=600px)]:p-4` para respetar esos límites.
+[FormLayout](../frontend/src/components/common/FormLayout.tsx) aplica el estilo de campos a los formularios. Para filtros fuera de ese layout, usá `civitas-control` en el campo y `civitas-toolbar` en el formulario. [ListLayout](../frontend/src/components/common/ListLayout.tsx) organiza el encabezado, los filtros, la tabla y la paginación. Las pantallas pasan un mensaje de vacío según haya filtros activos.
+
+Los mensajes usan `civitas-feedback`, con `data-tone="success"` para confirmaciones y `data-tone="danger"` para errores. En las etiquetas `civitas-badge`, el texto identifica el estado y `data-tone` le asigna el color. Por ejemplo, **Resuelto** usa verde y **Cancelado** usa gris.
+
+Importá los iconos desde `lucide-react`. Usá 16 px en acciones y 20 px para el menú. Si ya hay una etiqueta visible, marcá el icono con `aria-hidden="true"`. Si el control solo tiene un icono, dale un nombre accesible con `aria-label`.
+
+En escritorio, el menú lateral muestra los iconos y se expande al pasar el mouse o al navegar con el teclado. Hasta 760 px, el botón flotante abre y cierra el menú.
 
 Las pruebas con jsdom comprueban el comportamiento de los componentes. Para verificar colores, medidas, foco y adaptación a pantallas pequeñas, complementar las pruebas con una revisión en el navegador.
 
