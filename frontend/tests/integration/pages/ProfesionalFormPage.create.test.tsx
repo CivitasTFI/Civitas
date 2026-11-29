@@ -2,9 +2,9 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import App from "../App";
-import { instalarMockHttpClient, type PeticionHttpSimulada } from "../../tests/mock-http-client";
-import { AVISO_GUARDADO_PENDIENTE } from "./profesionales.constants";
+import App from "../../../src/App";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "../../mock-http-client";
+import { AVISO_GUARDADO_PENDIENTE } from "../../../src/pages/profesionales.constants";
 
 const consulta = "?nombre=ana&page=2&limit=2&sortBy=id&order=desc";
 

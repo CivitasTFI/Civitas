@@ -1,14 +1,14 @@
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { instalarMockHttpClient } from "../test/mock-http-client";
-import { ApiError } from "./http-client.service";
+import { instalarMockHttpClient } from "../../mock-http-client";
+import { ApiError } from "../../../src/services/http-client.service";
 import {
   actualizarProfesional,
   crearProfesional,
   eliminarProfesional,
   obtenerProfesional,
   reemplazarProfesional,
-} from "./profesionales-api.service";
+} from "../../../src/services/profesionales-api.service";
 
 const datos = {
   nombre: "Lucas",

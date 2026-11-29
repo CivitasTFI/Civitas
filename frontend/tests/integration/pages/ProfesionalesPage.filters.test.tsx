@@ -1,8 +1,8 @@
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import App from "../App";
-import { instalarMockHttpClient, type PeticionHttpSimulada } from "../test/mock-http-client";
+import App from "../../../src/App";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "../../mock-http-client";
 
 const httpMock = vi.fn<PeticionHttpSimulada>();
 

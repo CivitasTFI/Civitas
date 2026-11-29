@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 import { instalarMockHttpClient, type PeticionHttpSimulada } from "./mock-http-client";
-import type { Profesional } from "../types/profesional.types";
-import type { UnidadFuncional } from "../types/unidad-funcional.types";
+import type { Profesional } from "../src/types/profesional.types";
+import type { UnidadFuncional } from "../src/types/unidad-funcional.types";
 
 function metaVacio(total = 0) {
   return { page: 1, limit: 10, total, totalPages: total ? 1 : 0 };
