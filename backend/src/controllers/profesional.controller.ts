@@ -58,12 +58,56 @@ export class ProfesionalController {
         next: NextFunction,
     ): Promise<void> => {
         try {
-            const id = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
-            const profesional = await this.profesionalService.obtenerPorId(Number(id));
+            const profesional = await this.profesionalService.obtenerPorId(this.leerId(req));
             res.status(200).json(successResponse(profesional.toJSON()));
         } catch (error) {
             next(error);
         }
+    };
+
+    crear = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const profesional = await this.profesionalService.crear(req.body);
+            res.status(201).json(successResponse(profesional.toJSON()));
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    reemplazar = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const profesional = await this.profesionalService.reemplazar(this.leerId(req), req.body);
+            res.status(200).json(successResponse(profesional.toJSON()));
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    actualizar = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            const profesional = await this.profesionalService.actualizar(this.leerId(req), req.body);
+            res.status(200).json(successResponse(profesional.toJSON()));
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    eliminar = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+        try {
+            await this.profesionalService.eliminar(this.leerId(req));
+            res.status(200).json(successResponse({ message: "Profesional eliminado correctamente." }));
+        } catch (error) {
+            next(error);
+        }
+    };
+
+    private leerId(req: Request): number {
+        const rawId = Array.isArray(req.params.id) ? req.params.id[0] : req.params.id;
+        const id = Number(rawId);
+        if (typeof rawId !== "string" || !/^\d+$/.test(rawId) || !Number.isSafeInteger(id) || id <= 0) {
+            throw new AppError(400, "INVALID_ID", "El ID debe ser un entero seguro positivo");
+        }
+        return id;
     };
 
     private leerParametro(

@@ -24,3 +24,16 @@ export interface ProfesionalesQuery {
 }
 
 export type ProfesionalesPaginados = Paginated<Profesional>;
+
+/** Cuerpo de POST y PUT /api/profesionales. */
+export interface DatosProfesional {
+  nombre: string;
+  apellido: string;
+  dni: string;
+  email: string;
+  telefono?: string;
+  matricula: string;
+  especialidad: string;
+}
+
+export type ActualizarProfesional = Partial<DatosProfesional>;

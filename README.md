@@ -170,5 +170,6 @@ Los módulos del backend y del frontend usan kebab-case (`consorcio.model.ts`, `
 - [Frontend: Home, Residentes, Unidades, Reclamos, pruebas y Docker](docs/frontend.md).
 - [Backend: CRUD mock de Unidades Funcionales, arquitectura, pruebas y Docker](docs/backend.md).
 - [Contrato HTTP de Residentes](docs/residentes-docs.md).
+- [Contrato HTTP de Profesionales](docs/profesionales-docs.md).
 - [Colección de Postman de Civitas](postman/civitas.postman_collection.json).
 - [Guía de contribución y convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).

@@ -108,24 +108,18 @@ La compilación genera `backend/dist/` y copia los fixtures JSON a `dist/mocks/`
 
 Para consultar la especificación completa del patrón arquitectónico, el flujo de datos, la separación de responsabilidades (SRP) y los ejemplos paso a paso para cada integrante del equipo, consultar la [Guía de Arquitectura del Backend](./arquitectura-backend.md).
 
-## Listado de Profesionales
+## Contrato de Profesionales
 
-`GET /api/profesionales` devuelve los profesionales mock con sus datos y metadatos de paginación dentro de `data`.
+La API de Profesionales ofrece listado paginado con filtros, detalle y CRUD mock completo en memoria. Las rutas, **cuerpos obligatorios** de POST/PUT/PATCH, respuestas y reglas de ID están en la [guía de Profesionales](profesionales-docs.md).
 
-| Parámetro | Valor predeterminado | Valores permitidos |
+| Método y ruta | Operación | Respuesta exitosa |
 | --- | --- | --- |
-| `page` | `1` | Entero seguro positivo. |
-| `limit` | `10` | Entero entre `1` y `100`. |
-| `sortBy` | `id` | `id` |
-| `order` | `asc` | `asc`, `desc` |
-| `nombre` | (ninguno) | Texto; filtro parcial sin distinguir mayúsculas. |
-| `apellido` | (ninguno) | Igual que `nombre`. |
-| `especialidad` | (ninguno) | Igual que `nombre`. |
-| `matricula` | (ninguno) | Igual que `nombre`. |
-
-Los valores predeterminados se usan únicamente cuando el parámetro no se envía. Los valores vacíos, negativos, decimales, no numéricos, repetidos o enviados como arrays u objetos responden `400` con el código `INVALID_QUERY`. Los números se escriben con dígitos decimales, sin espacios ni notación científica. Una página válida sin resultados devuelve `200` con una lista vacía y conserva el total de registros. Los filtros de texto se combinan con AND; un parámetro ausente o solo espacios no filtra por ese campo.
-
-Por ejemplo, `GET /api/profesionales?page=1&limit=20&nombre=ana&especialidad=plom&order=desc` solicita hasta 20 profesionales que coincidan con ambos filtros, ordenados por `id` descendente. El máximo de 100 evita pedir una cantidad excesiva de registros en una sola respuesta.
+| `GET /api/profesionales` | Listar con filtros y orden por `id`. | `200`, `{ data, meta }` dentro de `data`. |
+| `GET /api/profesionales/:id` | Consultar un profesional. | `200`, profesional dentro de `data`. |
+| `POST /api/profesionales` | Alta; cuerpo con `nombre`, `apellido`, `dni`, `email`, `matricula`, `especialidad` (y `telefono` opcional). | `201`, profesional en `data`. |
+| `PUT /api/profesionales/:id` | Reemplazo completo con el mismo cuerpo que el alta. | `200`, profesional en `data`. |
+| `PATCH /api/profesionales/:id` | Actualización parcial; al menos un campo. | `200`, profesional en `data`. |
+| `DELETE /api/profesionales/:id` | Baja sin cuerpo. | `200`, `data.message` de confirmación. |
 
 ## Contrato de Residentes
 
