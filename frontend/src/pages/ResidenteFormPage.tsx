@@ -1,3 +1,4 @@
+import Boton from "../components/common/Boton";
 import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
@@ -159,7 +160,7 @@ function FormularioResidente({ id }: { id?: string }) {
 
   if (cargando) {
     return (
-      <p role="status" className="text-sm text-civitas-text-muted">
+      <p role="status" className="civitas-feedback">
         Cargando datos del residente...
       </p>
     );
@@ -167,18 +168,18 @@ function FormularioResidente({ id }: { id?: string }) {
 
   if (noEncontrado || (isEditing && !idValido)) {
     return (
-      <div className="max-w-2xl rounded-xl border border-civitas-border bg-white p-6">
-        <h1 className="m-0 mb-2 text-2xl font-extrabold text-civitas-text">
+      <div className="max-w-2xl civitas-panel p-6">
+        <h1 className="m-0 mb-2 text-civitas-text">
           {idValido ? "Residente no encontrado" : "ID de residente inválido"}
         </h1>
-        <p role="alert" className="mb-4 text-sm text-civitas-text-muted">
+        <p role="alert" data-tone="danger" className="civitas-feedback mb-4">
           {idValido
             ? "No existe el residente solicitado para editar."
             : "El identificador proporcionado no es válido."}
         </p>
         <Link
           to="/residentes"
-          className="inline-block rounded-lg bg-civitas-primary px-4 py-2 text-xs font-bold text-white no-underline"
+          className="civitas-btn civitas-btn-secondary"
         >
           Volver al listado
         </Link>
@@ -188,16 +189,16 @@ function FormularioResidente({ id }: { id?: string }) {
 
   if (errorCarga) {
     return (
-      <div className="max-w-2xl rounded-xl border border-civitas-border bg-white p-6">
-        <h1 className="m-0 mb-2 text-2xl font-extrabold text-civitas-text">
+      <div className="max-w-2xl civitas-panel p-6">
+        <h1 className="m-0 mb-2 text-civitas-text">
           Error al cargar el formulario
         </h1>
-        <p role="alert" className="mb-4 text-sm text-rose-700">
+        <p role="alert" data-tone="danger" className="civitas-feedback mb-4">
           {errorCarga}
         </p>
         <Link
           to="/residentes"
-          className="text-xs font-semibold text-civitas-text-secondary underline"
+          className="text-xs font-semibold text-civitas-text underline"
         >
           Volver al listado
         </Link>
@@ -213,28 +214,28 @@ function FormularioResidente({ id }: { id?: string }) {
         <>
           <Link
             to={isEditing ? `/residentes/${id}` : "/residentes"}
-            className="inline-flex items-center rounded-md border border-solid border-civitas-control-border bg-white px-3.5 py-2.5 text-sm text-civitas-text-secondary no-underline hover:bg-civitas-hover"
+            className="civitas-btn civitas-btn-secondary"
           >
             Cancelar
           </Link>
-          <button
+          <Boton
+            variante="primary"
             type="submit"
-            disabled={guardando}
-            className="disabled:cursor-wait disabled:opacity-60"
+            cargando={guardando}
           >
             {guardando
               ? "Guardando…"
               : isEditing
                 ? "Guardar cambios"
                 : "Guardar residente"}
-          </button>
+          </Boton>
         </>
       }
     >
       {errorGuardado && (
         <div
           role="alert"
-          className="rounded-lg border border-rose-300 bg-rose-50 px-4 py-3 text-xs font-semibold text-rose-900"
+          data-tone="danger" className="civitas-feedback"
         >
           {errorGuardado}
         </div>
@@ -253,7 +254,7 @@ function FormularioResidente({ id }: { id?: string }) {
             aria-invalid={Boolean(errors.nombre)}
           />
           {errors.nombre && (
-            <span role="alert" className="text-xs font-normal text-rose-600">
+            <span role="alert" className="text-xs font-normal text-civitas-danger">
               {errors.nombre}
             </span>
           )}
@@ -271,7 +272,7 @@ function FormularioResidente({ id }: { id?: string }) {
             aria-invalid={Boolean(errors.apellido)}
           />
           {errors.apellido && (
-            <span role="alert" className="text-xs font-normal text-rose-600">
+            <span role="alert" className="text-xs font-normal text-civitas-danger">
               {errors.apellido}
             </span>
           )}
@@ -291,7 +292,7 @@ function FormularioResidente({ id }: { id?: string }) {
             aria-invalid={Boolean(errors.dni)}
           />
           {errors.dni && (
-            <span role="alert" className="text-xs font-normal text-rose-600">
+            <span role="alert" className="text-xs font-normal text-civitas-danger">
               {errors.dni}
             </span>
           )}
@@ -309,7 +310,7 @@ function FormularioResidente({ id }: { id?: string }) {
             aria-invalid={Boolean(errors.email)}
           />
           {errors.email && (
-            <span role="alert" className="text-xs font-normal text-rose-600">
+            <span role="alert" className="text-xs font-normal text-civitas-danger">
               {errors.email}
             </span>
           )}

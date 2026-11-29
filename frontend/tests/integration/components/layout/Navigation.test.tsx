@@ -179,13 +179,14 @@ describe("Menú de navegación principal", () => {
         name: "Abrir menú de navegación",
       });
       expect(mobileToggle).toBeInTheDocument();
-      expect(mobileToggle).toHaveTextContent("☰");
+      expect(mobileToggle).toHaveAttribute("aria-expanded", "false");
 
       await user.click(mobileToggle);
-      expect(mobileToggle).toHaveTextContent("✕");
+      expect(mobileToggle).toHaveAttribute("aria-expanded", "true");
+      expect(mobileToggle).toHaveAccessibleName("Cerrar menú de navegación");
 
       await user.click(mobileToggle);
-      expect(mobileToggle).toHaveTextContent("☰");
+      expect(mobileToggle).toHaveAttribute("aria-expanded", "false");
     });
   });
 

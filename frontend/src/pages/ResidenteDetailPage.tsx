@@ -1,3 +1,5 @@
+import { RotateCw } from "lucide-react";
+import Boton from "../components/common/Boton";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import { ApiError } from "../services/http-client.service";
@@ -58,7 +60,7 @@ export default function ResidenteDetailPage() {
 
   if (detalle.estado === "cargando") {
     return (
-      <p role="status" className="text-sm text-civitas-text-muted">
+      <p role="status" className="civitas-feedback">
         Cargando detalle del residente...
       </p>
     );
@@ -66,20 +68,20 @@ export default function ResidenteDetailPage() {
 
   if (detalle.estado === "invalido" || detalle.estado === "no-encontrado") {
     return (
-      <div className="max-w-2xl rounded-xl border border-civitas-border bg-white p-6">
-        <h1 className="m-0 mb-2 text-2xl font-extrabold text-civitas-text">
+      <div className="max-w-2xl civitas-panel p-6">
+        <h1 className="m-0 mb-2 text-civitas-text">
           {detalle.estado === "invalido"
             ? "ID de residente inválido"
             : "Residente no encontrado"}
         </h1>
-        <p role="alert" className="mb-4 text-sm text-civitas-text-muted">
+        <p role="alert" data-tone="danger" className="civitas-feedback mb-4">
           {detalle.estado === "invalido"
             ? "El identificador proporcionado no es válido."
             : "No existe ningún residente registrado con el identificador solicitado."}
         </p>
         <Link
           to="/residentes"
-          className="inline-block rounded-lg bg-civitas-primary px-4 py-2 text-xs font-bold text-white no-underline"
+          className="civitas-btn civitas-btn-secondary"
         >
           Volver al listado
         </Link>
@@ -89,24 +91,24 @@ export default function ResidenteDetailPage() {
 
   if (detalle.estado === "error") {
     return (
-      <div className="max-w-2xl rounded-xl border border-civitas-border bg-white p-6">
-        <h1 className="m-0 mb-2 text-2xl font-extrabold text-civitas-text">
+      <div className="max-w-2xl civitas-panel p-6">
+        <h1 className="m-0 mb-2 text-civitas-text">
           Error al cargar el residente
         </h1>
-        <p role="alert" className="mb-4 text-sm text-rose-700">
+        <p role="alert" data-tone="danger" className="civitas-feedback mb-4">
           {detalle.mensaje}
         </p>
         <div className="flex items-center gap-3">
-          <button
+          <Boton
+            icono={RotateCw}
             type="button"
             onClick={() => setIntento((v) => v + 1)}
-            className="rounded-lg bg-civitas-primary px-4 py-2 text-xs font-bold text-white"
           >
             Reintentar
-          </button>
+          </Boton>
           <Link
             to="/residentes"
-            className="text-xs font-semibold text-civitas-text-secondary underline"
+            className="text-xs font-semibold text-civitas-text underline"
           >
             Volver al listado
           </Link>
@@ -123,7 +125,7 @@ export default function ResidenteDetailPage() {
       {guardado?.id === residente.personaId && (
         <div
           role="status"
-          className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs font-semibold text-emerald-900"
+          data-tone="success" className="civitas-feedback mb-4"
         >
           {guardado.operacion === "alta"
             ? "Residente creado correctamente."
@@ -139,26 +141,26 @@ export default function ResidenteDetailPage() {
           >
             ← Volver a Residentes
           </Link>
-          <h1 className="m-0 mt-1 wrap-anywhere font-extrabold text-civitas-text">
+          <h1 className="m-0 mt-1 wrap-anywhere text-civitas-text">
             {residente.nombreCompleto || `${residente.nombre} ${residente.apellido}`}
           </h1>
         </div>
 
         <Link
           to={`/residentes/${residente.personaId}/editar`}
-          className="rounded-xl bg-civitas-primary px-4 py-2 text-xs font-bold text-white no-underline shadow-xs hover:opacity-95"
+          className="civitas-btn civitas-btn-primary"
         >
           Editar Residente
         </Link>
       </div>
 
-      <div className="rounded-xl border border-solid border-civitas-border bg-white p-6">
+      <div className="rounded-xl border border-solid border-civitas-border bg-civitas-surface p-6">
         <dl className="m-0 grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <dt className="text-xs font-bold uppercase tracking-wider text-civitas-text-muted">
               ID Persona
             </dt>
-            <dd className="m-0 mt-1 font-mono text-sm font-semibold text-civitas-text">
+            <dd className="m-0 mt-1 tabular-nums text-sm font-semibold text-civitas-text">
               #{residente.personaId}
             </dd>
           </div>
@@ -167,7 +169,7 @@ export default function ResidenteDetailPage() {
             <dt className="text-xs font-bold uppercase tracking-wider text-civitas-text-muted">
               DNI
             </dt>
-            <dd className="m-0 mt-1 font-mono text-sm font-semibold text-civitas-text">
+            <dd className="m-0 mt-1 tabular-nums text-sm font-semibold text-civitas-text">
               {residente.dni}
             </dd>
           </div>

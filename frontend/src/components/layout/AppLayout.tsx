@@ -9,7 +9,7 @@ interface AppLayoutProps {
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-screen bg-civitas-background flex flex-col font-sans overflow-x-hidden">
+    <div className="flex min-h-screen flex-col overflow-x-clip bg-civitas-background">
       {/* Role: banner */}
       <Header />
 
@@ -18,7 +18,7 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
         <Navigation />
 
         {/* Role: main */}
-        <main className="flex-1 p-6 min-w-0 bg-civitas-background transition-all duration-300">
+        <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
           {children}
         </main>
       </div>

@@ -34,7 +34,7 @@ export default function ListLayout<T>({
   return (
     <div className="min-w-0">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
-        <h1 id={titleId} className="m-0 wrap-anywhere font-extrabold text-civitas-text">
+        <h1 id={titleId} className="m-0 wrap-anywhere">
           {title}
         </h1>
         {actions != null && (
@@ -45,9 +45,9 @@ export default function ListLayout<T>({
       {toolbar}
 
       {content ?? (
-        <div className="overflow-hidden rounded-xl border border-solid border-civitas-border bg-white shadow-xs">
+        <div className="civitas-panel overflow-hidden">
           <div
-            className="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[-3px] focus-visible:outline-civitas-accent"
+            className="max-w-full overflow-x-auto focus-visible:-outline-offset-2"
             role="region"
             aria-label={`Tabla de ${title}`}
             tabIndex={0}
@@ -59,7 +59,7 @@ export default function ListLayout<T>({
                     <th
                       key={column.key}
                       scope="col"
-                      className="min-w-32 border-0 border-b border-solid border-civitas-border bg-civitas-table-header px-4 py-3.5 align-top text-sm/normal font-bold text-civitas-text-secondary"
+                      className="min-w-24 border-b border-civitas-border bg-civitas-background px-4 py-3 text-sm font-semibold text-civitas-text-muted"
                     >
                       {column.header}
                     </th>
@@ -68,11 +68,11 @@ export default function ListLayout<T>({
               </thead>
               <tbody className="[&>tr:last-child>td]:border-b-0">
                 {items.map((item) => (
-                  <tr key={getRowKey(item)}>
+                  <tr key={getRowKey(item)} className="hover:bg-civitas-background focus-within:bg-civitas-background">
                     {columns.map((column) => (
                       <td
                         key={column.key}
-                        className="min-w-32 wrap-anywhere border-0 border-b border-solid border-civitas-border px-4 py-3.5 align-top text-sm"
+                        className="wrap-anywhere border-b border-civitas-border px-4 py-3 align-middle text-sm tabular-nums"
                       >
                         {column.render(item)}
                       </td>
@@ -84,7 +84,7 @@ export default function ListLayout<T>({
           </div>
 
           {items.length === 0 && (
-            <p className="m-0 wrap-anywhere px-4 py-8 text-center text-civitas-text-muted">
+            <p className="m-0 wrap-anywhere px-4 py-8 text-center text-sm text-civitas-text-muted">
               {emptyMessage}
             </p>
           )}

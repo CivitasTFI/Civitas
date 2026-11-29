@@ -1,3 +1,4 @@
+import Boton from "../components/common/Boton";
 import { Link, useNavigate } from "react-router";
 import FormLayout from "../components/common/FormLayout";
 
@@ -13,7 +14,7 @@ export default function LoginPage() {
       <FormLayout
         title="Iniciar sesión"
         onSubmit={handleSubmit}
-        actions={<button type="submit">Ingresar</button>}
+        actions={<Boton variante="primary" type="submit">Ingresar</Boton>}
       >
         <p className="m-0 text-sm/normal text-civitas-text-muted">
           Acceso de demostración: usá un correo válido y una contraseña para ingresar.
@@ -35,13 +36,13 @@ export default function LoginPage() {
       <div className="mt-6 flex flex-wrap gap-4">
         <Link
           to="/registro"
-          className="text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent"
+          className="civitas-link"
         >
           Crear cuenta
         </Link>
         <Link
           to="/recuperar-contrasena"
-          className="text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent"
+          className="civitas-link"
         >
           Olvidé mi contraseña
         </Link>

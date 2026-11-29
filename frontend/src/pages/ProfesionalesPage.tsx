@@ -1,3 +1,5 @@
+import { Plus, RotateCw, Search } from "lucide-react";
+import Boton from "../components/common/Boton";
 import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
@@ -10,9 +12,6 @@ type EstadoListado =
   | { estado: "listo"; resultado: ProfesionalesPaginados }
   | { estado: "error" };
 
-const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
-const inputClassName = "w-full min-w-0 rounded-md border border-solid border-civitas-control-border bg-white px-3 py-2.5 text-civitas-text [font:inherit] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
-const primaryButtonClassName = "cursor-pointer rounded-md border border-solid border-civitas-accent bg-civitas-accent px-3.5 py-2.5 text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
 function leerEntero(params: URLSearchParams, nombre: string, valorPredeterminado?: number) {
   const valor = params.get(nombre);
@@ -155,7 +154,7 @@ export default function ProfesionalesPage() {
       <form
         aria-label="Buscar profesionales"
         onSubmit={buscar}
-        className="flex flex-wrap items-end gap-4 rounded-xl border border-solid border-civitas-border bg-white p-4"
+        className="flex flex-wrap items-end gap-4 rounded-xl border border-solid border-civitas-border bg-civitas-surface p-4"
       >
         <label className="grid min-w-0 flex-1 basis-40 gap-2 font-medium">
           Nombre
@@ -164,7 +163,7 @@ export default function ProfesionalesPage() {
             name="nombre"
             value={nombre}
             onChange={(event) => setNombre(event.currentTarget.value)}
-            className={inputClassName}
+            className="civitas-control w-full"
           />
         </label>
         <label className="grid min-w-0 flex-1 basis-40 gap-2 font-medium">
@@ -174,7 +173,7 @@ export default function ProfesionalesPage() {
             name="apellido"
             value={apellido}
             onChange={(event) => setApellido(event.currentTarget.value)}
-            className={inputClassName}
+            className="civitas-control w-full"
           />
         </label>
         <label className="grid min-w-0 flex-1 basis-40 gap-2 font-medium">
@@ -184,7 +183,7 @@ export default function ProfesionalesPage() {
             name="especialidad"
             value={especialidad}
             onChange={(event) => setEspecialidad(event.currentTarget.value)}
-            className={inputClassName}
+            className="civitas-control w-full"
           />
         </label>
         <label className="grid min-w-0 flex-1 basis-40 gap-2 font-medium">
@@ -194,24 +193,23 @@ export default function ProfesionalesPage() {
             name="matricula"
             value={matricula}
             onChange={(event) => setMatricula(event.currentTarget.value)}
-            className={inputClassName}
+            className="civitas-control w-full"
           />
         </label>
-        <button type="submit" className={primaryButtonClassName}>Buscar</button>
-        <button
+        <Boton icono={Search} type="submit">Buscar</Boton>
+        <Boton
           type="button"
           onClick={limpiarFiltros}
-          className="cursor-pointer rounded-md border border-solid border-civitas-control-border bg-white px-3.5 py-2.5 text-civitas-text-secondary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent"
         >
           Limpiar filtros
-        </button>
+        </Boton>
       </form>
       <label className="flex w-fit flex-wrap items-center gap-2 font-medium">
         Orden por ID
         <select
           value={ordenActual}
           onChange={(event) => cambiarOrden(event.currentTarget.value === "desc" ? "desc" : "asc")}
-          className="rounded-md border border-solid border-civitas-control-border bg-white px-3 py-2.5 text-civitas-text [font:inherit] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent"
+          className="rounded-md border border-solid border-civitas-control-border bg-civitas-surface px-3 py-2.5 text-civitas-text [font:inherit] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-focus"
         >
           <option value="asc">Ascendente</option>
           <option value="desc">Descendente</option>
@@ -223,8 +221,9 @@ export default function ProfesionalesPage() {
   const nuevoProfesional = (
     <Link
       to={{ pathname: "/profesionales/nueva", search }}
-      className={linkClassName}
+      className="civitas-btn civitas-btn-primary"
     >
+      <Plus size={16} aria-hidden="true" />
       Nuevo profesional
     </Link>
   );
@@ -237,7 +236,7 @@ export default function ProfesionalesPage() {
       render: (profesional) => (
         <Link
           to={{ pathname: `/profesionales/${profesional.id}`, search }}
-          className={linkClassName}
+          className="civitas-link"
         >
           {nombreCompleto(profesional)}
         </Link>
@@ -248,39 +247,41 @@ export default function ProfesionalesPage() {
   ];
 
   const content = listado.estado === "cargando" ? (
-    <p role="status" className="m-0 text-civitas-text-muted">
+    <p role="status" className="civitas-feedback">
       Cargando profesionales…
     </p>
   ) : listado.estado === "error" ? (
-    <div className="rounded-xl border border-solid border-civitas-border bg-white p-6 [@media(width<=600px)]:p-4">
-      <p role="alert" className="m-0 mb-4">
+    <div className="civitas-panel p-4 sm:p-6">
+      <p role="alert" data-tone="danger" className="civitas-feedback mb-4">
         No se pudieron cargar los profesionales.
       </p>
-      <button
+      <Boton
+        icono={RotateCw}
         type="button"
         onClick={() => setIntento((actual) => actual + 1)}
-        className={primaryButtonClassName}
       >
         Reintentar
-      </button>
+      </Boton>
     </div>
   ) : undefined;
 
   return (
-    <>
-      <ListLayout
-        title="Profesionales"
-        columns={columns}
-        items={listado.estado === "listo" ? listado.resultado.data : []}
-        getRowKey={(profesional) => profesional.id}
-        actions={nuevoProfesional}
-        toolbar={filtros}
-        content={content}
-        emptyMessage="No hay profesionales para mostrar."
-      />
-      {listado.estado === "listo" && (
+    <ListLayout
+      title="Profesionales"
+      columns={columns}
+      items={listado.estado === "listo" ? listado.resultado.data : []}
+      getRowKey={(profesional) => profesional.id}
+      actions={nuevoProfesional}
+      toolbar={filtros}
+      content={content}
+      emptyMessage={
+        ["nombre", "apellido", "especialidad", "matricula"].some((key) => searchParams.get(key))
+          ? "No hay profesionales que coincidan con la búsqueda."
+          : "No hay profesionales para mostrar."
+      }
+      pagination={listado.estado === "listo" && (
         <ProfesionalesPagination resultado={listado.resultado} onChange={cambiarPaginacion} />
       )}
-    </>
+    />
   );
 }

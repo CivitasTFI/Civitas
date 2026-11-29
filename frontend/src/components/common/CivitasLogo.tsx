@@ -64,6 +64,14 @@ export const CivitasLogo: React.FC<CivitasLogoProps> = ({
         .group:hover .civitas-inf-der {
           transform: translate(24px, 18px);
         }
+        @media (prefers-reduced-motion: reduce) {
+          .civitas-piece,
+          .group:hover .civitas-piece {
+            animation: none;
+            transition: none;
+            transform: none;
+          }
+        }
       `}</style>
 
       {/* Bloque inferior izquierdo (contorno) */}

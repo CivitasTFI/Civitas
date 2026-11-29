@@ -1,26 +1,142 @@
 @import "tailwindcss";
 
 @theme {
-  /* Paleta "Luxury & Operations" - Civitas */
-  --color-civitas-primary: #C5A880;          /* Champán Dorado (Botonera, CTAs, Highlights) */
-  --color-civitas-accent: #C5A880;           /* Acento y estados de foco */
-  --color-civitas-secondary: #8C7355;        /* Tono Bronce / Texto auxiliar secundario */
-  
-  --color-civitas-background: #FDFBF7;       /* Blanco Roto / Lino (Fondo principal canvas) */
-  --color-civitas-surface: #F4F0E6;          /* Crema Suave (Sidebar, contenedores, tablas) */
-  --color-civitas-brand-background: #F4F0E6;
-  
-  --color-civitas-text: #1E293B;             /* Azul Marino Profundo (Texto principal) */
-  --color-civitas-text-secondary: #1E293B;   /* Texto secundario de lectura */
-  --color-civitas-text-muted: #8C7355;       /* Textos auxiliares/subtítulos */
-  --color-civitas-header-muted: #8C7355;
-  
-  --color-civitas-border: rgba(140, 115, 85, 0.2);       /* Bordes sutiles con opacidad */
-  --color-civitas-control-border: rgba(140, 115, 85, 0.3);
-  --color-civitas-hover: rgba(140, 115, 85, 0.1);         /* Hover suave sobre items */
-  --color-civitas-table-header: #F4F0E6;
-  
-  /* Estados de Navegación Activa */
-  --color-civitas-active-background: #C5A880;
-  --color-civitas-active-text: #FFFFFF;
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+
+  --color-civitas-primary: #003b72;
+  --color-civitas-primary-hover: #002b55;
+  --color-civitas-on-primary: #ffffff;
+  --color-civitas-selected: #eaf3fb;
+  --color-civitas-focus: #1768b1;
+
+  --color-civitas-background: #f4f7fb;
+  --color-civitas-surface: #ffffff;
+  --color-civitas-text: #11253a;
+  --color-civitas-text-muted: #526579;
+  --color-civitas-border: #d8e2ed;
+  --color-civitas-control-border: #7b8fa5;
+  --color-civitas-neutral: #e9eef4;
+
+  --color-civitas-success: #146749;
+  --color-civitas-success-bg: #e8f6ef;
+  --color-civitas-warning: #805500;
+  --color-civitas-warning-bg: #fff4dd;
+  --color-civitas-danger: #a02842;
+  --color-civitas-danger-hover: #842036;
+  --color-civitas-danger-bg: #fdecef;
+}
+
+@layer base {
+  body {
+    @apply bg-civitas-background font-sans text-civitas-text antialiased;
+  }
+
+  h1 {
+    @apply font-display text-2xl/tight font-bold tracking-tight sm:text-[2rem];
+  }
+
+  h2, h3 {
+    @apply font-display;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline-2 outline-solid outline-offset-2 outline-civitas-focus;
+  }
+}
+
+@layer components {
+  .civitas-link {
+    @apply font-medium text-civitas-primary underline underline-offset-4 hover:text-civitas-primary-hover rounded-sm;
+  }
+
+  .civitas-control,
+  .civitas-fields :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    @apply min-h-10 min-w-0 rounded-lg border border-civitas-control-border bg-civitas-surface px-3 py-2 text-base text-civitas-text placeholder:text-civitas-text-muted sm:text-sm;
+  }
+
+  :is(.civitas-control, .civitas-fields :where(input, select, textarea))[aria-invalid="true"] {
+    @apply border-civitas-danger;
+  }
+
+  .civitas-fields :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    @apply w-full;
+  }
+
+  .civitas-fields :where(textarea) {
+    @apply min-h-32 resize-y;
+  }
+
+  .civitas-btn {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent px-3.5 py-2 text-center text-sm font-semibold no-underline motion-safe:transition-colors;
+  }
+
+  .civitas-btn-primary {
+    @apply bg-civitas-primary text-civitas-on-primary hover:bg-civitas-primary-hover;
+  }
+
+  .civitas-btn-secondary {
+    @apply border-civitas-control-border bg-civitas-surface text-civitas-text hover:bg-civitas-selected;
+  }
+
+  .civitas-btn-ghost {
+    @apply text-civitas-primary hover:bg-civitas-selected;
+  }
+
+  .civitas-btn-danger {
+    @apply bg-civitas-danger text-civitas-on-primary hover:bg-civitas-danger-hover;
+  }
+
+  .civitas-btn:disabled,
+  .civitas-control:disabled,
+  .civitas-fields :where(input, select, textarea):disabled {
+    @apply cursor-not-allowed border-civitas-border bg-civitas-neutral text-civitas-text-muted;
+  }
+
+  .civitas-panel {
+    @apply rounded-xl border border-civitas-border bg-civitas-surface;
+  }
+
+  .civitas-toolbar {
+    @apply mb-6 flex flex-wrap items-end gap-4 rounded-xl border border-civitas-border bg-civitas-surface p-4;
+  }
+
+  .civitas-pagination {
+    @apply flex flex-wrap items-center justify-between gap-4 border-t border-civitas-border bg-civitas-surface px-4 py-3 text-sm tabular-nums;
+  }
+
+  .civitas-feedback {
+    @apply rounded-lg bg-civitas-selected px-4 py-3 text-sm text-civitas-primary;
+  }
+
+  .civitas-feedback[data-tone="success"] {
+    @apply bg-civitas-success-bg text-civitas-success;
+  }
+
+  .civitas-feedback[data-tone="danger"] {
+    @apply bg-civitas-danger-bg text-civitas-danger;
+  }
+
+  .civitas-badge {
+    @apply inline-flex w-fit items-center gap-1 rounded-full bg-civitas-neutral px-2.5 py-1 text-xs font-semibold text-civitas-text-muted;
+  }
+
+  .civitas-badge[data-tone="info"] {
+    @apply bg-civitas-selected text-civitas-primary;
+  }
+
+  .civitas-badge[data-tone="warning"] {
+    @apply bg-civitas-warning-bg text-civitas-warning;
+  }
+
+  .civitas-badge[data-tone="success"] {
+    @apply bg-civitas-success-bg text-civitas-success;
+  }
+
+  @media (pointer: coarse) {
+    .civitas-btn,
+    .civitas-control,
+    .civitas-fields :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+      @apply min-h-11;
+    }
+  }
 }

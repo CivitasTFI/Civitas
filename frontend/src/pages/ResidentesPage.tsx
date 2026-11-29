@@ -1,3 +1,5 @@
+import { Pencil, Plus, RotateCw, Search } from "lucide-react";
+import Boton from "../components/common/Boton";
 import { useEffect, useMemo, useState, type SubmitEvent } from "react";
 import { Link } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
@@ -5,8 +7,6 @@ import Paginacion from "../components/common/Paginacion";
 import { listarResidentes } from "../services/residentes-api.service";
 import type { Residente, ResidentesPaginados, ResidentesQuery } from "../types/residente.types";
 
-const linkClassName =
-  "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
 type RespuestaListado = { consulta: ResidentesQuery; intento: number } & (
   | { estado: "listo"; listado: ResidentesPaginados }
@@ -101,7 +101,7 @@ export default function ResidentesPage() {
       key: "personaId",
       header: "ID",
       render: (item) => (
-        <span className="font-mono text-xs text-civitas-text-muted">#{item.personaId}</span>
+        <span className="tabular-nums text-xs text-civitas-text-muted">#{item.personaId}</span>
       ),
     },
     {
@@ -123,7 +123,7 @@ export default function ResidentesPage() {
       key: "dni",
       header: "DNI",
       render: (item) => (
-        <span className="font-mono text-xs font-semibold text-civitas-text">{item.dni}</span>
+        <span className="tabular-nums text-xs font-semibold text-civitas-text">{item.dni}</span>
       ),
     },
     {
@@ -140,14 +140,15 @@ export default function ResidentesPage() {
         <div className="flex items-center gap-3">
           <Link
             to={`/residentes/${item.personaId}`}
-            className="text-xs font-semibold text-civitas-text-secondary hover:text-civitas-text hover:underline"
+            className="text-xs font-semibold text-civitas-text hover:text-civitas-text hover:underline"
           >
             Ver detalle
           </Link>
           <Link
             to={`/residentes/${item.personaId}/editar`}
-            className="text-xs font-bold text-civitas-primary hover:underline"
+            className="civitas-link inline-flex items-center gap-1.5 text-sm"
           >
+            <Pencil size={16} aria-hidden="true" />
             Editar
           </Link>
         </div>
@@ -162,16 +163,29 @@ export default function ResidentesPage() {
       items={listado?.data ?? []}
       getRowKey={(item) => item.personaId}
       emptyMessage={
-        cargando
-          ? "Cargando residentes..."
-          : "No hay residentes registrados que coincidan con la búsqueda."
+        consulta.nombre || consulta.apellido || consulta.dni
+          ? "No hay residentes registrados que coincidan con la búsqueda."
+          : "No hay residentes registrados."
+      }
+      content={
+        cargando ? (
+          <p role="status" className="civitas-feedback">Cargando residentes...</p>
+        ) : error ? (
+          <div className="civitas-panel space-y-4 p-4 sm:p-6">
+            <p role="alert" data-tone="danger" className="civitas-feedback">{error}</p>
+            <Boton icono={RotateCw} onClick={() => setIntento((v) => v + 1)}>
+              Reintentar
+            </Boton>
+          </div>
+        ) : undefined
       }
       actions={
         <Link
           to="/residentes/nuevo"
-          className="px-4 py-2 bg-civitas-primary text-white text-xs font-bold rounded-xl shadow-xs hover:opacity-95 transition-opacity no-underline"
+          className="civitas-btn civitas-btn-primary"
         >
-          + Agregar Residente
+          <Plus size={16} aria-hidden="true" />
+          Agregar Residente
         </Link>
       }
       toolbar={
@@ -179,47 +193,47 @@ export default function ResidentesPage() {
           <form
             onSubmit={manejarFiltrar}
             aria-label="Filtrar residentes"
-            className="flex flex-wrap items-end gap-3"
+            className="civitas-toolbar"
           >
-            <label className="flex flex-col gap-1 text-xs font-semibold text-civitas-text">
+            <label className="grid min-w-0 flex-1 basis-40 gap-2 text-sm font-medium">
               Nombre
               <input
                 type="text"
                 value={nombreInput}
                 onChange={(e) => setNombreInput(e.target.value)}
                 placeholder="Ej. Ana"
-                className="px-3 py-1.5 text-xs bg-civitas-surface border border-civitas-control-border rounded-xl text-civitas-text"
+                className="civitas-control w-full"
               />
             </label>
 
-            <label className="flex flex-col gap-1 text-xs font-semibold text-civitas-text">
+            <label className="grid min-w-0 flex-1 basis-40 gap-2 text-sm font-medium">
               Apellido
               <input
                 type="text"
                 value={apellidoInput}
                 onChange={(e) => setApellidoInput(e.target.value)}
                 placeholder="Ej. Pérez"
-                className="px-3 py-1.5 text-xs bg-civitas-surface border border-civitas-control-border rounded-xl text-civitas-text"
+                className="civitas-control w-full"
               />
             </label>
 
-            <label className="flex flex-col gap-1 text-xs font-semibold text-civitas-text">
+            <label className="grid min-w-0 flex-1 basis-40 gap-2 text-sm font-medium">
               DNI
               <input
                 type="text"
                 value={dniInput}
                 onChange={(e) => setDniInput(e.target.value)}
                 placeholder="DNI exacto"
-                className="px-3 py-1.5 text-xs bg-civitas-surface border border-civitas-control-border rounded-xl text-civitas-text"
+                className="civitas-control w-full"
               />
             </label>
 
-            <label className="flex flex-col gap-1 text-xs font-semibold text-civitas-text">
+            <label className="grid min-w-0 flex-1 basis-40 gap-2 text-sm font-medium">
               Orden por ID
               <select
                 value={ordenInput}
                 onChange={(e) => setOrdenInput(e.target.value as "asc" | "desc")}
-                className="px-3 py-1.5 text-xs bg-civitas-surface border border-civitas-control-border rounded-xl text-civitas-text"
+                className="civitas-control w-full"
               >
                 <option value="asc">Ascendente (1 → 9)</option>
                 <option value="desc">Descendente (9 → 1)</option>
@@ -227,37 +241,20 @@ export default function ResidentesPage() {
             </label>
 
             <div className="flex items-center gap-2">
-              <button
+              <Boton
+                icono={Search}
                 type="submit"
-                className="px-3.5 py-1.5 bg-civitas-primary text-white text-xs font-bold rounded-xl hover:opacity-95"
               >
                 Buscar
-              </button>
-              <button
+              </Boton>
+              <Boton
                 type="button"
                 onClick={manejarLimpiar}
-                className="px-3.5 py-1.5 border border-civitas-control-border bg-white text-civitas-text-secondary text-xs font-semibold rounded-xl hover:bg-civitas-hover"
               >
                 Limpiar
-              </button>
+              </Boton>
             </div>
           </form>
-
-          {error && (
-            <div
-              role="alert"
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800"
-            >
-              <span>{error}</span>
-              <button
-                type="button"
-                onClick={() => setIntento((v) => v + 1)}
-                className={linkClassName}
-              >
-                Reintentar
-              </button>
-            </div>
-          )}
 
           {!cargando && !error && (
             <p className="m-0 text-xs text-civitas-text-muted">
@@ -266,7 +263,7 @@ export default function ResidentesPage() {
           )}
         </div>
       }
-      pagination={
+      pagination={listado && (
         <Paginacion
           paginaActual={paginaActual}
           totalPaginas={totalPaginas}
@@ -278,7 +275,7 @@ export default function ResidentesPage() {
             setPaginaActual(1);
           }}
         />
-      }
+      )}
     />
   );
 }

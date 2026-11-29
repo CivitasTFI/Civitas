@@ -629,7 +629,7 @@ describe("Edición de Unidad Funcional conectada a la API", () => {
 
     await user.click(volver);
 
-    expect(await screen.findByText("No hay unidades funcionales para mostrar.")).toBeVisible();
+    expect(await screen.findByText("No hay unidades funcionales que coincidan con la búsqueda.")).toBeVisible();
     expect(window.location.pathname).toBe("/unidades");
     expect(window.location.search).toBe(consulta);
     expect(httpMock).toHaveBeenCalledTimes(4);

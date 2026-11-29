@@ -1,3 +1,5 @@
+import { RotateCw } from "lucide-react";
+import Boton from "../components/common/Boton";
 import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
@@ -11,8 +13,6 @@ import {
   type TipoReclamo,
 } from "../types/reclamo.types";
 
-const linkClassName =
-  "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
 type EstadoValidacionBorrador =
   | { estado: "sin-validar" }
@@ -150,23 +150,23 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
       onSubmit={manejarSubmit}
       actions={
         <>
-          <button type="button" onClick={manejarCancelar} className="cursor-pointer">
+          <Boton type="button" onClick={manejarCancelar}>
             Cancelar
-          </button>
-          <Link to={{ pathname: destinoCancelar, search }} className={linkClassName}>
+          </Boton>
+          <Link to={{ pathname: destinoCancelar, search }} className="civitas-link">
             {reclamo ? "Volver al detalle" : "Volver al listado"}
           </Link>
-          <button type="submit" disabled={enviando}>
+          <Boton variante="primary" type="submit" cargando={enviando}>
             {enviando
               ? "Guardando..."
               : reclamo
                 ? "Guardar cambios"
                 : "Crear reclamo"}
-          </button>
+          </Boton>
         </>
       }
     >
-      
+
 
       <label>
         Título
@@ -247,31 +247,31 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
       </label>
 
       {validacion.estado === "valido" && (
-        <p role="status" className="m-0 text-civitas-text-muted">
+        <p role="status" className="civitas-feedback">
           {validacion.mensaje}
         </p>
       )}
 
       {validacion.estado === "invalido" && (
-        <p role="alert" className="m-0">
+        <p role="alert" data-tone="danger" className="civitas-feedback">
           {validacion.mensaje}
         </p>
       )}
 
       {enviando && (
-        <p role="status">
+        <p role="status" className="civitas-feedback">
           Guardando reclamo...
         </p>
       )}
 
       {mensajeEnvio && (
-        <p role="status">
+        <p role="status" data-tone="success" className="civitas-feedback">
           {mensajeEnvio}
         </p>
       )}
 
       {errorEnvio && (
-        <p role="alert">
+        <p role="alert" data-tone="danger" className="civitas-feedback">
           {errorEnvio}
         </p>
       )}
@@ -330,29 +330,29 @@ function EditarReclamoForm({ id, search }: { id: string; search: string }) {
     <>
       <h1 className="mb-6">Editar reclamo</h1>
       {idValido && detalle.estado === "cargando" && (
-        <p role="status" className="m-0 mb-6 text-civitas-text-muted">
+        <p role="status" className="civitas-feedback mb-6">
           Cargando reclamo…
         </p>
       )}
       {mensaje && (
-        <div className="mb-6 rounded-xl border border-solid border-civitas-border bg-white p-6 [@media(width<=600px)]:p-4">
-          <p role="alert" className="m-0">
+        <div className="mb-6 civitas-panel p-4 sm:p-6">
+          <p role="alert" data-tone="danger" className="civitas-feedback">
             {mensaje}
           </p>
           {idValido && detalle.estado === "error" && (
-            <button
+            <Boton
+              icono={RotateCw}
               type="button"
               onClick={() => setIntento((valor) => valor + 1)}
-              className="mt-4 cursor-pointer rounded-md border border-solid border-civitas-accent bg-civitas-accent px-3.5 py-2.5 text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent"
             >
               Reintentar
-            </button>
+            </Boton>
           )}
         </div>
       )}
       <Link
         to={{ pathname: volverAlListado ? "/reclamos" : `/reclamos/${id}`, search }}
-        className={linkClassName}
+        className="civitas-link"
       >
         {volverAlListado ? "Volver al listado" : "Cancelar"}
       </Link>

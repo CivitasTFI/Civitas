@@ -1,3 +1,5 @@
+import { RotateCw } from "lucide-react";
+import Boton from "../components/common/Boton";
 import { useEffect, useRef, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
@@ -5,7 +7,6 @@ import { crearUnidad, obtenerUnidad, reemplazarUnidad } from "../services/unidad
 import { ApiError } from "../services/http-client.service";
 import type { UnidadFuncional } from "../types/unidad-funcional.types";
 
-const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
 type EstadoGuardado =
   | { estado: "listo" }
@@ -76,13 +77,13 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
         <>
           <Link
             to={{ pathname: unidad ? `/unidades/${unidad.id}` : "/unidades", search }}
-            className={linkClassName}
+            className="civitas-link"
           >
             {unidad ? "Cancelar" : "Volver al listado"}
           </Link>
-          <button type="submit" disabled={guardando} className="disabled:cursor-wait disabled:opacity-60">
+          <Boton variante="primary" type="submit" cargando={guardando}>
             {guardando ? "Guardando…" : unidad ? "Guardar cambios" : "Guardar unidad"}
-          </button>
+          </Boton>
         </>
       }
     >
@@ -126,10 +127,10 @@ function UnidadForm({ search, unidad }: { search: string; unidad?: UnidadFuncion
         />
       </label>
       {guardado.estado === "guardando" && (
-        <p role="status" className="m-0 text-civitas-text-muted">Guardando unidad…</p>
+        <p role="status" className="civitas-feedback">Guardando unidad…</p>
       )}
       {guardado.estado === "error" && (
-        <p role="alert" className="m-0">{guardado.mensaje}</p>
+        <p role="alert" data-tone="danger" className="civitas-feedback">{guardado.mensaje}</p>
       )}
     </FormLayout>
   );
@@ -184,27 +185,27 @@ function EditarUnidadForm({ id, search }: { id: string; search: string }) {
     <>
       <h1 className="mb-6">Editar unidad funcional</h1>
       {idValido && detalle.estado === "cargando" && (
-        <p role="status" className="m-0 mb-6 text-civitas-text-muted">
+        <p role="status" className="civitas-feedback mb-6">
           Cargando unidad…
         </p>
       )}
       {mensaje && (
-        <div className="mb-6 rounded-xl border border-solid border-civitas-border bg-white p-6 [@media(width<=600px)]:p-4">
-          <p role="alert" className="m-0">{mensaje}</p>
+        <div className="mb-6 civitas-panel p-4 sm:p-6">
+          <p role="alert" data-tone="danger" className="civitas-feedback">{mensaje}</p>
           {idValido && detalle.estado === "error" && (
-            <button
+            <Boton
+              icono={RotateCw}
               type="button"
               onClick={() => setIntento((valor) => valor + 1)}
-              className="mt-4 cursor-pointer rounded-md border border-solid border-civitas-accent bg-civitas-accent px-3.5 py-2.5 text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent"
             >
               Reintentar
-            </button>
+            </Boton>
           )}
         </div>
       )}
       <Link
         to={{ pathname: volverAlListado ? "/unidades" : `/unidades/${id}`, search }}
-        className={linkClassName}
+        className="civitas-link"
       >
         {volverAlListado ? "Volver al listado" : "Cancelar"}
       </Link>

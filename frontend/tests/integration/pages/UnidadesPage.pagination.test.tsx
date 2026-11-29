@@ -154,7 +154,7 @@ describe("Paginación de Unidades Funcionales", () => {
     expect(screen.getByText("Sin páginas")).toBeVisible();
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeDisabled();
-    expect(screen.getByText(/no hay unidades funcionales para mostrar/i)).toBeVisible();
+    expect(screen.getByText("No hay unidades funcionales que coincidan con la búsqueda.")).toBeVisible();
   });
 
   it("permite volver desde una página fuera de rango sin inventar registros ni alterar el total", async () => {

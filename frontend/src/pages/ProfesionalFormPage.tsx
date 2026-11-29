@@ -1,3 +1,5 @@
+import { RotateCw } from "lucide-react";
+import Boton from "../components/common/Boton";
 import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
@@ -6,7 +8,6 @@ import { ApiError } from "../services/http-client.service";
 import type { Profesional } from "../types/profesional.types";
 import { AVISO_GUARDADO_PENDIENTE } from "./profesionales.constants";
 
-const linkClassName = "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
 type EstadoValidacion =
   | { estado: "listo" }
@@ -42,13 +43,13 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
         <>
           <Link
             to={{ pathname: profesional ? `/profesionales/${profesional.id}` : "/profesionales", search }}
-            className={linkClassName}
+            className="civitas-link"
           >
             {profesional ? "Cancelar" : "Volver al listado"}
           </Link>
-          <button type="submit">
+          <Boton variante="primary" type="submit">
             {profesional ? "Guardar cambios" : "Guardar profesional"}
-          </button>
+          </Boton>
         </>
       }
     >
@@ -156,7 +157,7 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
         />
       </label>
       {validacion.estado === "validado" && (
-        <p role="status" className="m-0 text-civitas-text-muted">
+        <p role="status" className="civitas-feedback">
           {AVISO_GUARDADO_PENDIENTE}
         </p>
       )}
@@ -213,27 +214,27 @@ function EditarProfesionalForm({ id, search }: { id: string; search: string }) {
     <>
       <h1 className="mb-6">Editar profesional</h1>
       {idValido && detalle.estado === "cargando" && (
-        <p role="status" className="m-0 mb-6 text-civitas-text-muted">
+        <p role="status" className="civitas-feedback mb-6">
           Cargando profesional…
         </p>
       )}
       {mensaje && (
-        <div className="mb-6 rounded-xl border border-solid border-civitas-border bg-white p-6 [@media(width<=600px)]:p-4">
-          <p role="alert" className="m-0">{mensaje}</p>
+        <div className="mb-6 civitas-panel p-4 sm:p-6">
+          <p role="alert" data-tone="danger" className="civitas-feedback">{mensaje}</p>
           {idValido && detalle.estado === "error" && (
-            <button
+            <Boton
+              icono={RotateCw}
               type="button"
               onClick={() => setIntento((valor) => valor + 1)}
-              className="mt-4 cursor-pointer rounded-md border border-solid border-civitas-accent bg-civitas-accent px-3.5 py-2.5 text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent"
             >
               Reintentar
-            </button>
+            </Boton>
           )}
         </div>
       )}
       <Link
         to={{ pathname: volverAlListado ? "/profesionales" : `/profesionales/${id}`, search }}
-        className={linkClassName}
+        className="civitas-link"
       >
         {volverAlListado ? "Volver al listado" : "Cancelar"}
       </Link>

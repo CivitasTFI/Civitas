@@ -1,3 +1,5 @@
+import { ArrowRight, CalendarDays, ClipboardList, CreditCard, Megaphone, Receipt } from "lucide-react";
+import Boton from "../components/common/Boton";
 import React from "react";
 import { NavLink } from "react-router";
 
@@ -19,25 +21,25 @@ const accesosRapidos = [
   {
     titulo: "Mis Expensas",
     descripcion: "Ver liquidación detallada y comprobantes.",
-    icon: "🧾",
+    icon: Receipt,
     path: "/mis-expensas",
   },
   {
     titulo: "Nuevo Reclamo",
     descripcion: "Notificar filtraciones, ruidos u homologaciones.",
-    icon: "⚠️",
+    icon: ClipboardList,
     path: "/reclamos/nuevo",
   },
   {
     titulo: "Espacios Comunes",
     descripcion: "Reservar el SUM, parrilla o quincho.",
-    icon: "📅",
+    icon: CalendarDays,
     path: "/reservas",
   },
   {
     titulo: "Comunidad & Avisos",
     descripcion: "Comunicados de la administración y reglamento.",
-    icon: "📢",
+    icon: Megaphone,
     path: "/avisos",
   },
 ];
@@ -51,36 +53,36 @@ export const ResidenteDashboard: React.FC = () => {
           <span className="text-xs font-semibold uppercase tracking-widest text-civitas-text-muted">
             Consorcio Las Luces - Lote 12
           </span>
-          <h1 className="text-3xl font-extrabold tracking-tight text-civitas-text mt-1">
-            Hola, Alex 👋
+          <h1 className="text-civitas-text mt-1">
+            Hola, Alex
           </h1>
           <p className="text-sm text-civitas-text-muted mt-0.5">
             Unidad Funcional: <strong className="text-civitas-text">Piso 4 - Dpto B</strong>
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <span className="px-3 py-1 bg-civitas-primary/10 text-civitas-primary rounded-full text-xs font-bold border border-civitas-primary/20">
+          <span className="civitas-badge" data-tone="info">
             Propietario
           </span>
         </div>
       </section>
 
       {/* Widget destacado: Estado de Cuenta / Expensas */}
-      <section className="bg-civitas-surface border border-civitas-border rounded-2xl p-6 shadow-xs flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <section className="civitas-panel flex flex-col items-start justify-between gap-6 p-4 md:flex-row md:items-center md:p-6">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 bg-civitas-active-background rounded-2xl flex items-center justify-center text-2xl shrink-0 shadow-inner">
-            💳
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-civitas-selected text-civitas-primary">
+            <CreditCard size={24} aria-hidden="true" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-civitas-text-muted">
                 Próximo Vencimiento ({expensaActual.periodo})
               </span>
-              <span className="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">
+              <span className="civitas-badge" data-tone={expensaActual.estado === "Pagado" ? "success" : "warning"}>
                 {expensaActual.estado}
               </span>
             </div>
-            <p className="text-3xl font-black text-civitas-text mt-1">
+            <p className="mt-1 font-display text-2xl font-bold tabular-nums sm:text-3xl">
               {expensaActual.monto}
             </p>
             <p className="text-xs text-civitas-text-muted mt-0.5">
@@ -90,12 +92,12 @@ export const ResidenteDashboard: React.FC = () => {
         </div>
 
         <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
-          <button className="flex-1 md:flex-none px-5 py-2.5 bg-civitas-primary text-white rounded-xl text-sm font-bold hover:opacity-95 transition-opacity shadow-sm">
+          <Boton variante="primary" className="flex-1 md:flex-none">
             Pagar Expensas
-          </button>
+          </Boton>
           <NavLink
             to="/mis-expensas"
-            className="flex-1 md:flex-none px-4 py-2.5 border border-civitas-control-border rounded-xl text-sm font-semibold text-center hover:bg-civitas-hover transition-colors no-underline text-civitas-text"
+            className="civitas-btn civitas-btn-secondary flex-1 md:flex-none"
           >
             Ver Detalle
           </NavLink>
@@ -104,29 +106,29 @@ export const ResidenteDashboard: React.FC = () => {
 
       {/* Accesos directos a gestiones del residente */}
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {accesosRapidos.map((item) => (
+        {accesosRapidos.map(({ icon: Icono, ...item }) => (
           <NavLink
             key={item.path}
             to={item.path}
-            className="group flex flex-col justify-between p-5 bg-civitas-surface border border-civitas-border rounded-2xl shadow-xs no-underline hover:border-civitas-accent hover:shadow-md transition-all duration-200"
+            className="civitas-panel group flex flex-col justify-between p-5 no-underline motion-safe:transition-colors hover:border-civitas-focus"
           >
             <div>
               <span
                 aria-hidden="true"
-                className="w-10 h-10 bg-civitas-background rounded-xl flex items-center justify-center text-xl shadow-xs border border-civitas-control-border mb-4"
+                className="mb-4 flex size-10 items-center justify-center rounded-lg bg-civitas-selected text-civitas-primary"
               >
-                {item.icon}
+                <Icono size={20} />
               </span>
               <h2 className="text-base font-bold text-civitas-text group-hover:text-civitas-primary transition-colors">
                 {item.titulo}
               </h2>
-              <p className="text-xs text-civitas-text-muted mt-1 leading-relaxed">
+              <p className="mt-1 text-sm leading-relaxed text-civitas-text-muted">
                 {item.descripcion}
               </p>
             </div>
-            <div className="mt-4 text-xs font-bold text-civitas-primary flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+            <div className="mt-4 flex items-center gap-1.5 text-sm font-semibold text-civitas-primary">
               <span>Acceder</span>
-              <span>→</span>
+              <ArrowRight size={16} aria-hidden="true" />
             </div>
           </NavLink>
         ))}

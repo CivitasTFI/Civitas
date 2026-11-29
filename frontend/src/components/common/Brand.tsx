@@ -6,15 +6,10 @@ export const Brand: React.FC = () => {
   return (
     <NavLink
       to="/"
-      className="group flex items-center gap-2.5 no-underline text-white"
+      className="group flex items-center gap-2 rounded-lg font-display text-xl font-bold tracking-tight text-civitas-primary no-underline"
     >
-      <CivitasLogo className="h-9 w-9 shrink-0 text-[#003b72]" />
-      <span
-        style={{ fontFamily: "'Sora', sans-serif" }}
-        className="text-xl font-bold tracking-tight text-white group-hover:text-white/95 transition-colors"
-      >
-        Civitas
-      </span>
+      <CivitasLogo className="h-8 w-7 shrink-0" />
+      <span>Civitas</span>
     </NavLink>
   );
 };

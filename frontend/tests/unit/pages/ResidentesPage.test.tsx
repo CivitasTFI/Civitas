@@ -35,7 +35,7 @@ describe("ResidentesPage component", () => {
       screen.getByRole("heading", { name: "Residentes", level: 1 })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "+ Agregar Residente" })
+      screen.getByRole("link", { name: "Agregar Residente" })
     ).toHaveAttribute("href", "/residentes/nuevo");
     expect(await screen.findByText("Alejandro Sabella")).toBeInTheDocument();
     expect(screen.getByText("4456123")).toBeInTheDocument();

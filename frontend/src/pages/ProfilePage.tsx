@@ -14,7 +14,7 @@ export default function ProfilePage() {
       </p>
 
       <section
-        className="max-w-[760px] rounded-xl border border-solid border-civitas-border bg-white p-6 [@media(width<=600px)]:p-4"
+        className="max-w-[760px] civitas-panel p-4 sm:p-6"
         aria-labelledby="profile-information-title"
       >
         <h2

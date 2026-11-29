@@ -1,3 +1,6 @@
+import { Plus, RotateCw, Search, Trash2 } from "lucide-react";
+import EstadoReclamoBadge from "../components/reclamos/EstadoReclamoBadge";
+import Boton from "../components/common/Boton";
 import { useEffect, useState, type SubmitEventHandler } from "react";
 import { Link, useLocation, useSearchParams } from "react-router";
 import ListLayout, { type ListColumn } from "../components/common/ListLayout";
@@ -20,12 +23,6 @@ type EstadoListado =
   | { estado: "listo"; resultado: ReclamosPaginados }
   | { estado: "error" };
 
-const linkClassName =
-  "text-civitas-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
-const inputClassName =
-  "w-full min-w-0 rounded-md border border-solid border-civitas-control-border bg-white px-3 py-2.5 text-civitas-text [font:inherit] focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
-const primaryButtonClassName =
-  "cursor-pointer rounded-md border border-solid border-civitas-accent bg-civitas-accent px-3.5 py-2.5 text-white focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent";
 
 function esEnteroPositivo(valor: string) {
   return /^\d+$/.test(valor) && Number.isSafeInteger(Number(valor)) && Number(valor) > 0;
@@ -220,7 +217,7 @@ export default function ReclamosPage() {
     <form
       aria-label="Buscar reclamos"
       onSubmit={buscar}
-      className="mb-6 flex flex-wrap items-end gap-4 rounded-xl border border-solid border-civitas-border bg-white p-4"
+      className="civitas-toolbar"
     >
       <label className="grid min-w-0 flex-1 basis-48 gap-2 font-medium">
         Título
@@ -228,7 +225,7 @@ export default function ReclamosPage() {
           type="text"
           value={titulo}
           onChange={(event) => setTitulo(event.currentTarget.value)}
-          className={inputClassName}
+          className="civitas-control w-full"
           placeholder="Buscar por título..."
         />
       </label>
@@ -238,7 +235,7 @@ export default function ReclamosPage() {
         <select
           value={estado}
           onChange={(event) => setEstado(event.currentTarget.value)}
-          className={inputClassName}
+          className="civitas-control w-full"
         >
           <option value="">Todos los estados</option>
           <option value="Abierto">Abierto</option>
@@ -255,7 +252,7 @@ export default function ReclamosPage() {
         <select
           value={tipo}
           onChange={(event) => setTipo(event.currentTarget.value)}
-          className={inputClassName}
+          className="civitas-control w-full"
         >
           <option value="">Todos los tipos</option>
           <option value="Mantenimiento">Mantenimiento</option>
@@ -271,7 +268,7 @@ export default function ReclamosPage() {
           step={1}
           value={unidad}
           onChange={(event) => setUnidad(event.currentTarget.value)}
-          className={inputClassName}
+          className="civitas-control w-full"
           placeholder="ID de unidad"
         />
       </label>
@@ -283,7 +280,7 @@ export default function ReclamosPage() {
           value={fechaDesde}
           max={fechaHasta || undefined}
           onChange={(event) => setFechaDesde(event.currentTarget.value)}
-          className={inputClassName}
+          className="civitas-control w-full"
         />
       </label>
 
@@ -294,15 +291,15 @@ export default function ReclamosPage() {
           value={fechaHasta}
           min={fechaDesde || undefined}
           onChange={(event) => setFechaHasta(event.currentTarget.value)}
-          className={inputClassName}
+          className="civitas-control w-full"
         />
       </label>
 
-      <button type="submit" className={primaryButtonClassName}>
+      <Boton icono={Search} type="submit">
         Buscar
-      </button>
+      </Boton>
 
-      <button
+      <Boton
         type="button"
         onClick={() =>
           aplicarFiltros({
@@ -314,10 +311,9 @@ export default function ReclamosPage() {
             fechaHasta: "",
           })
         }
-        className="cursor-pointer rounded-md border border-solid border-civitas-control-border bg-white px-3.5 py-2.5 text-civitas-text-secondary focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-offset-[3px] focus-visible:outline-civitas-accent"
       >
         Limpiar filtros
-      </button>
+      </Boton>
     </form>
   );
 
@@ -336,7 +332,7 @@ export default function ReclamosPage() {
             pathname: `/reclamos/${reclamo.id}`,
             search,
           }}
-          className={linkClassName}
+          className="civitas-link"
         >
           {reclamo.titulo}
         </Link>
@@ -345,7 +341,7 @@ export default function ReclamosPage() {
     {
       key: "estado",
       header: "Estado",
-      render: (reclamo) => reclamo.estado,
+      render: (reclamo) => <EstadoReclamoBadge estado={reclamo.estado} />,
     },
     {
       key: "tipo_reclamo",
@@ -366,43 +362,44 @@ export default function ReclamosPage() {
       key: "acciones",
       header: "Acciones",
       render: (reclamo) => (
-        <button
-          type="button"
+        <Boton
+          variante="danger"
+          icono={Trash2}
+          cargando={eliminandoId === reclamo.id}
           onClick={() => manejarEliminar(reclamo)}
           aria-label={`Eliminar reclamo ${reclamo.titulo}`}
           disabled={eliminandoId !== null}
-          className="cursor-pointer rounded-md border border-solid border-red-600 px-3 py-2 text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {eliminandoId === reclamo.id ? "Eliminando..." : "Eliminar"}
-        </button>
+        </Boton>
       ),
     },
   ];
 
   const content =
     listado.estado === "cargando" ? (
-      <p role="status" className="m-0 text-civitas-text-muted">
+      <p role="status" className="civitas-feedback">
         Cargando reclamos...
       </p>
     ) : listado.estado === "error" ? (
-      <div className="rounded-xl border border-solid border-civitas-border bg-white p-6 [@media(width<=600px)]:p-4">
-        <p role="alert" className="m-0 mb-4">
+      <div className="civitas-panel p-4 sm:p-6">
+        <p role="alert" data-tone="danger" className="civitas-feedback mb-4">
           No se pudieron cargar los reclamos
         </p>
-        <button
+        <Boton
+          icono={RotateCw}
           type="button"
           onClick={() => setIntento((actual) => actual + 1)}
-          className={primaryButtonClassName}
         >
           Reintentar
-        </button>
+        </Boton>
       </div>
     ) : undefined;
 
   return (
     <>
       {errorEliminar && (
-        <p role="alert" className="mb-4">
+        <p role="alert" data-tone="danger" className="civitas-feedback mb-4">
           No se pudo eliminar el reclamo: {errorEliminar}
         </p>
       )}
@@ -412,18 +409,23 @@ export default function ReclamosPage() {
         items={listado.estado === "listo" ? listado.resultado.data : []}
         getRowKey={(reclamo) => reclamo.id}
         actions={
-          <Link to={{ pathname: "/reclamos/nuevo", search }} className={linkClassName}>
+          <Link to={{ pathname: "/reclamos/nuevo", search }} className="civitas-btn civitas-btn-primary">
+            <Plus size={16} aria-hidden="true" />
             Nuevo Reclamo
           </Link>
         }
         toolbar={filtros}
         content={content}
-        emptyMessage="No hay reclamos para mostrar"
+        emptyMessage={
+          ["titulo", "estado", "tipo_reclamo", "unidad_funcional_id", "fecha_desde", "fecha_hasta"]
+            .some((key) => searchParams.get(key))
+            ? "No hay reclamos que coincidan con la búsqueda."
+            : "No hay reclamos para mostrar"
+        }
+        pagination={listado.estado === "listo" && (
+          <ReclamosPagination resultado={listado.resultado} onChange={cambiarPaginacion} />
+        )}
       />
-      {listado.estado === "listo" && (
-        <ReclamosPagination resultado={listado.resultado} onChange={cambiarPaginacion} />
-      )}
-
     </>
   );
 }
