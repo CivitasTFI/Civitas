@@ -41,6 +41,13 @@ export default function Navigation() {
   // Lista dinámica según el rol activo
   const navigationItems = role === "admin" ? adminNavigationItems : residenteNavigationItems;
 
+  const profesionalNuevaMatch = useMatch("/profesionales/nueva");
+  const profesionalDetailMatch = useMatch("/profesionales/:id");
+  const profesionalEditMatch = useMatch("/profesionales/:id/editar");
+  const isProfesionalSubroute = Boolean(
+    profesionalNuevaMatch || profesionalDetailMatch || profesionalEditMatch,
+  );
+
   return (
     <>
       {/* Botón flotante para móviles */}
@@ -127,7 +134,8 @@ export default function Navigation() {
                     end={
                       (path !== "/unidades" || !isUnidadSubroute) &&
                       (path !== "/residentes" || !isResidenteSubroute) &&
-                      (path !== "/reclamos" || !isReclamoSubroute)
+                      (path !== "/reclamos" || !isReclamoSubroute) &&
+                      (path !== "/profesionales" || !isProfesionalSubroute)
                     }
                     onClick={() => setIsMobileOpen(false)}
                     aria-label={label}
