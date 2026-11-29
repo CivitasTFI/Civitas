@@ -78,9 +78,9 @@ export default function Navigation() {
       {/* Sidebar Layout */}
       <aside
         id="civitas-sidebar"
-        className={`group sticky top-16 z-20 flex h-[calc(100dvh-4rem)] w-16 shrink-0 flex-col justify-between gap-4 overflow-x-hidden overflow-y-auto border-r border-civitas-border bg-civitas-surface p-3 motion-safe:transition-[width] hover:w-64 has-[:focus-visible]:w-64 ${
+        className={`peer group fixed top-16 bottom-0 left-0 z-20 flex w-16 flex-col justify-between gap-4 overflow-x-hidden overflow-y-auto border-r border-civitas-border bg-civitas-surface p-3 motion-safe:transition-[width] hover:w-64 has-[:focus-visible]:w-64 ${
           isMobileOpen
-            ? "[@media(width<=760px)]:fixed [@media(width<=760px)]:left-0 [@media(width<=760px)]:z-40 [@media(width<=760px)]:w-64"
+            ? "[@media(width<=760px)]:z-40 [@media(width<=760px)]:w-64"
             : "[@media(width<=760px)]:hidden"
         }`}
       >
@@ -196,6 +196,10 @@ export default function Navigation() {
           </div>
         </div>
       </aside>
+      <div
+        aria-hidden="true"
+        className="w-16 shrink-0 motion-safe:transition-[width] peer-hover:w-64 peer-has-[:focus-visible]:w-64 [@media(width<=760px)]:hidden"
+      />
     </>
   );
 }
