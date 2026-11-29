@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="138 155 720 720">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      .background { display: inline; }
+      .symbol {
+        transform-box: view-box;
+        transform-origin: center;
+        transform: scale(0.92);
+      }
+    }
+  </style>
+  <rect class="background" x="170" y="155" width="656" height="720" rx="100" fill="#fff" display="none"/>
+  <g class="symbol">
+    <g fill="none" stroke="#003d74" stroke-width="24">
+      <polygon points="262.47 616.19 262.47 778.79 357.7 834.53 494.75 836.86 490.62 616.19 262.47 616.19"/>
+      <polygon points="486.22 580.19 486.23 417.6 390.99 361.85 253.94 359.52 258.07 580.19 486.22 580.19"/>
+    </g>
+    <g fill="#003b72">
+      <path d="M517.98,613.87h175.4c30.12,0,54.58,24.45,54.58,54.58v116.14c0,30.13-24.46,54.59-54.58,54.59h-175.4V613.87H517.98Z"/>
+      <path d="M248.95,187.59h434.75c30.13,0,54.59,24.46,54.59,54.59v37.7c0,30.13-24.46,54.59-54.59,54.59H248.95V187.59H248.95Z"/>
+    </g>
+  </g>
+</svg>
