@@ -78,7 +78,7 @@ export default function Navigation() {
       {/* Sidebar Layout */}
       <aside
         id="civitas-sidebar"
-        className={`peer group fixed top-16 bottom-0 left-0 z-20 flex w-16 flex-col justify-between gap-4 overflow-x-hidden overflow-y-auto border-r border-civitas-border bg-civitas-surface p-3 motion-safe:transition-[width] hover:w-64 has-[:focus-visible]:w-64 ${
+        className={`peer group fixed top-16 bottom-0 left-0 z-20 flex w-16 flex-col justify-between gap-4 overflow-x-hidden overflow-y-auto border-r border-civitas-nav-hover bg-civitas-nav p-3 motion-safe:transition-[width] hover:w-64 has-[:focus-visible]:w-64 ${
           isMobileOpen
             ? "[@media(width<=760px)]:z-40 [@media(width<=760px)]:w-64"
             : "[@media(width<=760px)]:hidden"
@@ -92,7 +92,7 @@ export default function Navigation() {
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
               aria-expanded={isDropdownOpen}
               aria-label="Consorcio Las Luces - Lote 12"
-              className="flex min-h-10 w-full items-center gap-2 rounded-lg bg-civitas-selected px-1.5 text-left text-xs font-semibold text-civitas-primary"
+              className="flex min-h-10 w-full items-center gap-2 rounded-lg bg-civitas-nav-hover px-1.5 text-left text-xs font-semibold text-civitas-on-primary hover:bg-civitas-nav-active focus-visible:outline-civitas-nav-focus"
               title="Consorcio Las Luces - Lote 12"
             >
               <div
@@ -105,7 +105,7 @@ export default function Navigation() {
                 <span className="truncate">Consorcio Las Luces - Lote 12</span>
                 <ChevronDown
                   aria-hidden="true"
-                  className={`w-3.5 h-3.5 text-civitas-text-muted transition-transform shrink-0 ml-1 ${
+                  className={`w-3.5 h-3.5 text-civitas-nav-text transition-transform shrink-0 ml-1 ${
                     isDropdownOpen ? "rotate-180" : ""
                   }`}
                 />
@@ -113,7 +113,7 @@ export default function Navigation() {
             </button>
 
             {isDropdownOpen && (
-              <div className="absolute left-0 z-50 mt-2 hidden w-full min-w-48 rounded-lg border border-civitas-border bg-civitas-surface p-2 shadow-lg group-hover:block group-has-[:focus-visible]:block [@media(width<=760px)]:block">
+              <div className="civitas-chrome absolute left-0 z-50 mt-2 hidden w-full min-w-48 rounded-lg border border-civitas-border p-2 shadow-lg group-hover:block group-has-[:focus-visible]:block [@media(width<=760px)]:block">
                 <p className="text-[10px] font-bold text-civitas-text-muted px-2 py-1 uppercase tracking-wider">
                   Consorcios Activos
                 </p>
@@ -143,7 +143,7 @@ export default function Navigation() {
                     }
                     onClick={() => setIsMobileOpen(false)}
                     aria-label={label}
-                    className="flex min-h-10 items-center gap-2 rounded-lg px-1 text-sm font-medium text-civitas-text-muted no-underline motion-safe:transition-colors hover:bg-civitas-background aria-[current=page]:bg-civitas-selected aria-[current=page]:font-semibold aria-[current=page]:text-civitas-primary pointer-coarse:min-h-11"
+                    className="flex min-h-10 items-center gap-2 rounded-lg px-1 text-sm font-medium text-civitas-nav-text no-underline motion-safe:transition-colors hover:bg-civitas-nav-hover hover:text-civitas-on-primary focus-visible:outline-civitas-nav-focus aria-[current=page]:bg-civitas-nav-active aria-[current=page]:font-semibold aria-[current=page]:text-civitas-on-primary pointer-coarse:min-h-11"
                   >
                     <span
                       aria-hidden="true"
@@ -162,7 +162,7 @@ export default function Navigation() {
         </div>
 
         {/* Footer Widget de Usuario con Selector de Rol para Demo */}
-        <div className="pt-3 border-t border-civitas-border w-full">
+        <div className="pt-3 border-t border-civitas-nav-active w-full">
           <div className="flex flex-col gap-2 p-1">
             <div className="flex items-center gap-3">
               <div
@@ -172,7 +172,7 @@ export default function Navigation() {
                 AM
               </div>
               <div className="truncate opacity-0 group-hover:opacity-100 group-has-[:focus-visible]:opacity-100 [@media(width<=760px)]:opacity-100">
-                <p className="text-xs font-bold text-civitas-text truncate">
+                <p className="text-xs font-bold text-civitas-on-primary truncate">
                   Alex Martínez
                 </p>
                 <span className="civitas-badge" data-tone="info">
@@ -187,7 +187,7 @@ export default function Navigation() {
                 aria-label="Seleccionar modo de vista"
                 value={role}
                 onChange={(e) => setRole(e.target.value as "admin" | "residente")}
-                className="civitas-control w-full"
+                className="civitas-control w-full focus-visible:outline-civitas-nav-focus"
               >
                 <option value="admin">Modo: Administrador</option>
                 <option value="residente">Modo: Residente</option>

@@ -68,12 +68,12 @@ export default function HomePage() {
           {estadisticasMock.map((stat) => (
             <div
               key={stat.label}
-              className="civitas-panel p-5"
+              className="civitas-panel bg-civitas-chrome p-5"
             >
               <p className="m-0 text-xs font-bold uppercase tracking-wider text-civitas-text-muted">
                 {stat.label}
               </p>
-              <p className="m-0 mt-2 font-display text-3xl font-bold tabular-nums">
+              <p className="m-0 mt-2 font-display text-3xl font-bold tabular-nums text-civitas-primary">
                 {stat.valor}
               </p>
               <p className="m-0 mt-1 text-xs text-civitas-text-muted">{stat.detalle}</p>

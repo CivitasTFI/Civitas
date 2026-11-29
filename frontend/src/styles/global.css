@@ -6,16 +6,23 @@
   --color-civitas-primary: #003b72;
   --color-civitas-primary-hover: #002b55;
   --color-civitas-on-primary: #ffffff;
-  --color-civitas-selected: #eaf3fb;
-  --color-civitas-focus: #1768b1;
+  --color-civitas-selected: #d0e6f8;
+  --color-civitas-focus: #1268ad;
 
-  --color-civitas-background: #f4f7fb;
-  --color-civitas-surface: #ffffff;
-  --color-civitas-text: #11253a;
-  --color-civitas-text-muted: #526579;
-  --color-civitas-border: #d8e2ed;
-  --color-civitas-control-border: #7b8fa5;
-  --color-civitas-neutral: #e9eef4;
+  --color-civitas-background: #e6f0f8;
+  --color-civitas-surface: #f9fcff;
+  --color-civitas-chrome: #d9eaf8;
+  --color-civitas-text: #102b45;
+  --color-civitas-text-muted: #435c73;
+  --color-civitas-border: #bdd3e5;
+  --color-civitas-control-border: #658098;
+  --color-civitas-neutral: #dfebf4;
+
+  --color-civitas-nav: #0c2d4c;
+  --color-civitas-nav-hover: #194666;
+  --color-civitas-nav-active: #27679a;
+  --color-civitas-nav-text: #d2e7f8;
+  --color-civitas-nav-focus: #98d1fa;
 
   --color-civitas-success: #146749;
   --color-civitas-success-bg: #e8f6ef;
@@ -45,6 +52,10 @@
 }
 
 @layer components {
+  .civitas-chrome {
+    @apply bg-civitas-surface bg-linear-to-r from-civitas-surface to-civitas-chrome;
+  }
+
   .civitas-link {
     @apply font-medium text-civitas-primary underline underline-offset-4 hover:text-civitas-primary-hover rounded-sm;
   }
