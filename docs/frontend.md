@@ -203,7 +203,7 @@ El servicio valida la forma del `Profesional` devuelto y que el `id` coincida co
 
 ### Pruebas
 
-Además de las suites de listado, filtros, detalle y rutas en `src/pages/` y `src/routes/`, existen `src/services/profesionales-api.service.validacion.test.ts` (validadores del cliente) y `src/services/tests/profesionales-api.service.test.ts` (integración HTTP con backend en `:3000`, incluye flujo CRUD). Los tests de formulario `ProfesionalFormPage.create.test.tsx` y `.edit.test.tsx` se activan con `VITEST_PROFESIONALES_UI=1` cuando el formulario envía POST/PUT.
+Las pruebas de listado, filtros y detalle están en `tests/integration/pages/`. La navegación se verifica en `tests/integration/routes/`, las validaciones de respuesta en `tests/unit/services/` y el contrato HTTP contra un backend temporal en `tests/integration/services/`. Los casos de formulario que esperan POST o PUT se activan con `VITEST_PROFESIONALES_UI=1` cuando se integre el guardado.
 
 ## Unidades Funcionales
 
@@ -499,12 +499,12 @@ Las suites de Unidades cubren el contrato HTTP y los flujos de pantalla.
 | `src/pages/test/UnidadDetailPage.test.tsx` | Datos, ID inválido, 404, respuestas inválidas, reintento y navegación. |
 | `src/pages/test/UnidadFormPage.create.test.tsx` | Validación, confirmación de alta, borrador ante errores, reintento y respuestas tardías. |
 | `src/pages/test/UnidadFormPage.edit.test.tsx` | Precarga, validación, confirmación de edición, borrador ante errores, reintento y respuestas tardías. |
-| `src/routes/profesionales.routes.test.tsx` | Rutas de Profesionales, shell, sección activa y conservación de la consulta. |
-| `src/pages/ProfesionalesPage.test.tsx` | Listado, carga, error y reintento. |
-| `src/pages/ProfesionalesPage.filters.test.tsx` | Filtros de texto, orden por ID y limpieza de criterios. |
-| `src/pages/ProfesionalDetailPage.test.tsx` | Detalle, 404, carga y navegación. |
-| `src/pages/ProfesionalFormPage.create.test.tsx` | Alta S2: sin POST y aviso de guardado pendiente. |
-| `src/pages/ProfesionalFormPage.edit.test.tsx` | Precarga GET, sin PUT y aviso de guardado pendiente. |
+| `tests/integration/routes/profesionales.routes.test.tsx` | Rutas de Profesionales, shell, sección activa y conservación de la consulta. |
+| `tests/integration/pages/ProfesionalesPage.test.tsx` | Listado, carga, error y reintento. |
+| `tests/integration/pages/ProfesionalesPage.filters.test.tsx` | Filtros de texto, orden por ID y limpieza de criterios. |
+| `tests/integration/pages/ProfesionalDetailPage.test.tsx` | Detalle, 404, carga y navegación. |
+| `tests/integration/pages/ProfesionalFormPage.create.test.tsx` | Alta S2: sin POST y aviso de guardado pendiente. |
+| `tests/integration/pages/ProfesionalFormPage.edit.test.tsx` | Precarga GET, sin PUT y aviso de guardado pendiente. |
 
 Para ejecutar cada suite por separado, usá el archivo correspondiente.
 
