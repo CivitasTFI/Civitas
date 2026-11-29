@@ -102,8 +102,9 @@ El bloque `@theme` de [global.css](../frontend/src/styles/global.css) define los
 | Uso | Ejemplos de clases |
 | --- | --- |
 | Acción principal | `bg-civitas-primary`, `text-civitas-on-primary`, `hover:bg-civitas-primary-hover` |
-| Página y superficies | `bg-civitas-background`, `bg-civitas-surface` |
-| Selección y navegación activa | `bg-civitas-selected`, `text-civitas-primary` |
+| Página y superficies | `bg-civitas-background`, `bg-civitas-surface`, `bg-civitas-chrome` |
+| Selección sobre fondo claro | `bg-civitas-selected`, `text-civitas-primary` |
+| Barra lateral | `bg-civitas-nav`, `text-civitas-nav-text`, `aria-[current=page]:bg-civitas-nav-active` |
 | Texto y bordes | `text-civitas-text`, `text-civitas-text-muted`, `border-civitas-border`, `border-civitas-control-border` |
 | Tipografía | `font-display` para títulos y marca, `font-sans` para el resto y `tabular-nums` para importes y conteos |
 
