@@ -120,8 +120,8 @@ Desde la raíz del repositorio se pueden ejecutar las suites de Residentes.
 
 ```bash
 pnpm --filter @civitas/backend test residente
-pnpm --filter @civitas/frontend test src/pages/test/Residentes
-pnpm --filter @civitas/frontend test:integration src/services/tests/residentes-api.service.test.ts
+pnpm --filter @civitas/frontend test tests/unit/pages/ResidentesPage.test.tsx tests/integration/pages/Residentes.test.tsx
+pnpm --filter @civitas/frontend test:integration tests/integration/services/residentes-api.service.test.ts
 ```
 
 La suite HTTP inicia un backend mock aislado. Para probar las peticiones manualmente, importá la [colección de Postman](../postman/civitas.postman_collection.json) y ejecutá la carpeta de Residentes en una instancia local.

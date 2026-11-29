@@ -72,13 +72,13 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/pages/RegisterPage.tsx` | Valida los campos del registro y muestra su confirmación simulada. |
 | `src/pages/PasswordRecoveryPage.tsx` | Muestra el formulario y la confirmación de recuperación simulada. |
 | `src/styles/global.css` | Importa Tailwind con Preflight y define la paleta y la tipografía de Civitas mediante `@theme`. |
-| `src/test/setup.ts` | Registra los matchers de Testing Library sobre el `expect` de Vitest del frontend y configura la limpieza entre pruebas. |
-| `src/test/vitest.d.ts` | Extiende los tipos de `Matchers<R, T>` de Vitest con los matchers de jest-dom. |
+| `tests/setup.ts` | Registra los matchers de Testing Library sobre el `expect` de Vitest del frontend y configura la limpieza entre pruebas. |
+| `tests/vitest.d.ts` | Extiende los tipos de `Matchers<R, T>` de Vitest con los matchers de jest-dom. |
 | `vite.config.ts` | Configura React, el plugin de Tailwind y el servidor de desarrollo. |
 | `vitest.config.ts` | Integra la configuración de Vite con Vitest y el entorno jsdom. |
 | `vitest.integration.config.ts` | Ejecuta las suites HTTP en Node con un backend mock iniciado por `vitest.integration.setup.mjs`. |
 
-Los componentes definen sus estilos mediante clases de Tailwind en `className`. El único archivo CSS propio es `src/styles/global.css`. Las pruebas de pantalla están en `src/pages/test/` o junto al componente. Las de integración de servicios están en `src/services/tests/`.
+Los componentes definen sus estilos mediante clases de Tailwind en `className`. El único archivo CSS propio es `src/styles/global.css`. Las pruebas de pantalla están en `tests/unit/pages/` y `tests/integration/pages/`.
 
 ### Servicios de API por entidad
 
@@ -222,7 +222,7 @@ Reiniciar Vite después de cambiarla y comprobar que el backend escuche en ese p
 
 En producción, Nginx realiza el mismo reenvío con `frontend/nginx.conf`. `proxy_pass http://civitas_backend` no lleva una barra final, para conservar la ruta completa. El prefijo `/api` se agrega una sola vez en Express. La imagen se compila sin necesitar una URL del backend. Para cambiar el destino de producción, actualizar el proxy de Nginx; `API_PROXY_TARGET` solo configura Vite. El navegador mantiene `/api`, por lo que no depende del nombre interno del contenedor ni del dominio publicado.
 
-Para verificar el recorrido completo, iniciar frontend y backend y consultar `http://localhost:5173/api/health`. La suite `src/test/api-proxy.test.ts` comprueba el reenvío real de Vite, incluidos los parámetros, las escrituras y los errores JSON. `pnpm preview` permite revisar el build local con el proxy de Vite; el despliegue utiliza Nginx.
+Para verificar el recorrido completo, iniciar frontend y backend y consultar `http://localhost:5173/api/health`. La suite `tests/integration/proxy/api-proxy.test.ts` comprueba el reenvío real de Vite, incluidos los parámetros, las escrituras y los errores JSON. `pnpm preview` permite revisar el build local con el proxy de Vite; el despliegue utiliza Nginx.
 
 ### Alcance de los formularios
 
@@ -393,11 +393,11 @@ El botón de cancelar usa `type="button"` para evitar que envíe el formulario. 
 
 ## Pruebas
 
-Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. Las pruebas cubren rutas, navegación, layouts, Home, el portal, autenticación simulada y las pantallas de Unidades, Residentes y Reclamos. Simulan las peticiones y se ejecutan sin iniciar el backend.
+Las suites de `tests/unit/` prueban componentes o servicios de forma aislada. Las de `tests/integration/` comprueban cómo colaboran varias partes. Las suites de pantalla usan jsdom para simular el navegador y React Testing Library para interactuar con los componentes. Las que consultan la API simulan las peticiones.
 
-Las suites de `src/services/tests/` se ejecutan por separado con `pnpm --filter @civitas/frontend test:integration`. Con las dependencias de ambos paquetes instaladas, Vitest inicia un backend mock en un puerto temporal de `127.0.0.1` y lo cierra al finalizar.
+Las suites de `tests/integration/services/` se ejecutan por separado con `pnpm --filter @civitas/frontend test:integration`. Con las dependencias de ambos paquetes instaladas, Vitest inicia un backend mock en un puerto temporal de `127.0.0.1` y lo cierra al finalizar.
 
-`src/test/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `src/test/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. Este archivo está incluido mediante `src` en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
+`tests/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `tests/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. La carpeta `tests` está incluida en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
 
 Para ejecutar las pruebas habituales del frontend, usá `test`.
 
@@ -408,49 +408,49 @@ pnpm --filter @civitas/frontend test
 Ejecutar solo el archivo de la funcionalidad que se está trabajando:
 
 ```bash
-pnpm --filter @civitas/frontend test src/App.test.tsx
-pnpm --filter @civitas/frontend test src/components/layout/AppLayout.test.tsx
-pnpm --filter @civitas/frontend test src/components/layout/Navigation.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/ProfilePage.test.tsx
-pnpm --filter @civitas/frontend test src/components/common/ListLayout.test.tsx
-pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/App.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/components/layout/AppLayout.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/components/layout/Navigation.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/ProfilePage.test.tsx
+pnpm --filter @civitas/frontend test tests/unit/components/common/ListLayout.test.tsx
+pnpm --filter @civitas/frontend test tests/unit/components/common/FormLayout.test.tsx
 ```
 
 Las suites de Unidades cubren el contrato HTTP y los flujos de pantalla.
 
 | Archivo relativo a `frontend/` | Cobertura |
 | --- | --- |
-| `src/services/tests/unidades-api.service.test.ts` | Listado, detalle y CRUD con lecturas posteriores. La baja verifica `404 NOT_FOUND`. |
-| `src/services/unidades-api.service.validacion.test.ts` | Respuestas completas e inválidas, coincidencia de ID y metadatos de paginación. |
-| `src/routes/unidades.routes.test.tsx` | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
-| `src/pages/test/UnidadesPage.test.tsx` | Listado, carga, vacío, error ante respuestas inválidas, reintento y apertura del detalle. |
-| `src/pages/test/UnidadesPage.filters.test.tsx` | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
-| `src/pages/test/UnidadesPage.pagination.test.tsx` | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
-| `src/pages/test/UnidadDetailPage.test.tsx` | Datos, ID inválido, 404, respuestas inválidas, reintento y navegación. |
-| `src/pages/test/UnidadFormPage.create.test.tsx` | Validación, confirmación de alta, borrador ante errores, reintento y respuestas tardías. |
-| `src/pages/test/UnidadFormPage.edit.test.tsx` | Precarga, validación, confirmación de edición, borrador ante errores, reintento y respuestas tardías. |
+| `tests/integration/services/unidades-api.service.test.ts` | Listado, detalle y CRUD con lecturas posteriores. La baja verifica `404 NOT_FOUND`. |
+| `tests/unit/services/unidades-api.service.validacion.test.ts` | Respuestas completas e inválidas, coincidencia de ID y metadatos de paginación. |
+| `tests/integration/routes/unidades.routes.test.tsx` | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
+| `tests/integration/pages/UnidadesPage.test.tsx` | Listado, carga, vacío, error ante respuestas inválidas, reintento y apertura del detalle. |
+| `tests/integration/pages/UnidadesPage.filters.test.tsx` | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
+| `tests/integration/pages/UnidadesPage.pagination.test.tsx` | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
+| `tests/integration/pages/UnidadDetailPage.test.tsx` | Datos, ID inválido, 404, respuestas inválidas, reintento y navegación. |
+| `tests/integration/pages/UnidadFormPage.create.test.tsx` | Validación, confirmación de alta, borrador ante errores, reintento y respuestas tardías. |
+| `tests/integration/pages/UnidadFormPage.edit.test.tsx` | Precarga, validación, confirmación de edición, borrador ante errores, reintento y respuestas tardías. |
 
 Para ejecutar cada suite por separado, usá el archivo correspondiente.
 
 ```bash
-pnpm --filter @civitas/frontend test:integration src/services/tests/unidades-api.service.test.ts
-pnpm --filter @civitas/frontend test src/services/unidades-api.service.validacion.test.ts
-pnpm --filter @civitas/frontend test src/routes/unidades.routes.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadesPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadesPage.filters.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadesPage.pagination.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadDetailPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadFormPage.create.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadFormPage.edit.test.tsx
+pnpm --filter @civitas/frontend test:integration tests/integration/services/unidades-api.service.test.ts
+pnpm --filter @civitas/frontend test tests/unit/services/unidades-api.service.validacion.test.ts
+pnpm --filter @civitas/frontend test tests/integration/routes/unidades.routes.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadesPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadesPage.filters.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadesPage.pagination.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadDetailPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadFormPage.create.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadFormPage.edit.test.tsx
 ```
 
 Para comprobar la autenticación simulada por separado:
 
 ```bash
-pnpm --filter @civitas/frontend test src/routes/auth.routes.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/LoginPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/RegisterPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/PasswordRecoveryPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/routes/auth.routes.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/LoginPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/RegisterPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/PasswordRecoveryPage.test.tsx
 ```
 
 Estos archivos verifican las rutas y enlaces, la conservación del shell, los campos obligatorios, el formato del correo, la coincidencia y corrección de contraseñas, las confirmaciones simuladas y la redirección al inicio. El envío con `Enter` está cubierto en login y recuperación. Los avisos nativos se comprueban por la validez de los campos, sin depender del idioma del navegador.
@@ -458,7 +458,7 @@ Estos archivos verifican las rutas y enlaces, la conservación del shell, los ca
 Para comprobar únicamente los casos de URLs con barra final:
 
 ```bash
-pnpm --filter @civitas/frontend test src/components/layout/Navigation.test.tsx -t "URLs con barra final"
+pnpm --filter @civitas/frontend test tests/integration/components/layout/Navigation.test.tsx -t "URLs con barra final"
 ```
 
 Para mantener Vitest abierto y volver a ejecutar las pruebas al editar:
@@ -467,9 +467,9 @@ Para mantener Vitest abierto y volver a ejecutar las pruebas al editar:
 pnpm --filter @civitas/frontend test:watch
 ```
 
-Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `src/services/tests/`. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores. La de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes.
+Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `tests/integration/services/`. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores. La de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes.
 
-El comando raíz `pnpm test` ejecuta las pruebas habituales del frontend y las del backend. Las suites HTTP del frontend se ejecutan con `test:integration`.
+El comando raíz `pnpm test` ejecuta las pruebas del backend, las pruebas unitarias del frontend y las de integración del frontend que pueden correr sin iniciar Civitas. Las suites de `tests/integration/services/` se ejecutan con `test:integration`.
 
 ## Docker
 
@@ -492,7 +492,7 @@ Para ejecutar las pruebas dentro del contenedor de desarrollo, con los servicios
 
 ```bash
 docker compose exec -T frontend pnpm test
-docker compose exec -T frontend pnpm test src/pages/test/UnidadFormPage.edit.test.tsx
+docker compose exec -T frontend pnpm test tests/integration/pages/UnidadFormPage.edit.test.tsx
 docker compose exec -T backend pnpm test
 ```
 
