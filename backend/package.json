@@ -3,15 +3,18 @@
 	"private": true,
 	"scripts": {
 		"dev": "tsx watch src/server.ts",
-		"build": "tsc",
+		"build": "tsc && node -e \"require('fs').cpSync('src/mocks','dist/mocks',{recursive:true})\"",
 		"start": "node dist/server.js",
 		"test": "vitest run",
-		"test:watch": "vitest"
+		"test:watch": "vitest",
+		"lint": "eslint src tests -c ../eslint.config.mjs",
+		"lint:fix": "eslint src tests -c ../eslint.config.mjs --fix"
 	},
 	"dependencies": {
 		"cors": "^2.8.6",
 		"dotenv": "^18.0.6",
-		"express": "^5.2.1"
+		"express": "^5.2.1",
+		"zod": "^4.6.7"
 	},
 	"devDependencies": {
 		"@types/cors": "^2.8.19",

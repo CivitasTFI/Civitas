@@ -3,7 +3,7 @@
 // ==============================================================================
 //
 // NOTA ARQUITECTÓNICA - FASE 1 (MVP - HASTA 30/11):
-// Según la planificación oficial (planificacion_mvp_civitas_30-11.md) y las
+// Según la planificación oficial (docs/planificacion.md, desde la raíz) y las
 // directivas del prototipo (Prototipo_V1.1), el MVP funciona con una capa de
 // "Mock API en memoria" para cumplir con el alcance evaluable sin dependencias
 // externas de base de datos.

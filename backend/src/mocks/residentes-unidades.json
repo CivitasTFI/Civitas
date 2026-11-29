@@ -1,0 +1,17 @@
+[
+  {
+    "residente_id": 1,
+    "unidad_funcional_id": 1,
+    "tipo_residente": "propietario"
+  },
+  {
+    "residente_id": 2,
+    "unidad_funcional_id": 2,
+    "tipo_residente": "inquilino"
+  },
+  {
+    "residente_id": 3,
+    "unidad_funcional_id": 3,
+    "tipo_residente": "propietario"
+  }
+]

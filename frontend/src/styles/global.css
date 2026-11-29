@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+/*
+ * Acá se definen los colores y las fuentes compartidos del kit visual.
+ * Tailwind convierte --color-civitas-primary en clases como bg-civitas-primary y text-civitas-primary.
+ */
+@theme {
+  --font-display: "Sora", ui-sans-serif, system-ui, sans-serif;
+
+  /* Combiná primary con on-primary para acciones con fondo azul. Usá selected para selección sobre fondos claros. */
+  --color-civitas-primary: #003b72;
+  --color-civitas-primary-hover: #002b55;
+  --color-civitas-on-primary: #ffffff;
+  --color-civitas-selected: #d0e6f8;
+  --color-civitas-focus: #1268ad;
+
+  /* Usá bg-civitas-background en la página y bg-civitas-surface en tarjetas y campos. */
+  --color-civitas-background: #e6f0f8;
+  --color-civitas-surface: #f9fcff;
+  --color-civitas-chrome: #d9eaf8;
+  --color-civitas-text: #102b45;
+  --color-civitas-text-muted: #435c73;
+  --color-civitas-border: #bdd3e5;
+  --color-civitas-control-border: #658098;
+  --color-civitas-neutral: #dfebf4;
+
+  /* En la barra lateral oscura, usá nav-text para texto e íconos y nav-focus para el foco del teclado. */
+  --color-civitas-nav: #0c2d4c;
+  --color-civitas-nav-hover: #194666;
+  --color-civitas-nav-active: #27679a;
+  --color-civitas-nav-text: #d2e7f8;
+  --color-civitas-nav-focus: #98d1fa;
+
+  /* Los avisos combinan el color de texto con su fondo del mismo estado, por ejemplo success con success-bg. */
+  --color-civitas-success: #146749;
+  --color-civitas-success-bg: #e8f6ef;
+  --color-civitas-warning: #805500;
+  --color-civitas-warning-bg: #fff4dd;
+  --color-civitas-danger: #a02842;
+  --color-civitas-danger-hover: #842036;
+  --color-civitas-danger-bg: #fdecef;
+}
+
+@layer base {
+  body {
+    @apply bg-civitas-background font-sans text-civitas-text antialiased;
+  }
+
+  h1 {
+    @apply font-display text-2xl/tight font-bold tracking-tight sm:text-[2rem];
+  }
+
+  h2, h3 {
+    @apply font-display;
+  }
+
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    @apply outline-2 outline-solid outline-offset-2 outline-civitas-focus;
+  }
+}
+
+@layer components {
+  /* Reutilizá este degradado en la cabecera y el selector desplegable de consorcios. */
+  .civitas-chrome {
+    @apply bg-civitas-surface bg-linear-to-r from-civitas-surface to-civitas-chrome;
+  }
+
+  .civitas-link {
+    @apply font-medium text-civitas-primary underline underline-offset-4 hover:text-civitas-primary-hover rounded-sm;
+  }
+
+  /*
+   * FormLayout ya aplica civitas-fields a los campos del formulario.
+   * Para un campo suelto, usá civitas-control. Si hay un error, marcá el campo con aria-invalid="true" y mostrá el mensaje.
+   */
+  .civitas-control,
+  .civitas-fields :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    @apply min-h-10 min-w-0 rounded-lg border border-civitas-control-border bg-civitas-surface px-3 py-2 text-base text-civitas-text placeholder:text-civitas-text-muted sm:text-sm;
+  }
+
+  :is(.civitas-control, .civitas-fields :where(input, select, textarea))[aria-invalid="true"] {
+    @apply border-civitas-danger;
+  }
+
+  .civitas-fields :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+    @apply w-full;
+  }
+
+  .civitas-fields :where(textarea) {
+    @apply min-h-32 resize-y;
+  }
+
+  /*
+   * Usá Boton en JSX. En un enlace con aspecto de botón, combiná civitas-btn con una variante.
+   * La variante primary destaca la acción principal. Usá secondary o ghost para acciones auxiliares y
+   * danger para acciones destructivas.
+   */
+  .civitas-btn {
+    @apply inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border border-transparent px-3.5 py-2 text-center text-sm font-semibold no-underline motion-safe:transition-colors;
+  }
+
+  .civitas-btn-primary {
+    @apply bg-civitas-primary text-civitas-on-primary hover:bg-civitas-primary-hover;
+  }
+
+  .civitas-btn-secondary {
+    @apply border-civitas-control-border bg-civitas-surface text-civitas-text hover:bg-civitas-selected;
+  }
+
+  .civitas-btn-ghost {
+    @apply text-civitas-primary hover:bg-civitas-selected;
+  }
+
+  .civitas-btn-danger {
+    @apply bg-civitas-danger text-civitas-on-primary hover:bg-civitas-danger-hover;
+  }
+
+  .civitas-btn:disabled,
+  .civitas-control:disabled,
+  .civitas-fields :where(input, select, textarea):disabled {
+    @apply cursor-not-allowed border-civitas-border bg-civitas-neutral text-civitas-text-muted;
+  }
+
+  /* Usá civitas-panel como base de una tarjeta. Agregá el espaciado interior con una clase como p-5. */
+  .civitas-panel {
+    @apply rounded-xl border border-civitas-border bg-civitas-surface;
+  }
+
+  /* En un listado, usá civitas-toolbar para el formulario de filtros y civitas-pagination debajo de los resultados. */
+  .civitas-toolbar {
+    @apply mb-6 flex flex-wrap items-end gap-4 rounded-xl border border-civitas-border bg-civitas-surface p-4;
+  }
+
+  .civitas-pagination {
+    @apply flex flex-wrap items-center justify-between gap-4 border-t border-civitas-border bg-civitas-surface px-4 py-3 text-sm tabular-nums;
+  }
+
+  /* Para mensajes de confirmación o error, usá civitas-feedback con data-tone="success" o data-tone="danger". */
+  .civitas-feedback {
+    @apply rounded-lg bg-civitas-selected px-4 py-3 text-sm text-civitas-primary;
+  }
+
+  .civitas-feedback[data-tone="success"] {
+    @apply bg-civitas-success-bg text-civitas-success;
+  }
+
+  .civitas-feedback[data-tone="danger"] {
+    @apply bg-civitas-danger-bg text-civitas-danger;
+  }
+
+  /* Para etiquetas cortas, usá civitas-badge con data-tone="info", "warning" o "success" y un texto que indique el estado. */
+  .civitas-badge {
+    @apply inline-flex w-fit items-center gap-1 rounded-full bg-civitas-neutral px-2.5 py-1 text-xs font-semibold text-civitas-text-muted;
+  }
+
+  .civitas-badge[data-tone="info"] {
+    @apply bg-civitas-selected text-civitas-primary;
+  }
+
+  .civitas-badge[data-tone="warning"] {
+    @apply bg-civitas-warning-bg text-civitas-warning;
+  }
+
+  .civitas-badge[data-tone="success"] {
+    @apply bg-civitas-success-bg text-civitas-success;
+  }
+
+  @media (pointer: coarse) {
+    .civitas-btn,
+    .civitas-control,
+    .civitas-fields :where(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+      @apply min-h-11;
+    }
+  }
+}

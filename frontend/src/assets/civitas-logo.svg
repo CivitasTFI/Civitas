@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Capa_1" data-name="Capa 1" xmlns="http://www.w3.org/2000/svg" width="1026.91" height="1000" viewBox="0 0 1026.91 1000">
+  <polygon id="bloque_inf_izquierdo" data-name="bloque inf izquierdo" points="262.47 616.19 262.47 778.79 357.7 834.53 494.75 836.86 490.62 616.19 262.47 616.19" fill="none" stroke="#003d74" stroke-miterlimit="10" stroke-width="12"/>
+  <path id="bloque_inf" data-name="bloque inf" d="M517.98,613.87h175.4c30.12,0,54.58,24.45,54.58,54.58v116.14c0,30.13-24.46,54.59-54.58,54.59h-175.4V613.87H517.98Z" fill="#003b72"/>
+  <polygon id="bloque_medio" data-name="bloque medio" points="486.22 580.19 486.23 417.6 390.99 361.85 253.94 359.52 258.07 580.19 486.22 580.19" fill="none" stroke="#003d74" stroke-miterlimit="10" stroke-width="12"/>
+  <path id="bloque_sup" data-name="bloque sup" d="M248.95,187.59h434.75c30.13,0,54.59,24.46,54.59,54.59v37.7c0,30.13-24.46,54.59-54.59,54.59H248.95V187.59H248.95Z" fill="#003b72"/>
+</svg>

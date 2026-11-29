@@ -1,0 +1,12 @@
+[
+  {
+    "id": 1,
+    "fecha_emision": "2026-10-18T09:00:00.000Z",
+    "monto": 185000,
+    "estado": "pendiente",
+    "plazo_dias": 5,
+    "detalle": "Reparación de cañería y revoque en sector afectado.",
+    "reclamo_id": 1,
+    "profesional_id": 5
+  }
+]

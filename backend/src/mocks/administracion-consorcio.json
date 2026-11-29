@@ -1,0 +1,14 @@
+[
+  {
+    "administrador_id": 4,
+    "consorcio_id": 1,
+    "fecha_inicio": "2024-03-01T00:00:00.000Z",
+    "estado": "activo"
+  },
+  {
+    "administrador_id": 4,
+    "consorcio_id": 2,
+    "fecha_inicio": "2025-01-15T00:00:00.000Z",
+    "estado": "activo"
+  }
+]

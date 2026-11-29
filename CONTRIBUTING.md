@@ -1,5 +1,82 @@
 # Guía de contribución - Civitas
 
+## Convenciones de nombres
+
+Estas reglas se aplican al backend, al frontend y a sus pruebas. Los módulos de ambas capas usan nombres en minúsculas con guiones (`kebab-case`). Los archivos que definen componentes React usan `PascalCase`. Los sufijos de responsabilidad y de pruebas se escriben en minúsculas después de un punto.
+
+### Archivos y carpetas
+
+En el **backend y en los módulos del frontend**, usar **minúsculas y guiones para separar palabras** (`kebab-case`). En los módulos con una responsabilidad definida, agregarla después de un punto: `<nombre-en-kebab-case>.<responsabilidad>.ts`.
+
+Esta regla incluye servicios, tipos, modelos, configuración, helpers y hooks: `unidades-api.service.ts`, `http-client.service.ts`, `unidad-funcional.types.ts`, `api.config.ts`, `mock-listado-unidades.ts` y `use-consorcios.ts`. Se aplica al archivo; sus clases e interfaces mantienen PascalCase y las funciones y variables, camelCase. Por ejemplo, `unidades-api.service.ts` exporta `listarUnidades` y `http-client.service.ts` exporta `httpClient`.
+
+Los **componentes de React**, incluidas páginas, layouts y el componente de rutas, usan **PascalCase** en el archivo y en la declaración exportada: `FormLayout.tsx`, `LoginPage.tsx`, `AppLayout.tsx`, `AppRoutes.tsx` y `App.tsx`. No agregar los sufijos `.component`, `.page` ni `.routes` a estos archivos: el nombre debe coincidir con el componente.
+
+| Responsabilidad | Ejemplo de archivo | Declaración dentro del código |
+| --- | --- | --- |
+| Modelo de dominio | `consorcio.model.ts` | `class Consorcio` |
+| Servicio | `unidad-funcional.service.ts` | `class UnidadFuncionalService` |
+| Controlador | `consorcio.controller.ts` | `class ConsorcioController` |
+| Rutas del backend | `consorcio.routes.ts` | `const router` |
+| Contrato del repositorio | `consorcio.repository.ts` | `interface ConsorcioRepository` |
+| Repositorio mock | `mock-consorcio.repository.ts` | `class MockConsorcioRepository` |
+| Repositorio Prisma (cuando se implemente) | `prisma-consorcio.repository.ts` | `class PrismaConsorcioRepository` |
+| Tipos de datos | `consorcio.types.ts` | `interface Consorcio` |
+| Middleware | `error-handler.middleware.ts` | `function errorHandler` |
+| Error de aplicación | `app.error.ts` | `class AppError` |
+| Componente de React | `FormLayout.tsx` | `function FormLayout` |
+| Página de React | `LoginPage.tsx` | `function LoginPage` |
+| Rutas de React | `AppRoutes.tsx` | `function AppRoutes` |
+| Servicio del frontend | `unidades-api.service.ts` | `function listarUnidades` |
+| Cliente HTTP del frontend | `http-client.service.ts` | `const httpClient` |
+| Tipos del frontend | `unidad-funcional.types.ts` | `interface UnidadFuncional` |
+| Helper del frontend | `mock-listado-unidades.ts` | `function mockListadoUnidadesVacio` |
+
+- Los prefijos de implementaciones van al principio y se separan con un guion: `mock-consorcio.repository.ts`, `prisma-consorcio.repository.ts` y `mock-listado-unidades.ts`.
+- Usar `.types.ts` en plural para los módulos de tipos y `.routes.ts` para los routers del backend. Los servicios mantienen el sufijo `.service.ts` en ambas capas: `consorcio.service.ts` y `consorcios-api.service.ts`.
+- Los helpers pueden llevar un nombre descriptivo sin sufijo de responsabilidad: `mock-pagination.ts`, `http-response.ts` y `mock-listado-unidades.ts`.
+- Las carpetas, los fixtures JSON, las imágenes y los documentos propios también usan minúsculas y guiones: `entities-relations/`, `residentes-unidades.json`, `diagrama-base-datos-civitas.png`, `diagram-docs.md`.
+- Se conservan los nombres de configuración, integración y entrada ya establecidos: `package.json`, `tsconfig.json`, `vite.config.ts`, `vitest.config.ts`, `vite-env.d.ts`, `vitest.d.ts`, `setup.ts`, `main.tsx`, `global.css`, `app.ts`, `server.ts` e `index.ts`. También los nombres convencionales del repositorio: `Dockerfile`, `README.md`, `CONTRIBUTING.md`, `LICENSE` y los archivos ocultos como `.env.example` y `.gitkeep`.
+- El nombre del archivo debe coincidir exactamente con sus imports, incluidas las mayúsculas y minúsculas. Al renombrarlo, actualizar también mocks de módulos, pruebas, comandos y enlaces de la documentación.
+
+### Nombres dentro del código
+
+- Usar **PascalCase** para clases, interfaces, alias de tipos y componentes de React: `Consorcio`, `ConsorcioRepository`, `UnidadesQuery`, `LoginPage`.
+- Las interfaces se nombran sin el prefijo `I`: `ConsorcioRepository`. La implementación expresa su variante: `MockConsorcioRepository`.
+- Usar **camelCase** para funciones que no son componentes, métodos, variables y parámetros: `listarUnidades`, `obtenerPorId`, `successResponse`.
+- Conservar los nombres de campos definidos por los contratos HTTP, los fixtures y la base de datos, como `consorcio_id` y `piso_dpto`. Esta convención de archivos y declaraciones no cambia esos contratos.
+
+Por ejemplo, el servicio importa el contrato y el modelo desde archivos en minúsculas, pero los usa con PascalCase:
+
+```ts
+// services/consorcio.service.ts
+import type { Consorcio } from "../models/consorcio.model";
+import type { ConsorcioRepository } from "../repositories/consorcio.repository";
+
+export class ConsorcioService {
+  constructor(private repository: ConsorcioRepository) {}
+
+  obtenerPorId(id: number): Promise<Consorcio | null> {
+    return this.repository.findById(id);
+  }
+}
+```
+
+### Pruebas
+
+Conservar el nombre completo del módulo y agregar `.test` antes de la extensión: `unidad-funcional.service.test.ts`, `mock-unidad-funcional.repository.test.ts`, `LoginPage.test.tsx` y `unidades-api.service.test.ts`. Si se divide una suite por comportamiento, agregar el escenario en minúsculas antes de `.test`: `UnidadFormPage.edit.test.tsx` o `unidades-api.service.detail.test.ts`.
+
+Las pruebas de componentes conservan PascalCase en el nombre base. Las suites que no prueban un componente concreto usan kebab-case, aunque necesiten JSX: `auth.routes.test.tsx`, `unidades.routes.test.tsx` y `api-proxy.test.ts`.
+
+Las pruebas del backend se ubican en `backend/tests/`, reflejando la carpeta de la capa probada. Las del frontend se ubican en `frontend/tests/`, fuera de `src/`. Usar `unit/` para módulos o componentes probados de forma aislada e `integration/` cuando la prueba comprueba cómo colaboran varias partes. Por ejemplo, una prueba que monta `HomePage` directamente va en `unit/pages/` y una que verifica cómo una página responde a los cambios de ruta va en `integration/pages/`.
+
+Antes de abrir un Pull Request, comprobar que los archivos nuevos respeten estas reglas, que las referencias y la documentación estén actualizadas, y ejecutar desde la raíz:
+
+```bash
+pnpm test
+pnpm build
+```
+
 ## Ramas principales
 
 El proyecto utiliza las siguientes ramas principales:

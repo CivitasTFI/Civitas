@@ -1,0 +1,17 @@
+[
+  {
+    "id": 1,
+    "piso_dpto": "3° A",
+    "consorcio_id": 1
+  },
+  {
+    "id": 2,
+    "piso_dpto": "5° B",
+    "consorcio_id": 1
+  },
+  {
+    "id": 3,
+    "piso_dpto": "1° C",
+    "consorcio_id": 2
+  }
+]

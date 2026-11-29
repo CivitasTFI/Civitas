@@ -1,8 +1,17 @@
+import { BrowserRouter } from "react-router";
+import AppLayout from "./components/layout/AppLayout";
+import AppRoutes from "./routes/AppRoutes";
+import "./styles/global.css";
+import { RoleProvider } from "./context/RoleContext";
+
 export default function App() {
   return (
-    <main style={{ fontFamily: "system-ui, sans-serif", padding: "2rem" }}>
-      <h1>Civitas</h1>
-      <p>Sistema de Gestión Integral de Consorcios</p>
-    </main>
+    <BrowserRouter>
+      <RoleProvider>
+        <AppLayout>
+          <AppRoutes />
+        </AppLayout>
+      </RoleProvider>
+    </BrowserRouter>
   );
 }

@@ -1,0 +1,16 @@
+[
+  {
+    "id": 1,
+    "nombre": "Edificio Rivadavia",
+    "calle": "Av. Rivadavia",
+    "numero": 4500,
+    "ciudad": "Buenos Aires"
+  },
+  {
+    "id": 2,
+    "nombre": "Torre Palermo",
+    "calle": "Av. Santa Fe",
+    "numero": 3200,
+    "ciudad": "Buenos Aires"
+  }
+]
