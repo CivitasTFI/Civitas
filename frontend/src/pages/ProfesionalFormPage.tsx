@@ -1,19 +1,24 @@
 import { RotateCw } from "lucide-react";
 import Boton from "../components/common/Boton";
-import { useEffect, useState, type SubmitEventHandler } from "react";
-import { Link, useLocation, useParams } from "react-router";
+import { useEffect, useRef, useState, type SubmitEventHandler } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import FormLayout from "../components/common/FormLayout";
-import { obtenerProfesional } from "../services/profesionales-api.service";
+import {
+  crearProfesional,
+  obtenerProfesional,
+  reemplazarProfesional,
+} from "../services/profesionales-api.service";
 import { ApiError } from "../services/http-client.service";
-import type { Profesional } from "../types/profesional.types";
-import { AVISO_GUARDADO_PENDIENTE } from "./profesionales.constants";
+import type { DatosProfesional, Profesional } from "../types/profesional.types";
 
-
-type EstadoValidacion =
-  | { estado: "listo" }
-  | { estado: "validado" };
+function obtenerMensajeErrorGuardado(error: unknown): string {
+  if (error instanceof ApiError && error.message) return error.message;
+  if (error instanceof Error && error.message) return error.message;
+  return "No se pudo guardar el profesional. Intentá nuevamente.";
+}
 
 function ProfesionalForm({ search, profesional }: { search: string; profesional?: Profesional }) {
+  const navigate = useNavigate();
   const [nombre, setNombre] = useState(profesional?.nombre ?? "");
   const [apellido, setApellido] = useState(profesional?.apellido ?? "");
   const [dni, setDni] = useState(profesional?.dni ?? "");
@@ -21,19 +26,70 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
   const [telefono, setTelefono] = useState(profesional?.telefono ?? "");
   const [matricula, setMatricula] = useState(profesional?.matricula ?? "");
   const [especialidad, setEspecialidad] = useState(profesional?.especialidad ?? "");
-  const [validacion, setValidacion] = useState<EstadoValidacion>({ estado: "listo" });
+  const [guardando, setGuardando] = useState(false);
+  const [errorGuardado, setErrorGuardado] = useState<string | null>(null);
+  const envioEnCurso = useRef(false);
+  const formularioActivo = useRef(false);
+
+  useEffect(() => {
+    formularioActivo.current = true;
+    return () => {
+      formularioActivo.current = false;
+    };
+  }, []);
 
   const borradorValido = () =>
     [nombre, apellido, matricula, especialidad].every((valor) => /\S/.test(valor))
     && /^[0-9]{7,8}$/.test(dni.trim())
     && email.trim().length > 0;
 
-  const enviar: SubmitEventHandler<HTMLFormElement> = (event) => {
-    if (!event.currentTarget.reportValidity() || !borradorValido()) return;
-    setValidacion({ estado: "validado" });
+  const enviar: SubmitEventHandler<HTMLFormElement> = async (event) => {
+    if (!event.currentTarget.reportValidity() || !borradorValido() || envioEnCurso.current) return;
+
+    const payload: DatosProfesional = {
+      nombre: nombre.trim(),
+      apellido: apellido.trim(),
+      dni: dni.trim(),
+      email: email.trim(),
+      matricula: matricula.trim(),
+      especialidad: especialidad.trim(),
+      ...(telefono.trim() ? { telefono: telefono.trim() } : {}),
+    };
+
+    envioEnCurso.current = true;
+    setGuardando(true);
+    setErrorGuardado(null);
+
+    try {
+      const guardado = profesional
+        ? await reemplazarProfesional(profesional.id, payload)
+        : await crearProfesional(payload);
+      if (!formularioActivo.current) return;
+
+      navigate(
+        { pathname: `/profesionales/${guardado.id}`, search },
+        {
+          replace: true,
+          state: {
+            profesionalGuardado: {
+              id: guardado.id,
+              operacion: profesional ? "edicion" : "alta",
+            },
+          },
+        },
+      );
+    } catch (error: unknown) {
+      if (!formularioActivo.current) return;
+      setErrorGuardado(obtenerMensajeErrorGuardado(error));
+    } finally {
+      envioEnCurso.current = false;
+      if (formularioActivo.current) setGuardando(false);
+    }
   };
 
-  const reiniciarEstado = () => setValidacion({ estado: "listo" });
+  const limpiarError = () => {
+    if (errorGuardado) setErrorGuardado(null);
+  };
 
   return (
     <FormLayout
@@ -47,17 +103,21 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
           >
             {profesional ? "Cancelar" : "Volver al listado"}
           </Link>
-          <Boton variante="primary" type="submit">
-            {profesional ? "Guardar cambios" : "Guardar profesional"}
+          <Boton variante="primary" type="submit" cargando={guardando}>
+            {guardando
+              ? "Guardando…"
+              : profesional
+                ? "Guardar cambios"
+                : "Guardar profesional"}
           </Boton>
         </>
       }
     >
-      <p className="m-0 text-civitas-text-muted">
-        {profesional
-          ? "Modificá los datos del profesional. La validación no envía cambios al servidor hasta integrar el guardado."
-          : "Completá los datos del profesional. La validación no envía el alta al servidor hasta integrar el guardado."}
-      </p>
+      {errorGuardado && (
+        <p role="alert" data-tone="danger" className="civitas-feedback m-0">
+          {errorGuardado}
+        </p>
+      )}
       <label>
         Nombre
         <input
@@ -65,10 +125,11 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
           name="nombre"
           required
           maxLength={80}
+          disabled={guardando}
           value={nombre}
           onChange={(event) => {
             setNombre(event.currentTarget.value);
-            reiniciarEstado();
+            limpiarError();
           }}
         />
       </label>
@@ -79,10 +140,11 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
           name="apellido"
           required
           maxLength={80}
+          disabled={guardando}
           value={apellido}
           onChange={(event) => {
             setApellido(event.currentTarget.value);
-            reiniciarEstado();
+            limpiarError();
           }}
         />
       </label>
@@ -94,10 +156,11 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
           required
           inputMode="numeric"
           maxLength={8}
+          disabled={guardando}
           value={dni}
           onChange={(event) => {
             setDni(event.currentTarget.value);
-            reiniciarEstado();
+            limpiarError();
           }}
         />
       </label>
@@ -108,10 +171,11 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
           name="email"
           required
           maxLength={120}
+          disabled={guardando}
           value={email}
           onChange={(event) => {
             setEmail(event.currentTarget.value);
-            reiniciarEstado();
+            limpiarError();
           }}
         />
       </label>
@@ -121,10 +185,11 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
           type="tel"
           name="telefono"
           maxLength={30}
+          disabled={guardando}
           value={telefono}
           onChange={(event) => {
             setTelefono(event.currentTarget.value);
-            reiniciarEstado();
+            limpiarError();
           }}
         />
       </label>
@@ -135,10 +200,11 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
           name="matricula"
           required
           maxLength={50}
+          disabled={guardando}
           value={matricula}
           onChange={(event) => {
             setMatricula(event.currentTarget.value);
-            reiniciarEstado();
+            limpiarError();
           }}
         />
       </label>
@@ -149,18 +215,14 @@ function ProfesionalForm({ search, profesional }: { search: string; profesional?
           name="especialidad"
           required
           maxLength={80}
+          disabled={guardando}
           value={especialidad}
           onChange={(event) => {
             setEspecialidad(event.currentTarget.value);
-            reiniciarEstado();
+            limpiarError();
           }}
         />
       </label>
-      {validacion.estado === "validado" && (
-        <p role="status" className="civitas-feedback">
-          {AVISO_GUARDADO_PENDIENTE}
-        </p>
-      )}
     </FormLayout>
   );
 }
@@ -183,8 +245,8 @@ function EditarProfesionalForm({ id, search }: { id: string; search: string }) {
     const controller = new AbortController();
     setDetalle({ estado: "cargando" });
     obtenerProfesional(numeroId, { signal: controller.signal })
-      .then((profesional) => {
-        if (!controller.signal.aborted) setDetalle({ estado: "listo", profesional });
+      .then((prof) => {
+        if (!controller.signal.aborted) setDetalle({ estado: "listo", profesional: prof });
       })
       .catch((error: unknown) => {
         if (controller.signal.aborted) return;
