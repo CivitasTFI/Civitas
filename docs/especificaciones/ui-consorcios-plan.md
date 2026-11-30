@@ -76,7 +76,7 @@ Cada etapa debe mantenerse dentro del alcance aprobado. La lista de tareas atóm
 | AC-05 | `ConsorcioDetailPage.tsx`, rutas y navegación | Pruebas de consulta, ID inválido, 404, error, sección activa y navegación. |
 | AC-06 a AC-08 | `ConsorcioFormPage.tsx` | Pruebas de formulario vacío, validación, precarga y cancelación. |
 | AC-09 | Formularios y servicio HTTP | Las pruebas verifican que no se envíen métodos de escritura. |
-| AC-10 | Revisión de la implementación | Aprobación registrada por Homero Colombo. |
+| AC-10 | Revisión de la implementación | Revisión de Homero o excepción autorizada y registrada para esta entrega. |
 
 ## Validación prevista
 
@@ -93,7 +93,9 @@ pnpm --filter @civitas/frontend build
 
 La implementación ya pasó la suite completa del frontend: 45 archivos aprobados y 1 omitido; 444 pruebas aprobadas, 2 omitidas y 1 pendiente (`todo`). La suite HTTP de integración aprobó sus 6 archivos y 18 pruebas. También pasaron ESLint, `tsc -b` y `vite build`.
 
-Quedan pendientes la revisión visual en navegador, la inspección de Network y la revisión de Homero Colombo para AC-10. Computer Use detuvo la automatización porque no pudo determinar con suficiente confianza la URL actual del navegador. Las pruebas automatizadas de los formularios sí comprueban que no se envían solicitudes de escritura.
+Quedan pendientes la revisión visual en navegador y la inspección de Network. Computer Use detuvo la automatización porque no pudo determinar con suficiente confianza la URL actual del navegador. Las pruebas automatizadas de los formularios sí comprueban que no se envían solicitudes de escritura.
+
+La revisión de Homero para AC-10 no se realizó. Federico autorizó omitirla para la entrega del prototipo prevista el 30/11/2026 a las 18:00; esta excepción no representa una revisión ni una aprobación de Homero y se limita a esta entrega.
 
 ## Riesgos y límites
 

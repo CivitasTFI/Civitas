@@ -56,12 +56,13 @@ Las tareas se implementan en orden, una por vez. En cada tarea se escriben prime
 
 - **Criterios:** AC-01 a AC-10.
 - **Pruebas y comprobaciones:** ejecutar las pruebas unitarias e integración, el linter y la compilación del frontend. Hacer el recorrido manual definido en el plan, incluida la inspección de Network para confirmar que los formularios no escriben.
-- **Implementación:** actualizar `docs/frontend.md` con el comportamiento y las rutas entregadas; registrar los resultados de validación y la revisión de Homero Colombo.
-- **Terminado cuando:** los criterios están verificados, la documentación coincide con el comportamiento y queda registrada la revisión.
+- **Implementación:** actualizar `docs/frontend.md` con el comportamiento y las rutas entregadas; registrar los resultados de validación y la revisión de Homero o la excepción autorizada para esta entrega.
+- **Terminado cuando:** los criterios están verificados, la documentación coincide con el comportamiento y queda registrada la revisión o su excepción autorizada.
 - **Dependencias:** T-01 a T-05.
 - **Validación automatizada:** suite completa del frontend: 45 archivos aprobados y 1 omitido; 444 pruebas aprobadas, 2 omitidas y 1 pendiente (`todo`). Suite HTTP de integración: 6 archivos y 18 pruebas aprobadas. ESLint, `tsc -b` y `vite build`: aprobados.
-- **Pendiente:** no se completó la revisión visual ni la inspección de Network porque Computer Use no pudo determinar con suficiente confianza la URL actual del navegador y detuvo la automatización. AC-10 también queda pendiente de la revisión de Homero Colombo.
-- **Estado:** en progreso; documentación y validaciones automatizadas completadas, pendientes la revisión visual/manual y la revisión de Homero.
+- **Pendiente:** no se completó la revisión visual ni la inspección de Network porque Computer Use no pudo determinar con suficiente confianza la URL actual del navegador y detuvo la automatización.
+- **Excepción AC-10:** Federico autorizó omitir la revisión de Homero Colombo para la entrega del prototipo prevista el 30/11/2026 a las 18:00. No se registra como revisión realizada ni como aprobación de Homero; la excepción aplica solo a esta entrega.
+- **Estado:** en progreso; documentación y validaciones automatizadas completadas, pendiente la revisión visual/manual.
 
 ## Trazabilidad
 

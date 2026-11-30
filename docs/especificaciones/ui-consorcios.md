@@ -78,5 +78,6 @@ La ruta de alta `/consorcios/nuevo` sigue la propuesta común de rutas para las 
 - No se agregan controles de ordenamiento porque no forman parte de los criterios de la tarjeta. La API aplica su orden predeterminado por ID ascendente.
 - La validación se activa al enviar el formulario, siguiendo el patrón S2 ya implementado en Profesionales. El botón de acción no ejecuta escrituras; el aviso explica que el guardado queda pendiente para S3.
 - El listado conserva filtros y paginación en la URL, siguiendo los patrones existentes de Unidades, Profesionales y Reclamos.
+- **Excepción para esta entrega del prototipo:** el 30/11/2026, Federico autorizó omitir la revisión de Homero Colombo por el plazo de entrega previsto para las 18:00. La revisión no se considera realizada ni aprobada por Homero; la excepción aplica únicamente a esta entrega.
 
-No quedan dudas funcionales identificadas en esta revisión. Esta spec queda lista para revisión antes de iniciar el Plan.
+Esta spec fue aprobada por el usuario el 30/11/2026 y es la referencia del Plan aprobado.
