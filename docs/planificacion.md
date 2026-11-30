@@ -130,8 +130,6 @@ Cada tarjeta CRUD incluye los endpoints `POST`, `PUT/PATCH` y `DELETE` en memori
 | S3 | CRUD Profesionales | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Matías | Nicolás | API + UI Profesionales | 18/11 (✅ Listo) |
 | S3 | CRUD Reclamos | CRUD en memoria con validadores Zod y conexión de los formularios de S2 | Backend/Frontend | 2 | Nicolás | Federico | API + UI Reclamos | 18/11 (✅ Listo) |
 
-Al 19/11, CRUD Residentes tiene implementados los endpoints en memoria, pero `/residentes` todavía muestra una pantalla temporal. La tarjeta sigue en curso hasta que estén conectados los formularios de alta y edición y cumplan los criterios de [CRUD Residentes](tarjetas-trello.md#-crud-residentes).
-
 *Resultado de S3:* Las 5 entidades cuentan con endpoints CRUD simulados en memoria y sus formularios de alta y edición envían los datos, muestran los errores o confirman el guardado y permiten consultar los cambios. El desarrollo queda completo antes del período de parciales.
 
 ---
