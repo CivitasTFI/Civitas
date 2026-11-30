@@ -8,9 +8,9 @@ La estructura global incluye header, footer, menú de navegación y contenido pr
 
 Unidades Funcionales incluye listado, búsqueda, filtro por consorcio, paginación, detalle y formularios de alta y edición conectados a la API mock. Los formularios validan y guardan los datos; los cambios se mantienen en memoria hasta reiniciar el backend.
 
-Reclamos y Residentes incluyen listado, filtros, paginación, detalle y formularios de alta y edición. Unidades, Reclamos, Residentes y ProfesionalesLas reutilizan `ListLayout` y `FormLayout`.
+Reclamos, Residentes y Profesionales incluyen listado, filtros, paginación, detalle y formularios de alta y edición conectados a la API mock. Unidades, Reclamos, Residentes y Profesionales reutilizan `ListLayout` y `FormLayout`.
 
-El Home presenta indicadores mock y accesos rápidos. El perfil muestra datos ficticios de solo lectura. Consorcios sigue con pantalla temporal. Profesionales tiene páginas de listado, detalle y formulario en el código y el cliente HTTP con CRUD; el enrutador puede seguir mostrando el placeholder en `develop` hasta registrar las rutas y conectar el guardado del formulario a la API (S3).
+El Home presenta indicadores mock y accesos rápidos. El perfil muestra datos ficticios de solo lectura. Consorcios sigue con pantalla temporal.
 
 Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La interfaz funciona sin sesión.
 
@@ -65,7 +65,7 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/services/residentes-api.service.ts` | Exporta las funciones de consulta, alta, edición y baja de Residentes. |
 | `src/pages/ProfesionalesPage.tsx` | Listado con filtros, paginación y enlace al detalle. |
 | `src/pages/ProfesionalDetailPage.tsx` | Detalle por ID y acceso a edición. |
-| `src/pages/ProfesionalFormPage.tsx` | Alta y edición compartidas; validación local; integración POST/PUT pendiente de S3. |
+| `src/pages/ProfesionalFormPage.tsx` | Alta y edición compartidas; validación local; guardado mediante POST y PUT. |
 | `src/components/profesionales/ProfesionalesPagination.tsx` | Controles de paginación del listado. |
 | `src/services/profesionales-api.service.ts` | Exporta listado, detalle, alta, reemplazo, actualización parcial y baja de Profesionales. |
 | `src/types/profesional.types.ts` | Define `Profesional`, `DatosProfesional`, `ActualizarProfesional` y la consulta del listado. |
@@ -137,7 +137,7 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | `/residentes/nuevo` | Alta de residente mediante POST. |
 | `/residentes/:id` | Detalle de residente. |
 | `/residentes/:id/editar` | Edición de residente mediante PUT. |
-| `/profesionales` | Listado (en `AppRoutes` puede estar aún como placeholder hasta el merge S2/S3). |
+| `/profesionales` | Listado con filtros y paginación. |
 | `/profesionales/nueva` | Alta de profesional (formulario). |
 | `/profesionales/:id` | Detalle. |
 | `/profesionales/:id/editar` | Edición mediante PUT al integrar CRUD. |
@@ -168,7 +168,7 @@ Los formularios de alta y edición usan POST y PUT. El detalle muestra la confir
 
 El listado filtra por nombre, apellido, especialidad y matrícula, ordena por ID y obtiene la paginación de la API. **Buscar** aplica los filtros y reinicia la página. El enlace de un nombre abre el detalle.
 
-Los formularios (S2) validan el borrador en el cliente. En S2 no envían POST ni PUT y muestran aviso de guardado pendiente; al integrar CRUD deben llamar a `crearProfesional` y `reemplazarProfesional` con el cuerpo documentado en el backend.
+Los formularios de alta y edición usan POST y PUT (`crearProfesional` / `reemplazarProfesional`). El detalle confirma el guardado con un mensaje de éxito. El contrato HTTP está en la [guía de Profesionales](profesionales-docs.md).
 
 ### Contrato de datos y escritura
 
@@ -197,7 +197,7 @@ El servicio valida la forma del `Profesional` devuelto y que el `id` coincida co
 
 ### Pruebas
 
-Las pruebas de listado, filtros y detalle están en `tests/integration/pages/`. La navegación se verifica en `tests/integration/routes/`, las validaciones de respuesta en `tests/unit/services/` y el contrato HTTP contra un backend temporal en `tests/integration/services/`. Los casos de formulario que esperan POST o PUT se activan con `VITEST_PROFESIONALES_UI=1` cuando se integre el guardado.
+Las pruebas de listado, filtros, detalle y formularios están en `tests/integration/pages/`. La navegación se verifica en `tests/integration/routes/`, las validaciones de respuesta en `tests/unit/services/` y el contrato HTTP contra un backend temporal en `tests/integration/services/`.
 
 ## Unidades Funcionales
 
@@ -298,7 +298,7 @@ La pestaña Network permite comprobar los parámetros de las consultas y los cue
 
 ## Profesionales
 
-La interfaz consulta Profesionales mediante `profesionales-api.service.ts`. El alta y la edición en pantalla validan el borrador y muestran un aviso de guardado pendiente; el envío a la API corresponde al CRUD de S3.
+La interfaz consulta y guarda Profesionales mediante `profesionales-api.service.ts`. El alta usa POST y la edición PUT; los cambios se mantienen en memoria hasta reiniciar el backend.
 
 ### Listado, filtros, orden y paginación
 
@@ -321,7 +321,7 @@ El listado usa `ListLayout` para mostrar ID, nombre y apellido, especialidad y m
 
 El detalle consulta `GET /api/profesionales/:id` y muestra todos los campos de la entidad. Los enlaces conservan los parámetros del listado.
 
-Los formularios comparten `FormLayout`. Tras un envío válido se muestra: *El borrador es válido. El guardado está pendiente: los cambios no se enviaron al servidor.* No se envían POST ni PUT. **Cancelar** vuelve al detalle o al listado descartando el borrador visible.
+Los formularios comparten `FormLayout`. **Guardar** envía POST o PUT, bloquea controles mientras guarda y redirige al detalle con confirmación. **Cancelar** vuelve al detalle o al listado conservando los parámetros del listado en la URL.
 
 ## Autenticación simulada
 
@@ -497,8 +497,8 @@ Las suites de Unidades cubren el contrato HTTP y los flujos de pantalla.
 | `tests/integration/pages/ProfesionalesPage.test.tsx` | Listado, carga, error y reintento. |
 | `tests/integration/pages/ProfesionalesPage.filters.test.tsx` | Filtros de texto, orden por ID y limpieza de criterios. |
 | `tests/integration/pages/ProfesionalDetailPage.test.tsx` | Detalle, 404, carga y navegación. |
-| `tests/integration/pages/ProfesionalFormPage.create.test.tsx` | Alta S2: sin POST y aviso de guardado pendiente. |
-| `tests/integration/pages/ProfesionalFormPage.edit.test.tsx` | Precarga GET, sin PUT y aviso de guardado pendiente. |
+| `tests/integration/pages/ProfesionalFormPage.create.test.tsx` | Alta: POST y navegación al detalle. |
+| `tests/integration/pages/ProfesionalFormPage.edit.test.tsx` | Precarga GET, PUT y navegación al detalle. |
 
 Para ejecutar cada suite por separado, usá el archivo correspondiente.
 
