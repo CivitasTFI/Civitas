@@ -106,7 +106,8 @@ export default function ReclamosPage() {
   const [errorEliminar, setErrorEliminar] = useState("");
 
   const fechaHoy = obtenerFechaActual();
-
+  const fechaActual = new Date();
+  const hoy = `${fechaActual.getFullYear()}-${String(fechaActual.getMonth() + 1).padStart(2, "0")}-${String(fechaActual.getDate()).padStart(2, "0")}`;
   useEffect(() => {
     const params = new URLSearchParams(search);
     setTitulo(params.get("titulo") ?? "");
@@ -291,7 +292,7 @@ export default function ReclamosPage() {
         <input
           type="date"
           value={fechaDesde}
-          max={fechaHasta || undefined}
+          max={fechaHasta && fechaHasta < hoy ? fechaHasta : hoy}
           onChange={(event) => setFechaDesde(event.currentTarget.value)}
           className="civitas-control w-full"
         />
