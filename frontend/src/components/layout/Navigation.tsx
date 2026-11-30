@@ -3,7 +3,7 @@ import {
   Building2, CalendarDays, ChevronDown, ClipboardList, DoorOpen, HardHat,
   House, LayoutDashboard, Menu, Receipt, UserRound, UsersRound, X,
 } from "lucide-react";
-import { NavLink, useMatch } from "react-router";
+import { NavLink, useMatch, useNavigate } from "react-router";
 import { useRole } from "../../context/RoleContext";
 
 // Items para la vista de Administrador
@@ -28,6 +28,7 @@ const residenteNavigationItems = [
 
 export default function Navigation() {
   const { role, setRole } = useRole();
+  const navigate = useNavigate();
 
   const unidadDetailMatch = useMatch("/unidades/:id");
   const unidadEditMatch = useMatch("/unidades/:id/editar");
@@ -52,6 +53,20 @@ export default function Navigation() {
   const isProfesionalSubroute = Boolean(
     profesionalNuevaMatch || profesionalDetailMatch || profesionalEditMatch,
   );
+
+  const consorcioNuevaMatch = useMatch("/consorcios/nuevo");
+  const consorcioDetailMatch = useMatch("/consorcios/:id");
+  const consorcioEditMatch = useMatch("/consorcios/:id/editar");
+  const isConsorcioSubroute = Boolean(
+    consorcioNuevaMatch || consorcioDetailMatch || consorcioEditMatch,
+  );
+
+  const handleRoleChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const nextRole = e.target.value as "admin" | "residente";
+    setRole(nextRole);
+    setIsMobileOpen(false);
+    navigate(nextRole === "admin" ? "/" : "/portal-residente");
+  };
 
   return (
     <>
@@ -139,7 +154,8 @@ export default function Navigation() {
                       (path !== "/unidades" || !isUnidadSubroute) &&
                       (path !== "/residentes" || !isResidenteSubroute) &&
                       (path !== "/reclamos" || !isReclamoSubroute) &&
-                      (path !== "/profesionales" || !isProfesionalSubroute)
+                      (path !== "/profesionales" || !isProfesionalSubroute) &&
+                      (path !== "/consorcios" || !isConsorcioSubroute)
                     }
                     onClick={() => setIsMobileOpen(false)}
                     aria-label={label}
@@ -186,7 +202,7 @@ export default function Navigation() {
               <select
                 aria-label="Seleccionar modo de vista"
                 value={role}
-                onChange={(e) => setRole(e.target.value as "admin" | "residente")}
+                onChange={handleRoleChange}
                 className="civitas-control w-full focus-visible:outline-civitas-nav-focus"
               >
                 <option value="admin">Modo: Administrador</option>

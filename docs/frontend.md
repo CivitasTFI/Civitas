@@ -8,9 +8,11 @@ La estructura global incluye header, footer, menú de navegación y contenido pr
 
 Unidades Funcionales incluye listado, búsqueda, filtro por consorcio, paginación, detalle y formularios de alta y edición conectados a la API mock. Los formularios validan y guardan los datos; los cambios se mantienen en memoria hasta reiniciar el backend.
 
-Reclamos y Residentes incluyen listado, filtros, paginación, detalle y formularios de alta y edición. Unidades, Reclamos, Residentes y ProfesionalesLas reutilizan `ListLayout` y `FormLayout`.
+Consorcios incluye listado con filtros y paginación, detalle y formularios conectados a la API mock. El alta envía POST; la edición envía PATCH solo con los campos que cambiaron y no envía nada si no hay cambios. Ambos formularios validan `numero` como entero entre 1 y 9999, muestran la espera, conservan los valores si falla la API y confirman el guardado después de una respuesta exitosa. Las escrituras siguen en memoria hasta reiniciar el backend.
 
-El Home presenta indicadores mock y accesos rápidos. El perfil muestra datos ficticios de solo lectura. Consorcios sigue con pantalla temporal. Profesionales tiene páginas de listado, detalle y formulario en el código y el cliente HTTP con CRUD; el enrutador puede seguir mostrando el placeholder en `develop` hasta registrar las rutas y conectar el guardado del formulario a la API (S3).
+Reclamos, Residentes y Profesionales incluyen listado, filtros, paginación, detalle y formularios de alta y edición. Unidades, Consorcios, Reclamos, Residentes y Profesionales reutilizan `ListLayout` y `FormLayout`.
+
+El Home presenta indicadores mock y accesos rápidos. El perfil muestra datos ficticios de solo lectura. Profesionales tiene páginas de listado, detalle y formulario en el código y el cliente HTTP con CRUD; el guardado del formulario corresponde a S3.
 
 Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La interfaz funciona sin sesión.
 
@@ -48,10 +50,15 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/App.tsx` | Conecta `BrowserRouter`, `AppLayout`, `AppRoutes` y los estilos globales. |
 | `src/routes/AppRoutes.tsx` | Define las rutas y normaliza las barras finales. |
 | `src/components/layout/` | Contiene `AppLayout`, `Header`, `Footer` y `Navigation`. |
+| `src/components/layout/Navigation.tsx` | Mantiene activa la sección correspondiente al navegar por las subrutas de cada entidad. |
 | `src/components/common/Brand.tsx` | Muestra la marca del header y enlaza al inicio. |
 | `src/components/common/ListLayout.tsx` | Presenta tablas con columnas, registros y acciones configurables. |
 | `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
-| `src/pages/` | Contiene Home, portal del residente, perfil, autenticación simulada, Unidades, Residentes, Reclamos y pantallas temporales. |
+| `src/components/common/Paginacion.tsx` | Presenta el rango, el total y los controles genéricos de paginación. |
+| `src/pages/` | Contiene Home, portal del residente, perfil, autenticación simulada, Consorcios, Unidades, Residentes, Reclamos y otras pantallas. |
+| `src/pages/ConsorciosPage.tsx` | Consulta el listado, filtros, paginación y estados de carga, error y lista vacía. Conserva la consulta en la URL. |
+| `src/pages/ConsorcioDetailPage.tsx` | Consulta un consorcio por ID, confirma altas y ediciones exitosas y permite volver al listado o abrir la edición. |
+| `src/pages/ConsorcioFormPage.tsx` | Comparte los formularios de alta y edición, valida los campos, guarda el alta mediante POST y la edición mediante PATCH parcial, y precarga los datos mediante GET. Controla la espera, los errores recuperables y el envío duplicado. |
 | `src/pages/UnidadesPage.tsx` | Gestiona la consulta del listado, los filtros, la URL y los estados de carga, vacío y error. |
 | `src/pages/UnidadDetailPage.tsx` | Consulta una unidad por ID y permite volver al listado o abrir edición. |
 | `src/pages/UnidadFormPage.tsx` | Comparte los campos, validaciones y guardado de alta y edición; precarga la edición desde la API. |
@@ -65,7 +72,7 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/services/residentes-api.service.ts` | Exporta las funciones de consulta, alta, edición y baja de Residentes. |
 | `src/pages/ProfesionalesPage.tsx` | Listado con filtros, paginación y enlace al detalle. |
 | `src/pages/ProfesionalDetailPage.tsx` | Detalle por ID y acceso a edición. |
-| `src/pages/ProfesionalFormPage.tsx` | Alta y edición compartidas; validación local; integración POST/PUT pendiente de S3. |
+| `src/pages/ProfesionalFormPage.tsx` | Alta y edición compartidas; validación local; guardado mediante POST y PUT. |
 | `src/components/profesionales/ProfesionalesPagination.tsx` | Controles de paginación del listado. |
 | `src/services/profesionales-api.service.ts` | Exporta listado, detalle, alta, reemplazo, actualización parcial y baja de Profesionales. |
 | `src/types/profesional.types.ts` | Define `Profesional`, `DatosProfesional`, `ActualizarProfesional` y la consulta del listado. |
@@ -128,7 +135,10 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | `/login` | Formulario de ingreso simulado. |
 | `/registro` | Formulario de creación de cuenta simulada. |
 | `/recuperar-contrasena` | Formulario de solicitud de recuperación simulada. |
-| `/consorcios` | Pantalla temporal de consorcios. |
+| `/consorcios` | Listado conectado a la API, filtros, paginación y acceso al alta. |
+| `/consorcios/nuevo` | Alta validada y conectada mediante POST. |
+| `/consorcios/:id` | Detalle conectado a la API. |
+| `/consorcios/:id/editar` | Formulario precargado mediante GET y conectado mediante PATCH; envía solo los campos modificados. |
 | `/unidades` | Listado conectado a la API, búsqueda, filtro y paginación. |
 | `/unidades/nueva` | Formulario de alta con validación y guardado mediante POST. |
 | `/unidades/:id` | Detalle conectado a la API. |
@@ -137,7 +147,7 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | `/residentes/nuevo` | Alta de residente mediante POST. |
 | `/residentes/:id` | Detalle de residente. |
 | `/residentes/:id/editar` | Edición de residente mediante PUT. |
-| `/profesionales` | Listado (en `AppRoutes` puede estar aún como placeholder hasta el merge S2/S3). |
+| `/profesionales` | Listado con filtros y paginación. |
 | `/profesionales/nueva` | Alta de profesional (formulario). |
 | `/profesionales/:id` | Detalle. |
 | `/profesionales/:id/editar` | Edición mediante PUT al integrar CRUD. |
@@ -147,6 +157,14 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | `/reclamos/:id/editar` | Edición de reclamo mediante PATCH. |
 | `/perfil` | Perfil con datos ficticios de contacto y rol. |
 | `/portal-residente` | Portal con resumen mock de expensas y accesos rápidos. |
+
+## Consorcios
+
+El listado consume `GET /api/consorcios` mediante `consorcios-api.service.ts`. Permite filtrar por nombre, calle y ciudad; la API combina coincidencias parciales sin distinguir mayúsculas. La página, el límite y los filtros se conservan en la URL. Al aplicar o limpiar filtros, el listado vuelve a la página 1. El orden inicial lo define la API por ID ascendente.
+
+La paginación presenta el total y los metadatos recibidos de la API. El detalle consume `GET /api/consorcios/:id`; muestra estados de carga, ID inválido, registro inexistente y error. Los enlaces al detalle, a la edición y de regreso conservan la consulta del listado.
+
+El alta comienza vacía y la edición se precarga con GET. Ambos formularios validan `nombre`, `calle`, `numero` y `ciudad` según el contrato actual: los textos no pueden quedar vacíos al recortar espacios y `numero` debe ser finito, sin exigir entero ni positividad. Si el borrador es válido, se informa que el guardado sigue pendiente. En S2, cancelar descarta los cambios y no se envían solicitudes POST, PUT, PATCH ni DELETE; el guardado corresponde a S3.
 | `/mis-expensas`, `/reservas`, `/avisos` | Pantallas temporales del portal. |
 | Cualquier ruta no definida | Página no encontrada. |
 
@@ -168,7 +186,7 @@ Los formularios de alta y edición usan POST y PUT. El detalle muestra la confir
 
 El listado filtra por nombre, apellido, especialidad y matrícula, ordena por ID y obtiene la paginación de la API. **Buscar** aplica los filtros y reinicia la página. El enlace de un nombre abre el detalle.
 
-Los formularios (S2) validan el borrador en el cliente. En S2 no envían POST ni PUT y muestran aviso de guardado pendiente; al integrar CRUD deben llamar a `crearProfesional` y `reemplazarProfesional` con el cuerpo documentado en el backend.
+Los formularios de alta y edición usan POST y PUT (`crearProfesional` / `reemplazarProfesional`). El detalle confirma el guardado con un mensaje de éxito. El contrato HTTP está en la [guía de Profesionales](profesionales-docs.md).
 
 ### Contrato de datos y escritura
 
@@ -197,7 +215,7 @@ El servicio valida la forma del `Profesional` devuelto y que el `id` coincida co
 
 ### Pruebas
 
-Las pruebas de listado, filtros y detalle están en `tests/integration/pages/`. La navegación se verifica en `tests/integration/routes/`, las validaciones de respuesta en `tests/unit/services/` y el contrato HTTP contra un backend temporal en `tests/integration/services/`. Los casos de formulario que esperan POST o PUT se activan con `VITEST_PROFESIONALES_UI=1` cuando se integre el guardado.
+Las pruebas de listado, filtros, detalle y formularios están en `tests/integration/pages/`. La navegación se verifica en `tests/integration/routes/`, las validaciones de respuesta en `tests/unit/services/` y el contrato HTTP contra un backend temporal en `tests/integration/services/`.
 
 ## Unidades Funcionales
 
@@ -298,7 +316,7 @@ La pestaña Network permite comprobar los parámetros de las consultas y los cue
 
 ## Profesionales
 
-La interfaz consulta Profesionales mediante `profesionales-api.service.ts`. El alta y la edición en pantalla validan el borrador y muestran un aviso de guardado pendiente; el envío a la API corresponde al CRUD de S3.
+La interfaz consulta y guarda Profesionales mediante `profesionales-api.service.ts`. El alta usa POST y la edición PUT; los cambios se mantienen en memoria hasta reiniciar el backend.
 
 ### Listado, filtros, orden y paginación
 
@@ -321,7 +339,7 @@ El listado usa `ListLayout` para mostrar ID, nombre y apellido, especialidad y m
 
 El detalle consulta `GET /api/profesionales/:id` y muestra todos los campos de la entidad. Los enlaces conservan los parámetros del listado.
 
-Los formularios comparten `FormLayout`. Tras un envío válido se muestra: *El borrador es válido. El guardado está pendiente: los cambios no se enviaron al servidor.* No se envían POST ni PUT. **Cancelar** vuelve al detalle o al listado descartando el borrador visible.
+Los formularios comparten `FormLayout`. **Guardar** envía POST o PUT, bloquea controles mientras guarda y redirige al detalle con confirmación. **Cancelar** vuelve al detalle o al listado conservando los parámetros del listado en la URL.
 
 ## Autenticación simulada
 
@@ -493,12 +511,19 @@ Las suites de Unidades cubren el contrato HTTP y los flujos de pantalla.
 | `src/pages/test/UnidadDetailPage.test.tsx` | Datos, ID inválido, 404, respuestas inválidas, reintento y navegación. |
 | `src/pages/test/UnidadFormPage.create.test.tsx` | Validación, confirmación de alta, borrador ante errores, reintento y respuestas tardías. |
 | `src/pages/test/UnidadFormPage.edit.test.tsx` | Precarga, validación, confirmación de edición, borrador ante errores, reintento y respuestas tardías. |
+| `tests/integration/routes/consorcios.routes.test.tsx` | Rutas, navegación, sección activa y conservación de filtros. |
+| `tests/integration/pages/ConsorciosPage.test.tsx` | Listado, carga, vacío, error y campos de la tabla. |
+| `tests/integration/pages/ConsorciosPage.filters.test.tsx` | Filtros combinados, URL, limpieza y reinicio de página. |
+| `tests/integration/pages/ConsorciosPage.pagination.test.tsx` | Totales, cambio de página y límite. |
+| `tests/integration/pages/ConsorcioDetailPage.test.tsx` | Consulta por ID, errores y navegación. |
+| `tests/integration/pages/ConsorcioFormPage.create.test.tsx` | Alta POST, validación, estado de guardado, duplicados, errores, reintento y detalle posterior. |
+| `tests/integration/pages/ConsorcioFormPage.edit.test.tsx` | Precarga GET, PATCH parcial, ausencia de cambios, validación, estado de guardado, duplicados, errores, reintento y detalle posterior. |
 | `tests/integration/routes/profesionales.routes.test.tsx` | Rutas de Profesionales, shell, sección activa y conservación de la consulta. |
 | `tests/integration/pages/ProfesionalesPage.test.tsx` | Listado, carga, error y reintento. |
 | `tests/integration/pages/ProfesionalesPage.filters.test.tsx` | Filtros de texto, orden por ID y limpieza de criterios. |
 | `tests/integration/pages/ProfesionalDetailPage.test.tsx` | Detalle, 404, carga y navegación. |
-| `tests/integration/pages/ProfesionalFormPage.create.test.tsx` | Alta S2: sin POST y aviso de guardado pendiente. |
-| `tests/integration/pages/ProfesionalFormPage.edit.test.tsx` | Precarga GET, sin PUT y aviso de guardado pendiente. |
+| `tests/integration/pages/ProfesionalFormPage.create.test.tsx` | Alta: POST y navegación al detalle. |
+| `tests/integration/pages/ProfesionalFormPage.edit.test.tsx` | Precarga GET, PUT y navegación al detalle. |
 
 Para ejecutar cada suite por separado, usá el archivo correspondiente.
 
@@ -512,6 +537,18 @@ pnpm --filter @civitas/frontend test src/pages/test/UnidadesPage.pagination.test
 pnpm --filter @civitas/frontend test src/pages/test/UnidadDetailPage.test.tsx
 pnpm --filter @civitas/frontend test src/pages/test/UnidadFormPage.create.test.tsx
 pnpm --filter @civitas/frontend test src/pages/test/UnidadFormPage.edit.test.tsx
+```
+
+Las pruebas de UI de Consorcios se ejecutan con la configuración principal de Vitest, junto con el resto de páginas y rutas:
+
+```bash
+pnpm --filter @civitas/frontend test tests/integration/routes/consorcios.routes.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/ConsorciosPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/ConsorciosPage.filters.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/ConsorciosPage.pagination.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/ConsorcioDetailPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/ConsorcioFormPage.create.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/ConsorcioFormPage.edit.test.tsx
 ```
 
 Para comprobar la autenticación simulada por separado:

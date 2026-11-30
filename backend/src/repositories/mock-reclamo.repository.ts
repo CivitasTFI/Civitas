@@ -4,6 +4,15 @@ import type { PaginatedResponse } from "../types/pagination.types";
 import { findMockByKey, paginateMock } from "../utils/mock-pagination";
 import type { CrearReclamoData, ReclamosQuery, ReclamosRepository } from "./reclamo.repository";
 
+function normalizarTexto(texto: string): string {
+    return texto
+        .normalize("NFD")
+        .replace(/n\u0303/gi, "\uE000")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/\uE000/g, "ñ")
+        .toLocaleLowerCase("es");
+}
+
 export class MockReclamoRepository implements ReclamosRepository {
     private readonly items: Reclamos [] = [];
     private ultimoId = Math.max(0, ...this.items.map((reclamo) => reclamo.id));
@@ -39,7 +48,7 @@ export class MockReclamoRepository implements ReclamosRepository {
         tipo_reclamo
     }: ReclamosQuery = {}): Promise<PaginatedResponse<Reclamos>>{
 
-        const busqueda = titulo.trim().toLowerCase();
+        const busqueda = normalizarTexto(titulo.trim());
         const fechaHastaInclusiva = fecha_hasta === undefined
             ? undefined
             : new Date(fecha_hasta);
@@ -48,7 +57,7 @@ export class MockReclamoRepository implements ReclamosRepository {
 
         const filtrados = this.items.filter(
             (reclamo) => 
-                reclamo.titulo.toLowerCase().includes(busqueda) &&
+                normalizarTexto(reclamo.titulo).includes(busqueda) &&
                 (estado === undefined || reclamo.estado === estado) &&
                 (fecha_desde === undefined || reclamo.fecha_creacion >= fecha_desde) &&
                 (fechaHastaInclusiva === undefined || reclamo.fecha_creacion <= fechaHastaInclusiva) &&

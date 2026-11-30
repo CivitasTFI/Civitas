@@ -4,7 +4,7 @@ import { z } from "zod";
 export const crearConsorcioSchema = z.object({
   nombre: z.string().trim().min(1, "El nombre es obligatorio"),
   calle: z.string().trim().min(1, "La calle es obligatoria"),
-  numero: z.number(),
+  numero: z.number().int().min(1).max(9999),
   ciudad: z.string().trim().min(1, "La ciudad es obligatoria"),
 });
 

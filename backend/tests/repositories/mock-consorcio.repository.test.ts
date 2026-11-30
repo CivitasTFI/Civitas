@@ -61,6 +61,16 @@ describe("MockConsorcioRepository", () => {
     await expect(repository.findById(1)).resolves.toEqual(consorcios[0]);
   });
 
+  it.each([0, -1, 1.5, 10000])(
+    "rechaza el número de domicilio %s sin modificar los datos guardados",
+    async (numero) => {
+      const repository = new MockConsorcioRepository();
+
+      await expect(repository.update(1, { numero })).rejects.toThrow();
+      await expect(repository.findById(1)).resolves.toEqual(consorcios[0]);
+    },
+  );
+
   it("elimina el consorcio y actualiza las consultas y sus metadatos", async () => {
     const repository = new MockConsorcioRepository();
 
