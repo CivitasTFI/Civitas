@@ -78,6 +78,16 @@ function leerConsulta(search: string): ReclamosQuery {
   };
 }
 
+function obtenerFechaActual(): string {
+  const hoy = new Date();
+
+  const anio = hoy.getFullYear();
+  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
+  const dia = String(hoy.getDate()).padStart(2, "0");
+
+  return `${anio}-${mes}-${dia}`;
+}
+
 export default function ReclamosPage() {
   const { search } = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -94,6 +104,9 @@ export default function ReclamosPage() {
 
   const [eliminandoId, setEliminandoId] = useState<number | null>(null);
   const [errorEliminar, setErrorEliminar] = useState("");
+
+  const fechaHoy = obtenerFechaActual();
+
   useEffect(() => {
     const params = new URLSearchParams(search);
     setTitulo(params.get("titulo") ?? "");
@@ -290,6 +303,7 @@ export default function ReclamosPage() {
           type="date"
           value={fechaHasta}
           min={fechaDesde || undefined}
+          max={fechaHoy}
           onChange={(event) => setFechaHasta(event.currentTarget.value)}
           className="civitas-control w-full"
         />
