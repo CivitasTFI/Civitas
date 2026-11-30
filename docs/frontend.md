@@ -314,6 +314,26 @@ Ejecutar `pnpm dev` y abrir `http://localhost:5173/unidades`. Con el backend rec
 
 La pestaña Network permite comprobar los parámetros de las consultas y los cuerpos de POST y PUT. Los formularios inválidos no deben enviar escrituras. Para detener los servidores locales, pulsar `Ctrl+C`.
 
+### Registro de QA y Aprobación — Unidades Funcionales
+
+- **Fecha:** 2026-11-30
+- **Responsable / Revisor:** Homero / Martín Alcaraz
+- **Entorno verificado:** Local (`http://localhost:5173` → proxy `/api` a `http://localhost:3000`) y API pública Render (`https://civitas-api-75xq.onrender.com/api`)
+- **Suites automatizadas:** `8` archivos de test / `183` pruebas aprobadas en frontend (`pnpm --filter @civitas/frontend test unidad`)
+- **Estado:** Aprobado
+
+#### Casos verificados y resultados
+
+| Caso de prueba | Comprobación realizada | Resultado |
+| --- | --- | --- |
+| **Listado y paginación** | Carga inicial en `/unidades`, cambio de `limit` (`2`, `5`, `10`), navegación entre páginas, total filtrado y conservación de parámetros en URL. | `200 OK`, renderizado correcto de `{ data, meta }` y controles de paginación. |
+| **Filtros combinados y lista vacía** | Búsqueda por `piso_dpto` y `consorcio_id` desde página `> 1`, búsqueda sin coincidencias y **Limpiar filtros**. | Reinicio automático a `page=1`, mensaje de vacío contextual y restauración del listado. |
+| **Detalle y manejo de errores** | Consulta en `/unidades/1`, ID inválido (`/unidades/abc`, `/unidades/0`) e ID inexistente (`/unidades/999`). | `200 OK` en válido; rechazo local sin request en ID inválido y manejo controlado de `404 NOT_FOUND`. |
+| **Alta, edición y cancelación** | Alta en `/unidades/nueva` (`POST`, `201`), precarga en `/unidades/:id/editar` (`GET`), modificación y **Cancelar** vs **Guardar cambios** (`PUT`, `200`). | **Cancelar** descarta cambios sin mutar estado; **Guardar** bloquea doble envío y redirige con confirmación. |
+| **Validación y fallo de red** | Envío con consorcio inexistente (`999`) y simulación de corte de backend durante el guardado. | `404 NOT_FOUND` / error de red mostrado con `role="alert"` conservando los datos del formulario. |
+| **Baja por API (`DELETE`)** | Baja de unidad sin vínculos (`DELETE /api/unidades/:id`), verificación posterior con `GET` y prueba de baja sobre unidad con vínculos (`DELETE /api/unidades/1`). | `200 OK` en unidad libre y `404 NOT_FOUND` posterior; `409 CONFLICT` protegiendo unidades con residentes o reclamos vinculados. |
+| **Consola y Network** | Inspección en DevTools durante todo el recorrido CRUD y ejecución de suites Vitest (`unit`, `routes` e `integration`). | Sin errores en consola ni advertencias no controladas; códigos HTTP (`200`, `201`, `400`, `404`, `409`) conformes al contrato. |
+
 ## Profesionales
 
 La interfaz consulta y guarda Profesionales mediante `profesionales-api.service.ts`. El alta usa POST y la edición PUT; los cambios se mantienen en memoria hasta reiniciar el backend.
