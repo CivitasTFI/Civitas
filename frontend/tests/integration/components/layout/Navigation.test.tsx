@@ -240,7 +240,7 @@ describe("Menú de navegación principal", () => {
       );
     });
 
-    it.each(["/perfil/no-existe/", "/consorcios/no-existe/"])(
+    it.each(["/perfil/no-existe/", "/consorcios/no-existe/seccion/"])(
       "mantiene el error y ningún enlace activo al abrir %s",
       async (ruta) => {
         window.history.replaceState(null, "", ruta);

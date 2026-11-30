@@ -53,6 +53,13 @@ export default function Navigation() {
     profesionalNuevaMatch || profesionalDetailMatch || profesionalEditMatch,
   );
 
+  const consorcioNuevaMatch = useMatch("/consorcios/nuevo");
+  const consorcioDetailMatch = useMatch("/consorcios/:id");
+  const consorcioEditMatch = useMatch("/consorcios/:id/editar");
+  const isConsorcioSubroute = Boolean(
+    consorcioNuevaMatch || consorcioDetailMatch || consorcioEditMatch,
+  );
+
   return (
     <>
       {/* Botón flotante para móviles */}
@@ -139,7 +146,8 @@ export default function Navigation() {
                       (path !== "/unidades" || !isUnidadSubroute) &&
                       (path !== "/residentes" || !isResidenteSubroute) &&
                       (path !== "/reclamos" || !isReclamoSubroute) &&
-                      (path !== "/profesionales" || !isProfesionalSubroute)
+                      (path !== "/profesionales" || !isProfesionalSubroute) &&
+                      (path !== "/consorcios" || !isConsorcioSubroute)
                     }
                     onClick={() => setIsMobileOpen(false)}
                     aria-label={label}

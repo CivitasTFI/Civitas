@@ -5,6 +5,9 @@ import NotFoundPage from "../pages/NotFoundPage";
 import PasswordRecoveryPage from "../pages/PasswordRecoveryPage";
 import PlaceholderPage from "../pages/PlaceholderPage";
 import ProfilePage from "../pages/ProfilePage";
+import ConsorciosPage from "../pages/ConsorciosPage";
+import ConsorcioDetailPage from "../pages/ConsorcioDetailPage";
+import ConsorcioFormPage from "../pages/ConsorcioFormPage";
 import UnidadDetailPage from "../pages/UnidadDetailPage";
 import UnidadFormPage from "../pages/UnidadFormPage";
 import UnidadesPage from "../pages/UnidadesPage";
@@ -40,7 +43,10 @@ export default function AppRoutes() {
       <Route path="/login" element={<LoginPage />} />
       <Route path="/registro" element={<RegisterPage />} />
       <Route path="/recuperar-contrasena" element={<PasswordRecoveryPage />} />
-      <Route path="/consorcios" element={<PlaceholderPage title="Consorcios" />} />
+      <Route path="/consorcios" element={<ConsorciosPage />} />
+      <Route path="/consorcios/nuevo" element={<ConsorcioFormPage />} />
+      <Route path="/consorcios/:id/editar" element={<ConsorcioFormPage />} />
+      <Route path="/consorcios/:id" element={<ConsorcioDetailPage />} />
       <Route path="/unidades" element={<UnidadesPage />} />
       <Route path="/unidades/nueva" element={<UnidadFormPage />} />
       <Route path="/unidades/:id" element={<UnidadDetailPage />} />
