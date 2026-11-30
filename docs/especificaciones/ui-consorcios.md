@@ -1,6 +1,6 @@
 # Especificación: UI Consorcios
 
-**Estado:** aprobada por el usuario el 30/11/2026
+**Estado:** aprobada por el usuario el 30/11/2026, con enmienda a la regla de `numero`
 **Etapa SDD:** Spec
 
 ## Propósito
@@ -39,7 +39,7 @@ Reemplazar la pantalla temporal de `/consorcios` por una interfaz que permita co
 
 - La ruta `/consorcios/nuevo` muestra el formulario vacío. La ruta `/consorcios/:id/editar` obtiene el registro con GET y precarga sus valores.
 - Los campos editables son `nombre`, `calle`, `numero` y `ciudad`; el ID lo asigna el backend y no se ingresa en el formulario.
-- La validación del borrador sigue el contrato vigente: `nombre`, `calle` y `ciudad` deben contener texto después de quitar espacios exteriores; `numero` debe ser un número finito. El contrato no exige que `numero` sea entero ni positivo.
+- La validación del borrador exige que `nombre`, `calle` y `ciudad` contengan texto después de quitar espacios exteriores. Según la enmienda aprobada el 30/11/2026, `numero` debe ser un entero entre `1` y `9999`, ambos inclusive.
 - La acción principal del formulario valida el borrador siguiendo el patrón de S2 usado en Profesionales. Si es válido, muestra un aviso de que el borrador es válido y que el guardado está pendiente; no se envían cambios.
 - Cancelar descarta el borrador de alta y vuelve al listado; cancelar la edición descarta el borrador y vuelve al detalle.
 - La tarea no envía `POST`, `PUT`, `PATCH` ni `DELETE`, y no confirma una creación o edición como exitosa. El guardado se integra en S3.
@@ -79,5 +79,6 @@ La ruta de alta `/consorcios/nuevo` sigue la propuesta común de rutas para las 
 - La validación se activa al enviar el formulario, siguiendo el patrón S2 ya implementado en Profesionales. El botón de acción no ejecuta escrituras; el aviso explica que el guardado queda pendiente para S3.
 - El listado conserva filtros y paginación en la URL, siguiendo los patrones existentes de Unidades, Profesionales y Reclamos.
 - **Excepción para esta entrega del prototipo:** el 30/11/2026, Federico autorizó omitir la revisión de Homero Colombo por el plazo de entrega previsto para las 18:00. La revisión no se considera realizada ni aprobada por Homero; la excepción aplica únicamente a esta entrega.
+- **Enmienda a la regla de `numero` (30/11/2026):** a pedido del usuario, el campo debe ser un entero entre `1` y `9999`, ambos inclusive. Esta regla reemplaza la decisión inicial que aceptaba cualquier número finito. T-01 de CRUD S3 alineó el modelo, los validadores y la guía de backend; T-02 alineó la validación local del formulario.
 
 Esta spec fue aprobada por el usuario el 30/11/2026 y es la referencia del Plan aprobado.

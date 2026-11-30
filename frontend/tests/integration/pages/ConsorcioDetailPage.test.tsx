@@ -13,8 +13,8 @@ const consorcio = {
 
 const httpMock = vi.fn<PeticionHttpSimulada>();
 
-function abrirDetalle(ruta = "/consorcios/1") {
-  window.history.replaceState(null, "", ruta);
+function abrirDetalle(ruta = "/consorcios/1", state?: Record<string, unknown>) {
+  window.history.replaceState(state ? { usr: state, key: "test" } : null, "", ruta);
   render(<App />);
 }
 
@@ -53,6 +53,25 @@ describe("Detalle de Consorcio", () => {
       "href",
       "/consorcios?nombre=rivadavia&page=2&limit=5",
     );
+  });
+
+  it.each([
+    { operacion: "alta", mensaje: "Consorcio creado correctamente." },
+    { operacion: "edicion", mensaje: "Consorcio actualizado correctamente." },
+  ])("confirma la $operacion tras guardar el consorcio", async ({ operacion, mensaje }) => {
+    abrirDetalle("/consorcios/1", { consorcioGuardado: { id: 1, operacion } });
+
+    expect(await screen.findByText(mensaje)).toHaveAttribute("role", "status");
+    expect(await screen.findByText(consorcio.nombre)).toBeVisible();
+  });
+
+  it("no muestra confirmación si el ID guardado no coincide con el detalle", async () => {
+    abrirDetalle("/consorcios/1", {
+      consorcioGuardado: { id: 2, operacion: "alta" },
+    });
+
+    expect(await screen.findByText(consorcio.nombre)).toBeVisible();
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("no consulta la API para un ID inválido", async () => {

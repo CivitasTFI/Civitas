@@ -8,7 +8,7 @@ La estructura global incluye header, footer, menú de navegación y contenido pr
 
 Unidades Funcionales incluye listado, búsqueda, filtro por consorcio, paginación, detalle y formularios de alta y edición conectados a la API mock. Los formularios validan y guardan los datos; los cambios se mantienen en memoria hasta reiniciar el backend.
 
-Consorcios incluye listado con filtros y paginación, detalle y formularios de alta y edición como borradores S2. El listado, detalle y precarga de edición consultan la API mock; validar el formulario no envía escrituras. El alta y la edición se conectan al guardado en S3.
+Consorcios incluye listado con filtros y paginación, detalle y formularios conectados a la API mock. El alta envía POST; la edición envía PATCH solo con los campos que cambiaron y no envía nada si no hay cambios. Ambos formularios validan `numero` como entero entre 1 y 9999, muestran la espera, conservan los valores si falla la API y confirman el guardado después de una respuesta exitosa. Las escrituras siguen en memoria hasta reiniciar el backend.
 
 Reclamos y Residentes incluyen listado, filtros, paginación, detalle y formularios de alta y edición. Unidades, Consorcios, Reclamos, Residentes y Profesionales reutilizan `ListLayout` y `FormLayout`.
 
@@ -57,8 +57,8 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/components/common/Paginacion.tsx` | Presenta el rango, el total y los controles genéricos de paginación. |
 | `src/pages/` | Contiene Home, portal del residente, perfil, autenticación simulada, Consorcios, Unidades, Residentes, Reclamos y otras pantallas. |
 | `src/pages/ConsorciosPage.tsx` | Consulta el listado, filtros, paginación y estados de carga, error y lista vacía. Conserva la consulta en la URL. |
-| `src/pages/ConsorcioDetailPage.tsx` | Consulta un consorcio por ID y permite volver al listado o abrir la edición. |
-| `src/pages/ConsorcioFormPage.tsx` | Presenta alta y edición S2; valida el borrador localmente y precarga la edición mediante GET. No envía escrituras. |
+| `src/pages/ConsorcioDetailPage.tsx` | Consulta un consorcio por ID, confirma altas y ediciones exitosas y permite volver al listado o abrir la edición. |
+| `src/pages/ConsorcioFormPage.tsx` | Comparte los formularios de alta y edición, valida los campos, guarda el alta mediante POST y la edición mediante PATCH parcial, y precarga los datos mediante GET. Controla la espera, los errores recuperables y el envío duplicado. |
 | `src/pages/UnidadesPage.tsx` | Gestiona la consulta del listado, los filtros, la URL y los estados de carga, vacío y error. |
 | `src/pages/UnidadDetailPage.tsx` | Consulta una unidad por ID y permite volver al listado o abrir edición. |
 | `src/pages/UnidadFormPage.tsx` | Comparte los campos, validaciones y guardado de alta y edición; precarga la edición desde la API. |
@@ -136,9 +136,9 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | `/registro` | Formulario de creación de cuenta simulada. |
 | `/recuperar-contrasena` | Formulario de solicitud de recuperación simulada. |
 | `/consorcios` | Listado conectado a la API, filtros, paginación y acceso al alta. |
-| `/consorcios/nuevo` | Alta con validación local; todavía no envía cambios. |
+| `/consorcios/nuevo` | Alta validada y conectada mediante POST. |
 | `/consorcios/:id` | Detalle conectado a la API. |
-| `/consorcios/:id/editar` | Formulario precargado mediante GET; todavía no envía cambios. |
+| `/consorcios/:id/editar` | Formulario precargado mediante GET y conectado mediante PATCH; envía solo los campos modificados. |
 | `/unidades` | Listado conectado a la API, búsqueda, filtro y paginación. |
 | `/unidades/nueva` | Formulario de alta con validación y guardado mediante POST. |
 | `/unidades/:id` | Detalle conectado a la API. |
@@ -516,8 +516,8 @@ Las suites de Unidades cubren el contrato HTTP y los flujos de pantalla.
 | `tests/integration/pages/ConsorciosPage.filters.test.tsx` | Filtros combinados, URL, limpieza y reinicio de página. |
 | `tests/integration/pages/ConsorciosPage.pagination.test.tsx` | Totales, cambio de página y límite. |
 | `tests/integration/pages/ConsorcioDetailPage.test.tsx` | Consulta por ID, errores y navegación. |
-| `tests/integration/pages/ConsorcioFormPage.create.test.tsx` | Alta S2, validación, cancelación y ausencia de escrituras. |
-| `tests/integration/pages/ConsorcioFormPage.edit.test.tsx` | Precarga GET, validación, errores, cancelación y ausencia de escrituras. |
+| `tests/integration/pages/ConsorcioFormPage.create.test.tsx` | Alta POST, validación, estado de guardado, duplicados, errores, reintento y detalle posterior. |
+| `tests/integration/pages/ConsorcioFormPage.edit.test.tsx` | Precarga GET, PATCH parcial, ausencia de cambios, validación, estado de guardado, duplicados, errores, reintento y detalle posterior. |
 | `tests/integration/routes/profesionales.routes.test.tsx` | Rutas de Profesionales, shell, sección activa y conservación de la consulta. |
 | `tests/integration/pages/ProfesionalesPage.test.tsx` | Listado, carga, error y reintento. |
 | `tests/integration/pages/ProfesionalesPage.filters.test.tsx` | Filtros de texto, orden por ID y limpieza de criterios. |

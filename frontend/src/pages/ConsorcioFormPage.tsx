@@ -1,38 +1,107 @@
 import { RotateCw } from "lucide-react";
-import { useEffect, useState, type SubmitEventHandler } from "react";
-import { Link, useLocation, useParams } from "react-router";
+import { useEffect, useRef, useState, type SubmitEventHandler } from "react";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import Boton from "../components/common/Boton";
 import FormLayout from "../components/common/FormLayout";
 import { ApiError } from "../services/http-client.service";
-import { obtenerConsorcio } from "../services/consorcios-api.service";
-import type { Consorcio } from "../types/consorcio.types";
+import { actualizarConsorcio, crearConsorcio, obtenerConsorcio } from "../services/consorcios-api.service";
+import type { ActualizarConsorcioInput, Consorcio } from "../types/consorcio.types";
 
-type EstadoValidacion = "sin-validar" | "valido" | "invalido";
-
-const avisoGuardadoPendiente =
-  "El borrador es válido. El guardado está pendiente: los cambios no se enviaron al servidor.";
+type EstadoGuardado =
+  | { estado: "listo" }
+  | { estado: "guardando" }
+  | { estado: "sin-cambios" }
+  | { estado: "error"; mensaje: string };
 
 function esBorradorValido(nombre: string, calle: string, numero: string, ciudad: string): boolean {
+  const numeroDomicilio = Number(numero);
+
   return nombre.trim().length > 0
     && calle.trim().length > 0
     && ciudad.trim().length > 0
     && numero.trim().length > 0
-    && Number.isFinite(Number(numero));
+    && Number.isInteger(numeroDomicilio)
+    && numeroDomicilio >= 1
+    && numeroDomicilio <= 9999;
+}
+
+function obtenerMensajeErrorGuardado(error: unknown): string {
+  if (!(error instanceof ApiError)) {
+    return "No se pudo guardar el consorcio. Intentá nuevamente.";
+  }
+
+  const detalles = Array.isArray(error.details)
+    ? error.details.flatMap((detalle: unknown) =>
+      detalle !== null && typeof detalle === "object" &&
+      "message" in detalle && typeof detalle.message === "string"
+        ? [detalle.message]
+        : []
+    )
+    : [];
+  return [error.message, ...detalles].join(" ");
 }
 
 function ConsorcioForm({ search, consorcio }: { search: string; consorcio?: Consorcio }) {
+  const navigate = useNavigate();
   const [nombre, setNombre] = useState(consorcio?.nombre ?? "");
   const [calle, setCalle] = useState(consorcio?.calle ?? "");
   const [numero, setNumero] = useState(String(consorcio?.numero ?? ""));
   const [ciudad, setCiudad] = useState(consorcio?.ciudad ?? "");
-  const [validacion, setValidacion] = useState<EstadoValidacion>("sin-validar");
+  const [guardado, setGuardado] = useState<EstadoGuardado>({ estado: "listo" });
+  const envioEnCurso = useRef(false);
+  const formularioActivo = useRef(false);
+  const guardando = guardado.estado === "guardando";
 
-  const validar: SubmitEventHandler<HTMLFormElement> = (event) => {
+  useEffect(() => {
+    formularioActivo.current = true;
+    return () => {
+      formularioActivo.current = false;
+    };
+  }, []);
+
+  const validar: SubmitEventHandler<HTMLFormElement> = async (event) => {
     const esValido = event.currentTarget.reportValidity() && esBorradorValido(nombre, calle, numero, ciudad);
-    setValidacion(esValido ? "valido" : "invalido");
+    if (!esValido || envioEnCurso.current) return;
+
+    const cambios: ActualizarConsorcioInput = {};
+    if (consorcio) {
+      if (nombre.trim() !== consorcio.nombre.trim()) cambios.nombre = nombre.trim();
+      if (calle.trim() !== consorcio.calle.trim()) cambios.calle = calle.trim();
+      const numeroDomicilio = Number(numero);
+      if (numeroDomicilio !== consorcio.numero) cambios.numero = numeroDomicilio;
+      if (ciudad.trim() !== consorcio.ciudad.trim()) cambios.ciudad = ciudad.trim();
+
+      if (Object.keys(cambios).length === 0) {
+        setGuardado({ estado: "sin-cambios" });
+        return;
+      }
+    }
+
+    envioEnCurso.current = true;
+    setGuardado({ estado: "guardando" });
+    try {
+      const confirmado = consorcio
+        ? await actualizarConsorcio(consorcio.id, cambios)
+        : await crearConsorcio({
+          nombre: nombre.trim(),
+          calle: calle.trim(),
+          numero: Number(numero),
+          ciudad: ciudad.trim(),
+        });
+      if (!formularioActivo.current) return;
+      navigate({ pathname: `/consorcios/${confirmado.id}`, search }, {
+        replace: true,
+        state: { consorcioGuardado: { id: confirmado.id, operacion: consorcio ? "edicion" : "alta" } },
+      });
+    } catch (error: unknown) {
+      if (!formularioActivo.current) return;
+      setGuardado({ estado: "error", mensaje: obtenerMensajeErrorGuardado(error) });
+    } finally {
+      envioEnCurso.current = false;
+    }
   };
 
-  const reiniciarValidacion = () => setValidacion("sin-validar");
+  const reiniciarGuardado = () => setGuardado({ estado: "listo" });
 
   return (
     <FormLayout
@@ -46,16 +115,16 @@ function ConsorcioForm({ search, consorcio }: { search: string; consorcio?: Cons
           >
             {consorcio ? "Cancelar" : "Volver al listado"}
           </Link>
-          <Boton variante="primary" type="submit">
-            {consorcio ? "Guardar cambios" : "Guardar consorcio"}
+          <Boton variante="primary" type="submit" cargando={guardando}>
+            {guardando ? "Guardando…" : consorcio ? "Guardar cambios" : "Guardar consorcio"}
           </Boton>
         </>
       }
     >
       <p className="m-0 text-civitas-text-muted">
         {consorcio
-          ? "Modificá los datos para validar el borrador. Todavía no se enviarán al servidor."
-          : "Completá los datos para validar el borrador. Todavía no se enviará al servidor."}
+          ? "Modificá los datos que quieras actualizar en el consorcio."
+          : "Completá los datos para crear el consorcio."}
       </p>
       <label>
         Nombre
@@ -66,9 +135,10 @@ function ConsorcioForm({ search, consorcio }: { search: string; consorcio?: Cons
           pattern={".*\\S.*"}
           title="Ingresá un nombre que no esté vacío ni contenga solo espacios."
           value={nombre}
+          disabled={guardando}
           onChange={(event) => {
             setNombre(event.currentTarget.value);
-            reiniciarValidacion();
+            reiniciarGuardado();
           }}
         />
       </label>
@@ -81,9 +151,10 @@ function ConsorcioForm({ search, consorcio }: { search: string; consorcio?: Cons
           pattern={".*\\S.*"}
           title="Ingresá una calle que no esté vacía ni contenga solo espacios."
           value={calle}
+          disabled={guardando}
           onChange={(event) => {
             setCalle(event.currentTarget.value);
-            reiniciarValidacion();
+            reiniciarGuardado();
           }}
         />
       </label>
@@ -93,11 +164,14 @@ function ConsorcioForm({ search, consorcio }: { search: string; consorcio?: Cons
           type="number"
           name="numero"
           required
-          step="any"
+          min={1}
+          max={9999}
+          step={1}
           value={numero}
+          disabled={guardando}
           onChange={(event) => {
             setNumero(event.currentTarget.value);
-            reiniciarValidacion();
+            reiniciarGuardado();
           }}
         />
       </label>
@@ -110,19 +184,21 @@ function ConsorcioForm({ search, consorcio }: { search: string; consorcio?: Cons
           pattern={".*\\S.*"}
           title="Ingresá una ciudad que no esté vacía ni contenga solo espacios."
           value={ciudad}
+          disabled={guardando}
           onChange={(event) => {
             setCiudad(event.currentTarget.value);
-            reiniciarValidacion();
+            reiniciarGuardado();
           }}
         />
       </label>
-      {validacion === "valido" && (
-        <p role="status" className="civitas-feedback">{avisoGuardadoPendiente}</p>
+      {guardado.estado === "guardando" && (
+        <p role="status" className="civitas-feedback">Guardando consorcio…</p>
       )}
-      {validacion === "invalido" && (
-        <p role="alert" data-tone="danger" className="civitas-feedback">
-          El borrador no es válido. Corregí los campos indicados; no se guardaron cambios.
-        </p>
+      {guardado.estado === "error" && (
+        <p role="alert" data-tone="danger" className="civitas-feedback">{guardado.mensaje}</p>
+      )}
+      {guardado.estado === "sin-cambios" && (
+        <p role="status" className="civitas-feedback">No hay cambios para guardar.</p>
       )}
     </FormLayout>
   );

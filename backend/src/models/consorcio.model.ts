@@ -20,8 +20,8 @@ export class Consorcio implements ConsorcioData {
       throw new Error("Nombre, calle y ciudad deben ser textos no vacíos");
     }
 
-    if (typeof props.numero !== "number" || !Number.isFinite(props.numero)) {
-      throw new Error("El número del domicilio debe ser numérico y finito");
+    if (!Number.isInteger(props.numero) || props.numero < 1 || props.numero > 9999) {
+      throw new Error("El número del domicilio debe ser un entero entre 1 y 9999");
     }
 
     this.id = props.id;
