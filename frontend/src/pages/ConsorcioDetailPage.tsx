@@ -14,9 +14,16 @@ type EstadoDetalle =
 
 export default function ConsorcioDetailPage() {
   const { id } = useParams();
-  const { search } = useLocation();
+  const { search, state } = useLocation();
   const numeroId = Number(id);
   const idValido = id !== undefined && /^\d+$/.test(id) && Number.isSafeInteger(numeroId) && numeroId > 0;
+  const guardado: { id?: number; operacion?: string } | undefined = state?.consorcioGuardado;
+  const operacionGuardado = guardado?.id === numeroId ? guardado.operacion : undefined;
+  const confirmacion = operacionGuardado === "alta"
+    ? "Consorcio creado correctamente."
+    : operacionGuardado === "edicion"
+      ? "Consorcio actualizado correctamente."
+      : undefined;
   const [detalle, setDetalle] = useState<EstadoDetalle & { id?: string }>({ id, estado: "cargando" });
   const [intento, setIntento] = useState(0);
 
@@ -53,6 +60,9 @@ export default function ConsorcioDetailPage() {
   return (
     <>
       <h1 className="mb-6">Detalle de consorcio</h1>
+      {confirmacion && (
+        <p role="status" data-tone="success" className="civitas-feedback mb-6">{confirmacion}</p>
+      )}
       {idValido && actual.estado === "cargando" && (
         <p role="status" className="civitas-feedback mb-6">
           Cargando consorcio…

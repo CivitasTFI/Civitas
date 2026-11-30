@@ -46,6 +46,8 @@ describe("API de consorcios", () => {
     const actualizado = await actualizarConsorcio(creado.id, { nombre: "Consorcio actualizado" });
     expect(actualizado).toEqual({ ...reemplazado, nombre: "Consorcio actualizado" });
     await expect(obtenerConsorcio(creado.id)).resolves.toEqual(actualizado);
+    const listadoActualizado = await listarConsorcios({ nombre: "Consorcio actualizado" });
+    expect(listadoActualizado.data).toContainEqual(actualizado);
     await expect(eliminarConsorcio(creado.id)).resolves.toEqual({ mensaje: "Consorcio eliminado" });
     await expect(obtenerConsorcio(creado.id)).rejects.toMatchObject({ status: 404, code: "NOT_FOUND" });
   });

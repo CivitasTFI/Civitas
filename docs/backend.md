@@ -505,10 +505,10 @@ Enviar JSON con `Content-Type: application/json`:
 | Campo | POST y PUT | PATCH | Regla |
 | --- | --- | --- | --- |
 | `nombre`, `calle`, `ciudad` | Obligatorios. | Opcionales. | Textos no vacíos; se recortan sus espacios exteriores antes de guardar. |
-| `numero` | Obligatorio. | Opcional. | Número finito; no se convierte desde texto ni se exige que sea entero o positivo. |
+| `numero` | Obligatorio. | Opcional. | Entero entre `1` y `9999`, ambos inclusive. No se convierte desde texto. |
 | `id` y otros campos desconocidos | POST los ignora; PUT los rechaza. | Rechazados. | El ID lo administra el backend. |
 
-`crearConsorcioSchema` valida POST. `reemplazarConsorcioSchema` exige los cuatro campos y rechaza claves desconocidas en PUT. `actualizarConsorcioSchema` permite omitir campos en PATCH, pero exige al menos uno: `{}` no es válido. Ambos métodos de edición conservan el ID y comparten el caso de uso `ConsorcioService.actualizar`; sus diferencias se validan en las rutas.
+`crearConsorcioSchema` valida POST. `reemplazarConsorcioSchema` exige los cuatro campos y rechaza claves desconocidas en PUT. `actualizarConsorcioSchema` permite omitir campos en PATCH, pero exige al menos uno: `{}` no es válido. Los tres esquemas exigen que `numero` sea un entero entre `1` y `9999`, ambos inclusive. Ambos métodos de edición conservan el ID y comparten el caso de uso `ConsorcioService.actualizar`; sus diferencias se validan en las rutas.
 
 Ejemplo de cuerpo para POST o PUT:
 

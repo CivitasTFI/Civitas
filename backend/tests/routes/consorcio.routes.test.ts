@@ -117,6 +117,15 @@ describe("escritura de /api/consorcios", () => {
     });
   });
 
+  it.each([1, 9999])("POST acepta el número de domicilio %s", async (numero) => {
+    const respuesta = await request(app)
+      .post("/api/consorcios")
+      .send({ ...datos, numero })
+      .expect(201);
+
+    expect(respuesta.body.data.numero).toBe(numero);
+  });
+
   it("PUT reemplaza todos los campos editables y conserva el ID", async () => {
     const respuesta = await request(app).put("/api/consorcios/1").send(datos).expect(200);
 
@@ -125,6 +134,15 @@ describe("escritura de /api/consorcios", () => {
     expect(detalle.body).toEqual(respuesta.body);
     const listado = await request(app).get("/api/consorcios").query({ nombre: datos.nombre }).expect(200);
     expect(listado.body.data.data).toEqual([{ id: 1, ...datos }]);
+  });
+
+  it.each([1, 9999])("PUT acepta el número de domicilio %s", async (numero) => {
+    const respuesta = await request(app)
+      .put("/api/consorcios/1")
+      .send({ ...datos, numero })
+      .expect(200);
+
+    expect(respuesta.body.data.numero).toBe(numero);
   });
 
   it.each(["nombre", "calle", "numero", "ciudad"] as const)(
@@ -151,6 +169,15 @@ describe("escritura de /api/consorcios", () => {
     expect(respuesta.body).toEqual({ success: true, data: { ...consorcios[0], ...cambios } });
     const detalle = await request(app).get("/api/consorcios/1").expect(200);
     expect(detalle.body).toEqual(respuesta.body);
+  });
+
+  it.each([1, 9999])("PATCH acepta el número de domicilio %s", async (numero) => {
+    const respuesta = await request(app)
+      .patch("/api/consorcios/1")
+      .send({ numero })
+      .expect(200);
+
+    expect(respuesta.body.data.numero).toBe(numero);
   });
 
   it("PATCH conserva las modificaciones de peticiones anteriores y normaliza textos", async () => {
@@ -187,6 +214,35 @@ describe("escritura de /api/consorcios", () => {
       expect(respuesta.body).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
       await expect(consorcioRepository.findById(1)).resolves.toEqual(consorcios[0]);
     });
+
+    it.each([
+      { caso: "cero", numero: 0 },
+      { caso: "un negativo", numero: -1 },
+      { caso: "un decimal", numero: 1.5 },
+      { caso: "un valor superior a 9999", numero: 10000 },
+    ])("rechaza el número de domicilio $caso sin cambiar datos", async ({ numero }) => {
+      const respuesta = await request(app)[metodo]("/api/consorcios/1")
+        .send({ ...datos, numero })
+        .expect(400);
+
+      expect(respuesta.body).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
+      await expect(consorcioRepository.findById(1)).resolves.toEqual(consorcios[0]);
+    });
+  });
+
+  it.each([
+    { caso: "cero", numero: 0 },
+    { caso: "un negativo", numero: -1 },
+    { caso: "un decimal", numero: 1.5 },
+    { caso: "un valor superior a 9999", numero: 10000 },
+  ])("POST rechaza el número de domicilio $caso sin agregar registros", async ({ numero }) => {
+    const respuesta = await request(app)
+      .post("/api/consorcios")
+      .send({ ...datos, numero })
+      .expect(400);
+
+    expect(respuesta.body).toMatchObject({ success: false, error: { code: "VALIDATION_ERROR" } });
+    await expect(consorcioRepository.findAll()).resolves.toMatchObject({ data: consorcios });
   });
 
   describe.each(["put", "patch", "delete"] as const)("errores de %s", (metodo) => {
