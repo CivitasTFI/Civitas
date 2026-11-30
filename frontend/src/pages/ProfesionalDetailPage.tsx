@@ -15,7 +15,11 @@ type EstadoDetalle =
 
 export default function ProfesionalDetailPage() {
   const { id } = useParams();
-  const { search } = useLocation();
+  const location = useLocation();
+  const { search } = location;
+  const estadoNavegacion = location.state as
+    | { profesionalGuardado?: { id: number; operacion: "alta" | "edicion" } }
+    | null;
   const numeroId = Number(id);
   const idValido = id !== undefined && /^\d+$/.test(id) && Number.isSafeInteger(numeroId) && numeroId > 0;
   const [detalle, setDetalle] = useState<EstadoDetalle & { id?: string }>({ id, estado: "cargando" });
@@ -51,8 +55,17 @@ export default function ProfesionalDetailPage() {
         ? "No se pudo cargar el profesional."
         : undefined;
 
+  const guardado = estadoNavegacion?.profesionalGuardado;
+
   return (
     <>
+      {profesional && guardado?.id === profesional.id && (
+        <p role="status" data-tone="success" className="civitas-feedback mb-4">
+          {guardado.operacion === "alta"
+            ? "Profesional creado correctamente."
+            : "Profesional actualizado correctamente."}
+        </p>
+      )}
       <h1 className="mb-6">Detalle de profesional</h1>
       {idValido && actual.estado === "cargando" && (
         <p role="status" className="civitas-feedback mb-6">
