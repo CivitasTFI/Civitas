@@ -1,28 +1,25 @@
 # Documentación del Modelo de Base de Datos - Civitas
 
-Este documento detalla la estructura relacional, reglas de negocio, diccionario de datos y scripts de creación (DDL) para el prototipo **Civitas**.
+Este documento detalla la estructura relacional, reglas de negocio y diccionario de datos para el prototipo **Civitas**, alineado con el diagrama entidad-relación (`diagrama-base-datos-civitas.png`).
 
-El diseño se encuentra en **Tercera Forma Normal (3FN)** y contempla un núcleo operativo de 5 entidades fundamentales junto con módulos de extensión para la licitación de presupuestos y administración consorcial.
+El diseño se encuentra en **Tercera Forma Normal (3FN)** y contempla el núcleo operativo junto con los módulos de licitación de presupuestos, gobierno consorcial y credenciales de acceso.
 
 ---
 
 ## 1. Módulos y Arquitectura del Dominio
 
-El sistema se divide en tres capas principales:
-
 1. **Dominio Principal (Core):**
-   * `PERSONAS`: Superclase abstracta de actores en el sistema.
-   * `RESIDENTES` & `PROFESIONALES`: Subclases que heredan de `PERSONAS`.
+   * `PERSONAS`: Superclase de actores en el sistema.
+   * `RESIDENTES`, `PROFESIONALES`, `ADMINISTRADORES` y `USUARIOS`: Subclases que heredan la clave primaria de `PERSONAS` (jerarquía solapada `O`).
    * `CONSORCIOS`: Entidades edilicias gestionadas.
    * `UNIDADES_FUNCIONALES`: Departamentos o locales dentro de un consorcio.
    * `RECLAMOS`: Incidencias reportadas por las unidades funcionales.
 
-2. **Módulo de Licitación / Cotizaciones (Extensión):**
+2. **Módulo de Licitación / Cotizaciones:**
    * `PRESUPUESTOS`: Propuestas técnicas y económicas cargadas por los profesionales para competir en la resolución de reclamos de mantenimiento o infraestructura.
 
-3. **Módulo de Gobierno / Gestión (Extensión):**
-   * `ADMINISTRADORES`: Subclase de `PERSONAS` que representa a los administradores consorciales.
-   * `ADMINISTRACION_CONSORCIOS`: Tabla intermedia para la gestión histórica de consorcios.
+3. **Módulo de Gobierno / Gestión:**
+   * `ADMINISTRACION_CONSORCIOS`: Tabla intermedia para la gestión histórica `N:M` entre administradores y consorcios.
 
 ---
 
@@ -34,9 +31,20 @@ El sistema se divide en tres capas principales:
 | `id` | INT | PK, AUTO_INCREMENT | Identificador único de la persona. |
 | `nombre` | VARCHAR(100) | NOT NULL | Nombre(s) de la persona. |
 | `apellido` | VARCHAR(100) | NOT NULL | Apellido(s) de la persona. |
-| `dni` | VARCHAR(20) | UNIQUE, NOT NULL | Documento Nacional de Identidad. |
+| `dni` | VARCHAR(20) | UNIQUE, NOT NULL | Documento Nacional de Identidad (almacenado como texto). |
 | `email` | VARCHAR(150) | UNIQUE, NOT NULL | Correo electrónico de contacto. |
-| `telefono` | VARCHAR(30) | NULL | Número de contacto. |
+| `telefono` | VARCHAR(30) | NULL | Número de contacto opcional. |
+
+---
+
+### Tabla: `USUARIOS` *(Hereda de PERSONAS — Alcance estructural)*
+| Campo | Tipo de Dato | Restricciones | Descripción |
+| :--- | :--- | :--- | :--- |
+| `persona_id` | INT | PK, FK (`PERSONAS.id`) | Identificador de la persona asociada a la cuenta. |
+| `username` | VARCHAR(80) | UNIQUE, NOT NULL | Nombre de usuario o identificador de acceso. |
+| `password_hash` | VARCHAR(255) | NOT NULL | Hash de contraseña almacenada. |
+| `rol` | ENUM | NOT NULL | Rol de acceso: `'Admin'`, `'Residente'`, `'Profesional'`. |
+| `activo` | BOOLEAN | NOT NULL, DEFAULT TRUE | Estado de habilitación de la cuenta. |
 
 ---
 
@@ -52,7 +60,7 @@ El sistema se divide en tres capas principales:
 | :--- | :--- | :--- | :--- |
 | `persona_id` | INT | PK, FK (`PERSONAS.id`) | Identificador de la persona. |
 | `especialidad` | VARCHAR(100) | NOT NULL | Rubro (Ej: Plomería, Electricidad, Gas). |
-| `matricula` | VARCHAR(50) | NULL | Número de matrícula profesional. |
+| `matricula` | VARCHAR(50) | NULL | Número de matrícula profesional (texto, admite nulo). |
 
 ---
 
@@ -60,7 +68,7 @@ El sistema se divide en tres capas principales:
 | Campo | Tipo de Dato | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
 | `persona_id` | INT | PK, FK (`PERSONAS.id`) | Identificador de la persona. |
-| `matricula_admin`| VARCHAR(50) | NULL | Matrícula del administrador. |
+| `matricula_admin` | VARCHAR(50) | NULL | Matrícula del administrador (texto, admite nulo). |
 | `cuit` | VARCHAR(20) | UNIQUE, NOT NULL | Clave Única de Identificación Tributaria. |
 
 ---
@@ -80,7 +88,7 @@ El sistema se divide en tres capas principales:
 | Campo | Tipo de Dato | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
 | `id` | INT | PK, AUTO_INCREMENT | Identificador único de la UF. |
-| `piso_dpto` | VARCHAR(20) | NOT NULL | Nivel y departamento (Ej: 4° B). |
+| `piso_dpto` | VARCHAR(20) | NOT NULL | Nivel y departamento (Ej: `4° B`). |
 | `consorcio_id` | INT | FK (`CONSORCIOS.id`), NOT NULL | Consorcio al que pertenece. |
 
 ---
@@ -90,7 +98,7 @@ El sistema se divide en tres capas principales:
 | :--- | :--- | :--- | :--- |
 | `residente_id` | INT | PK, FK (`RESIDENTES.persona_id`) | ID del residente. |
 | `unidad_funcional_id` | INT | PK, FK (`UNIDADES_FUNCIONALES.id`) | ID de la unidad funcional. |
-| `tipo_residente` | ENUM | NOT NULL | Valida condición: 'Propietario' o 'Inquilino'. |
+| `tipo_residente` | ENUM | NOT NULL | Valida condición: `'Propietario'` o `'Inquilino'`. |
 
 ---
 
@@ -100,7 +108,7 @@ El sistema se divide en tres capas principales:
 | `administrador_id` | INT | PK, FK (`ADMINISTRADORES.persona_id`) | ID del administrador. |
 | `consorcio_id` | INT | PK, FK (`CONSORCIOS.id`) | ID del consorcio. |
 | `fecha_inicio` | DATE | PK, NOT NULL | Fecha de inicio del mandato. |
-| `estado` | ENUM | NOT NULL, DEFAULT 'Activo' | Estado del vínculo: 'Activo' o 'Inactivo'. |
+| `estado` | ENUM | NOT NULL, DEFAULT `'Activo'` | Estado del vínculo: `'Activo'` o `'Inactivo'`. |
 
 ---
 
@@ -110,12 +118,12 @@ El sistema se divide en tres capas principales:
 | `id` | INT | PK, AUTO_INCREMENT | Identificador único del reclamo. |
 | `titulo` | VARCHAR(150) | NOT NULL | Breve resumen del problema. |
 | `descripcion` | TEXT | NOT NULL | Detalle del reclamo técnico o de convivencia. |
-| `tipo_reclamo` | ENUM | NOT NULL, DEFAULT 'Mantenimiento' | Clasificación: 'Mantenimiento' o 'Convivencia'. |
-| `estado` | ENUM | NOT NULL, DEFAULT 'Abierto' | 'Abierto', 'En Licitacion', 'Adjudicado', 'En Tramite Admin', 'Resuelto', 'Cancelado'. |
+| `tipo_reclamo` | ENUM | NOT NULL, DEFAULT `'Mantenimiento'` | Clasificación: `'Mantenimiento'` o `'Convivencia'`. |
+| `estado` | ENUM | NOT NULL, DEFAULT `'Abierto'` | `'Abierto'`, `'En Licitacion'`, `'Adjudicado'`, `'En Tramite Admin'`, `'Resuelto'`, `'Cancelado'`. |
 | `fecha_creacion` | DATETIME | NOT NULL | Timestamp de apertura del ticket. |
-| `consorcio_id` | INT | FK (`CONSORCIOS.id`), NOT NULL | Consorcio al que pertenece el reclamo (Relación `<Gestiona reclamo>`). |
-| `unidad_funcional_id` | INT | FK (`UNIDADES_FUNCIONALES.id`), NOT NULL | Unidad que reporta el reclamo. |
-| `presupuesto_ganador_id` | INT | FK (`PRESUPUESTOS.id`), NULL | Presupuesto adjudicado (opcional/NULL en reclamos de convivencia). |
+| `consorcio_id` | INT | FK (`CONSORCIOS.id`), NOT NULL | Consorcio que gestiona el reclamo (Relación `Gestiona reclamo`, `1:N`). |
+| `unidad_funcional_id` | INT | FK (`UNIDADES_FUNCIONALES.id`), NOT NULL | Unidad que genera el reclamo (Relación `Genera`, `1:N`). |
+| `presupuesto_id` | INT | FK (`PRESUPUESTOS.id`), NULL | Presupuesto adjudicado (Relación `Adjudica`, `0..1:0..1`; `NULL` en reclamos sin adjudicación o de convivencia). |
 
 ---
 
@@ -123,33 +131,30 @@ El sistema se divide en tres capas principales:
 | Campo | Tipo de Dato | Restricciones | Descripción |
 | :--- | :--- | :--- | :--- |
 | `id` | INT | PK, AUTO_INCREMENT | Identificador único de la propuesta. |
-| `monto` | DECIMAL(12,2)| NOT NULL | Costo total cotizado. |
+| `monto` | DECIMAL(12,2) | NOT NULL | Costo total cotizado. |
 | `plazo_dias` | INT | NOT NULL | Días estimados de ejecución. |
 | `detalle` | TEXT | NOT NULL | Especificaciones técnicas del trabajo. |
-| `estado` | ENUM | NOT NULL, DEFAULT 'Pendiente' | 'Pendiente', 'Aceptado', 'Rechazado'. |
+| `estado` | ENUM | NOT NULL, DEFAULT `'Pendiente'` | `'Pendiente'`, `'Aceptado'`, `'Rechazado'`. |
 | `fecha_emision` | DATETIME | NOT NULL | Fecha de carga del presupuesto. |
-| `reclamo_id` | INT | FK (`RECLAMOS.id`), NOT NULL | Reclamo sobre el que cotiza. |
-| `profesional_id` | INT | FK (`PROFESIONALES.persona_id`), NOT NULL | Profesional que oferta. |
+| `reclamo_id` | INT | FK (`RECLAMOS.id`), NOT NULL | Reclamo sobre el que cotiza (Relación `Recibe`, `1:0..N`). |
+| `profesional_id` | INT | FK (`PROFESIONALES.persona_id`), NOT NULL | Profesional que oferta (Relación `Cotiza`, `1:N`). |
 
 ---
 
 ## 3. Reglas de Negocio e Integridad
 
-### Tipología de Reclamos y Flujos:
+### Tipología de Reclamos y Flujos
 * **Reclamos de Mantenimiento/Infraestructura:**
-  * Al crear el ticket, `RECLAMO.estado = 'Abierto'`.
-  * Al recibir el primer presupuesto, evoluciona a `'En Licitacion'`.
-  * Al seleccionar la propuesta vencedora, `RECLAMO.presupuesto_ganador_id` se actualiza con el ID de la propuesta, `PRESUPUESTO.estado` pasa a `'Aceptado'`, y el reclamo pasa a `'Adjudicado'`.
-* **Reclamos de Convivencia (Ruidos molestos, basura, espacios comunes, etc.):**
-  * No intervienen profesionales ni presupuestos (`presupuesto_ganador_id` permanece en `NULL` y no recibe registros en `PRESUPUESTOS`).
-  * Pasan directamente a gestión por parte de la administración con estados como `'En Tramite Admin'` hasta su resolución.
+  * Al crear el ticket, `RECLAMOS.estado = 'Abierto'`.
+  * Al recibir propuestas (`Recibe`, `1` reclamo $\leftrightarrow$ `0..N` presupuestos), evoluciona a `'En Licitacion'`.
+  * Al adjudicar una propuesta (`Adjudica`, `0..1` $\leftrightarrow$ `0..1`), `RECLAMOS.presupuesto_id` se actualiza con el ID del presupuesto ganador, `PRESUPUESTOS.estado` pasa a `'Aceptado'`, y el reclamo pasa a `'Adjudicado'`.
+* **Reclamos de Convivencia (ruidos molestos, espacios comunes, etc.):**
+  * No intervienen profesionales ni presupuestos (`presupuesto_id` permanece en `NULL`).
+  * Pasan directamente a gestión administrativa (`'En Tramite Admin'`) hasta su resolución.
 
-### Vinculación de Gestión Consorcial (`CONSORCIO` $\leftrightarrow$ `RECLAMO`):
-* La relación `<Gestiona reclamo>` conecta directamente `CONSORCIO` con `RECLAMO` mediante la clave foránea `consorcio_id`.
-* De esta manera, el Administrador gestiona los reclamos a través del Consorcio que administra (evitando redundancias e inconsistencias directas en la tabla `RECLAMOS` que violen la 3FN).
+### Vinculación de Gestión Consorcial (`CONSORCIOS` $\leftrightarrow$ `RECLAMOS`)
+* La relación `Gestiona reclamo` (`1:N`) conecta directamente `CONSORCIOS` con `RECLAMOS` mediante la clave foránea `consorcio_id`, permitiendo que el administrador gestione todos los reclamos asociados a los consorcios bajo su mandato activo.
 
-### Herencia de Personas:
-* `RESIDENTE`, `PROFESIONAL` y `ADMINISTRADOR` comparten la `id` de `PERSONAS` como Clave Primaria y Clave Foránea simultáneamente. Esto previene duplicación de datos de contacto y cumple con la 3FN.
-
-### Mapeo Residente vs. Unidad Funcional:
-* Un residente puede registrar $N$ unidades funcionales (ej.: dueño de múltiples departamentos), y una unidad funcional puede albergar $M$ residentes registrados, guardando el rol (Propietario / Inquilino) de cada relación en `RESIDENTES_UNIDADES`.
+### Normalización de Tipos y Alcance de Usuarios
+* **Identificadores documentales:** `dni`, `matricula`, `matricula_admin` y `cuit` se definen como `VARCHAR` (`string` en JSON y TypeScript) para preservar ceros iniciales y guiones.
+* **Herencia de Personas (`O`):** `RESIDENTES`, `PROFESIONALES`, `ADMINISTRADORES` y `USUARIOS` comparten `PERSONAS.id` como PK/FK simultáneamente, evitando duplicación de datos de contacto y cumpliendo la **3FN**. La entidad `USUARIOS` forma parte del modelo estructural del dominio sin requerir flujo de autenticación real en el prototipo actual.
