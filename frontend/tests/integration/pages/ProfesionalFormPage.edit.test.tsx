@@ -17,12 +17,6 @@ const profesional: Profesional = {
   especialidad: "Plomería",
 };
 
-const tieneUiProfesionales =
-  import.meta.env.VITE_TEST_PROFESIONALES_UI === "1" ||
-  process.env.VITEST_PROFESIONALES_UI === "1";
-
-const describeUi = tieneUiProfesionales ? describe : describe.skip;
-
 const httpMock = vi.fn<PeticionHttpSimulada>();
 
 function abrirEdicion() {
@@ -30,7 +24,7 @@ function abrirEdicion() {
   render(<App />);
 }
 
-describeUi("Edición de Profesional conectada a la API", () => {
+describe("Edición de Profesional", () => {
   beforeEach(() => {
     window.history.replaceState(null, "", "/");
     vi.stubEnv("DEV", true);
@@ -93,8 +87,4 @@ describeUi("Edición de Profesional conectada a la API", () => {
       especialidad: "Gasista",
     });
   });
-});
-
-describe("Edición de Profesional conectada a la API", () => {
-  it.todo("activar con VITEST_PROFESIONALES_UI=1 tras fusionar feature/UI-profesionales");
 });
