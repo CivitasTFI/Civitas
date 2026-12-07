@@ -1,45 +1,108 @@
-<img src="frontend/src/assets/civitas-logo.svg" alt="Logo de CIVITAS" width="64" />
+<div align="center">
+  <a href="https://github.com/CivitasTFI/Civitas">
+    <img src="frontend/src/assets/civitas-logo.svg" alt="Logo de Civitas" width="180" />
+  </a>
+  <h1>Civitas</h1>
+  <p><strong>Sistema de gestión integral de consorcios</strong></p>
+  <p>Trabajo Final Integrador · Tecnicatura Universitaria en Programación · 2026</p>
+  <p>
+    <img src="https://img.shields.io/badge/TypeScript-7-3178C6?logo=typescript&logoColor=white" alt="TypeScript 7" />
+    <img src="https://img.shields.io/badge/React-19-20232A?logo=react&logoColor=61DAFB" alt="React 19" />
+    <img src="https://img.shields.io/badge/Node.js-22-339933?logo=nodedotjs&logoColor=white" alt="Node.js 22" />
+    <img src="https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white" alt="Express 5" />
+    <img src="https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white" alt="Vite 8" />
+    <img src="https://img.shields.io/badge/Vitest-5-729B1B?logo=vitest&logoColor=white" alt="Vitest 5" />
+    <img src="https://img.shields.io/badge/PostgreSQL-16%20(Fase%202)-4169E1?logo=postgresql&logoColor=white" alt="PostgreSQL 16 (Fase 2)" />
+  </p>
+</div>
 
-# CIVITAS
+## Índice
 
-Sistema de gestión de consorcios desarrollado en equipo como **Trabajo Final Integrador**.
+- [Descripción](#descripción)
+- [Estado actual y funcionalidades](#estado-actual-y-funcionalidades)
+- [Despliegues en producción](#despliegues-en-producción)
+- [Requisitos previos](#requisitos-previos)
+- [Inicio rápido](#inicio-rápido)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Variables de entorno y acceso a la API](#variables-de-entorno-y-acceso-a-la-api)
+- [Scripts y flujo de trabajo](#scripts-y-flujo-de-trabajo)
+- [Pruebas](#pruebas)
+- [Desarrollo con Docker](#desarrollo-con-docker)
+- [Documentación de referencia](#documentación-de-referencia)
+- [Equipo](#equipo)
+- [Licencia](#licencia)
 
-- **Frontend** · React, TypeScript, Vite y Tailwind CSS
-- **Backend** · Node.js, Express y TypeScript
-- **Monorepo** · pnpm workspaces
+---
 
-[Repositorio de CIVITAS en GitHub](https://github.com/CivitasTFI/Civitas)
+## Descripción
+
+**Civitas** es una aplicación web diseñada para facilitar la administración ágil y transparente de consorcios. Centraliza la gestión de unidades funcionales, residentes, reclamos, proveedores y comunicaciones.
+
+> [!NOTE]
+> **Estado actual del proyecto (Fase 1):** La API funciona con datos de prueba (*fixtures* JSON) en memoria y no requiere base de datos para ejecutarse. La integración con PostgreSQL, Supabase y Prisma está prevista para la Fase 2.
+
+---
+
+## Estado actual y funcionalidades
+
+El repositorio está organizado como un **monorepo** con `pnpm` que separa la interfaz web (`frontend/`) del servidor (`backend/`):
+
+- **Módulos de gestión (Frontend + Backend):** CRUD completo conectado entre React y la API REST para las cinco entidades principales: **Consorcios**, **Unidades Funcionales**, **Residentes**, **Profesionales** y **Reclamos**. Cada módulo cuenta con listado (búsqueda, filtros y paginación), vista de detalle y formularios de alta y edición con validaciones con Zod en el backend.
+- **Autenticación simulada:** Desde **Ingresar** se accede a flujos de inicio de sesión, registro y recuperación de contraseña simulados en el frontend (no crean cuentas ni sesiones reales en el backend).
+- **Persistencia en memoria:** Al reiniciar el backend, los datos vuelven al estado inicial definido en los *fixtures* JSON (`backend/src/mocks`). Los cambios realizados durante la ejecución no se escriben en PostgreSQL.
+
+### Endpoints disponibles de la API
+
+Todas las rutas responden bajo el prefijo `/api`:
+
+| Recurso | Ruta base | Métodos soportados | Documentación |
+| --- | --- | --- | --- |
+| **Salud** | `/api/health` | `GET` | [Contrato HTTP](docs/backend.md#verificación-de-salud) |
+| **Unidades Funcionales** | `/api/unidades` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | [Contrato HTTP](docs/unidades-docs.md) |
+| **Consorcios** | `/api/consorcios` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | [Contrato HTTP](docs/backend.md#contrato-de-consorcios) |
+| **Residentes** | `/api/residentes` | `GET`, `POST`, `PUT`, `DELETE` | [Contrato HTTP](docs/residentes-docs.md) |
+| **Profesionales** | `/api/profesionales` | `GET`, `POST`, `PUT`, `PATCH`, `DELETE` | [Contrato HTTP](docs/profesionales-docs.md) |
+| **Reclamos** | `/api/reclamos` | `GET`, `POST`, `PATCH`, `DELETE` | [Contrato HTTP](docs/backend.md#contrato-de-reclamos) |
+
+---
 
 ## Despliegues en producción
 
 | Servicio | Plataforma | Acceso |
 | --- | --- | --- |
-| **Aplicación web** | Vercel | [Abrir CIVITAS](https://civitas-navy.vercel.app/) |
+| **Aplicación web** | Vercel | [Abrir Civitas](https://civitas-navy.vercel.app/) |
 | **API REST** | Render | [Abrir la API](https://civitas-api-75xq.onrender.com/) |
 | **Salud de la API** | Render | [Consultar `/api/health`](https://civitas-api-75xq.onrender.com/api/health) |
 
-### Arquitectura del despliegue
+### Cómo se conectan en producción
 
-Vercel sirve el frontend estático que genera Vite. Con `frontend` como directorio raíz, `frontend/vercel.json` reenvía las solicitudes relativas bajo `/api` a Render y configura el fallback a `index.html` para abrir o recargar rutas internas de React Router.
+Vercel sirve el frontend estático generado por Vite desde la carpeta `frontend/`. El archivo `frontend/vercel.json` cumple dos funciones:
+1. Reenvía las peticiones relativas hacia `/api` al backend desplegado en Render.
+2. Redirige el resto de las rutas a `index.html` para que React Router funcione al abrir o recargar enlaces internos.
 
-Render ejecuta la API de Express desde `develop` con datos de prueba en memoria. [Despliegue en Render](docs/backend.md#despliegue-en-render)
+Render ejecuta la API de Express desde la rama `develop` con datos de prueba en memoria. Más detalles en [Despliegue en Render](docs/backend.md#despliegue-en-render).
 
 ### Verificar el despliegue
 
-Ejecutá el smoke test de producción desde la raíz del repositorio.
+Para comprobar que producción responde correctamente, ejecutá el *smoke test* (prueba rápida de humo) desde la raíz del repositorio:
 
 ```powershell
 node tests/deploy/vercel-smoke.mjs "https://civitas-navy.vercel.app/"
 ```
 
-El script hace consultas `GET` y comprueba la carga de Home y de una ruta interna, el health check de Render, la respuesta JSON ante un `404` de la API y la disponibilidad de JavaScript y CSS. Las pruebas habituales de Vitest validan las reglas de `vercel.json` sin consultar el despliegue.
+El script realiza peticiones `GET` para validar la carga de la página principal, una ruta interna, el *health check* de Render, la respuesta JSON ante un error `404` y la disponibilidad de los archivos JS y CSS.
+
+---
 
 ## Requisitos previos
 
-- [Node.js](https://nodejs.org/): usar la rama 22, versión `22.22.0` o superior. Entorno verificado con `22.23.4`.
-- [pnpm](https://pnpm.io/) `12.10.1`, versión declarada en `package.json`.
+- **[Node.js](https://nodejs.org/):** rama `22`, versión `22.22.0` o superior (entorno verificado con `22.23.4`).
+- **[pnpm](https://pnpm.io/):** versión `12.10.1` (declarada en `package.json`).
 
-Después de seleccionar la versión de Node, habilitar pnpm y comprobar las versiones:
+> [!IMPORTANT]
+> Este proyecto utiliza **exclusivamente `pnpm`** como gestor de paquetes. No uses `npm` ni `yarn` para instalar dependencias o ejecutar scripts.
+
+Para habilitar `pnpm` mediante Corepack y verificar las versiones instaladas:
 
 ```bash
 corepack enable pnpm
@@ -47,112 +110,125 @@ node --version
 pnpm --version
 ```
 
-## Instalación de dependencias
+---
 
-Desde la raíz del proyecto:
+## Inicio rápido
+
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/CivitasTFI/Civitas.git
+cd Civitas
+```
+
+### 2. Instalar dependencias
+
+Desde la raíz del repositorio:
 
 ```bash
 pnpm install
 ```
 
-## Variables de entorno y acceso a la API
+### 3. Configurar variables de entorno (opcional en local)
 
-| Entorno | Dónde se configura | Puerto |
-| --- | --- | --- |
-| pnpm local | `backend/.env` | `PORT=3000`: Express escucha en ese puerto de tu computadora. |
-| Docker Compose | `.env` de raíz y `docker-compose.yml` | `BACKEND_PORT` elige el puerto de entrada desde tu computadora. Compose lo reenvía a Express, que recibe `PORT=3000` dentro del contenedor. |
-| Render con Docker | Panel Environment de Render | `PORT=10000`: puerto donde escucha Express. No usa `BACKEND_PORT`. |
+Si necesitás personalizar el puerto del backend, copiá `backend/.env.example` a `backend/.env`. Para personalizar los puertos de Docker Compose, copiá `.env.example` de la raíz a `.env`.
 
-Para ejecutar con pnpm, copiar `backend/.env.example` a `backend/.env` si este último no existe. Para personalizar los puertos de Compose, copiar `.env.example` de raíz a `.env` si no existe. Los `.env` privados están ignorados por Git; los ejemplos contienen valores locales de prueba. `DATABASE_URL` queda reservada para la Fase 2: la API mock no la utiliza ni necesita conectarse a PostgreSQL o Supabase.
+### 4. Levantar el entorno de desarrollo
 
-El frontend consulta `/api` desde su propia dirección. Un proxy recibe esas consultas y las reenvía al backend:
-
-- **Desarrollo con Vite:** el destino predeterminado es `http://localhost:3000`; se puede cambiar con `API_PROXY_TARGET`.
-- **Docker de producción:** Nginx reenvía `/api/` al backend y conserva ese prefijo.
-- **Vercel:** el reenvío a Render se define en `frontend/vercel.json`. [Arquitectura del despliegue](#arquitectura-del-despliegue)
-
-Con ese recorrido bajo el mismo origen no hace falta CORS. Por ahora se conserva `app.use(cors())`; su retiro queda pendiente de evaluación. Las consultas directas desde una página de otro origen sí requieren una política CORS que las permita.
-
-## Ejecución en desarrollo
-
-### Levantar todo el monorepo (Backend + Frontend)
+Para iniciar **backend y frontend en paralelo** desde la raíz:
 
 ```bash
 pnpm dev
 ```
 
-### Levantar únicamente el Backend (Express)
+- **Frontend (Vite + React):** disponible en `http://localhost:5173`.
+- **Backend (Express):** disponible en `http://localhost:3000`.
+- **Verificación de salud:** `GET http://localhost:3000/api/health` responde `200 OK` con `{"success": true, "data": {"status": "Funcionando correctamente"}}`.
+
+Si querés levantar solo uno de los paquetes:
 
 ```bash
 pnpm --filter @civitas/backend dev
-```
-
-El servidor queda disponible en `http://localhost:3000`. Al abrir esa dirección, `GET /` devuelve una bienvenida en JSON con el nombre de la API y la ruta de salud `/api/health`. Las rutas de datos y salud comienzan con `/api`, tanto al consultar el backend directamente como a través de Vite o Nginx. Las pantallas del frontend, como `/unidades`, mantienen sus rutas sin ese prefijo.
-
-- **Verificación de salud (Health check):**
-  `GET http://localhost:3000/api/health`
-  Devuelve `200 OK` con `{"success": true, "data": {"status": "Funcionando correctamente"}}`.
-
-La API ofrece el CRUD mock de Unidades Funcionales: `GET /api/unidades`, `GET /api/unidades/:id`, `POST /api/unidades`, `PUT/PATCH /api/unidades/:id` y `DELETE /api/unidades/:id`. Valida los cuerpos con Zod y bloquea la baja con `409` si existen residentes o reclamos vinculados. Consultar el [contrato de Unidades Funcionales](docs/backend.md#contrato-de-unidades-funcionales) para paginación, filtros, reglas de negocio y ejemplos de peticiones y respuestas.
-
-Los datos se cargan desde fixtures JSON y los cambios se mantienen únicamente en memoria. Al reiniciar el backend se restauran los fixtures y la secuencia inicial de IDs; estos endpoints no leen ni escriben en PostgreSQL.
-
-### Levantar únicamente el Frontend (Vite + React)
-
-```bash
 pnpm --filter @civitas/frontend dev
 ```
 
-La aplicación queda disponible en `http://localhost:5173`.
+---
 
-La sección `/unidades` incluye listado, búsqueda por piso/departamento, filtro por consorcio, paginación, detalle y formularios de alta y edición. Para probarla con los fixtures de la API, iniciar ambos paquetes con `pnpm dev`; no se necesita PostgreSQL en la ejecución local.
+## Estructura del proyecto
 
-Los formularios guardan mediante `POST` y `PUT`. Después de una respuesta exitosa, abren el detalle con la confirmación; ante errores, conservan el borrador para corregirlo o reintentar. Consultar la [guía de Unidades Funcionales](docs/frontend.md#unidades-funcionales) y la [comprobación visual](docs/frontend.md#comprobación-visual).
-
-Los estilos usan Tailwind CSS y un tema compartido de Civitas. Consultar la [guía de estilos del frontend](docs/frontend.md#estilos-con-tailwind-css) para reutilizar la paleta y la tipografía.
-
-Desde **Ingresar** se accede al login, registro y recuperación de contraseña simulados. Estos flujos funcionan sin backend, sin crear cuentas ni sesiones reales. Las rutas, validaciones y pasos para probarlos están en la [guía de autenticación simulada](docs/frontend.md#autenticación-simulada).
-
-## Pruebas
-
-Las pruebas habituales del frontend simulan el transporte HTTP y se ejecutan sin iniciar el backend.
-
-Desde la raíz del proyecto:
-
-```bash
-pnpm --filter @civitas/frontend test
-pnpm --filter @civitas/backend test
+```text
+Civitas/
+├── backend/                # API REST con Express 5, TypeScript y Zod
+│   └── src/
+│       ├── controllers/    # Manejo de peticiones y respuestas HTTP
+│       ├── services/       # Reglas de negocio
+│       ├── repositories/   # Acceso a datos (actualmente sobre fixtures en memoria)
+│       ├── validators/     # Esquemas de validación con Zod
+│       ├── routes/         # Definición de rutas bajo /api
+│       └── mocks/          # Fixtures JSON iniciales
+├── frontend/               # SPA con React 19, Vite 8, React Router y Tailwind CSS
+│   └── src/
+│       ├── components/     # Componentes reutilizables de interfaz
+│       ├── pages/          # Pantallas principales de la aplicación
+│       ├── services/       # Comunicación HTTP con la API (axios)
+│       └── routes/         # Configuración de navegación
+├── docs/                   # Guías técnicas, arquitectura y contratos HTTP
+├── postman/                # Colección de Postman para probar los endpoints
+├── tests/                  # Smoke tests de despliegue y pruebas de Docker/Nginx
+├── package.json            # Scripts globales del monorepo
+└── docker-compose.yml      # Entorno de desarrollo con Docker
 ```
 
-Con las dependencias de ambos paquetes instaladas, podés probar los servicios del frontend contra un backend mock aislado desde la raíz.
+---
 
-```bash
-pnpm --filter @civitas/frontend test:integration
+## Variables de entorno y acceso a la API
+
+| Entorno | Archivo de configuración | Puerto |
+| --- | --- | --- |
+| **pnpm local** | `backend/.env` | `PORT=3000`: puerto en el que escucha Express en tu equipo. |
+| **Docker Compose** | `.env` en la raíz y `docker-compose.yml` | `BACKEND_PORT` define el puerto expuesto en tu equipo; Compose lo redirige al puerto `3000` dentro del contenedor. |
+| **Render (Docker)** | Panel *Environment* de Render | `PORT=10000`: puerto donde escucha Express (no utiliza `BACKEND_PORT`). |
+
+> [!NOTE]
+> La variable `DATABASE_URL` queda reservada para la Fase 2. La API actual no la utiliza ni requiere conexión a PostgreSQL o Supabase.
+
+### Cómo se comunica el frontend con el backend
+
+El frontend realiza todas las peticiones a rutas relativas bajo `/api` desde su mismo origen. Un *proxy* (intermediario) las redirige al backend según el entorno:
+
+```mermaid
+flowchart LR
+    Browser["Navegador (SPA React)"] -->|"/api/*"| Proxy{"Proxy según entorno"}
+    Proxy -->|"Desarrollo: Vite"| Local["Backend local (:3000)"]
+    Proxy -->|"Docker prod: Nginx"| Container["Contenedor Express"]
+    Proxy -->|"Vercel: vercel.json"| Render["API en Render"]
 ```
 
-Para ejecutar un archivo específico del frontend, agregar su ruta relativa a `frontend/`:
+- **Desarrollo con Vite:** redirige por defecto a `http://localhost:3000` (se puede cambiar con `API_PROXY_TARGET`).
+- **Docker de producción:** Nginx reenvía `/api/` al contenedor del backend conservando el prefijo.
+- **Vercel:** el reenvío hacia Render se configura en `frontend/vercel.json`.
 
-```bash
-pnpm --filter @civitas/frontend test tests/unit/components/common/FormLayout.test.tsx
-```
+Gracias a este esquema bajo un mismo origen no se requiere CORS en condiciones normales, aunque se mantiene `app.use(cors())` temporalmente hasta evaluar su retiro.
 
-Los comandos por funcionalidad están en las guías del [frontend](docs/frontend.md#pruebas) y del [backend](docs/backend.md#pruebas).
+---
 
-Para ejecutar las pruebas habituales de ambos paquetes, usá el comando de la raíz.
+## Scripts y flujo de trabajo
 
-```bash
-pnpm test
-```
+Todos los comandos se ejecutan desde la raíz del proyecto:
 
-Para comprobar el alta, la edición y la baja de Unidades desde la terminal, usá el [recorrido HTTP en PowerShell](docs/backend.md#recorrido-de-escritura-en-powershell).
-
-## Compilación para producción
-
-```bash
-pnpm build
-```
-
-Compila los paquetes de TypeScript y empaqueta la aplicación de frontend y backend.
+| Comando | Descripción |
+| --- | --- |
+| `pnpm dev` | Inicia backend y frontend en paralelo con recarga automática. |
+| `pnpm build` | Compila TypeScript y genera los archivos de producción de ambos paquetes. |
+| `pnpm test` | Ejecuta las pruebas unitarias de backend y frontend. |
+| `pnpm test:watch` | Ejecuta las pruebas en modo observación mientras editás código. |
+| `pnpm lint` | Analiza el código con ESLint en todo el monorepo. |
+| `pnpm lint:fix` | Corrige automáticamente los problemas de lint que ESLint pueda resolver. |
+| `pnpm format` | Formatea todo el repositorio con Prettier. |
+| `pnpm format:check` | Verifica que el formato cumpla con las reglas de Prettier. |
+| `pnpm docker:dev` | Levanta el entorno de desarrollo con Docker Compose. |
+| `pnpm docker:prod` | Levanta las imágenes de producción con Docker Compose. |
+| `pnpm docker:down` | Detiene y elimina los contenedores conservando los volúmenes de datos. |
 
 Para compilar únicamente el frontend:
 
@@ -160,41 +236,88 @@ Para compilar únicamente el frontend:
 pnpm --filter @civitas/frontend build
 ```
 
+---
+
+## Pruebas
+
+Las pruebas habituales del frontend simulan las respuestas HTTP, por lo que no necesitan que el backend esté encendido.
+
+```bash
+# Ejecutar todas las pruebas unitarias (backend y frontend)
+pnpm test
+
+# Ejecutar pruebas de un solo paquete
+pnpm --filter @civitas/backend test
+pnpm --filter @civitas/frontend test
+
+# Ejecutar un archivo de prueba específico en el frontend
+pnpm --filter @civitas/frontend test tests/unit/components/common/FormLayout.test.tsx
+
+# Probar los servicios del frontend contra una instancia mock aislada del backend
+pnpm --filter @civitas/frontend test:integration
+```
+
+Para probar manualmente las operaciones de escritura (`POST`, `PUT`, `DELETE`) desde la terminal, consultá el [recorrido HTTP en PowerShell](docs/backend.md#recorrido-de-escritura-en-powershell).
+
+---
+
 ## Desarrollo con Docker
 
-Con Docker Desktop iniciado y el motor Linux activo, ejecutar desde la raíz:
+Con **Docker Desktop** abierto y el motor Linux activo, ejecutá desde la raíz:
 
 ```bash
 docker compose up --build --detach --wait
 ```
 
-Con los valores predeterminados, el frontend queda en `http://localhost:5173`, el backend en `http://localhost:3000` y PostgreSQL en el puerto `5432`. El Compose de desarrollo incluye valores locales predeterminados y puede iniciarse sin crear un `.env`.
+Con la configuración predeterminada (no requiere crear un `.env` previo), los servicios quedan disponibles en:
+- **Frontend:** `http://localhost:5173`
+- **Backend:** `http://localhost:3000`
+- **PostgreSQL:** puerto `5432`
 
-Para detener y retirar los contenedores conservando el volumen de la base de datos:
+Para detener y eliminar los contenedores conservando los datos de la base:
 
 ```bash
 docker compose down
 ```
 
-Consultar la [guía de Docker del frontend](docs/frontend.md#docker) para pruebas dentro del contenedor y ejecución de la imagen de producción.
+### Prueba de integración de Nginx y Docker
 
-La [guía de Docker del backend](docs/backend.md#docker) incluye los tests en el contenedor y la comprobación de la API directa y mediante Nginx.
-
-En producción con Docker, Nginx reenvía `/api/` al backend conservando el prefijo, incluida la consulta de salud `/api/health`, y actualiza su dirección mediante el DNS interno de Docker cuando cambia la IP del contenedor, sin requerir una recarga manual. La prueba de integración se ejecuta desde la raíz, con Docker Desktop abierto:
+En producción con Docker, Nginx reenvía `/api/` al backend y resuelve dinámicamente cambios de IP del contenedor mediante el DNS interno de Docker. Para validar este comportamiento (requiere Docker Desktop abierto):
 
 ```bash
 node --test tests/docker/nginx-backend.test.mjs
 ```
 
-Esta prueba construye ambas imágenes de producción, comprueba las rutas y reemplaza el backend por otro con distinta IP. Utiliza una red y puertos temporales, sin PostgreSQL ni volúmenes, y retira sus contenedores, red e imágenes al finalizar. Se ejecuta por separado de `pnpm test`; el detalle está en la [guía de reconexión del proxy](docs/backend.md#reconexión-del-proxy-y-prueba-de-integración).
+Esta prueba construye las imágenes de producción, verifica las rutas, reemplaza el contenedor del backend por otro con distinta IP y limpia sus recursos temporales al finalizar.
 
-## Documentación
+---
 
-Los módulos del backend y del frontend usan kebab-case (`consorcio.model.ts`, `unidades-api.service.ts` y `unidad-funcional.types.ts`). Los servicios del frontend se separan por entidad y usan `httpClient`, configurado en `http-client.service.ts`. Los componentes React y sus archivos usan PascalCase (`ConsorcioForm.tsx`). Las clases mantienen PascalCase y las variables y funciones, camelCase. La regla completa está en [Convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).
+## Documentación de referencia
 
-- [Frontend: Home, Residentes, Unidades, Reclamos, pruebas y Docker](docs/frontend.md).
-- [Backend: CRUD mock de Unidades Funcionales, arquitectura, pruebas y Docker](docs/backend.md).
-- [Contrato HTTP de Residentes](docs/residentes-docs.md).
-- [Contrato HTTP de Profesionales](docs/profesionales-docs.md).
-- [Colección de Postman de Civitas](postman/civitas.postman_collection.json).
-- [Guía de contribución y convenciones de nombres](CONTRIBUTING.md#convenciones-de-nombres).
+Antes de crear o modificar código, revisá las guías del proyecto y sus convenciones (archivos de módulos y servicios en `kebab-case`, componentes React en `PascalCase`):
+
+- **Guía del proyecto y contribución:** [Convenciones de nombres y contribución](CONTRIBUTING.md#convenciones-de-nombres)
+- **Frontend:** [Home, Residentes, Unidades, Reclamos, pruebas y Docker](docs/frontend.md)
+- **Backend:** [CRUD mock de Unidades Funcionales, arquitectura, pruebas y Docker](docs/backend.md)
+- **Arquitectura del backend:** [Arquitectura y capas del backend](docs/arquitectura-backend.md)
+- **Contratos HTTP:** [Unidades Funcionales](docs/unidades-docs.md) · [Residentes](docs/residentes-docs.md) · [Profesionales](docs/profesionales-docs.md)
+- **Colección de pruebas:** [Colección de Postman de Civitas](postman/civitas.postman_collection.json)
+
+---
+
+## Equipo
+
+| Integrante | Módulo principal | GitHub |
+| --- | --- | --- |
+| **Federico Heinrich** | Consorcios | [@fedeheinrich](https://github.com/fedeheinrich) |
+| **Homero Colombo** | Unidades Funcionales | [@HomeroColomboArg](https://github.com/HomeroColomboArg) |
+| **Martín Alcaraz** | Residentes | [@Tincho2319](https://github.com/Tincho2319) |
+| **Matías Oviedo** | Profesionales | [@Oviedo-Matias](https://github.com/Oviedo-Matias) |
+| **Nicolás Espulef** | Reclamos | [@nicc-essp](https://github.com/nicc-essp) |
+
+---
+
+## Licencia
+
+Este proyecto se distribuye bajo la licencia **MIT**. Consultá el archivo [LICENSE](LICENSE) para más detalles.
+
