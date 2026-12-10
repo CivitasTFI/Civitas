@@ -30,7 +30,7 @@ El frontend consulta rutas que empiezan con `/api`, como `/api/unidades`. El ser
 
 - **En desarrollo, Vite ya hace el reenvío.** Una consulta a `http://localhost:5173/api/unidades` llega al backend en `http://localhost:3000/api/unidades`. Para cambiar el backend de destino, se configura `API_PROXY_TARGET` antes de iniciar Vite.
 - **En Docker de producción, Nginx ya hace el reenvío** al servicio `backend:3000`, manteniendo la ruta `/api/unidades`.
-- **En Vercel falta configurarlo.** En la tarea Deploy Frontend se debe agregar una regla que reenvíe `/api/...` a la URL de Render y comprobar las consultas desde el frontend publicado. Vercel necesita su propia regla: no usa el archivo de Nginx del proyecto.
+- **En Vercel, el reenvío está configurado** en [`frontend/vercel.json`](../frontend/vercel.json). La regla `/api/:path*` reenvía las solicitudes a Render; la regla `/(.*)` sirve `index.html` para las rutas de React Router. El proyecto de Vercel usa `frontend` como directorio raíz.
 
 Así, el navegador consulta la API en la misma dirección desde la que abrió el frontend y no necesita permisos CORS para ese recorrido. CORS sigue habilitado en el backend; su retiro está pendiente. Si el frontend consulta directamente otra dirección, como la URL de Render, sí necesita que el backend permita ese origen mediante CORS.
 
@@ -93,7 +93,13 @@ También se probó el frontend local con el proxy de Vite apuntando a Render med
 
 La API guarda los cambios en memoria: la unidad de prueba puede desaparecer al reiniciar o volver a desplegar el servicio. Supabase todavía no participa en este recorrido. En el plan Free, Render suspende el servicio después de 15 minutos sin tráfico y puede tardar alrededor de un minuto en reactivarlo. Si la primera consulta del frontend agota su tiempo de espera, esperar a que responda la salud y reintentar. [Límites del plan Free](https://render.com/docs/free).
 
-**Pendiente de Deploy Frontend:** publicar el frontend en Vercel, configurar su reenvío de `/api` a esta URL de Render y comprobarlo desde la página pública. Esta comprobación no bloquea el registro del despliegue del backend. La aprobación de Nicolás Espulef debe quedar registrada antes de cerrar la revisión; no fue comprobada en esta verificación.
+## Despliegue en Vercel
+
+La aplicación está publicada en [https://civitas-navy.vercel.app/](https://civitas-navy.vercel.app/). Vercel sirve el frontend y aplica las reglas de [`frontend/vercel.json`](../frontend/vercel.json): primero reenvía `/api/...` a Render y luego envía las demás rutas a `index.html`, para que se puedan abrir o recargar rutas internas.
+
+**Comprobación realizada el 10/12/2026:** la página principal respondió `200`; `/api/health` respondió `200` con `success: true`; `/profesionales/1` respondió `200` con HTML; y `/api/profesionales?page=1&limit=1` respondió `200` con JSON. Esto confirma el acceso al frontend, la recarga de una ruta interna, el proxy de salud y una consulta de lectura. No se repitió en esta comprobación el recorrido CRUD completo a través de Vercel.
+
+El despliegue se configura desde el proyecto de Vercel conectado a la rama `develop`. Para revisar o cambiar el destino de la API, editar `frontend/vercel.json` y desplegar nuevamente. La aprobación del revisor de la tarea no está registrada en esta guía.
 
 ## Build y ejecución
 
