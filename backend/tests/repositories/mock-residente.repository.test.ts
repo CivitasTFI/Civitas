@@ -14,7 +14,7 @@ describe("MockResidenteRepository", () => {
     expect(resultado.data.map(({ id }) => id)).toEqual(
       residentes.map(({ persona_id }) => persona_id)
     );
-    expect(resultado.data[0].dni).toBe(String(personas[0].dni));
+    expect(resultado.data[0].dni).toBe(personas[0].dni);
     expect(resultado.meta).toEqual({
       page: 1,
       limit: 10,

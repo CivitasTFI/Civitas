@@ -89,7 +89,7 @@ Para crear, enviar `nombre`, `apellido`, `dni` y `email` como textos no vacíos.
 }
 ```
 
-La representación usa `personaId`, DNI como texto y `nombreCompleto`. El repositorio une los fixtures de personas y residentes por `persona_id` y adapta el DNI numérico al modelo.
+La representación usa `personaId`, DNI como texto y `nombreCompleto`. El repositorio une los fixtures de personas y residentes por `persona_id`; el DNI se conserva como texto desde el fixture hasta la respuesta.
 
 Los nuevos IDs se asignan después del mayor ID de todas las personas, incluidos administradores y profesionales, y no se reutilizan tras eliminar un residente. Los cambios se pierden al reiniciar el servidor.
 

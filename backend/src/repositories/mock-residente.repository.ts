@@ -15,7 +15,7 @@ export class MockResidenteRepository implements ResidenteRepository {
     }
     return new Residente(
       persona.id, persona.nombre, persona.apellido,
-      String(persona.dni), persona.email, persona.telefono
+      persona.dni, persona.email, persona.telefono
     );
   });
   private siguienteId = Math.max(0, ...personas.map(({ id }) => id)) + 1;
