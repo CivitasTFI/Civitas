@@ -20,7 +20,8 @@ const camposReclamoSchema = {
     titulo: textoNoVacio("titulo"),
     descripcion: textoNoVacio("descripcion"),
     estado: z.enum(estadosValidos, {message: `El estado debe ser un string y debe ser ${estadosValidos.join(", ")}`}),
-    unidad_funcional_id: z.number().int().positive({error: "El ID de la unidad funcional debe ser un entero seguro positivo"}),
+    consorcio_id: z.number().int().positive({error: "El ID del consorcio debe ser un entero seguro positivo"}),
+    unidad_funcional_id: z.number().int().positive({error: "El ID de la unidad funcional debe ser un entero seguro positivo"}).nullable().optional(),
     presupuesto_id: z.number().int().positive({ error: "El ID del presupuesto debe ser un entero seguro positivo" })
         .optional()
         .nullable(),

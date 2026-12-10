@@ -36,8 +36,9 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
     () => reclamo?.tipo_reclamo ?? ""
   );
   const [unidadFuncionalId, setUnidadFuncionalId] = useState(() =>
-    reclamo ? String(reclamo.unidad_funcional_id) : ""
+    reclamo?.unidad_funcional_id == null ? "" : String(reclamo.unidad_funcional_id)
   );
+  const [consorcioId, setConsorcioId] = useState(() => reclamo ? String(reclamo.consorcio_id) : "");
   const [validacion, setValidacion] = useState<EstadoValidacionBorrador>({
     estado: "sin-validar",
   });
@@ -51,7 +52,9 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
     const tituloLimpio = titulo.trim();
     const descripcionLimpia = descripcion.trim();
     const unidadNumero = Number(unidadFuncionalId);
-    const unidadValida =
+    const consorcioNumero = Number(consorcioId);
+    const consorcioValido = /^\d+$/.test(consorcioId.trim()) && Number.isSafeInteger(consorcioNumero) && consorcioNumero > 0;
+    const unidadValida = !unidadFuncionalId.trim() ||
       /^\d+$/.test(unidadFuncionalId.trim()) &&
       Number.isSafeInteger(unidadNumero) &&
       unidadNumero > 0;
@@ -85,11 +88,15 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
       };
     }
 
+    if (!consorcioValido) {
+      return { estado: "invalido", mensaje: "El borrador no es válido: ingresá un ID de consorcio válido." };
+    }
+
     if (!unidadValida) {
       return {
         estado: "invalido",
         mensaje:
-          "El borrador no es válido: ingresá un ID de unidad funcional válido. No se guardaron cambios.",
+          "El ID de unidad funcional debe ser válido o quedar vacío para un reclamo general del consorcio.",
       };
     }
 
@@ -114,7 +121,8 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
       titulo: titulo.trim(),
       descripcion: descripcion.trim(),
       estado: estado as EstadoReclamo,
-      unidad_funcional_id: Number(unidadFuncionalId),
+      consorcio_id: Number(consorcioId),
+      unidad_funcional_id: unidadFuncionalId.trim() ? Number(unidadFuncionalId) : null,
       tipo_reclamo: tipoReclamo as TipoReclamo,
     };
 
@@ -232,7 +240,13 @@ function ReclamoForm({ search, reclamo }: ReclamoFormProps) {
       </label>
 
       <label>
-        Unidad funcional
+        Consorcio
+        <input type="number" name="consorcio_id" min={1} step={1} value={consorcioId}
+          onChange={(event) => { setConsorcioId(event.currentTarget.value); setValidacion({ estado: "sin-validar" }); }} />
+      </label>
+
+      <label>
+        Unidad funcional (opcional; dejar vacío para espacio común)
         <input
           type="number"
           name="unidad_funcional_id"

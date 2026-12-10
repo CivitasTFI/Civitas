@@ -40,7 +40,7 @@ describe("Formulario de alta de Reclamo", () => {
     expect(screen.getByRole("textbox", { name: "Descripción" })).toHaveValue("");
     expect(screen.getByRole("combobox", { name: "Estado" })).toHaveValue("");
     expect(screen.getByRole("combobox", { name: "Tipo de reclamo" })).toHaveValue("");
-    expect(screen.getByRole("spinbutton", { name: "Unidad funcional" })).toHaveDisplayValue("");
+    expect(screen.getByRole("spinbutton", { name: /Unidad funcional/ })).toHaveDisplayValue("");
     expect(httpMock).not.toHaveBeenCalled();
   });
 
@@ -66,6 +66,7 @@ describe("Formulario de alta de Reclamo", () => {
       descripcion: "Agua acumulada cerca del ascensor",
       estado: "Abierto",
       fecha_creacion: "2026-11-24T12:00:00.000Z",
+      consorcio_id: 1,
       unidad_funcional_id: 4,
       tipo_reclamo: "Mantenimiento",
     };
@@ -86,7 +87,8 @@ describe("Formulario de alta de Reclamo", () => {
       screen.getByRole("combobox", { name: "Tipo de reclamo" }),
       "Mantenimiento"
     );
-    await user.type(screen.getByRole("spinbutton", { name: "Unidad funcional" }), "4");
+    await user.type(screen.getByRole("spinbutton", { name: "Consorcio" }), "1");
+    await user.type(screen.getByRole("spinbutton", { name: /Unidad funcional/ }), "4");
 
     const crear = screen.getByRole("button", { name: "Crear reclamo" });
     await user.click(crear);
@@ -112,6 +114,7 @@ describe("Formulario de alta de Reclamo", () => {
       titulo: reclamoCreado.titulo,
       descripcion: reclamoCreado.descripcion,
       estado: "Abierto",
+      consorcio_id: 1,
       unidad_funcional_id: 4,
       tipo_reclamo: "Mantenimiento",
     });

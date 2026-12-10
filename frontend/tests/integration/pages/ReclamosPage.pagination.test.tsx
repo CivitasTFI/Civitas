@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+﻿import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../src/App";
@@ -12,7 +12,8 @@ const reclamos = [
     descripcion: "Desc 1",
     estado: "Abierto" as const,
     fecha_creacion: "2026-10-01T12:00:00.000Z",
-    unidad_funcional_id: 2,
+    consorcio_id: 1,
+  unidad_funcional_id: 2,
     tipo_reclamo: "Mantenimiento" as const,
   },
   {
@@ -21,7 +22,8 @@ const reclamos = [
     descripcion: "Desc 2",
     estado: "Abierto" as const,
     fecha_creacion: "2026-10-02T12:00:00.000Z",
-    unidad_funcional_id: 2,
+    consorcio_id: 1,
+  unidad_funcional_id: 2,
     tipo_reclamo: "Mantenimiento" as const,
   },
   {
@@ -30,7 +32,8 @@ const reclamos = [
     descripcion: "Desc 3",
     estado: "Abierto" as const,
     fecha_creacion: "2026-10-03T12:00:00.000Z",
-    unidad_funcional_id: 2,
+    consorcio_id: 1,
+  unidad_funcional_id: 2,
     tipo_reclamo: "Mantenimiento" as const,
   },
   {
@@ -39,7 +42,8 @@ const reclamos = [
     descripcion: "Desc 4",
     estado: "Abierto" as const,
     fecha_creacion: "2026-10-04T12:00:00.000Z",
-    unidad_funcional_id: 2,
+    consorcio_id: 1,
+  unidad_funcional_id: 2,
     tipo_reclamo: "Mantenimiento" as const,
   },
   {
@@ -48,7 +52,8 @@ const reclamos = [
     descripcion: "Desc 5",
     estado: "Abierto" as const,
     fecha_creacion: "2026-10-05T12:00:00.000Z",
-    unidad_funcional_id: 2,
+    consorcio_id: 1,
+  unidad_funcional_id: 2,
     tipo_reclamo: "Mantenimiento" as const,
   },
 ];
@@ -251,3 +256,4 @@ describe("Paginación de Reclamos", () => {
     expect(await screen.findByText("Reclamo 3", { exact: true })).toBeVisible();
   });
 });
+

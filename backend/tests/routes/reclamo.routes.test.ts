@@ -1,4 +1,4 @@
-import request from "supertest";
+﻿import request from "supertest";
 import { beforeEach, describe, expect, it } from "vitest";
 import app from "../../src/app";
 import reclamos from "../../src/mocks/reclamo.json";
@@ -34,6 +34,7 @@ describe("GET /api/reclamos", () => {
                 titulo: "ascensor",
                 estado: "Abierto",
                 tipo_reclamo: "Mantenimiento",
+                consorcio_id: 1,
                 unidad_funcional_id: 2,
                 sortBy: "id",
                 order: "desc",
@@ -162,6 +163,7 @@ describe("POST /api/reclamos", () => {
             titulo: "Fuga de agua",
             descripcion: "Hay una pérdida en el baño",
             estado: "Abierto",
+            consorcio_id: 1,
             unidad_funcional_id: 1,
             tipo_reclamo: "Mantenimiento",
         };
@@ -176,6 +178,7 @@ describe("POST /api/reclamos", () => {
             titulo: nuevoReclamo.titulo,
             descripcion: nuevoReclamo.descripcion,
             estado: nuevoReclamo.estado,
+            consorcio_id: 1,
             unidad_funcional_id: nuevoReclamo.unidad_funcional_id,
             tipo_reclamo: nuevoReclamo.tipo_reclamo
         });
@@ -189,6 +192,7 @@ describe("POST /api/reclamos", () => {
             titulo: "Fuga de agua",
             descripcion: "Hay una pérdida en el baño",
             estado: "Abierto",
+            consorcio_id: 1,
             unidad_funcional_id: 1,
             tipo_reclamo: "Mantenimiento",
         };
@@ -222,6 +226,7 @@ describe("POST /api/reclamos", () => {
                 titulo: "Fuga de agua",
                 descripcion: "Hay una pérdida en el baño",
                 estado: "Abierto",
+                consorcio_id: 1,
                 unidad_funcional_id: 999,
                 tipo_reclamo: "Mantenimiento",
             })
@@ -244,6 +249,7 @@ describe("PATCH /api/reclamos/:id", () => {
             titulo: "Ascensor arreglado",
             descripcion: "El ascensor ya funciona correctamente",
             estado: "Resuelto",
+            consorcio_id: 1,
             unidad_funcional_id: 1,
             tipo_reclamo: "Mantenimiento",
             presupuesto_id: 2,
@@ -392,6 +398,7 @@ describe("Métodos de edición de Reclamos", () => {
                 titulo: "Nuevo título",
                 descripcion: "Nueva descripción",
                 estado: "Abierto",
+                consorcio_id: 1,
                 unidad_funcional_id: 1,
                 tipo_reclamo: "Mantenimiento",
             })
@@ -440,3 +447,4 @@ describe("DELETE /api/reclamos/:id", () => {
         }
     );
 });
+

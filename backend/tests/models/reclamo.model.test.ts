@@ -8,6 +8,7 @@ const datosValidos:ReclamoData =  {
     descripcion: "El del 5B pone música fuerte en la madrugada en días de semana",
     estado: "Abierto",
     fecha_creacion: new Date("2024-11-14"),
+    consorcio_id: 1,
     unidad_funcional_id: 2,
     presupuesto_id: null,
     tipo_reclamo: 'Convivencia'

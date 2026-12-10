@@ -59,6 +59,7 @@ export class ReclamosController {
                 fecha_desde: this.leerFecha(query, "fecha_desde"),
                 fecha_hasta: this.leerFecha(query, "fecha_hasta"),
                 unidad_funcional_id: this.leerEntero(query, "unidad_funcional_id"), 
+                consorcio_id: this.leerEntero(query, "consorcio_id"),
                 tipo_reclamo: this.leerTipoReclamo(query)
             });
 
@@ -117,7 +118,7 @@ export class ReclamosController {
 
     private leerEntero(
       query: Request["query"],
-      nombre: "page" | "limit" | "unidad_funcional_id"
+      nombre: "page" | "limit" | "unidad_funcional_id" | "consorcio_id"
     ): number |  undefined {
       const valor = this.leerParametro(query, nombre);
 

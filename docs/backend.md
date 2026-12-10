@@ -1,4 +1,4 @@
-# Backend de Civitas
+﻿# Backend de Civitas
 
 ## Requisitos
 
@@ -532,7 +532,7 @@ La baja elimina el registro del array de Consorcios. Actualmente no comprueba re
 
 La API de Reclamos permite listar y consultar por ID con `GET`, crear con `POST /api/reclamos` y dar de baja con `DELETE /api/reclamos/:id`. La edición usa únicamente `PATCH /api/reclamos/:id`, que admite uno o todos los campos editables. Los cambios se guardan en memoria hasta que se reinicia el backend.
 
-El alta y la edición que incluye `unidad_funcional_id` comprueban que la unidad exista en memoria. Si el ID es válido pero la unidad no existe, la API devuelve `404 NOT_FOUND` con el mensaje «Unidad funcional no encontrada».
+Cada reclamo requiere un `consorcio_id` existente. `unidad_funcional_id` es opcional; se omite o envía como `null` para reclamos generales sobre espacios comunes. Si se informa una unidad, la API comprueba que exista y pertenezca al consorcio indicado; devuelve `404 NOT_FOUND` si no existe y `400 INVALID_RELATION` si pertenece a otro consorcio.
 
 ### Consultas de Reclamos
 
@@ -545,6 +545,7 @@ El alta y la edición que incluye `unidad_funcional_id` comprueban que la unidad
 | `estado` | Sin filtro | Uno de los estados exactos enumerados debajo. |
 | `tipo_reclamo` | Sin filtro | `Mantenimiento` o `Convivencia`. |
 | `unidad_funcional_id` | Sin filtro | Coincidencia exacta con un entero seguro positivo. |
+| `consorcio_id` | Sin filtro | Coincidencia exacta con el ID numérico del consorcio. |
 | `fecha_desde` | Sin filtro | Fecha mínima incluida, interpretada con `new Date(valor)`. |
 | `fecha_hasta` | Sin filtro | Incluye hasta las 23:59:59.999 UTC del día indicado. |
 
@@ -567,6 +568,7 @@ Ejemplo: `GET /api/reclamos?estado=Abierto&tipo_reclamo=Mantenimiento&fecha_desd
     "descripcion": "Humedad en techo del baño principal, posible rotura de cañería del piso superior.",
     "estado": "En Licitacion",
     "fecha_creacion": "2026-10-15T10:30:00.000Z",
+    "consorcio_id": 1,
     "unidad_funcional_id": 1,
     "presupuesto_id": 1,
     "tipo_reclamo": "Mantenimiento"
@@ -578,7 +580,7 @@ Ejemplo: `GET /api/reclamos?estado=Abierto&tipo_reclamo=Mantenimiento&fecha_desd
 
 ### Edición parcial de Reclamos
 
-`PATCH /api/reclamos/:id` recibe un objeto JSON con al menos un campo editable. Podés enviar `titulo`, `descripcion`, `estado`, `unidad_funcional_id`, `tipo_reclamo` o `presupuesto_id`. Los campos omitidos conservan el valor anterior, incluido el presupuesto. El servidor conserva el ID y la fecha de creación. Un cuerpo vacío, con campos desconocidos o con valores inválidos devuelve `400 VALIDATION_ERROR`.
+`PATCH /api/reclamos/:id` recibe un objeto JSON con al menos un campo editable. Podés enviar `titulo`, `descripcion`, `estado`, `consorcio_id`, `unidad_funcional_id`, `tipo_reclamo` o `presupuesto_id`. Los campos omitidos conservan el valor anterior, incluido el presupuesto. El servidor conserva el ID y la fecha de creación. Un cuerpo vacío, con campos desconocidos o con valores inválidos devuelve `400 VALIDATION_ERROR`.
 
 Para quitar la asignación del presupuesto del reclamo 1, enviá `{ "presupuesto_id": null }` a `PATCH /api/reclamos/1`. Para asignar otro, enviá un ID entero seguro positivo. La API devuelve `200 OK` con el reclamo actualizado en `data`. Consultá el mismo reclamo con `GET /api/reclamos/1` para comprobar el valor guardado.
 
@@ -725,3 +727,4 @@ La prueba versionada usa `node:test` y se ejecuta por separado de Vitest y de `p
 Primero verifica `/api/health`, listado con filtros, orden y paginado, búsqueda con espacios codificados, detalle, acceso directo a una ruta SPA y un recurso JavaScript compilado. Después inicia otro backend con IP distinta, retira el original y repite las comprobaciones sin recargar Nginx. Las peticiones HTTP tienen un timeout explícito que mantiene Node activo hasta leer la respuesta completa; la reconexión se espera mediante reintentos durante 15 segundos.
 
 El resultado esperado es una prueba aprobada, sin fallos ni cancelaciones. Al finalizar se retiran los contenedores, la red y las etiquetas de imágenes creadas por esa ejecución. No modifica ni detiene los servicios de Compose existentes. Esta prueba cubre la reconexión y las rutas; las validaciones y escrituras del CRUD se cubren con las suites del backend y el recorrido HTTP anterior.
+

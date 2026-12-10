@@ -111,9 +111,13 @@ export default function ReclamoDetailPage() {
               <dd className="m-0 mt-1.5 wrap-anywhere font-medium">{reclamo.tipo_reclamo}</dd>
             </div>
             <div>
+              <dt className="text-sm/normal text-civitas-text-muted">Consorcio</dt>
+              <dd className="m-0 mt-1.5 wrap-anywhere font-medium">{reclamo.consorcio_id}</dd>
+            </div>
+            <div>
               <dt className="text-sm/normal text-civitas-text-muted">Unidad funcional</dt>
               <dd className="m-0 mt-1.5 wrap-anywhere font-medium">
-                {reclamo.unidad_funcional_id}
+                {reclamo.unidad_funcional_id ?? "Reclamo general del consorcio"}
               </dd>
             </div>
             <div>

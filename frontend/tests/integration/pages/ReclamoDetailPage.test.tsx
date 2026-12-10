@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor, within } from "@testing-library/react";
+﻿import { act, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../src/App";
@@ -11,6 +11,8 @@ const reclamoA: Reclamo = {
   descripcion: "Humedad en el living",
   estado: "Abierto",
   fecha_creacion: "2026-10-15T12:00:00.000Z",
+  consorcio_id: 1,
+  consorcio_id: 1,
   unidad_funcional_id: 2,
   tipo_reclamo: "Mantenimiento",
 };
@@ -21,6 +23,8 @@ const reclamoB: Reclamo = {
   descripcion: "Música alta después de las 23 hs",
   estado: "En Tramite Admin",
   fecha_creacion: "2026-10-20T12:00:00.000Z",
+  consorcio_id: 1,
+  consorcio_id: 1,
   unidad_funcional_id: 3,
   tipo_reclamo: "Convivencia",
 };
@@ -309,3 +313,4 @@ describe("Detalle de Reclamo", () => {
     expect(window.location.search).toBe(consulta);
   });
 });
+

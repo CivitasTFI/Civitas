@@ -1,4 +1,4 @@
-
+﻿
 import { describe, expect, it, beforeEach } from "vitest";
 import { MockReclamoRepository } from "../../src/repositories/mock-reclamo.repository";
 import { Reclamos } from "../../src/models/reclamo.model";
@@ -43,6 +43,7 @@ describe("MockReclamoRepository", () => {
 
     it("filtra reclamos por unidad funcional", async () => {
         const resultado = await repository.findAll({
+            consorcio_id: 1,
             unidad_funcional_id: 1,
         });
 
@@ -108,6 +109,8 @@ describe("MockReclamoRepository", () => {
             titulo: "Pérdida de agua",
             descripcion: "Hay una pérdida en el baño",
             estado: "Abierto" as const,
+            consorcio_id: 1,
+            consorcio_id: 1,
             unidad_funcional_id: 1,
             tipo_reclamo: "Mantenimiento" as const
         };
@@ -155,6 +158,8 @@ describe("MockReclamoRepository", () => {
             descripcion: "Descripción de prueba",
             estado: "Abierto",
             fecha_creacion: new Date(),
+            consorcio_id: 1,
+            consorcio_id: 1,
             unidad_funcional_id: 1,
             tipo_reclamo: "Mantenimiento"
         });
@@ -181,3 +186,4 @@ describe("MockReclamoRepository", () => {
         expect(resultado).toBeNull();   
     });
 });
+

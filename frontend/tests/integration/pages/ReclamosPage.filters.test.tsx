@@ -10,6 +10,7 @@ const reclamoA = {
   descripcion: "Humedad en el living",
   estado: "Abierto",
   fecha_creacion: "2026-10-15T12:00:00.000Z",
+  consorcio_id: 1,
   unidad_funcional_id: 2,
   tipo_reclamo: "Mantenimiento",
 };
@@ -20,6 +21,7 @@ const reclamoB = {
   descripcion: "Música alta después de las 23 hs",
   estado: "En Tramite Admin",
   fecha_creacion: "2026-10-20T12:00:00.000Z",
+  consorcio_id: 1,
   unidad_funcional_id: 3,
   tipo_reclamo: "Convivencia",
 };

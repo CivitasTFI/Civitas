@@ -19,7 +19,7 @@ describe("ReclamoService", () => {
             delete: vi.fn(),
         } as unknown as ReclamosRepository;
 
-        service = new ReclamoService(repository, new MockUnidadFuncionalRepository());
+        service = new ReclamoService(repository, new MockUnidadFuncionalRepository(), { findById: vi.fn().mockResolvedValue({ id: 1 }) } as never);
     });
 
     it("obtiene todos los reclamos", async () => {
@@ -64,6 +64,7 @@ describe("ReclamoService", () => {
             titulo: "Pérdida de agua",
             descripcion: "Hay una pérdida en el baño",
             estado: "Abierto" as const,
+            consorcio_id: 1,
             unidad_funcional_id: 1,
             tipo_reclamo: "Mantenimiento" as const,
         };
@@ -72,6 +73,7 @@ describe("ReclamoService", () => {
             id: 3,
             ...datos,
             fecha_creacion: new Date(),
+            consorcio_id: 1,
         } as Reclamos;
 
         vi.mocked(repository.save).mockResolvedValue(reclamoCreado);
@@ -89,6 +91,7 @@ describe("ReclamoService", () => {
             descripcion: "Descripción original",
             estado: "Abierto",
             fecha_creacion: new Date("2026-01-10"),
+            consorcio_id: 1,
             unidad_funcional_id: 1,
             tipo_reclamo: "Mantenimiento",
         });

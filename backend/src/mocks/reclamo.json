@@ -5,6 +5,7 @@
     "descripcion": "Humedad en techo del baño principal, posible rotura de cañería del piso superior.",
     "estado": "En Licitacion",
     "fecha_creacion": "2026-10-15T10:30:00.000Z",
+    "consorcio_id": 1,
     "unidad_funcional_id": 1,
     "presupuesto_id": 1,
     "tipo_reclamo": "Mantenimiento"
@@ -15,6 +16,7 @@
     "descripcion": "El ascensor principal no responde desde el sábado por la mañana.",
     "estado": "Abierto",
     "fecha_creacion": "2026-10-20T14:00:00.000Z",
+    "consorcio_id": 1,
     "unidad_funcional_id": 2,
     "presupuesto_id": null,
     "tipo_reclamo": "Mantenimiento"

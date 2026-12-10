@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+﻿import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../src/App";
@@ -11,6 +11,7 @@ const reclamoBase: Reclamo = {
   descripcion: "Humedad en el living",
   estado: "Abierto",
   fecha_creacion: "2026-10-15T12:00:00.000Z",
+  consorcio_id: 1,
   unidad_funcional_id: 2,
   tipo_reclamo: "Mantenimiento",
 };
@@ -56,7 +57,7 @@ describe("Formulario de edición de Reclamo", () => {
     expect(screen.getByRole("combobox", { name: "Tipo de reclamo" })).toHaveValue(
       reclamoBase.tipo_reclamo
     );
-    expect(screen.getByRole("spinbutton", { name: "Unidad funcional" })).toHaveValue(
+    expect(screen.getByRole("spinbutton", { name: /Unidad funcional/ })).toHaveValue(
       reclamoBase.unidad_funcional_id
     );
     
@@ -90,7 +91,8 @@ describe("Formulario de edición de Reclamo", () => {
       titulo: "Filtración reparada parcialmente",
       descripcion: reclamoBase.descripcion,
       estado: reclamoBase.estado,
-      unidad_funcional_id: reclamoBase.unidad_funcional_id,
+      consorcio_id: 1,
+  unidad_funcional_id: reclamoBase.unidad_funcional_id,
       tipo_reclamo: reclamoBase.tipo_reclamo,
     });
   });
@@ -122,3 +124,4 @@ describe("Formulario de edición de Reclamo", () => {
     expect(screen.getByRole("button", { name: "Reintentar" })).toBeVisible();
   });
 });
+

@@ -1,4 +1,4 @@
-import request from "supertest";
+﻿import request from "supertest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { crearApp } from "../../src/app";
 import unidades from "../../src/mocks/unidad-funcional.json";
@@ -22,10 +22,13 @@ async function crearReclamoParaUnidad(
   app: ReturnType<typeof crearApp>,
   idUnidad: number,
 ): Promise<Reclamo> {
+  const unidad = await unidadFuncionalRepository.findById(idUnidad);
+  if (!unidad) throw new Error(`No existe la unidad funcional ${idUnidad}`);
   const response = await request(app).post("/api/reclamos").send({
     titulo: "Filtración",
     descripcion: "Hay humedad en la unidad",
     estado: "Abierto",
+    consorcio_id: unidad.consorcio_id,
     unidad_funcional_id: idUnidad,
     tipo_reclamo: "Mantenimiento",
   }).expect(201);
@@ -271,3 +274,4 @@ describe("DELETE /api/unidades/:id", () => {
     expect(unidades).toEqual(originales);
   });
 });
+

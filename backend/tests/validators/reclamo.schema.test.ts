@@ -9,6 +9,7 @@ const reclamoValido = {
   titulo: "Filtración en baño",
   descripcion: "Hay humedad en el techo",
   estado: "Abierto",
+  consorcio_id: 1,
   unidad_funcional_id: 1,
   tipo_reclamo: "Mantenimiento",
 };

@@ -1,4 +1,4 @@
-
+﻿
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
 import { instalarMockHttpClient } from "../../mock-http-client";
@@ -10,6 +10,7 @@ const datos = {
   titulo: "Filtración en baño",
   descripcion: "Hay humedad en el techo",
   estado: "Abierto" as const,
+  consorcio_id: 1,
   unidad_funcional_id: 1,
   tipo_reclamo: "Mantenimiento" as const,
 };
@@ -77,3 +78,4 @@ describe("API de reclamos - alta y edición", () => {
     });
   });
 });
+
