@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../src/App";
-import { instalarMockHttpClient, type PeticionHttpSimulada } from "../../mock-http-client";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "../../utils/helpers-compartidos/mock-http-client";
 import type { Profesional } from "../../../src/types/profesional.types";
 
 const profesional: Profesional = {

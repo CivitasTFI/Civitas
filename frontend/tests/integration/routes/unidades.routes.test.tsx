@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../src/App";
-import { mockListadoUnidadesVacio } from "../../mock-listado-unidades";
+import { mockListadoUnidadesVacio } from "../../utils/helpers-compartidos/mock-listado-unidades";
 
 const pantallas = [
   { ruta: "/unidades", titulo: "Unidades funcionales" },

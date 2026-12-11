@@ -3,7 +3,7 @@ import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../src/App";
-import { instalarMockHttpClient, type PeticionHttpSimulada } from "../../mock-http-client";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "../../utils/helpers-compartidos/mock-http-client";
 
 const consulta = "?nombre=ana&page=2&limit=2&sortBy=id&order=desc";
 

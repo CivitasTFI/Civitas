@@ -1,6 +1,6 @@
 import { vi } from "vitest";
 import { instalarMockHttpClient, type PeticionHttpSimulada } from "./mock-http-client";
-import type { Profesional } from "../src/types/profesional.types";
+import type { Profesional } from "../../../src/types/profesional.types";
 
 export function mockListadoProfesionalesVacio(detalles: Profesional[] = []) {
   const httpMock = vi.fn<PeticionHttpSimulada>().mockImplementation(async (input, options) => {

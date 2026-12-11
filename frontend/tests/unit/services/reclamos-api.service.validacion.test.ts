@@ -1,7 +1,7 @@
-﻿
+
 // @vitest-environment node
 import { describe, expect, it } from "vitest";
-import { instalarMockHttpClient } from "../../mock-http-client";
+import { instalarMockHttpClient } from "../../utils/helpers-compartidos/mock-http-client";
 import { ApiError } from "../../../src/services/http-client.service";
 import { actualizarReclamo, crearReclamo } from "../../../src/services/reclamos-api.service";
 import type { Reclamo } from "../../../src/types/reclamo.types";
@@ -78,4 +78,3 @@ describe("API de reclamos - alta y edición", () => {
     });
   });
 });
-
