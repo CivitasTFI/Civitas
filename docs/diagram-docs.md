@@ -1,6 +1,6 @@
 # Documentación del Modelo de Base de Datos - Civitas
 
-Este documento detalla la estructura relacional, reglas de negocio y diccionario de datos para el prototipo **Civitas**, alineado con el diagrama entidad-relación (`diagrama-base-datos-civitas.png`).
+Este documento detalla la estructura relacional, reglas de negocio y diccionario de datos para el prototipo **Civitas**, alineado con el diagrama entidad-relación (`diagrama-base-datos-civitas.jpg`).
 
 El diseño se encuentra en **Tercera Forma Normal (3FN)** y contempla el núcleo operativo junto con los módulos de licitación de presupuestos, gobierno consorcial y credenciales de acceso.
 
@@ -13,7 +13,7 @@ El diseño se encuentra en **Tercera Forma Normal (3FN)** y contempla el núcleo
    * `RESIDENTES`, `PROFESIONALES`, `ADMINISTRADORES` y `USUARIOS`: Subclases que heredan la clave primaria de `PERSONAS` (jerarquía solapada `O`).
    * `CONSORCIOS`: Entidades edilicias gestionadas.
    * `UNIDADES_FUNCIONALES`: Departamentos o locales dentro de un consorcio.
-   * `RECLAMOS`: Incidencias reportadas por las unidades funcionales.
+   * `RECLAMOS`: Incidencias asociadas obligatoriamente a un consorcio y opcionalmente a una unidad funcional.
 
 2. **Módulo de Licitación / Cotizaciones:**
    * `PRESUPUESTOS`: Propuestas técnicas y económicas cargadas por los profesionales para competir en la resolución de reclamos de mantenimiento o infraestructura.
@@ -155,6 +155,7 @@ El diseño se encuentra en **Tercera Forma Normal (3FN)** y contempla el núcleo
 ### Vinculación de Reclamos (`CONSORCIOS` y `UNIDADES_FUNCIONALES`)
 * Cada reclamo pertenece a un consorcio mediante `consorcio_id`.
 * `unidad_funcional_id` es opcional: se informa para reclamos originados en un departamento y queda nulo para reclamos generales sobre espacios comunes, como el SUM.
+* Un consorcio puede tener cero o muchos reclamos; cada reclamo pertenece a exactamente un consorcio. Una unidad funcional puede tener cero o muchos reclamos; cada reclamo se asocia con cero o una unidad funcional.
 * Si se informan ambos identificadores, la unidad debe pertenecer al consorcio indicado.
 
 ### Normalización de Tipos y Alcance de Usuarios
