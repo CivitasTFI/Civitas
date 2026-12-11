@@ -51,9 +51,9 @@ Actualizar `docs/backend.md` con la regla de `numero`, `docs/frontend.md` con lo
 | --- | --- |
 | `backend/src/models/consorcio.model.ts` | Exigir que `numero` sea un entero entre 1 y 9999. |
 | `backend/src/validators/consorcio.schema.ts` | Aplicar el mismo rango en los esquemas de creación, reemplazo y actualización parcial. |
-| `backend/tests/models/consorcio.model.test.ts` | Nuevo: límites válidos e inválidos del modelo. |
-| `backend/tests/repositories/mock-consorcio.repository.test.ts` | Comprobar que datos inválidos no alteren el registro guardado. |
-| `backend/tests/routes/consorcio.routes.test.ts` | Cubrir el rango numérico en POST, PUT y PATCH. |
+| `backend/tests/unit/models/consorcio.model.test.ts` | Nuevo: límites válidos e inválidos del modelo. |
+| `backend/tests/unit/repositories/mock-consorcio.repository.test.ts` | Comprobar que datos inválidos no alteren el registro guardado. |
+| `backend/tests/integration/routes/consorcio.routes.test.ts` | Cubrir el rango numérico en POST, PUT y PATCH. |
 | `frontend/src/pages/ConsorcioFormPage.tsx` | Aplicar límites en el campo, conectar POST/PATCH y manejar carga, éxito y error. |
 | `frontend/src/pages/ConsorcioDetailPage.tsx` | Mostrar confirmación de alta o edición tras la respuesta exitosa. |
 | `frontend/tests/integration/pages/ConsorcioFormPage.create.test.tsx` | Reemplazar las expectativas S2 de «sin escrituras» por el flujo POST. |

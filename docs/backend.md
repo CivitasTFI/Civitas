@@ -586,44 +586,44 @@ Para quitar la asignación del presupuesto del reclamo 1, enviá `{ "presupuesto
 
 ## Pruebas
 
-Se utiliza Vitest para modelo, esquemas, repositorios y servicio, y Supertest para comprobar los endpoints a través de la aplicación Express y sus middlewares reales. Las pruebas están en `backend/tests/`, fuera del build de producción. Los tests usan repositorios mock y se ejecutan sin PostgreSQL.
+Se utiliza Vitest para pruebas unitarias de modelos, esquemas, repositorios y servicios, y Supertest para pruebas de integración de la aplicación Express, sus middlewares y endpoints. Las pruebas están en `backend/tests/unit/` y `backend/tests/integration/`, fuera del build de producción. Los tests usan repositorios mock y se ejecutan sin PostgreSQL. Actualmente no hay una suite E2E de backend.
 
 Para ejecutar un archivo específico:
 
 ```bash
-pnpm --filter @civitas/backend test tests/models/unidad-funcional.model.test.ts
-pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts
-pnpm --filter @civitas/backend test tests/services/unidad-funcional.service.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.test.ts
+pnpm --filter @civitas/backend test tests/unit/models/unidad-funcional.model.test.ts
+pnpm --filter @civitas/backend test tests/unit/repositories/mock-unidad-funcional.repository.test.ts
+pnpm --filter @civitas/backend test tests/unit/services/unidad-funcional.service.test.ts
+pnpm --filter @civitas/backend test tests/integration/routes/unidad-funcional.routes.test.ts
 ```
 
 Para comprobar las validaciones y cada endpoint de escritura por separado:
 
 ```bash
-pnpm --filter @civitas/backend test tests/validators/unidad-funcional.schema.test.ts
-pnpm --filter @civitas/backend test tests/validators/unidad-funcional.schema.edicion.test.ts
-pnpm --filter @civitas/backend test tests/middlewares/validate-body.middleware.test.ts
-pnpm --filter @civitas/backend test tests/middlewares/error-handler.middleware.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.creacion.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.reemplazo.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.actualizacion.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.baja.test.ts
+pnpm --filter @civitas/backend test tests/unit/validators/unidad-funcional.schema.test.ts
+pnpm --filter @civitas/backend test tests/unit/validators/unidad-funcional.schema.edicion.test.ts
+pnpm --filter @civitas/backend test tests/integration/middlewares/validate-body.middleware.test.ts
+pnpm --filter @civitas/backend test tests/integration/middlewares/error-handler.middleware.test.ts
+pnpm --filter @civitas/backend test tests/integration/routes/unidad-funcional.routes.creacion.test.ts
+pnpm --filter @civitas/backend test tests/integration/routes/unidad-funcional.routes.reemplazo.test.ts
+pnpm --filter @civitas/backend test tests/integration/routes/unidad-funcional.routes.actualizacion.test.ts
+pnpm --filter @civitas/backend test tests/integration/routes/unidad-funcional.routes.baja.test.ts
 ```
 
 Los tests de creación, edición y baja de repositorio y servicio están separados en archivos `.creacion.test.ts`, `.edicion.test.ts` y `.baja.test.ts`. También se pueden ejecutar todas las pruebas de una capa:
 
 ```bash
-pnpm --filter @civitas/backend test tests/repositories
-pnpm --filter @civitas/backend test tests/services
+pnpm --filter @civitas/backend test tests/unit/repositories
+pnpm --filter @civitas/backend test tests/unit/services
 ```
 
 Para comprobar una parte del repositorio:
 
 ```bash
-pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findById"
-pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: paginación"
-pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: ordenamiento"
-pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: filtros"
+pnpm --filter @civitas/backend test tests/unit/repositories/mock-unidad-funcional.repository.test.ts -t "findById"
+pnpm --filter @civitas/backend test tests/unit/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: paginación"
+pnpm --filter @civitas/backend test tests/unit/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: ordenamiento"
+pnpm --filter @civitas/backend test tests/unit/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: filtros"
 ```
 
 Para ejecutar la suite del backend y comprobar su compilación:
@@ -631,6 +631,13 @@ Para ejecutar la suite del backend y comprobar su compilación:
 ```bash
 pnpm --filter @civitas/backend test
 pnpm --filter @civitas/backend build
+```
+
+Las suites se pueden ejecutar por categoría:
+
+```bash
+pnpm --filter @civitas/backend test:unit
+pnpm --filter @civitas/backend test:integration
 ```
 
 Para mantener Vitest abierto al editar:
@@ -668,7 +675,7 @@ docker compose exec -T backend pnpm test
 Para ejecutar solo las pruebas HTTP dentro del contenedor:
 
 ```bash
-docker compose exec -T backend pnpm test tests/routes
+docker compose exec -T backend pnpm test tests/integration/routes
 ```
 
 El Compose levanta PostgreSQL, backend y frontend. Tanto las consultas como las escrituras del CRUD se resuelven en memoria; estos endpoints no usan PostgreSQL aunque el contenedor esté iniciado. Los archivos locales de `backend/` se montan para el desarrollo y las dependencias se mantienen en volúmenes internos. Con los puertos predeterminados, la API está disponible en `http://localhost:3000/api/unidades`.
@@ -727,4 +734,3 @@ La prueba versionada usa `node:test` y se ejecuta por separado de Vitest y de `p
 Primero verifica `/api/health`, listado con filtros, orden y paginado, búsqueda con espacios codificados, detalle, acceso directo a una ruta SPA y un recurso JavaScript compilado. Después inicia otro backend con IP distinta, retira el original y repite las comprobaciones sin recargar Nginx. Las peticiones HTTP tienen un timeout explícito que mantiene Node activo hasta leer la respuesta completa; la reconexión se espera mediante reintentos durante 15 segundos.
 
 El resultado esperado es una prueba aprobada, sin fallos ni cancelaciones. Al finalizar se retiran los contenedores, la red y las etiquetas de imágenes creadas por esa ejecución. No modifica ni detiene los servicios de Compose existentes. Esta prueba cubre la reconexión y las rutas; las validaciones y escrituras del CRUD se cubren con las suites del backend y el recorrido HTTP anterior.
-

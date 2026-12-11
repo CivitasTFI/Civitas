@@ -622,7 +622,7 @@ Para que tu entidad funcione a la perfección con la arquitectura, asegurate de 
 - [ ] **5. `services/<entidad>.service.ts`:** El servicio con la lógica de negocio.
 - [ ] **6. `controllers/<entidad>.controller.ts`:** El controlador que responde con `successResponse`; los errores pasan al middleware `errorHandler`.
 - [ ] **7. `routes/<entidad>.routes.ts`:** Las rutas conectadas e importadas en `src/routes/index.ts`.
-- [ ] **8. `backend/tests/models/<entidad>.model.test.ts` y `backend/tests/services/<entidad>.service.test.ts`:** Pruebas unitarias con Vitest, fuera de `src/`.
+- [ ] **8. `backend/tests/unit/models/<entidad>.model.test.ts` y `backend/tests/unit/services/<entidad>.service.test.ts`:** Pruebas unitarias con Vitest, fuera de `src/`.
 
 ---
 

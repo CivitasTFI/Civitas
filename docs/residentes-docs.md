@@ -114,7 +114,7 @@ La eliminación devuelve `{ "success": true, "data": { "message": "Residente eli
 
 ## Verificación
 
-Las pruebas usan Vitest y Supertest, con suites en `backend/tests/models/`, `services/`, `repositories/` y `routes/`. Cubren invariantes, operaciones, fixtures, paginación, filtros combinados, validaciones HTTP y manejo de errores.
+Las pruebas usan Vitest y Supertest: modelos, servicios y repositorios se cubren en `backend/tests/unit/`; las rutas y validaciones HTTP, en `backend/tests/integration/`. Cubren invariantes, operaciones, fixtures, paginación, filtros combinados, validaciones HTTP y manejo de errores.
 
 Desde la raíz del repositorio se pueden ejecutar las suites de Residentes.
 
