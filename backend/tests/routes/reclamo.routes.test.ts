@@ -219,6 +219,92 @@ describe("POST /api/reclamos", () => {
         expect(response.body.success).toBe(false);
     });
 
+    it("rechaza el alta sin consorcio_id", async () => {
+        const response = await request(app)
+            .post("/api/reclamos")
+            .send({
+                titulo: "Pintura del SUM",
+                descripcion: "Las paredes del SUM necesitan mantenimiento.",
+                estado: "Abierto",
+                tipo_reclamo: "Mantenimiento",
+            })
+            .expect(400);
+
+        expect(response.body).toMatchObject({
+            success: false,
+            error: { code: "VALIDATION_ERROR" },
+        });
+    });
+
+    it.each([
+        { caso: "con unidad omitida", incluirUnidad: false },
+        { caso: "con unidad nula", incluirUnidad: true },
+    ])("crea un reclamo general $caso", async ({ incluirUnidad }) => {
+        const nuevoReclamo: Record<string, unknown> = {
+            titulo: "Pintura del SUM",
+            descripcion: "Las paredes del SUM necesitan mantenimiento.",
+            estado: "Abierto",
+            consorcio_id: 1,
+            tipo_reclamo: "Mantenimiento",
+        };
+        if (incluirUnidad) nuevoReclamo.unidad_funcional_id = null;
+
+        const response = await request(app)
+            .post("/api/reclamos")
+            .send(nuevoReclamo)
+            .expect(201);
+
+        expect(response.body.data).toMatchObject({
+            titulo: nuevoReclamo.titulo,
+            consorcio_id: 1,
+        });
+        if (incluirUnidad) {
+            expect(response.body.data.unidad_funcional_id).toBeNull();
+        } else {
+            expect(response.body.data).not.toHaveProperty("unidad_funcional_id");
+        }
+    });
+
+    it("devuelve 404 para un consorcio inexistente", async () => {
+        const response = await request(app)
+            .post("/api/reclamos")
+            .send({
+                titulo: "Pintura del SUM",
+                descripcion: "Las paredes del SUM necesitan mantenimiento.",
+                estado: "Abierto",
+                consorcio_id: 999999,
+                tipo_reclamo: "Mantenimiento",
+            })
+            .expect(404);
+
+        expect(response.body).toMatchObject({
+            success: false,
+            error: { code: "NOT_FOUND", message: "Consorcio no encontrado" },
+        });
+    });
+
+    it("rechaza una unidad que pertenece a otro consorcio", async () => {
+        const response = await request(app)
+            .post("/api/reclamos")
+            .send({
+                titulo: "Mantenimiento de unidad",
+                descripcion: "Revisar una instalacion de la unidad funcional.",
+                estado: "Abierto",
+                consorcio_id: 1,
+                unidad_funcional_id: 3,
+                tipo_reclamo: "Mantenimiento",
+            })
+            .expect(400);
+
+        expect(response.body).toMatchObject({
+            success: false,
+            error: {
+                code: "INVALID_RELATION",
+                message: "La unidad funcional no pertenece al consorcio indicado",
+            },
+        });
+    });
+
     it("rechaza el alta con una unidad inexistente y conserva el listado", async () => {
         const response = await request(app)
             .post("/api/reclamos")
@@ -310,6 +396,16 @@ describe("PATCH /api/reclamos/:id", () => {
 
         const consulta = await request(app).get("/api/reclamos/1").expect(200);
         expect(consulta.body.data.presupuesto_id).toBeNull();
+    });
+
+    it("permite quitar la unidad funcional de un reclamo", async () => {
+        const response = await request(app)
+            .patch("/api/reclamos/1")
+            .send({ unidad_funcional_id: null })
+            .expect(200);
+
+        expect(response.body.data.unidad_funcional_id).toBeNull();
+        expect(response.body.data.consorcio_id).toBe(1);
     });
 
     it("rechaza un PATCH con body vacío", async () => {
