@@ -1844,6 +1844,42 @@
           ]
         },
         {
+          "name": "Crear reclamo con unidad de otro consorcio",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titulo\": \"Mantenimiento de unidad\",\n  \"descripcion\": \"Revisar una instalacion de la unidad funcional.\",\n  \"estado\": \"Abierto\",\n  \"consorcio_id\": 1,\n  \"unidad_funcional_id\": 3,\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/reclamos"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 400 por relacion invalida\", () => pm.response.to.have.status(400));",
+                  "const cuerpo = pm.response.json();",
+                  "pm.test(\"Respuesta de error de Civitas\", () => pm.expect(cuerpo.success).to.eql(false));",
+                  "pm.test(\"La unidad no pertenece al consorcio indicado\", () => pm.expect(cuerpo.error.code).to.eql(\"INVALID_RELATION\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Crear reclamo sin consorcio_id",
           "request": {
             "method": "POST",
