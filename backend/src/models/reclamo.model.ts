@@ -6,7 +6,8 @@ export class Reclamos implements ReclamoData {
     readonly descripcion: string;
     readonly estado: 'Abierto' | 'En Licitacion' | 'Adjudicado' | 'En Tramite Admin' | 'Resuelto' | 'Cancelado';
     readonly fecha_creacion: Date;
-    readonly unidad_funcional_id: number;
+    readonly consorcio_id: number;
+    readonly unidad_funcional_id?: number | null;
     readonly presupuesto_id?: number | null | undefined;
     readonly tipo_reclamo: "Mantenimiento" | "Convivencia";
 
@@ -18,6 +19,7 @@ export class Reclamos implements ReclamoData {
         this.descripcion = props.descripcion;
         this.estado = props.estado;
         this.fecha_creacion = props.fecha_creacion;
+        this.consorcio_id = props.consorcio_id;
         this.unidad_funcional_id = props.unidad_funcional_id;
         this.presupuesto_id = props.presupuesto_id;
         this.tipo_reclamo = props.tipo_reclamo;
@@ -52,8 +54,12 @@ function ValidarReclamo (props: ReclamoData): void {
         throw new Error("La fecha de creación debe ser Date y la fecha debe ser válida")
     }
 
-    if (!Number.isInteger(props.unidad_funcional_id) || props.unidad_funcional_id <= 0) {
-        throw new Error("El ID de la unidad funcional debe ser un entero positivo");
+    if (!Number.isSafeInteger(props.consorcio_id) || props.consorcio_id <= 0) {
+        throw new Error("El ID del consorcio debe ser un entero positivo");
+    }
+    if (props.unidad_funcional_id !== undefined && props.unidad_funcional_id !== null &&
+        (!Number.isSafeInteger(props.unidad_funcional_id) || props.unidad_funcional_id <= 0)) {
+        throw new Error("El ID de la unidad funcional debe ser un entero positivo o nulo");
     }
 
     if (

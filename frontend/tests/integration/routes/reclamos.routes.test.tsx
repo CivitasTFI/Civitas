@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../src/App";
-import { instalarMockHttpClient, type PeticionHttpSimulada } from "../../mock-http-client";
+import { instalarMockHttpClient, type PeticionHttpSimulada } from "../../utils/helpers-compartidos/mock-http-client";
 
 const reclamosMock = [
   {
@@ -11,6 +11,7 @@ const reclamosMock = [
     descripcion: "Humedad en el living",
     estado: "Abierto",
     fecha_creacion: "2026-10-15T12:00:00.000Z",
+    consorcio_id: 1,
     unidad_funcional_id: 1,
     tipo_reclamo: "Mantenimiento",
   },
@@ -20,6 +21,7 @@ const reclamosMock = [
     descripcion: "Música alta después de las 23 hs",
     estado: "En Tramite Admin",
     fecha_creacion: "2026-10-20T12:00:00.000Z",
+    consorcio_id: 1,
     unidad_funcional_id: 1,
     tipo_reclamo: "Convivencia",
   },

@@ -1,6 +1,6 @@
 # Documentación del Modelo de Base de Datos - Civitas
 
-Este documento detalla la estructura relacional, reglas de negocio y diccionario de datos para el prototipo **Civitas**, alineado con el diagrama entidad-relación (`diagrama-base-datos-civitas.png`).
+Este documento detalla la estructura relacional, reglas de negocio y diccionario de datos para el prototipo **Civitas**, alineado con el diagrama entidad-relación (`diagrama-base-datos-civitas.jpg`).
 
 El diseño se encuentra en **Tercera Forma Normal (3FN)** y contempla el núcleo operativo junto con los módulos de licitación de presupuestos, gobierno consorcial y credenciales de acceso.
 
@@ -13,7 +13,7 @@ El diseño se encuentra en **Tercera Forma Normal (3FN)** y contempla el núcleo
    * `RESIDENTES`, `PROFESIONALES`, `ADMINISTRADORES` y `USUARIOS`: Subclases que heredan la clave primaria de `PERSONAS` (jerarquía solapada `O`).
    * `CONSORCIOS`: Entidades edilicias gestionadas.
    * `UNIDADES_FUNCIONALES`: Departamentos o locales dentro de un consorcio.
-   * `RECLAMOS`: Incidencias reportadas por las unidades funcionales.
+   * `RECLAMOS`: Incidencias asociadas obligatoriamente a un consorcio y opcionalmente a una unidad funcional.
 
 2. **Módulo de Licitación / Cotizaciones:**
    * `PRESUPUESTOS`: Propuestas técnicas y económicas cargadas por los profesionales para competir en la resolución de reclamos de mantenimiento o infraestructura.
@@ -121,8 +121,8 @@ El diseño se encuentra en **Tercera Forma Normal (3FN)** y contempla el núcleo
 | `tipo_reclamo` | ENUM | NOT NULL, DEFAULT `'Mantenimiento'` | Clasificación: `'Mantenimiento'` o `'Convivencia'`. |
 | `estado` | ENUM | NOT NULL, DEFAULT `'Abierto'` | `'Abierto'`, `'En Licitacion'`, `'Adjudicado'`, `'En Tramite Admin'`, `'Resuelto'`, `'Cancelado'`. |
 | `fecha_creacion` | DATETIME | NOT NULL | Timestamp de apertura del ticket. |
-| `consorcio_id` | INT | FK (`CONSORCIOS.id`), NOT NULL | Consorcio que gestiona el reclamo (Relación `Gestiona reclamo`, `1:N`). |
-| `unidad_funcional_id` | INT | FK (`UNIDADES_FUNCIONALES.id`), NOT NULL | Unidad que genera el reclamo (Relación `Genera`, `1:N`). |
+| `consorcio_id` | INT | FK (`CONSORCIOS.id`), NOT NULL | Consorcio al que pertenece el reclamo, incluso si trata sobre un espacio común. |
+| `unidad_funcional_id` | INT | FK (`UNIDADES_FUNCIONALES.id`), NULL | Unidad que origina el reclamo; queda nula para reclamos generales del consorcio. Si tiene valor, la unidad debe pertenecer al consorcio indicado. |
 | `presupuesto_id` | INT | FK (`PRESUPUESTOS.id`), NULL | Presupuesto adjudicado (Relación `Adjudica`, `0..1:0..1`; `NULL` en reclamos sin adjudicación o de convivencia). |
 
 ---
@@ -152,8 +152,11 @@ El diseño se encuentra en **Tercera Forma Normal (3FN)** y contempla el núcleo
   * No intervienen profesionales ni presupuestos (`presupuesto_id` permanece en `NULL`).
   * Pasan directamente a gestión administrativa (`'En Tramite Admin'`) hasta su resolución.
 
-### Vinculación de Gestión Consorcial (`CONSORCIOS` $\leftrightarrow$ `RECLAMOS`)
-* La relación `Gestiona reclamo` (`1:N`) conecta directamente `CONSORCIOS` con `RECLAMOS` mediante la clave foránea `consorcio_id`, permitiendo que el administrador gestione todos los reclamos asociados a los consorcios bajo su mandato activo.
+### Vinculación de Reclamos (`CONSORCIOS` y `UNIDADES_FUNCIONALES`)
+* Cada reclamo pertenece a un consorcio mediante `consorcio_id`.
+* `unidad_funcional_id` es opcional: se informa para reclamos originados en un departamento y queda nulo para reclamos generales sobre espacios comunes, como el SUM.
+* Un consorcio puede tener cero o muchos reclamos; cada reclamo pertenece a exactamente un consorcio. Una unidad funcional puede tener cero o muchos reclamos; cada reclamo se asocia con cero o una unidad funcional.
+* Si se informan ambos identificadores, la unidad debe pertenecer al consorcio indicado.
 
 ### Normalización de Tipos y Alcance de Usuarios
 * **Identificadores documentales:** `dni`, `matricula`, `matricula_admin` y `cuit` se definen como `VARCHAR` (`string` en JSON y TypeScript) para preservar ceros iniciales y guiones.

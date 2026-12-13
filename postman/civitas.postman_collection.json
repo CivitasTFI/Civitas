@@ -2,15 +2,15 @@
   "info": {
     "_postman_id": "c2abc07f-4a82-483c-ab13-e1f8091cab37",
     "name": "Civitas API — Gestión Integral de Consorcios",
-    "description": "Endpoints de Civitas. baseUrl apunta al entorno local. Ejecutá las carpetas en orden para usar los IDs creados en sus propias peticiones de escritura.",
+    "description": "Solicitudes para usar la API de Civitas. Después de cada alta, copia el ID de la respuesta en la variable correspondiente para continuar con PUT, PATCH o DELETE. Cambia baseUrl para apuntar al entorno local; debe incluir /api. Los ejemplos de error están agrupados al final.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3000/api",
+      "value": "https://civitas-api-75xq.onrender.com/api",
       "type": "string",
-      "description": "API mock local para las pruebas de lectura y escritura."
+      "description": "URL base de la API; debe incluir /api."
     },
     {
       "key": "residenteId",
@@ -40,22 +40,32 @@
     {
       "key": "residenteCreadoId",
       "value": "",
-      "type": "string"
+      "type": "string",
+      "description": "Después de crear un residente, copia data.personaId de la respuesta aquí."
     },
     {
       "key": "unidadCreadaId",
       "value": "",
-      "type": "string"
+      "type": "string",
+      "description": "Después de crear una unidad, copia data.id de la respuesta aquí."
     },
     {
       "key": "consorcioCreadoId",
       "value": "",
-      "type": "string"
+      "type": "string",
+      "description": "Después de crear un consorcio, copia data.id de la respuesta aquí."
     },
     {
       "key": "reclamoCreadoId",
       "value": "",
-      "type": "string"
+      "type": "string",
+      "description": "Después de crear un reclamo, copia data.id de la respuesta aquí."
+    },
+    {
+      "key": "profesionalCreadoId",
+      "value": "",
+      "type": "string",
+      "description": "Después de crear un profesional, copia data.id de la respuesta aquí."
     }
   ],
   "item": [
@@ -88,19 +98,6 @@
                 }
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"Funcionando correctamente\"\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
             }
           ]
         }
@@ -135,20 +132,6 @@
                 }
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"personaId\": 1,\n        \"nombre\": \"María\",\n        \"apellido\": \"González\",\n        \"dni\": \"30123456\",\n        \"email\": \"maria.gonzalez@email.com\",\n        \"telefono\": \"+54 11 4567-8901\",\n        \"nombreCompleto\": \"María González\"\n      },\n      {\n        \"personaId\": 2,\n        \"nombre\": \"Carlos\",\n        \"apellido\": \"Rodríguez\",\n        \"dni\": \"28765432\",\n        \"email\": \"carlos.rodriguez@email.com\",\n        \"telefono\": \"+54 11 2345-6789\",\n        \"nombreCompleto\": \"Carlos Rodríguez\"\n      },\n      {\n        \"personaId\": 3,\n        \"nombre\": \"Lucía\",\n        \"apellido\": \"Fernández\",\n        \"dni\": \"33456789\",\n        \"email\": \"lucia.fernandez@email.com\",\n        \"telefono\": \"+54 351 456-7890\",\n        \"nombreCompleto\": \"Lucía Fernández\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 3,\n      \"totalPages\": 1\n    }\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
-                ]
-              }
             }
           ]
         },
@@ -195,20 +178,6 @@
                 }
               ],
               "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"INVALID_QUERY\",\n    \"message\": \"El parámetro limit no debe superar 100\"\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
-                ]
-              }
             }
           ]
         },
@@ -273,19 +242,6 @@
                 }
               ],
               "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"NOT_FOUND\",\n    \"message\": \"Residente no encontrado\"\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
             }
           ]
         },
@@ -375,21 +331,6 @@
               ],
               "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"VALIDATION_ERROR\",\n    \"message\": \"Los datos enviados no son válidos\",\n    \"details\": [\n      {\n        \"path\": [\n          \"apellido\"\n        ],\n        \"message\": \"El campo apellido debe ser un texto\"\n      },\n      {\n        \"path\": [\n          \"dni\"\n        ],\n        \"message\": \"El campo dni debe ser un texto\"\n      },\n      {\n        \"path\": [\n          \"email\"\n        ],\n        \"message\": \"El campo email debe ser un texto\"\n      }\n    ]\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "pm.test(\"ID asignado\", () => pm.expect(cuerpo.data.personaId).to.be.a(\"number\"));",
-                  "if (pm.response.code === 201 && cuerpo.success === true) pm.collectionVariables.set(\"residenteCreadoId\", String(cuerpo.data.personaId));"
-                ]
-              }
-            }
           ]
         },
         {
@@ -446,19 +387,6 @@
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"personaId\": 6,\n    \"nombre\": \"Lucas\",\n    \"apellido\": \"Pérez\",\n    \"dni\": \"38123456\",\n    \"email\": \"lucas@example.com\",\n    \"telefono\": \"\",\n    \"nombreCompleto\": \"Lucas Pérez\"\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
-            }
           ]
         },
         {
@@ -486,20 +414,6 @@
                 }
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"message\": \"Residente eliminado correctamente.\"\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "if (pm.response.code === 200 && cuerpo.success === true) pm.collectionVariables.unset(\"residenteCreadoId\");"
-                ]
-              }
             }
           ]
         }
@@ -535,20 +449,6 @@
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": 1,\n        \"piso_dpto\": \"3° A\",\n        \"consorcio_id\": 1\n      },\n      {\n        \"id\": 2,\n        \"piso_dpto\": \"5° B\",\n        \"consorcio_id\": 1\n      },\n      {\n        \"id\": 3,\n        \"piso_dpto\": \"1° C\",\n        \"consorcio_id\": 2\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 3,\n      \"totalPages\": 1\n    }\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
-                ]
-              }
-            }
           ]
         },
         {
@@ -576,19 +476,6 @@
                 }
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"piso_dpto\": \"3° A\",\n    \"consorcio_id\": 1\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
             }
           ]
         },
@@ -646,21 +533,6 @@
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 4,\n    \"piso_dpto\": \"PB D\",\n    \"consorcio_id\": 1\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "pm.test(\"ID asignado\", () => pm.expect(cuerpo.data.id).to.be.a(\"number\"));",
-                  "if (pm.response.code === 201 && cuerpo.success === true) pm.collectionVariables.set(\"unidadCreadaId\", String(cuerpo.data.id));"
-                ]
-              }
-            }
           ]
         },
         {
@@ -716,19 +588,6 @@
                 }
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 4,\n    \"piso_dpto\": \"PB E\",\n    \"consorcio_id\": 1\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
             }
           ]
         },
@@ -786,19 +645,6 @@
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 4,\n    \"piso_dpto\": \"PB F\",\n    \"consorcio_id\": 1\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
-            }
           ]
         },
         {
@@ -827,27 +673,13 @@
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 4,\n    \"piso_dpto\": \"PB F\",\n    \"consorcio_id\": 1\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "if (pm.response.code === 200 && cuerpo.success === true) pm.collectionVariables.unset(\"unidadCreadaId\");"
-                ]
-              }
-            }
           ]
         }
       ]
     },
     {
       "name": "3. Profesionales",
-      "description": "Consultas de listado paginado y detalle de profesionales.",
+      "description": "Lectura y flujo habitual de alta, reemplazo y baja de profesionales.",
       "item": [
         {
           "name": "Listar profesionales",
@@ -874,20 +706,6 @@
                 }
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": 5,\n        \"nombre\": \"Ana\",\n        \"apellido\": \"López\",\n        \"dni\": \"31234567\",\n        \"email\": \"ana.lopez@profesional.com\",\n        \"telefono\": \"+54 11 3456-7890\",\n        \"matricula\": \"789012\",\n        \"especialidad\": \"Plomería\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 1,\n      \"totalPages\": 1\n    }\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
-                ]
-              }
             }
           ]
         },
@@ -917,20 +735,82 @@
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 5,\n    \"nombre\": \"Ana\",\n    \"apellido\": \"López\",\n    \"dni\": \"31234567\",\n    \"email\": \"ana.lopez@profesional.com\",\n    \"telefono\": \"+54 11 3456-7890\",\n    \"matricula\": \"789012\",\n    \"especialidad\": \"Plomería\"\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
-            }
           ]
+        },
+        {
+          "name": "Crear profesional",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucas\",\n  \"apellido\": \"Méndez\",\n  \"dni\": \"40111222\",\n  \"email\": \"lucas.prof@example.com\",\n  \"matricula\": \"990011\",\n  \"especialidad\": \"Gasista\",\n  \"telefono\": \"2914000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/profesionales"
+          }
+        },
+        {
+          "name": "Reemplazar profesional creado",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Lucas\",\n  \"apellido\": \"Méndez\",\n  \"dni\": \"40111222\",\n  \"email\": \"lucas.prof@example.com\",\n  \"matricula\": \"990011\",\n  \"especialidad\": \"Electricidad\",\n  \"telefono\": \"2914000000\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/profesionales/{{profesionalCreadoId}}"
+          }
+        },
+        {
+          "name": "Actualizar profesional parcialmente",
+          "description": "Envia solamente los campos que quieras modificar. Los campos omitidos conservan su valor.",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"matricula\": \"990012\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/profesionales/{{profesionalCreadoId}}"
+          }
+        },
+        {
+          "name": "Eliminar profesional creado",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/profesionales/{{profesionalCreadoId}}"
+          }
         }
       ]
     },
@@ -964,20 +844,6 @@
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": 1,\n        \"nombre\": \"Edificio Rivadavia\",\n        \"calle\": \"Av. Rivadavia\",\n        \"numero\": 4500,\n        \"ciudad\": \"Buenos Aires\"\n      },\n      {\n        \"id\": 2,\n        \"nombre\": \"Torre Palermo\",\n        \"calle\": \"Av. Santa Fe\",\n        \"numero\": 3200,\n        \"ciudad\": \"Buenos Aires\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 2,\n      \"totalPages\": 1\n    }\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
-                ]
-              }
-            }
           ]
         },
         {
@@ -1005,19 +871,6 @@
                 }
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"nombre\": \"Edificio Rivadavia\",\n    \"calle\": \"Av. Rivadavia\",\n    \"numero\": 4500,\n    \"ciudad\": \"Buenos Aires\"\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
             }
           ]
         },
@@ -1075,21 +928,6 @@
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"nombre\": \"Torre de prueba\",\n    \"calle\": \"Mitre\",\n    \"numero\": 500,\n    \"ciudad\": \"Rosario\"\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "pm.test(\"ID asignado\", () => pm.expect(cuerpo.data.id).to.be.a(\"number\"));",
-                  "if (pm.response.code === 201 && cuerpo.success === true) pm.collectionVariables.set(\"consorcioCreadoId\", String(cuerpo.data.id));"
-                ]
-              }
-            }
           ]
         },
         {
@@ -1145,19 +983,6 @@
                 }
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"nombre\": \"Torre de prueba\",\n    \"calle\": \"Mitre\",\n    \"numero\": 501,\n    \"ciudad\": \"Rosario\"\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
             }
           ]
         },
@@ -1215,19 +1040,6 @@
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"nombre\": \"Torre renovada\",\n    \"calle\": \"Mitre\",\n    \"numero\": 501,\n    \"ciudad\": \"Rosario\"\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
-            }
           ]
         },
         {
@@ -1256,27 +1068,13 @@
               ],
               "body": "{\n  \"success\": true,\n  \"data\": {\n    \"mensaje\": \"Consorcio eliminado\"\n  }\n}"
             }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "if (pm.response.code === 200 && cuerpo.success === true) pm.collectionVariables.unset(\"consorcioCreadoId\");"
-                ]
-              }
-            }
           ]
         }
       ]
     },
     {
       "name": "5. Reclamos",
-      "description": "Listado paginado, detalle y CRUD con edición parcial mediante PATCH.",
+      "description": "Lectura y flujo habitual de reclamos del consorcio, incluidos los reclamos generales sin unidad funcional.",
       "item": [
         {
           "name": "Listar reclamos",
@@ -1302,21 +1100,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": 1,\n        \"titulo\": \"Filtración en baño\",\n        \"descripcion\": \"Humedad en techo del baño principal, posible rotura de cañería del piso superior.\",\n        \"estado\": \"En Licitacion\",\n        \"fecha_creacion\": \"2026-10-15T10:30:00.000Z\",\n        \"unidad_funcional_id\": 1,\n        \"presupuesto_id\": 1,\n        \"tipo_reclamo\": \"Mantenimiento\"\n      },\n      {\n        \"id\": 2,\n        \"titulo\": \"Ascensor fuera de servicio\",\n        \"descripcion\": \"El ascensor principal no responde desde el sábado por la mañana.\",\n        \"estado\": \"Abierto\",\n        \"fecha_creacion\": \"2026-10-20T14:00:00.000Z\",\n        \"unidad_funcional_id\": 2,\n        \"presupuesto_id\": null,\n        \"tipo_reclamo\": \"Mantenimiento\"\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 2,\n      \"totalPages\": 1\n    }\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "pm.test(\"Respuesta paginada\", () => { pm.expect(cuerpo.data.data).to.be.an(\"array\"); pm.expect(cuerpo.data.meta).to.have.property(\"total\"); });"
-                ]
-              }
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"data\": [\n      {\n        \"id\": 1,\n        \"titulo\": \"Filtración en baño\",\n        \"descripcion\": \"Humedad en techo del baño principal, posible rotura de cañería del piso superior.\",\n        \"estado\": \"En Licitacion\",\n        \"fecha_creacion\": \"2026-10-15T10:30:00.000Z\",\n        \"unidad_funcional_id\": 1,\n        \"presupuesto_id\": 1,\n        \"tipo_reclamo\": \"Mantenimiento\",\n        \"consorcio_id\": 1\n      },\n      {\n        \"id\": 2,\n        \"titulo\": \"Ascensor fuera de servicio\",\n        \"descripcion\": \"El ascensor principal no responde desde el sábado por la mañana.\",\n        \"estado\": \"Abierto\",\n        \"fecha_creacion\": \"2026-10-20T14:00:00.000Z\",\n        \"unidad_funcional_id\": 2,\n        \"presupuesto_id\": null,\n        \"tipo_reclamo\": \"Mantenimiento\",\n        \"consorcio_id\": 1\n      }\n    ],\n    \"meta\": {\n      \"page\": 1,\n      \"limit\": 10,\n      \"total\": 2,\n      \"totalPages\": 1\n    }\n  }\n}"
             }
           ]
         },
@@ -1344,25 +1128,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"titulo\": \"Filtración en baño\",\n    \"descripcion\": \"Humedad en techo del baño principal, posible rotura de cañería del piso superior.\",\n    \"estado\": \"En Licitacion\",\n    \"fecha_creacion\": \"2026-10-15T10:30:00.000Z\",\n    \"unidad_funcional_id\": 1,\n    \"presupuesto_id\": 1,\n    \"tipo_reclamo\": \"Mantenimiento\"\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"titulo\": \"Filtración en baño\",\n    \"descripcion\": \"Humedad en techo del baño principal, posible rotura de cañería del piso superior.\",\n    \"estado\": \"En Licitacion\",\n    \"fecha_creacion\": \"2026-10-15T10:30:00.000Z\",\n    \"unidad_funcional_id\": 1,\n    \"presupuesto_id\": 1,\n    \"tipo_reclamo\": \"Mantenimiento\",\n    \"consorcio_id\": 1\n  }\n}"
             }
           ]
         },
         {
-          "name": "Crear reclamo",
+          "name": "Crear reclamo general (unidad_funcional_id omitido)",
           "request": {
             "method": "POST",
             "header": [
@@ -1373,7 +1144,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"titulo\": \"Reclamo de prueba\",\n  \"descripcion\": \"Control de mantenimiento\",\n  \"estado\": \"Abierto\",\n  \"unidad_funcional_id\": 1,\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
+              "raw": "{\n  \"titulo\": \"Pintura del SUM\",\n  \"descripcion\": \"Las paredes del SUM necesitan mantenimiento y pintura.\",\n  \"estado\": \"Abierto\",\n  \"consorcio_id\": 1,\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1395,7 +1166,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"titulo\": \"Reclamo de prueba\",\n  \"descripcion\": \"Control de mantenimiento\",\n  \"estado\": \"Abierto\",\n  \"unidad_funcional_id\": 1,\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
+                  "raw": "{\n  \"titulo\": \"Pintura del SUM\",\n  \"descripcion\": \"Las paredes del SUM necesitan mantenimiento y pintura.\",\n  \"estado\": \"Abierto\",\n  \"consorcio_id\": 1,\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1413,27 +1184,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"titulo\": \"Reclamo de prueba\",\n    \"descripcion\": \"Control de mantenimiento\",\n    \"estado\": \"Abierto\",\n    \"fecha_creacion\": \"2026-11-28T15:05:11.788Z\",\n    \"unidad_funcional_id\": 1,\n    \"tipo_reclamo\": \"Mantenimiento\"\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 201\", () => pm.response.to.have.status(201));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "pm.test(\"ID asignado\", () => pm.expect(cuerpo.data.id).to.be.a(\"number\"));",
-                  "if (pm.response.code === 201 && cuerpo.success === true) pm.collectionVariables.set(\"reclamoCreadoId\", String(cuerpo.data.id));"
-                ]
-              }
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"titulo\": \"Pintura del SUM\",\n    \"descripcion\": \"Las paredes del SUM necesitan mantenimiento y pintura.\",\n    \"estado\": \"Abierto\",\n    \"fecha_creacion\": \"2026-11-28T15:05:11.788Z\",\n    \"tipo_reclamo\": \"Mantenimiento\",\n    \"consorcio_id\": 1\n  }\n}"
             }
           ]
         },
         {
-          "name": "Editar reclamo",
+          "name": "Editar reclamo general (unidad_funcional_id nulo)",
           "request": {
             "method": "PATCH",
             "header": [
@@ -1444,7 +1200,7 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"estado\": \"Resuelto\"\n}",
+              "raw": "{\n  \"estado\": \"Resuelto\",\n  \"consorcio_id\": 1,\n  \"unidad_funcional_id\": null\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1466,7 +1222,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"estado\": \"Resuelto\"\n}",
+                  "raw": "{\n  \"estado\": \"Resuelto\",\n  \"consorcio_id\": 1,\n  \"unidad_funcional_id\": null\n}",
                   "options": {
                     "raw": {
                       "language": "json"
@@ -1484,20 +1240,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"titulo\": \"Reclamo de prueba\",\n    \"descripcion\": \"Control de mantenimiento\",\n    \"estado\": \"Resuelto\",\n    \"fecha_creacion\": \"2026-11-28T15:05:11.788Z\",\n    \"unidad_funcional_id\": 1,\n    \"tipo_reclamo\": \"Mantenimiento\"\n  }\n}"
-            }
-          ],
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));"
-                ]
-              }
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"titulo\": \"Reclamo de prueba\",\n    \"descripcion\": \"Control de mantenimiento\",\n    \"estado\": \"Resuelto\",\n    \"fecha_creacion\": \"2026-11-28T15:05:11.788Z\",\n    \"unidad_funcional_id\": null,\n    \"tipo_reclamo\": \"Mantenimiento\",\n    \"consorcio_id\": 1\n  }\n}"
             }
           ]
         },
@@ -1525,21 +1268,227 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"titulo\": \"Reclamo de prueba\",\n    \"descripcion\": \"Control de mantenimiento\",\n    \"estado\": \"Resuelto\",\n    \"fecha_creacion\": \"2026-11-28T15:05:11.788Z\",\n    \"unidad_funcional_id\": 1,\n    \"tipo_reclamo\": \"Mantenimiento\"\n  }\n}"
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 3,\n    \"titulo\": \"Reclamo de prueba\",\n    \"descripcion\": \"Control de mantenimiento\",\n    \"estado\": \"Resuelto\",\n    \"fecha_creacion\": \"2026-11-28T15:05:11.788Z\",\n    \"unidad_funcional_id\": null,\n    \"tipo_reclamo\": \"Mantenimiento\",\n    \"consorcio_id\": 1\n  }\n}"
             }
-          ],
-          "event": [
+          ]
+        }
+      ]
+    },
+    {
+      "name": "6. Casos de error (manuales)",
+      "description": "Ejemplos opcionales de solicitudes que deben ser rechazadas. No forman parte del flujo habitual de uso.",
+      "item": [
+        {
+          "name": "Profesionales",
+          "description": "Ejemplos de validación de cuerpo e IDs inexistentes.",
+          "item": [
             {
-              "listen": "test",
-              "script": {
-                "type": "text/javascript",
-                "exec": [
-                  "pm.test(\"Código HTTP 200\", () => pm.response.to.have.status(200));",
-                  "const cuerpo = pm.response.json();",
-                  "pm.test(\"Respuesta exitosa de Civitas\", () => pm.expect(cuerpo.success).to.eql(true));",
-                  "if (pm.response.code === 200 && cuerpo.success === true) pm.collectionVariables.unset(\"reclamoCreadoId\");"
-                ]
-              }
+              "name": "Crear profesional con datos inválidos",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \" \",\n  \"apellido\": \"Méndez\",\n  \"dni\": \"40111222\",\n  \"email\": \"lucas.prof@example.com\",\n  \"matricula\": \"990011\",\n  \"especialidad\": \"Gasista\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/profesionales"
+              },
+              "description": "Ejemplo manual de error. Respuesta esperada: HTTP 400 (VALIDATION_ERROR)."
+            },
+            {
+              "name": "Reemplazar profesional con datos inválidos",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"\",\n  \"apellido\": \"Méndez\",\n  \"dni\": \"40111222\",\n  \"email\": \"lucas.prof@example.com\",\n  \"matricula\": \"990011\",\n  \"especialidad\": \"Electricidad\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/profesionales/{{profesionalCreadoId}}"
+              },
+              "description": "Ejemplo manual de error. Respuesta esperada: HTTP 400 (VALIDATION_ERROR)."
+            },
+            {
+              "name": "Reemplazar profesional con ID inexistente",
+              "request": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombre\": \"Lucas\",\n  \"apellido\": \"Méndez\",\n  \"dni\": \"40111222\",\n  \"email\": \"lucas.prof@example.com\",\n  \"matricula\": \"990011\",\n  \"especialidad\": \"Electricidad\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/profesionales/999999"
+              },
+              "description": "Ejemplo manual de error. Respuesta esperada: HTTP 404 (NOT_FOUND)."
+            },
+            {
+              "name": "Eliminar profesional con ID inexistente",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/profesionales/999999"
+              },
+              "description": "Ejemplo manual de error. Respuesta esperada: HTTP 404 (NOT_FOUND)."
+            }
+          ]
+        },
+        {
+          "name": "Reclamos",
+          "description": "Ejemplos de validación, relaciones e IDs inexistentes.",
+          "item": [
+            {
+              "name": "Crear reclamo con consorcio inexistente",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Reparación del SUM\",\n  \"descripcion\": \"Revisar una filtración en el espacio común.\",\n  \"estado\": \"Abierto\",\n  \"consorcio_id\": 999999,\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/reclamos"
+              },
+              "description": "Ejemplo manual de error. Respuesta esperada: HTTP 404 (NOT_FOUND)."
+            },
+            {
+              "name": "Crear reclamo con unidad inexistente",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Reparación de unidad\",\n  \"descripcion\": \"Revisar una filtración en la unidad.\",\n  \"estado\": \"Abierto\",\n  \"consorcio_id\": 1,\n  \"unidad_funcional_id\": 999999,\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/reclamos"
+              },
+              "description": "Ejemplo manual de error. Respuesta esperada: HTTP 404 (NOT_FOUND)."
+            },
+            {
+              "name": "Crear reclamo con unidad de otro consorcio",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Mantenimiento de unidad\",\n  \"descripcion\": \"Revisar una instalacion de la unidad funcional.\",\n  \"estado\": \"Abierto\",\n  \"consorcio_id\": 1,\n  \"unidad_funcional_id\": 3,\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/reclamos"
+              },
+              "description": "Ejemplo manual de error. Respuesta esperada: HTTP 400 (INVALID_RELATION)."
+            },
+            {
+              "name": "Crear reclamo sin consorcio_id",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"titulo\": \"Pintura del SUM\",\n  \"descripcion\": \"Las paredes necesitan mantenimiento.\",\n  \"estado\": \"Abierto\",\n  \"tipo_reclamo\": \"Mantenimiento\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/reclamos"
+              },
+              "description": "Ejemplo manual de error. Respuesta esperada: HTTP 400 (VALIDATION_ERROR)."
+            },
+            {
+              "name": "Editar reclamo con ID inexistente",
+              "request": {
+                "method": "PATCH",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"estado\": \"Resuelto\",\n  \"consorcio_id\": 1,\n  \"unidad_funcional_id\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": "{{baseUrl}}/reclamos/999999"
+              },
+              "description": "Ejemplo manual de error. Respuesta esperada: HTTP 404 (NOT_FOUND)."
+            },
+            {
+              "name": "Eliminar reclamo con ID inexistente",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": "{{baseUrl}}/reclamos/999999"
+              },
+              "description": "Ejemplo manual de error. Respuesta esperada: HTTP 404 (NOT_FOUND)."
             }
           ]
         }

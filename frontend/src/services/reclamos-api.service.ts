@@ -25,7 +25,8 @@ function esReclamo(valor: unknown): valor is Reclamo {
     typeof valor.descripcion === "string" && valor.descripcion.trim().length > 0 &&
     estadosReclamo.some((estado) => estado === valor.estado) &&
     tiposReclamo.some((tipo) => tipo === valor.tipo_reclamo) &&
-    esEnteroSeguro(valor.unidad_funcional_id, 1) &&
+    esEnteroSeguro(valor.consorcio_id, 1) &&
+    (valor.unidad_funcional_id == null || esEnteroSeguro(valor.unidad_funcional_id, 1)) &&
     (valor.presupuesto_id == null || esEnteroSeguro(valor.presupuesto_id, 1)) &&
     typeof valor.fecha_creacion === "string" && Number.isFinite(Date.parse(valor.fecha_creacion))
   );

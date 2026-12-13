@@ -4,7 +4,8 @@ export interface Reclamo {
     descripcion: string;
     estado: 'Abierto' | 'En Licitacion' | 'Adjudicado' | 'En Tramite Admin' | 'Resuelto' | 'Cancelado';
     fecha_creacion: Date;
-    unidad_funcional_id: number;
+    consorcio_id: number;
+    unidad_funcional_id?: number | null;
     presupuesto_id?: number | null;
     tipo_reclamo: 'Mantenimiento' | 'Convivencia';
 }

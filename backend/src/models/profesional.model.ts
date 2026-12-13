@@ -34,7 +34,7 @@ export class Profesional extends Persona {
             profesional.persona_id,
             persona.nombre,
             persona.apellido,
-            persona.dni.toString(),
+            persona.dni,
             persona.email,
             persona.telefono,
             profesional.matricula.toString(),
