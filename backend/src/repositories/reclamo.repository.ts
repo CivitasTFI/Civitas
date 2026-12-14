@@ -15,6 +15,7 @@ export interface ReclamosQuery {
     fecha_desde?: Date;
     fecha_hasta?: Date;
     unidad_funcional_id?: number;
+    consorcio_id?: number;
     tipo_reclamo?: ReclamoData["tipo_reclamo"];
 }
 

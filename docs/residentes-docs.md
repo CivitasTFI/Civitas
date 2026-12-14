@@ -89,7 +89,7 @@ Para crear, enviar `nombre`, `apellido`, `dni` y `email` como textos no vacíos.
 }
 ```
 
-La representación usa `personaId`, DNI como texto y `nombreCompleto`. El repositorio une los fixtures de personas y residentes por `persona_id` y adapta el DNI numérico al modelo.
+La representación usa `personaId`, DNI como texto y `nombreCompleto`. El repositorio une los fixtures de personas y residentes por `persona_id`; el DNI se conserva como texto desde el fixture hasta la respuesta.
 
 Los nuevos IDs se asignan después del mayor ID de todas las personas, incluidos administradores y profesionales, y no se reutilizan tras eliminar un residente. Los cambios se pierden al reiniciar el servidor.
 
@@ -114,7 +114,7 @@ La eliminación devuelve `{ "success": true, "data": { "message": "Residente eli
 
 ## Verificación
 
-Las pruebas usan Vitest y Supertest, con suites en `backend/tests/models/`, `services/`, `repositories/` y `routes/`. Cubren invariantes, operaciones, fixtures, paginación, filtros combinados, validaciones HTTP y manejo de errores.
+Las pruebas usan Vitest y Supertest: modelos, servicios y repositorios se cubren en `backend/tests/unit/`; las rutas y validaciones HTTP, en `backend/tests/integration/`. Cubren invariantes, operaciones, fixtures, paginación, filtros combinados, validaciones HTTP y manejo de errores.
 
 Desde la raíz del repositorio se pueden ejecutar las suites de Residentes.
 

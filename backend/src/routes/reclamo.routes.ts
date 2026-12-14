@@ -4,6 +4,7 @@ import {
     ejecutarEscrituraReclamoUnidad,
     reclamoRepository,
     unidadFuncionalRepository,
+    consorcioRepository,
 } from "../repositories/mock-reclamo-unidad.repository";
 import { ReclamoService } from "../services/reclamo.service";
 import { actualizarReclamoSchema, crearReclamoSchema } from "../validators/reclamo.schema";
@@ -11,7 +12,7 @@ import { validateBody } from "../middlewares/validate-body.middleware";
 
 export { reclamoRepository };
 
-const service = new ReclamoService(reclamoRepository, unidadFuncionalRepository);
+const service = new ReclamoService(reclamoRepository, unidadFuncionalRepository, consorcioRepository);
 
 const controller = new ReclamosController(service);
 

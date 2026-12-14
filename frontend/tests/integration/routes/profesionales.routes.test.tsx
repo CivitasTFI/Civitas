@@ -2,7 +2,7 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import App from "../../../src/App";
-import { mockListadoProfesionalesVacio } from "../../mock-listado-profesionales";
+import { mockListadoProfesionalesVacio } from "../../utils/helpers-compartidos/mock-listado-profesionales";
 import type { Profesional } from "../../../src/types/profesional.types";
 
 const profesionalA: Profesional = {

@@ -3,6 +3,7 @@ import { Reclamos } from "../models/reclamo.model";
 import type { PaginatedResponse } from "../types/pagination.types";
 import { findMockByKey, paginateMock } from "../utils/mock-pagination";
 import type { CrearReclamoData, ReclamosQuery, ReclamosRepository } from "./reclamo.repository";
+import { unidadesFuncionales } from "../services/mock-data.service";
 
 function normalizarTexto(texto: string): string {
     return texto
@@ -23,15 +24,17 @@ export class MockReclamoRepository implements ReclamosRepository {
 
     reset(): void {
         this.items.length = 0;
-        this.items.push(...reclamos.map((datos) => 
-            new Reclamos({
+        this.items.push(...reclamos.map((datos) => {
+            const unidad = unidadesFuncionales.find(({ id }) => id === datos.unidad_funcional_id);
+            if (!unidad) throw new Error(`No existe la unidad del reclamo ${datos.id}`);
+            return new Reclamos({
                 ...datos,
+                consorcio_id: unidad.consorcio_id,
                 estado: datos.estado as Reclamos["estado"],
                 tipo_reclamo: datos.tipo_reclamo as Reclamos["tipo_reclamo"],
                 fecha_creacion: new Date(datos.fecha_creacion),
-            })
-        )
-        );
+            });
+        }));
         this.ultimoId = Math.max(0, ...this.items.map((reclamo) => reclamo.id));
     }
 
@@ -45,6 +48,7 @@ export class MockReclamoRepository implements ReclamosRepository {
         fecha_desde,
         fecha_hasta,
         unidad_funcional_id,
+        consorcio_id,
         tipo_reclamo
     }: ReclamosQuery = {}): Promise<PaginatedResponse<Reclamos>>{
 
@@ -62,6 +66,7 @@ export class MockReclamoRepository implements ReclamosRepository {
                 (fecha_desde === undefined || reclamo.fecha_creacion >= fecha_desde) &&
                 (fechaHastaInclusiva === undefined || reclamo.fecha_creacion <= fechaHastaInclusiva) &&
                 (unidad_funcional_id === undefined || reclamo.unidad_funcional_id === unidad_funcional_id) &&
+                (consorcio_id === undefined || reclamo.consorcio_id === consorcio_id) &&
                 (tipo_reclamo === undefined || reclamo.tipo_reclamo === tipo_reclamo)
         );
         
@@ -85,6 +90,7 @@ export class MockReclamoRepository implements ReclamosRepository {
             descripcion: data.descripcion,
             estado: data.estado,
             fecha_creacion: new Date(),
+            consorcio_id: data.consorcio_id,
             unidad_funcional_id: data.unidad_funcional_id,
             presupuesto_id: data.presupuesto_id,
             tipo_reclamo: data.tipo_reclamo

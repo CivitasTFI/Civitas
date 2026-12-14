@@ -1,4 +1,4 @@
-# Backend de Civitas
+﻿# Backend de Civitas
 
 ## Requisitos
 
@@ -30,7 +30,7 @@ El frontend consulta rutas que empiezan con `/api`, como `/api/unidades`. El ser
 
 - **En desarrollo, Vite ya hace el reenvío.** Una consulta a `http://localhost:5173/api/unidades` llega al backend en `http://localhost:3000/api/unidades`. Para cambiar el backend de destino, se configura `API_PROXY_TARGET` antes de iniciar Vite.
 - **En Docker de producción, Nginx ya hace el reenvío** al servicio `backend:3000`, manteniendo la ruta `/api/unidades`.
-- **En Vercel falta configurarlo.** En la tarea Deploy Frontend se debe agregar una regla que reenvíe `/api/...` a la URL de Render y comprobar las consultas desde el frontend publicado. Vercel necesita su propia regla: no usa el archivo de Nginx del proyecto.
+- **En Vercel, el reenvío está configurado** en [`frontend/vercel.json`](../frontend/vercel.json). La regla `/api/:path*` reenvía las solicitudes a Render; la regla `/(.*)` sirve `index.html` para las rutas de React Router. El proyecto de Vercel usa `frontend` como directorio raíz.
 
 Así, el navegador consulta la API en la misma dirección desde la que abrió el frontend y no necesita permisos CORS para ese recorrido. CORS sigue habilitado en el backend; su retiro está pendiente. Si el frontend consulta directamente otra dirección, como la URL de Render, sí necesita que el backend permita ese origen mediante CORS.
 
@@ -93,7 +93,13 @@ También se probó el frontend local con el proxy de Vite apuntando a Render med
 
 La API guarda los cambios en memoria: la unidad de prueba puede desaparecer al reiniciar o volver a desplegar el servicio. Supabase todavía no participa en este recorrido. En el plan Free, Render suspende el servicio después de 15 minutos sin tráfico y puede tardar alrededor de un minuto en reactivarlo. Si la primera consulta del frontend agota su tiempo de espera, esperar a que responda la salud y reintentar. [Límites del plan Free](https://render.com/docs/free).
 
-**Pendiente de Deploy Frontend:** publicar el frontend en Vercel, configurar su reenvío de `/api` a esta URL de Render y comprobarlo desde la página pública. Esta comprobación no bloquea el registro del despliegue del backend. La aprobación de Nicolás Espulef debe quedar registrada antes de cerrar la revisión; no fue comprobada en esta verificación.
+## Despliegue en Vercel
+
+La aplicación está publicada en [https://civitas-navy.vercel.app/](https://civitas-navy.vercel.app/). Vercel sirve el frontend y aplica las reglas de [`frontend/vercel.json`](../frontend/vercel.json): primero reenvía `/api/...` a Render y luego envía las demás rutas a `index.html`, para que se puedan abrir o recargar rutas internas.
+
+**Comprobación realizada el 10/12/2026:** la página principal respondió `200`; `/api/health` respondió `200` con `success: true`; `/profesionales/1` respondió `200` con HTML; y `/api/profesionales?page=1&limit=1` respondió `200` con JSON. Esto confirma el acceso al frontend, la recarga de una ruta interna, el proxy de salud y una consulta de lectura. No se repitió en esta comprobación el recorrido CRUD completo a través de Vercel.
+
+El despliegue se configura desde el proyecto de Vercel conectado a la rama `develop`. Para revisar o cambiar el destino de la API, editar `frontend/vercel.json` y desplegar nuevamente. La aprobación del revisor de la tarea no está registrada en esta guía.
 
 ## Build y ejecución
 
@@ -526,7 +532,7 @@ La baja elimina el registro del array de Consorcios. Actualmente no comprueba re
 
 La API de Reclamos permite listar y consultar por ID con `GET`, crear con `POST /api/reclamos` y dar de baja con `DELETE /api/reclamos/:id`. La edición usa únicamente `PATCH /api/reclamos/:id`, que admite uno o todos los campos editables. Los cambios se guardan en memoria hasta que se reinicia el backend.
 
-El alta y la edición que incluye `unidad_funcional_id` comprueban que la unidad exista en memoria. Si el ID es válido pero la unidad no existe, la API devuelve `404 NOT_FOUND` con el mensaje «Unidad funcional no encontrada».
+Cada reclamo requiere un `consorcio_id` existente. `unidad_funcional_id` es opcional; se omite o envía como `null` para reclamos generales sobre espacios comunes. Si se informa una unidad, la API comprueba que exista y pertenezca al consorcio indicado; devuelve `404 NOT_FOUND` si no existe y `400 INVALID_RELATION` si pertenece a otro consorcio.
 
 ### Consultas de Reclamos
 
@@ -539,6 +545,7 @@ El alta y la edición que incluye `unidad_funcional_id` comprueban que la unidad
 | `estado` | Sin filtro | Uno de los estados exactos enumerados debajo. |
 | `tipo_reclamo` | Sin filtro | `Mantenimiento` o `Convivencia`. |
 | `unidad_funcional_id` | Sin filtro | Coincidencia exacta con un entero seguro positivo. |
+| `consorcio_id` | Sin filtro | Coincidencia exacta con el ID numérico del consorcio. |
 | `fecha_desde` | Sin filtro | Fecha mínima incluida, interpretada con `new Date(valor)`. |
 | `fecha_hasta` | Sin filtro | Incluye hasta las 23:59:59.999 UTC del día indicado. |
 
@@ -561,6 +568,7 @@ Ejemplo: `GET /api/reclamos?estado=Abierto&tipo_reclamo=Mantenimiento&fecha_desd
     "descripcion": "Humedad en techo del baño principal, posible rotura de cañería del piso superior.",
     "estado": "En Licitacion",
     "fecha_creacion": "2026-10-15T10:30:00.000Z",
+    "consorcio_id": 1,
     "unidad_funcional_id": 1,
     "presupuesto_id": 1,
     "tipo_reclamo": "Mantenimiento"
@@ -572,50 +580,50 @@ Ejemplo: `GET /api/reclamos?estado=Abierto&tipo_reclamo=Mantenimiento&fecha_desd
 
 ### Edición parcial de Reclamos
 
-`PATCH /api/reclamos/:id` recibe un objeto JSON con al menos un campo editable. Podés enviar `titulo`, `descripcion`, `estado`, `unidad_funcional_id`, `tipo_reclamo` o `presupuesto_id`. Los campos omitidos conservan el valor anterior, incluido el presupuesto. El servidor conserva el ID y la fecha de creación. Un cuerpo vacío, con campos desconocidos o con valores inválidos devuelve `400 VALIDATION_ERROR`.
+`PATCH /api/reclamos/:id` recibe un objeto JSON con al menos un campo editable. Podés enviar `titulo`, `descripcion`, `estado`, `consorcio_id`, `unidad_funcional_id`, `tipo_reclamo` o `presupuesto_id`. Los campos omitidos conservan el valor anterior, incluido el presupuesto. El servidor conserva el ID y la fecha de creación. Un cuerpo vacío, con campos desconocidos o con valores inválidos devuelve `400 VALIDATION_ERROR`.
 
 Para quitar la asignación del presupuesto del reclamo 1, enviá `{ "presupuesto_id": null }` a `PATCH /api/reclamos/1`. Para asignar otro, enviá un ID entero seguro positivo. La API devuelve `200 OK` con el reclamo actualizado en `data`. Consultá el mismo reclamo con `GET /api/reclamos/1` para comprobar el valor guardado.
 
 ## Pruebas
 
-Se utiliza Vitest para modelo, esquemas, repositorios y servicio, y Supertest para comprobar los endpoints a través de la aplicación Express y sus middlewares reales. Las pruebas están en `backend/tests/`, fuera del build de producción. Los tests usan repositorios mock y se ejecutan sin PostgreSQL.
+Se utiliza Vitest para pruebas unitarias de modelos, esquemas, repositorios y servicios, y Supertest para pruebas de integración de la aplicación Express, sus middlewares y endpoints. Las pruebas están en `backend/tests/unit/` y `backend/tests/integration/`, fuera del build de producción. Los tests usan repositorios mock y se ejecutan sin PostgreSQL. Actualmente no hay una suite E2E de backend.
 
 Para ejecutar un archivo específico:
 
 ```bash
-pnpm --filter @civitas/backend test tests/models/unidad-funcional.model.test.ts
-pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts
-pnpm --filter @civitas/backend test tests/services/unidad-funcional.service.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.test.ts
+pnpm --filter @civitas/backend test tests/unit/models/unidad-funcional.model.test.ts
+pnpm --filter @civitas/backend test tests/unit/repositories/mock-unidad-funcional.repository.test.ts
+pnpm --filter @civitas/backend test tests/unit/services/unidad-funcional.service.test.ts
+pnpm --filter @civitas/backend test tests/integration/routes/unidad-funcional.routes.test.ts
 ```
 
 Para comprobar las validaciones y cada endpoint de escritura por separado:
 
 ```bash
-pnpm --filter @civitas/backend test tests/validators/unidad-funcional.schema.test.ts
-pnpm --filter @civitas/backend test tests/validators/unidad-funcional.schema.edicion.test.ts
-pnpm --filter @civitas/backend test tests/middlewares/validate-body.middleware.test.ts
-pnpm --filter @civitas/backend test tests/middlewares/error-handler.middleware.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.creacion.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.reemplazo.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.actualizacion.test.ts
-pnpm --filter @civitas/backend test tests/routes/unidad-funcional.routes.baja.test.ts
+pnpm --filter @civitas/backend test tests/unit/validators/unidad-funcional.schema.test.ts
+pnpm --filter @civitas/backend test tests/unit/validators/unidad-funcional.schema.edicion.test.ts
+pnpm --filter @civitas/backend test tests/integration/middlewares/validate-body.middleware.test.ts
+pnpm --filter @civitas/backend test tests/integration/middlewares/error-handler.middleware.test.ts
+pnpm --filter @civitas/backend test tests/integration/routes/unidad-funcional.routes.creacion.test.ts
+pnpm --filter @civitas/backend test tests/integration/routes/unidad-funcional.routes.reemplazo.test.ts
+pnpm --filter @civitas/backend test tests/integration/routes/unidad-funcional.routes.actualizacion.test.ts
+pnpm --filter @civitas/backend test tests/integration/routes/unidad-funcional.routes.baja.test.ts
 ```
 
 Los tests de creación, edición y baja de repositorio y servicio están separados en archivos `.creacion.test.ts`, `.edicion.test.ts` y `.baja.test.ts`. También se pueden ejecutar todas las pruebas de una capa:
 
 ```bash
-pnpm --filter @civitas/backend test tests/repositories
-pnpm --filter @civitas/backend test tests/services
+pnpm --filter @civitas/backend test tests/unit/repositories
+pnpm --filter @civitas/backend test tests/unit/services
 ```
 
 Para comprobar una parte del repositorio:
 
 ```bash
-pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findById"
-pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: paginación"
-pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: ordenamiento"
-pnpm --filter @civitas/backend test tests/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: filtros"
+pnpm --filter @civitas/backend test tests/unit/repositories/mock-unidad-funcional.repository.test.ts -t "findById"
+pnpm --filter @civitas/backend test tests/unit/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: paginación"
+pnpm --filter @civitas/backend test tests/unit/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: ordenamiento"
+pnpm --filter @civitas/backend test tests/unit/repositories/mock-unidad-funcional.repository.test.ts -t "findAll: filtros"
 ```
 
 Para ejecutar la suite del backend y comprobar su compilación:
@@ -623,6 +631,13 @@ Para ejecutar la suite del backend y comprobar su compilación:
 ```bash
 pnpm --filter @civitas/backend test
 pnpm --filter @civitas/backend build
+```
+
+Las suites se pueden ejecutar por categoría:
+
+```bash
+pnpm --filter @civitas/backend test:unit
+pnpm --filter @civitas/backend test:integration
 ```
 
 Para mantener Vitest abierto al editar:
@@ -660,7 +675,7 @@ docker compose exec -T backend pnpm test
 Para ejecutar solo las pruebas HTTP dentro del contenedor:
 
 ```bash
-docker compose exec -T backend pnpm test tests/routes
+docker compose exec -T backend pnpm test tests/integration/routes
 ```
 
 El Compose levanta PostgreSQL, backend y frontend. Tanto las consultas como las escrituras del CRUD se resuelven en memoria; estos endpoints no usan PostgreSQL aunque el contenedor esté iniciado. Los archivos locales de `backend/` se montan para el desarrollo y las dependencias se mantienen en volúmenes internos. Con los puertos predeterminados, la API está disponible en `http://localhost:3000/api/unidades`.

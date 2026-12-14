@@ -68,7 +68,7 @@ Conservar el nombre completo del módulo y agregar `.test` antes de la extensió
 
 Las pruebas de componentes conservan PascalCase en el nombre base. Las suites que no prueban un componente concreto usan kebab-case, aunque necesiten JSX: `auth.routes.test.tsx`, `unidades.routes.test.tsx` y `api-proxy.test.ts`.
 
-Las pruebas del backend se ubican en `backend/tests/`, reflejando la carpeta de la capa probada. Las del frontend se ubican en `frontend/tests/`, fuera de `src/`. Usar `unit/` para módulos o componentes probados de forma aislada e `integration/` cuando la prueba comprueba cómo colaboran varias partes. Por ejemplo, una prueba que monta `HomePage` directamente va en `unit/pages/` y una que verifica cómo una página responde a los cambios de ruta va en `integration/pages/`.
+Las pruebas del backend se ubican en `backend/tests/`, fuera de `src/`, agrupadas por alcance: `unit/` para módulos probados de forma aislada e `integration/` para colaboraciones entre capas o el contrato HTTP. Las pruebas del frontend se ubican en `frontend/tests/` con la misma clasificación; por ejemplo, montar `HomePage` directamente va en `unit/pages/` y comprobar cómo una página responde a los cambios de ruta va en `integration/pages/`. Reservar `e2e/` para recorridos completos del sistema.
 
 Antes de abrir un Pull Request, comprobar que los archivos nuevos respeten estas reglas, que las referencias y la documentación estén actualizadas, y ejecutar desde la raíz:
 

@@ -1,7 +1,7 @@
 [
   {
     "id": 1,
-    "dni": 30123456,
+    "dni": "30123456",
     "nombre": "María",
     "apellido": "González",
     "email": "maria.gonzalez@email.com",
@@ -9,7 +9,7 @@
   },
   {
     "id": 2,
-    "dni": 28765432,
+    "dni": "28765432",
     "nombre": "Carlos",
     "apellido": "Rodríguez",
     "email": "carlos.rodriguez@email.com",
@@ -17,7 +17,7 @@
   },
   {
     "id": 3,
-    "dni": 33456789,
+    "dni": "33456789",
     "nombre": "Lucía",
     "apellido": "Fernández",
     "email": "lucia.fernandez@email.com",
@@ -25,7 +25,7 @@
   },
   {
     "id": 4,
-    "dni": 25678901,
+    "dni": "25678901",
     "nombre": "Roberto",
     "apellido": "Martínez",
     "email": "roberto.martinez@admin.com",
@@ -33,7 +33,7 @@
   },
   {
     "id": 5,
-    "dni": 31234567,
+    "dni": "31234567",
     "nombre": "Ana",
     "apellido": "López",
     "email": "ana.lopez@profesional.com",

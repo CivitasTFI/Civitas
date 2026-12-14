@@ -15,7 +15,8 @@ export interface Reclamo {
   descripcion: string;
   estado: EstadoReclamo;
   fecha_creacion: string;
-  unidad_funcional_id: number;
+  consorcio_id: number;
+  unidad_funcional_id?: number | null;
   presupuesto_id?: number | null;
   tipo_reclamo: TipoReclamo;
 }
@@ -30,6 +31,7 @@ export interface ReclamosQuery {
   fecha_desde?: string;
   fecha_hasta?: string;
   unidad_funcional_id?: number;
+  consorcio_id?: number;
   tipo_reclamo?: TipoReclamo;
 }
 
