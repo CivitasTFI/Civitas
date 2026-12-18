@@ -1,7 +1,7 @@
 # Plan técnico: UI Consorcios
 
 **Estado:** aprobado por el usuario el 30/11/2026
-**Spec:** [`ui-consorcios.md`](ui-consorcios.md), aprobada por el usuario el 30/11/2026.
+**Spec:** [`ui-consorcios-spec.md`](ui-consorcios-spec.md), aprobada por el usuario el 30/11/2026.
 
 ## Objetivo
 

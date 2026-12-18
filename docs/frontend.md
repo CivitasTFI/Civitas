@@ -12,7 +12,7 @@ Consorcios incluye listado con filtros y paginación, detalle y formularios cone
 
 Reclamos, Residentes y Profesionales incluyen listado, filtros, paginación, detalle y formularios de alta y edición. Unidades, Consorcios, Reclamos, Residentes y Profesionales reutilizan `ListLayout` y `FormLayout`.
 
-El Home presenta indicadores mock y accesos rápidos. El perfil muestra datos ficticios de solo lectura. Profesionales tiene páginas de listado, detalle y formulario en el código y el cliente HTTP con CRUD; el guardado del formulario corresponde a S3.
+El Home presenta indicadores mock y accesos rápidos. El perfil muestra datos ficticios de solo lectura. Profesionales incluye listado, filtros, detalle y formularios de alta (`POST`) y edición (`PUT`) conectados al backend mock mediante `profesionales-api.service.ts`.
 
 Las pantallas de login, registro y recuperación de contraseña reutilizan `FormLayout` y ofrecen flujos simulados. La interfaz funciona sin sesión.
 
@@ -55,7 +55,7 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/components/common/ListLayout.tsx` | Presenta tablas con columnas, registros y acciones configurables. |
 | `src/components/common/FormLayout.tsx` | Presenta formularios con campos y acciones proporcionados por cada pantalla. |
 | `src/components/common/Paginacion.tsx` | Presenta el rango, el total y los controles genéricos de paginación. |
-| `src/pages/` | Contiene Home, portal del residente, perfil, autenticación simulada, Consorcios, Unidades, Residentes, Reclamos y otras pantallas. |
+| `src/pages/` | Contiene Home, portal del residente, perfil, autenticación simulada, Consorcios, Unidades, Residentes, Profesionales, Reclamos y otras pantallas. |
 | `src/pages/ConsorciosPage.tsx` | Consulta el listado, filtros, paginación y estados de carga, error y lista vacía. Conserva la consulta en la URL. |
 | `src/pages/ConsorcioDetailPage.tsx` | Consulta un consorcio por ID, confirma altas y ediciones exitosas y permite volver al listado o abrir la edición. |
 | `src/pages/ConsorcioFormPage.tsx` | Comparte los formularios de alta y edición, valida los campos, guarda el alta mediante POST y la edición mediante PATCH parcial, y precarga los datos mediante GET. Controla la espera, los errores recuperables y el envío duplicado. |
@@ -84,13 +84,13 @@ Las rutas de esta tabla son relativas a `frontend/`:
 | `src/pages/RegisterPage.tsx` | Valida los campos del registro y muestra su confirmación simulada. |
 | `src/pages/PasswordRecoveryPage.tsx` | Muestra el formulario y la confirmación de recuperación simulada. |
 | `src/styles/global.css` | Importa Tailwind con Preflight y define la paleta y la tipografía de Civitas mediante `@theme`. |
-| `src/test/setup.ts` | Registra los matchers de Testing Library sobre el `expect` de Vitest del frontend y configura la limpieza entre pruebas. |
-| `src/test/vitest.d.ts` | Extiende los tipos de `Matchers<R, T>` de Vitest con los matchers de jest-dom. |
+| `tests/setup.ts` | Registra los matchers de Testing Library sobre el `expect` de Vitest del frontend y configura la limpieza entre pruebas. |
+| `tests/vitest.d.ts` | Extiende los tipos de `Matchers<R, T>` de Vitest con los matchers de jest-dom. |
 | `vite.config.ts` | Configura React, el plugin de Tailwind y el servidor de desarrollo. |
 | `vitest.config.ts` | Integra la configuración de Vite con Vitest y el entorno jsdom. |
 | `vitest.integration.config.ts` | Ejecuta las suites HTTP en Node con un backend mock iniciado por `vitest.integration.setup.mjs`. |
 
-Los componentes definen sus estilos mediante clases de Tailwind en `className`. El único archivo CSS propio es `src/styles/global.css`. Las pruebas de pantalla están en `src/pages/test/` o junto al componente. Las de integración de servicios están en `src/services/tests/`.
+Los componentes definen sus estilos mediante clases de Tailwind en `className`. El único archivo CSS propio es `src/styles/global.css`. Las pruebas unitarias, de integración y de servicios se agrupan fuera de `src/`, en `tests/unit/` y `tests/integration/`.
 
 ### Servicios de API por entidad
 
@@ -148,27 +148,27 @@ Las pruebas con jsdom comprueban el comportamiento de los componentes. Para veri
 | `/residentes/:id` | Detalle de residente. |
 | `/residentes/:id/editar` | Edición de residente mediante PUT. |
 | `/profesionales` | Listado con filtros y paginación. |
-| `/profesionales/nueva` | Alta de profesional (formulario). |
+| `/profesionales/nueva` | Alta de profesional mediante POST. |
 | `/profesionales/:id` | Detalle. |
-| `/profesionales/:id/editar` | Edición mediante PUT al integrar CRUD. |
+| `/profesionales/:id/editar` | Edición de profesional mediante PUT. |
 | `/reclamos` | Listado paginado de reclamos con filtros. |
 | `/reclamos/nuevo` | Alta de reclamo mediante POST. |
 | `/reclamos/:id` | Detalle de reclamo. |
 | `/reclamos/:id/editar` | Edición de reclamo mediante PATCH. |
 | `/perfil` | Perfil con datos ficticios de contacto y rol. |
 | `/portal-residente` | Portal con resumen mock de expensas y accesos rápidos. |
+| `/mis-expensas`, `/reservas`, `/avisos` | Pantallas temporales del portal. |
+| Cualquier ruta no definida | Página no encontrada. |
 
 ## Consorcios
 
 El listado consume `GET /api/consorcios` mediante `consorcios-api.service.ts`. Permite filtrar por nombre, calle y ciudad; la API combina coincidencias parciales sin distinguir mayúsculas. La página, el límite y los filtros se conservan en la URL. Al aplicar o limpiar filtros, el listado vuelve a la página 1. El orden inicial lo define la API por ID ascendente.
 
-La paginación presenta el total y los metadatos recibidos de la API. El detalle consume `GET /api/consorcios/:id`; muestra estados de carga, ID inválido, registro inexistente y error. Los enlaces al detalle, a la edición y de regreso conservan la consulta del listado.
+La paginación presenta el total y los metadatos recibidos de la API. El detalle consume `GET /api/consorcios/:id`; muestra estados de carga, ID inválido, registro inexistente, error recuperable y confirmación tras un alta o edición exitosa. Los enlaces al detalle, a la edición y de regreso conservan la consulta del listado.
 
-El alta comienza vacía y la edición se precarga con GET. Ambos formularios validan `nombre`, `calle`, `numero` y `ciudad` según el contrato actual: los textos no pueden quedar vacíos al recortar espacios y `numero` debe ser finito, sin exigir entero ni positividad. Si el borrador es válido, se informa que el guardado sigue pendiente. En S2, cancelar descarta los cambios y no se envían solicitudes POST, PUT, PATCH ni DELETE; el guardado corresponde a S3.
-| `/mis-expensas`, `/reservas`, `/avisos` | Pantallas temporales del portal. |
-| Cualquier ruta no definida | Página no encontrada. |
+El alta comienza vacía y la edición se precarga con GET. Ambos formularios exigen `nombre`, `calle` y `ciudad` no vacíos al recortar espacios y `numero` como entero entre `1` y `9999` inclusive. El alta envía `POST /api/consorcios`; la edición calcula los cambios respecto de los datos precargados, envía `PATCH /api/consorcios/:id` solo con los campos modificados y muestra **No hay cambios para guardar.** sin enviar peticiones si no hubo modificaciones. Mientras se guarda, bloquea envíos duplicados; ante errores, conserva el borrador y permite reintentar. Las escrituras permanecen en memoria hasta reiniciar el backend.
 
-`Navigation` usa `NavLink`. Las secciones de Unidades, Residentes, Reclamos y Profesionales se mantienen activas en sus rutas de alta, detalle y edición. Una ruta desconocida como `/unidades/1/otra-seccion` muestra la página de error sin activar Unidades. Al agregar una sección al menú, se debe definir su ruta en  `AppRoutes.tsx ` y su enlace en `Navigation.tsx`. `AppLayout` proporciona el header, el menú y el footer de todas las pantallas.
+`Navigation` usa `NavLink`. Las secciones de Consorcios, Unidades, Residentes, Reclamos y Profesionales se mantienen activas en sus rutas de alta, detalle y edición. Una ruta desconocida como `/unidades/1/otra-seccion` muestra la página de error sin activar Unidades. Al agregar una sección al menú, se debe definir su ruta en `AppRoutes.tsx` y su enlace en `Navigation.tsx`. `AppLayout` proporciona el header, el menú y el footer de todas las pantallas.
 
 Las URLs con barra final se normalizan: `/perfil/` pasa a `/perfil`. Se conservan los parámetros de consulta, el fragmento y el estado de navegación; la redirección reemplaza la entrada del historial. Una ruta desconocida sigue mostrando la página de error aunque tenga barra final.
 
@@ -277,7 +277,7 @@ Reiniciar Vite después de cambiarla y comprobar que el backend escuche en ese p
 
 En producción, Nginx realiza el mismo reenvío con `frontend/nginx.conf`. `proxy_pass http://civitas_backend` no lleva una barra final, para conservar la ruta completa. El prefijo `/api` se agrega una sola vez en Express. La imagen se compila sin necesitar una URL del backend. Para cambiar el destino de producción, actualizar el proxy de Nginx; `API_PROXY_TARGET` solo configura Vite. El navegador mantiene `/api`, por lo que no depende del nombre interno del contenedor ni del dominio publicado.
 
-Para verificar el recorrido completo, iniciar frontend y backend y consultar `http://localhost:5173/api/health`. La suite `src/test/api-proxy.test.ts` comprueba el reenvío real de Vite, incluidos los parámetros, las escrituras y los errores JSON. `pnpm preview` permite revisar el build local con el proxy de Vite; el despliegue utiliza Nginx.
+Para verificar el recorrido completo, iniciar frontend y backend y consultar `http://localhost:5173/api/health`. La suite `tests/integration/proxy/api-proxy.test.ts` comprueba el reenvío real de Vite, incluidos los parámetros, las escrituras y los errores JSON. `pnpm preview` permite revisar el build local con el proxy de Vite; el despliegue utiliza Nginx.
 
 ### Alcance de los formularios
 
@@ -495,11 +495,11 @@ El botón de cancelar usa `type="button"` para evitar que envíe el formulario. 
 
 ## Pruebas
 
-Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. Las pruebas cubren rutas, navegación, layouts, Home, el portal, autenticación simulada y las pantallas de Unidades, Residentes y Reclamos. Simulan las peticiones y se ejecutan sin iniciar el backend.
+Se utiliza Vitest con jsdom, React Testing Library, jest-dom y user-event. Las pruebas cubren rutas, navegación, layouts, Home, el portal, autenticación simulada y las pantallas de Consorcios, Unidades, Residentes, Profesionales y Reclamos. Simulan las peticiones y se ejecutan sin iniciar el backend.
 
-Las suites de `src/services/tests/` se ejecutan por separado con `pnpm --filter @civitas/frontend test:integration`. Con las dependencias de ambos paquetes instaladas, Vitest inicia un backend mock en un puerto temporal de `127.0.0.1` y lo cierra al finalizar.
+Las suites de `tests/integration/services/` se ejecutan por separado con `pnpm --filter @civitas/frontend test:integration`. Con las dependencias de ambos paquetes instaladas, Vitest inicia un backend mock en un puerto temporal de `127.0.0.1` y lo cierra al finalizar.
 
-`src/test/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `src/test/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. Este archivo está incluido mediante `src` en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
+`tests/setup.ts` importa los matchers desde `@testing-library/jest-dom/matchers` y los registra con `expect.extend`. La declaración local `tests/vitest.d.ts` reutiliza sus tipos y amplía `Matchers<R, T>`, siguiendo la [guía de extensiones de Vitest](https://vitest.dev/guide/extending-matchers). El parámetro `R` conserva el tipo de retorno de las aserciones. Este archivo está incluido mediante `tests` en `tsconfig.json`, por lo que la compilación también comprueba el uso de los matchers en los tests.
 
 Para ejecutar las pruebas habituales del frontend, usá `test`.
 
@@ -510,27 +510,27 @@ pnpm --filter @civitas/frontend test
 Ejecutar solo el archivo de la funcionalidad que se está trabajando:
 
 ```bash
-pnpm --filter @civitas/frontend test src/App.test.tsx
-pnpm --filter @civitas/frontend test src/components/layout/AppLayout.test.tsx
-pnpm --filter @civitas/frontend test src/components/layout/Navigation.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/ProfilePage.test.tsx
-pnpm --filter @civitas/frontend test src/components/common/ListLayout.test.tsx
-pnpm --filter @civitas/frontend test src/components/common/FormLayout.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/App.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/components/layout/AppLayout.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/components/layout/Navigation.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/ProfilePage.test.tsx
+pnpm --filter @civitas/frontend test tests/unit/components/common/ListLayout.test.tsx
+pnpm --filter @civitas/frontend test tests/unit/components/common/FormLayout.test.tsx
 ```
 
 Las suites de Unidades cubren el contrato HTTP y los flujos de pantalla.
 
 | Archivo relativo a `frontend/` | Cobertura |
 | --- | --- |
-| `src/services/tests/unidades-api.service.test.ts` | Listado, detalle y CRUD con lecturas posteriores. La baja verifica `404 NOT_FOUND`. |
-| `src/services/unidades-api.service.validacion.test.ts` | Respuestas completas e inválidas, coincidencia de ID y metadatos de paginación. |
-| `src/routes/unidades.routes.test.tsx` | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
-| `src/pages/test/UnidadesPage.test.tsx` | Listado, carga, vacío, error ante respuestas inválidas, reintento y apertura del detalle. |
-| `src/pages/test/UnidadesPage.filters.test.tsx` | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
-| `src/pages/test/UnidadesPage.pagination.test.tsx` | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
-| `src/pages/test/UnidadDetailPage.test.tsx` | Datos, ID inválido, 404, respuestas inválidas, reintento y navegación. |
-| `src/pages/test/UnidadFormPage.create.test.tsx` | Validación, confirmación de alta, borrador ante errores, reintento y respuestas tardías. |
-| `src/pages/test/UnidadFormPage.edit.test.tsx` | Precarga, validación, confirmación de edición, borrador ante errores, reintento y respuestas tardías. |
+| `tests/integration/services/unidades-api.service.test.ts` | Listado, detalle y CRUD con lecturas posteriores. La baja verifica `404 NOT_FOUND`. |
+| `tests/unit/services/unidades-api.service.validacion.test.ts` | Respuestas completas e inválidas, coincidencia de ID y metadatos de paginación. |
+| `tests/integration/routes/unidades.routes.test.tsx` | Rutas directas, shell, enlaces, sección activa, barras finales y conservación de la consulta. |
+| `tests/integration/pages/UnidadesPage.test.tsx` | Listado, carga, vacío, error ante respuestas inválidas, reintento y apertura del detalle. |
+| `tests/integration/pages/UnidadesPage.filters.test.tsx` | Borrador, búsqueda combinada, validación del filtro, historial y respuestas atrasadas. |
+| `tests/integration/pages/UnidadesPage.pagination.test.tsx` | Rangos, límites, cambio de página, vacío, páginas fuera de rango e historial. |
+| `tests/integration/pages/UnidadDetailPage.test.tsx` | Datos, ID inválido, 404, respuestas inválidas, reintento y navegación. |
+| `tests/integration/pages/UnidadFormPage.create.test.tsx` | Validación, confirmación de alta, borrador ante errores, reintento y respuestas tardías. |
+| `tests/integration/pages/UnidadFormPage.edit.test.tsx` | Precarga, validación, confirmación de edición, borrador ante errores, reintento y respuestas tardías. |
 | `tests/integration/routes/consorcios.routes.test.tsx` | Rutas, navegación, sección activa y conservación de filtros. |
 | `tests/integration/pages/ConsorciosPage.test.tsx` | Listado, carga, vacío, error y campos de la tabla. |
 | `tests/integration/pages/ConsorciosPage.filters.test.tsx` | Filtros combinados, URL, limpieza y reinicio de página. |
@@ -548,15 +548,15 @@ Las suites de Unidades cubren el contrato HTTP y los flujos de pantalla.
 Para ejecutar cada suite por separado, usá el archivo correspondiente.
 
 ```bash
-pnpm --filter @civitas/frontend test:integration src/services/tests/unidades-api.service.test.ts
-pnpm --filter @civitas/frontend test src/services/unidades-api.service.validacion.test.ts
-pnpm --filter @civitas/frontend test src/routes/unidades.routes.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadesPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadesPage.filters.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadesPage.pagination.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadDetailPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadFormPage.create.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/UnidadFormPage.edit.test.tsx
+pnpm --filter @civitas/frontend test:integration tests/integration/services/unidades-api.service.test.ts
+pnpm --filter @civitas/frontend test tests/unit/services/unidades-api.service.validacion.test.ts
+pnpm --filter @civitas/frontend test tests/integration/routes/unidades.routes.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadesPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadesPage.filters.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadesPage.pagination.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadDetailPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadFormPage.create.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/UnidadFormPage.edit.test.tsx
 ```
 
 Las pruebas de UI de Consorcios se ejecutan con la configuración principal de Vitest, junto con el resto de páginas y rutas:
@@ -574,10 +574,10 @@ pnpm --filter @civitas/frontend test tests/integration/pages/ConsorcioFormPage.e
 Para comprobar la autenticación simulada por separado:
 
 ```bash
-pnpm --filter @civitas/frontend test src/routes/auth.routes.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/LoginPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/RegisterPage.test.tsx
-pnpm --filter @civitas/frontend test src/pages/test/PasswordRecoveryPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/routes/auth.routes.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/LoginPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/RegisterPage.test.tsx
+pnpm --filter @civitas/frontend test tests/integration/pages/PasswordRecoveryPage.test.tsx
 ```
 
 Estos archivos verifican las rutas y enlaces, la conservación del shell, los campos obligatorios, el formato del correo, la coincidencia y corrección de contraseñas, las confirmaciones simuladas y la redirección al inicio. El envío con `Enter` está cubierto en login y recuperación. Los avisos nativos se comprueban por la validez de los campos, sin depender del idioma del navegador.
@@ -585,7 +585,7 @@ Estos archivos verifican las rutas y enlaces, la conservación del shell, los ca
 Para comprobar únicamente los casos de URLs con barra final:
 
 ```bash
-pnpm --filter @civitas/frontend test src/components/layout/Navigation.test.tsx -t "URLs con barra final"
+pnpm --filter @civitas/frontend test tests/integration/components/layout/Navigation.test.tsx -t "URLs con barra final"
 ```
 
 Para mantener Vitest abierto y volver a ejecutar las pruebas al editar:
@@ -594,7 +594,7 @@ Para mantener Vitest abierto y volver a ejecutar las pruebas al editar:
 pnpm --filter @civitas/frontend test:watch
 ```
 
-Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `src/services/tests/`. La de Profesionales cubre listado, detalle y flujo CRUD. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores. La de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes. La validación del cliente de Profesionales corre en la suite unitaria `profesionales-api.service.validacion.test.ts`.
+Las demás suites de integración son `health-api.service.test.ts`, `profesionales-api.service.test.ts`, `residentes-api.service.test.ts`, `consorcios-api.service.test.ts` y `reclamos-api.service.test.ts`, dentro de `tests/integration/services/`. La de Profesionales cubre listado, detalle y flujo CRUD. La de Consorcios cubre filtros, detalle, CRUD y detalles de errores. La de Reclamos verifica filtros, fechas JSON, detalle y registros inexistentes. La validación del cliente de Profesionales corre en la suite unitaria `tests/unit/services/profesionales-api.service.validacion.test.ts`.
 
 El comando raíz `pnpm test` ejecuta las pruebas habituales del frontend y las del backend. Las suites HTTP del frontend se ejecutan con `test:integration`.
 
@@ -619,7 +619,7 @@ Para ejecutar las pruebas dentro del contenedor de desarrollo, con los servicios
 
 ```bash
 docker compose exec -T frontend pnpm test
-docker compose exec -T frontend pnpm test src/pages/test/UnidadFormPage.edit.test.tsx
+docker compose exec -T frontend pnpm test tests/integration/pages/UnidadFormPage.edit.test.tsx
 docker compose exec -T backend pnpm test
 ```
 

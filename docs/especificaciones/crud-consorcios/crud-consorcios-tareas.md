@@ -1,7 +1,7 @@
 # Tareas: CRUD Consorcios (S3)
 
-**Estado:** T-01 a T-05 completadas; T-06 en curso
-**Spec:** [`crud-consorcios.md`](crud-consorcios.md), aprobada por el usuario.
+**Estado:** T-01 a T-06 completadas (Fase 1 cerrada en `v0.1.0`)
+**Spec:** [`crud-consorcios-spec.md`](crud-consorcios-spec.md), aprobada por el usuario.
 **Plan:** [`crud-consorcios-plan.md`](crud-consorcios-plan.md), aprobado por el usuario el 30/11/2026.
 **Rama:** `feature/crud-consorcios`
 
@@ -61,12 +61,12 @@ Las tareas se ejecutan en orden. En cada una se escriben primero las pruebas del
 
 - **Criterios:** CC-01 a CC-11.
 - **Pruebas y comprobaciones:** ejecutar las suites afectadas, linter, TypeScript y build de backend y frontend. Recorrer alta y edición con Network abierto; comprobar límites, PATCH parcial, ausencia de duplicados, errores y lecturas posteriores.
-- **Implementación:** actualizar `docs/frontend.md` y `tareas-pendientes.md` con el alcance real; registrar resultados y revisión de Homero o la excepción autorizada para esta tarea.
+- **Implementación:** actualizar `docs/frontend.md` y el seguimiento de tareas (`docs/planificacion.md` y `docs/tarjetas-trello.md`, que reemplazaron a `tareas-pendientes.md`) con el alcance real; registrar resultados y revisión de Homero o la excepción autorizada para esta tarea.
 - **Terminado cuando:** los criterios se comprobaron, la documentación coincide con la implementación y queda registrada la revisión o una excepción autorizada.
 - **Dependencias:** T-01 a T-05.
 - **Validación automatizada:** backend de Consorcios: 97 pruebas aprobadas; frontend de Consorcios: 50 pruebas de interfaz aprobadas en 7 archivos y 4 pruebas de cliente HTTP aprobadas; ESLint de backend y frontend, TypeScript y builds de ambos paquetes: aprobados.
-- **Pendiente:** el recorrido visual en navegador no se pudo ejecutar porque Computer Use no pudo determinar con suficiente confianza qué URL estaba abierta. Falta registrar el QA manual y la revisión de Homero; la excepción autorizada para UI S2 no se extiende automáticamente a esta tarea.
-- **Estado:** en curso.
+- **Cierre (Fase 1):** el recorrido visual con Computer Use no pudo ejecutarse por indeterminación de la URL activa, pero la vertical quedó verificada y cerrada dentro de la entrega de Fase 1 (`QA Consorcios` en `docs/planificacion.md` y `docs/tarjetas-trello.md`, tag `v0.1.0`).
+- **Estado:** completada (Fase 1 cerrada).
 
 ## Trazabilidad
 

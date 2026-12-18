@@ -5,9 +5,9 @@
 
 ## 1. ¿Por qué usamos esta arquitectura?
 
-En este proyecto tenemos un desafío muy particular planteado por la cátedra:
-1. **Para el 30 de Noviembre (MVP / Prototipo Navegable):** La API debe funcionar **completamente con Mocks en memoria**. No debemos tocar una base de datos real, pero el frontend tiene que poder consultar y recibir datos exactamente iguales a los definitivos.
-2. **Para la Fase 2 (Entrega Final):** Tenemos que conectar **PostgreSQL mediante Prisma ORM** con persistencia real.
+En este proyecto tenemos dos etapas claramente definidas por la cátedra:
+1. **Fase 1 (Prototipo Navegable — entregado el 30/11/2026, preservado en `v0.1.0`):** La API funciona **completamente con Mocks en memoria**. No toca una base de datos real, pero el frontend consulta y recibe datos con la misma estructura del contrato acordado.
+2. **Fase 2 (Entrega Final — en curso):** Conectamos **PostgreSQL/Supabase mediante Prisma ORM** con persistencia real, reemplazando los repositorios mock.
 
 Si programáramos todo "metido en un solo archivo" o acoplado directamente a la base de datos, cuando llegue la Fase 2 tendríamos que tirar a la basura medio backend y reescribirlo.
 
@@ -168,7 +168,7 @@ backend/
 * **`seeders/seed.ts`:** Es un archivito que llena la base con 3 o 4 consorcios de prueba para que cuando iniciemos el sistema no esté todo vacío.
 
 > [!NOTE]
-> **Para el 30/11 (Fase 1):** Esta carpeta ya está creada y configurada en el repositorio, pero la API corre contra repositorios Mock en memoria para cumplir la consigna de no mover la base de datos. En la **Fase 2**, simplemente activamos las tablas y conectamos los repositorios de Prisma.
+> **Estado actual (transición Fase 1 → Fase 2):** Esta carpeta ya está creada en el repositorio, pero el backend activo sigue corriendo contra repositorios Mock en memoria heredados del prototipo (`v0.1.0`). Durante la **Fase 2**, activamos las tablas en `schema.prisma`, generamos las migraciones y conectamos los repositorios de Prisma.
 
 ---
 
@@ -297,7 +297,7 @@ export interface ConsorcioRepository {
 
 ---
 
-### 4A. El Repositorio Mock (Para la entrega del 30/11)
+### 4A. El Repositorio Mock (Vigente en el prototipo `v0.1.0`)
 
 El constructor carga los fixtures y calcula el siguiente ID. `save` construye el modelo antes de incorporarlo al array. `update` combina los cambios con el registro existente, conserva su ID y construye un modelo válido antes de reemplazarlo. `delete` retira el elemento sin reutilizar su ID. `reset` restaura los datos iniciales para las pruebas; reiniciar el servidor produce el mismo efecto.
 

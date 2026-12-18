@@ -9,10 +9,10 @@ Reemplazar la pantalla temporal de `/consorcios` por una interfaz que permita co
 
 ## Fuentes
 
-- Tarjeta: [`docs/tarjetas-trello.md`](../tarjetas-trello.md), sección «UI Consorcios».
-- Contrato HTTP y validaciones: [`docs/backend.md`](../backend.md), sección «Contrato de Consorcios».
-- Estado y rutas propuestas: [`tareas-pendientes.md`](../../tareas-pendientes.md), sección «Sprint 2 — Pantallas y publicación».
-- Patrones existentes: [`docs/frontend.md`](../frontend.md), [`UnidadesPage.tsx`](../../frontend/src/pages/UnidadesPage.tsx), [`ProfesionalesPage.tsx`](../../frontend/src/pages/ProfesionalesPage.tsx), [`ReclamosPage.tsx`](../../frontend/src/pages/ReclamosPage.tsx), [`ProfesionalFormPage.tsx`](../../frontend/src/pages/ProfesionalFormPage.tsx), [`UnidadDetailPage.tsx`](../../frontend/src/pages/UnidadDetailPage.tsx) y [`UnidadFormPage.tsx`](../../frontend/src/pages/UnidadFormPage.tsx).
+- Tarjeta: [`docs/tarjetas-trello.md`](../../tarjetas-trello.md), sección «UI Consorcios».
+- Contrato HTTP y validaciones: [`docs/backend.md`](../../backend.md), sección «Contrato de Consorcios».
+- Planificación y rutas propuestas (originalmente en `tareas-pendientes.md`, hoy consolidado en): [`docs/planificacion.md`](../../planificacion.md).
+- Patrones existentes: [`docs/frontend.md`](../../frontend.md), [`UnidadesPage.tsx`](../../../frontend/src/pages/UnidadesPage.tsx), [`ProfesionalesPage.tsx`](../../../frontend/src/pages/ProfesionalesPage.tsx), [`ReclamosPage.tsx`](../../../frontend/src/pages/ReclamosPage.tsx), [`ProfesionalFormPage.tsx`](../../../frontend/src/pages/ProfesionalFormPage.tsx), [`UnidadDetailPage.tsx`](../../../frontend/src/pages/UnidadDetailPage.tsx) y [`UnidadFormPage.tsx`](../../../frontend/src/pages/UnidadFormPage.tsx).
 
 ## Alcance
 
@@ -51,7 +51,7 @@ Reemplazar la pantalla temporal de `/consorcios` por una interfaz que permita co
 - `/consorcios/:id`
 - `/consorcios/:id/editar`
 
-La ruta de alta `/consorcios/nuevo` sigue la propuesta común de rutas para las UI pendientes en `tareas-pendientes.md`.
+La ruta de alta `/consorcios/nuevo` sigue la propuesta común de rutas definida en la planificación inicial del proyecto (actualmente consolidada en [`docs/planificacion.md`](../../planificacion.md)).
 
 ## Fuera de alcance
 

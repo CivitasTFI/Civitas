@@ -8,15 +8,15 @@
 
 Conectar los formularios de alta y edición de Consorcios, ya creados en S2, con los endpoints de escritura existentes. La API y el cliente HTTP ya implementan el CRUD en memoria. Esta tarea completa el guardado desde la interfaz y el feedback de la respuesta.
 
-Esta spec complementa [`ui-consorcios.md`](ui-consorcios.md), que describe la entrega S2 de consultas y formularios borrador. No cambia retrospectivamente el alcance aprobado para S2.
+Esta spec complementa [`ui-consorcios-spec.md`](../ui-consorcios/ui-consorcios-spec.md), que describe la entrega S2 de consultas y formularios borrador. No cambia retrospectivamente el alcance aprobado para S2.
 
 ## Fuentes y estado existente
 
-- Tarjeta [`CRUD Consorcios`](../tarjetas-trello.md), sección «Sprint 3 — Crear, editar y eliminar».
-- Contrato HTTP y reglas de validación: [guía del backend](../backend.md), sección «Contrato de Consorcios».
-- Implementación de formularios: [`ConsorcioFormPage.tsx`](../../frontend/src/pages/ConsorcioFormPage.tsx).
-- Cliente HTTP existente: [`consorcios-api.service.ts`](../../frontend/src/services/consorcios-api.service.ts).
-- Patrón de guardado y feedback: [`UnidadFormPage.tsx`](../../frontend/src/pages/UnidadFormPage.tsx) y [`UnidadDetailPage.tsx`](../../frontend/src/pages/UnidadDetailPage.tsx).
+- Tarjeta [`CRUD Consorcios`](../../tarjetas-trello.md), sección «Sprint 3 — CRUD Simulado e Integración del Guardado».
+- Contrato HTTP y reglas de validación: [guía del backend](../../backend.md), sección «Contrato de Consorcios».
+- Implementación de formularios: [`ConsorcioFormPage.tsx`](../../../frontend/src/pages/ConsorcioFormPage.tsx).
+- Cliente HTTP existente: [`consorcios-api.service.ts`](../../../frontend/src/services/consorcios-api.service.ts).
+- Patrón de guardado y feedback: [`UnidadFormPage.tsx`](../../../frontend/src/pages/UnidadFormPage.tsx) y [`UnidadDetailPage.tsx`](../../../frontend/src/pages/UnidadDetailPage.tsx).
 
 El backend ya expone `POST`, `PUT`, `PATCH` y `DELETE` contra un repositorio mock en memoria. `MockConsorcioRepository` guarda los cambios, los validadores Zod revisan los cuerpos y el cliente HTTP tiene funciones para esas operaciones. Hay pruebas de rutas, repositorio y cliente.
 

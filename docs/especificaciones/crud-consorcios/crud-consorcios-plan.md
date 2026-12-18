@@ -1,7 +1,7 @@
 # Plan técnico: CRUD Consorcios (S3)
 
 **Estado:** aprobado por el usuario el 30/11/2026
-**Spec:** [`crud-consorcios.md`](crud-consorcios.md), aprobada por el usuario el 30/11/2026
+**Spec:** [`crud-consorcios-spec.md`](crud-consorcios-spec.md), aprobada por el usuario el 30/11/2026
 
 ## Objetivo
 
@@ -43,7 +43,7 @@ Después, mostrar el mensaje de éxito recibido desde la navegación del formula
 
 ### 5. Documentación y validación final
 
-Actualizar `docs/backend.md` con la regla de `numero`, `docs/frontend.md` con los formularios conectados y sus estados, y `tareas-pendientes.md` con el estado real de UI/CRUD Consorcios. No marcar QA como completa hasta registrar el recorrido y la revisión que corresponda.
+Actualizar `docs/backend.md` con la regla de `numero`, `docs/frontend.md` con los formularios conectados y sus estados, y el seguimiento de planificación (`docs/planificacion.md` y `docs/tarjetas-trello.md`, que reemplazaron al antiguo `tareas-pendientes.md`) con el estado real de UI/CRUD Consorcios. No marcar QA como completa hasta registrar el recorrido y la revisión que corresponda.
 
 ## Archivos previstos
 
@@ -61,7 +61,7 @@ Actualizar `docs/backend.md` con la regla de `numero`, `docs/frontend.md` con lo
 | `frontend/tests/integration/pages/ConsorcioDetailPage.test.tsx` | Comprobar confirmaciones de alta y edición. |
 | `docs/backend.md` | Documentar el rango entero permitido para `numero`. |
 | `docs/frontend.md` | Documentar el guardado, la navegación y los estados del formulario. |
-| `tareas-pendientes.md` | Actualizar el estado que todavía describe la UI como placeholder. |
+| `docs/planificacion.md` / `docs/tarjetas-trello.md` | Actualizar el estado de las tareas de UI/CRUD Consorcios (originalmente en `tareas-pendientes.md`). |
 
 No se prevén cambios en `frontend/src/services/consorcios-api.service.ts` ni en `frontend/src/types/consorcio.types.ts`: el servicio PATCH y el tipo parcial ya existen.
 

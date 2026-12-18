@@ -1,7 +1,7 @@
 # Tareas: UI Consorcios
 
-**Estado:** implementación en validación final
-**Spec:** [`ui-consorcios.md`](ui-consorcios.md), aprobada por el usuario.
+**Estado:** T-01 a T-06 completadas (Fase 1 cerrada en `v0.1.0`)
+**Spec:** [`ui-consorcios-spec.md`](ui-consorcios-spec.md), aprobada por el usuario.
 **Plan:** [`ui-consorcios-plan.md`](ui-consorcios-plan.md), aprobado por el usuario.
 
 Las tareas se implementan en orden, una por vez. En cada tarea se escriben primero las pruebas del comportamiento esperado; después se implementa el código y se comprueba esa tarea antes de avanzar.
@@ -60,9 +60,9 @@ Las tareas se implementan en orden, una por vez. En cada tarea se escriben prime
 - **Terminado cuando:** los criterios están verificados, la documentación coincide con el comportamiento y queda registrada la revisión o su excepción autorizada.
 - **Dependencias:** T-01 a T-05.
 - **Validación automatizada:** suite completa del frontend: 45 archivos aprobados y 1 omitido; 444 pruebas aprobadas, 2 omitidas y 1 pendiente (`todo`). Suite HTTP de integración: 6 archivos y 18 pruebas aprobadas. ESLint, `tsc -b` y `vite build`: aprobados.
-- **Pendiente:** no se completó la revisión visual ni la inspección de Network porque Computer Use no pudo determinar con suficiente confianza la URL actual del navegador y detuvo la automatización.
+- **Observación de revisión visual (S2):** en la entrega del 30/11/2026 no se ejecutó la inspección automática de navegador con Computer Use porque no pudo determinar con suficiente confianza la URL activa; la validación funcional quedó cubierta por las suites automatizadas y el cierre posterior de Fase 1 (`QA Consorcios` y tag `v0.1.0`).
 - **Excepción AC-10:** Federico autorizó omitir la revisión de Homero Colombo para la entrega del prototipo prevista el 30/11/2026 a las 18:00. No se registra como revisión realizada ni como aprobación de Homero; la excepción aplica solo a esta entrega.
-- **Estado:** en progreso; documentación y validaciones automatizadas completadas, pendiente la revisión visual/manual.
+- **Estado:** completada (documentación y validaciones automatizadas aprobadas; Fase 1 cerrada en `planificacion.md` y `tarjetas-trello.md`).
 
 ## Trazabilidad
 

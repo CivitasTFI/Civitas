@@ -67,7 +67,7 @@ Los siguientes ejemplos corresponden a la implementación existente de Unidades 
 
 ### Repositorio mock
 
-[MockUnidadFuncionalRepository](../backend/src/repositories/mock-unidad-funcional.repository.ts) implementa el contrato [UnidadFuncionalRepository](../backend/src/repositories/unidad-funcional.repository.ts). Convierte cada fixture en un modelo, filtra los registros y llama al helper compartido.
+[MockUnidadFuncionalRepository](../backend/src/repositories/mock-unidad-funcional.repository.ts) implementa el contrato [UnidadFuncionalRepository](../backend/src/repositories/unidad-funcional.repository.ts). Inicializa los registros desde el fixture, resuelve consultas filtradas y paginadas con el helper compartido y gestiona las escrituras en memoria.
 
 ```typescript
 import unidades from "../mocks/unidad-funcional.json";
@@ -77,12 +77,23 @@ import { findMockByKey, paginateMock } from "../utils/mock-pagination";
 import type {
   UnidadFuncionalRepository,
   UnidadFuncionalQuery,
+  CrearUnidadData,
+  ActualizarUnidadData,
 } from "./unidad-funcional.repository";
 
 export class MockUnidadFuncionalRepository implements UnidadFuncionalRepository {
-  private readonly items: UnidadFuncional[] = unidades.map(
-    (datos) => new UnidadFuncional(datos)
-  );
+  private readonly items: UnidadFuncional[] = [];
+  private ultimoId = Math.max(0, ...this.items.map((unidad) => unidad.id));
+
+  constructor() {
+    this.reset();
+  }
+
+  reset(): void {
+    this.items.length = 0;
+    this.items.push(...unidades.map((datos) => new UnidadFuncional(datos)));
+    this.ultimoId = Math.max(0, ...this.items.map((unidad) => unidad.id));
+  }
 
   async findAll({
     page = 1,
@@ -104,6 +115,45 @@ export class MockUnidadFuncionalRepository implements UnidadFuncionalRepository 
 
   async findById(id: number): Promise<UnidadFuncional | null> {
     return findMockByKey(this.items, "id", id) ?? null;
+  }
+
+  async save(data: CrearUnidadData): Promise<UnidadFuncional> {
+    if (this.ultimoId === Number.MAX_SAFE_INTEGER) {
+      throw new Error("No hay IDs seguros disponibles para nuevas unidades funcionales");
+    }
+
+    this.ultimoId += 1;
+    const unidad = new UnidadFuncional({
+      id: this.ultimoId,
+      piso_dpto: data.piso_dpto,
+      consorcio_id: data.consorcio_id,
+    });
+
+    this.items.push(unidad);
+    return unidad;
+  }
+
+  async update(id: number, cambios: ActualizarUnidadData): Promise<UnidadFuncional | null> {
+    const indice = this.items.findIndex((item) => item.id === id);
+    if (indice === -1) return null;
+
+    const existente = this.items[indice];
+    const actualizada = new UnidadFuncional({
+      id: existente.id,
+      piso_dpto: cambios.piso_dpto ?? existente.piso_dpto,
+      consorcio_id: cambios.consorcio_id ?? existente.consorcio_id,
+    });
+
+    this.items[indice] = actualizada;
+    return actualizada;
+  }
+
+  async delete(id: number): Promise<UnidadFuncional | null> {
+    const indice = this.items.findIndex((unidad) => unidad.id === id);
+    if (indice === -1) return null;
+
+    const [eliminada] = this.items.splice(indice, 1);
+    return eliminada;
   }
 }
 ```
